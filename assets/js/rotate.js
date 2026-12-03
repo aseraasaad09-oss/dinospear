@@ -1,7 +1,27 @@
-// DINOSPEAR rotate V03 — on phones, every game asks once: turn the screen sideways, or keep it as it is
+// DINOSPEAR rotate V08 (keys + controls) — on phones, every game asks once: turn the screen sideways, or keep it as it is
 (function () {
   var touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   var me = document.currentScript, noAsk = me && me.hasAttribute('data-noask'), inFrame = window.top !== window;
+  // V08: ⚙ move / resize phone controls (touch_layout.js) + change any keyboard key, ⚙ / F2 on computers (ds_keys.js)
+  try { if (me && me.src && !window.DS_TL) { var tl = document.createElement('script'); tl.src = me.src.split('rotate.js')[0] + 'touch_layout.js?v=V60'; tl.defer = true; document.head.appendChild(tl); } } catch (e) {}
+  try { if (me && me.src && !window.DS_KEYS) { var dk = document.createElement('script'); dk.src = me.src.split('rotate.js')[0] + 'ds_keys.js?v=V60'; document.head.appendChild(dk); } } catch (e) {}
+  window.DS_settings = window.DS_settings || function () {   // one settings sheet for every game
+    var en2 = false; try { en2 = (localStorage.getItem('aser_lang') || 'ar') === 'en'; } catch (e) {}
+    var t = function (a, e) { return en2 ? e : a; };
+    var old = document.getElementById('dsSet'); if (old) { old.remove(); return; }
+    var w = document.createElement('div'); w.id = 'dsSet'; w.dir = en2 ? 'ltr' : 'rtl';
+    w.style.cssText = 'position:fixed;inset:0;z-index:2147482000;background:rgba(5,8,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;font:700 14px system-ui,sans-serif;color:#fff';
+    var B = 'width:100%;border:0;border-radius:14px;padding:12px;font:900 15px system-ui;margin-bottom:10px;cursor:pointer;';
+    var h = '<div style="background:#0f172a;border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:16px;max-width:420px;width:100%"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:17px">⚙ ' + t('الإعدادات', 'Settings') + '</b><button type="button" data-x style="border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:10px;width:34px;height:34px;font-size:16px">✕</button></div>';
+    if (window.DS_TL && window.DS_TL.close && touch) h += '<button type="button" data-tl style="' + B + 'background:#a78bfa;color:#140b2e">✋ ' + t('حرّك وكبّر الأزرار والجويستيك', 'Move & resize buttons and joysticks') + '</button>';
+    if (window.DS_KEYS) h += '<button type="button" data-keys style="' + B + 'background:#38bdf8;color:#082f49">⌨ ' + t('غيّر زراير الكيبورد (مثلاً R بدل W)', 'Change keyboard keys (e.g. R instead of W)') + '</button>';
+    if (window.DS_DESIGN) h += '<button type="button" data-design style="' + B + 'background:#f59e0b;color:#271400">🎨 ' + t('عدّل ديزاين اللعبة', 'Edit the game design') + '</button>';
+    h += '</div>'; w.innerHTML = h; document.body.appendChild(w);
+    w.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (e.target === w || (b && b.hasAttribute('data-x'))) { w.remove(); return; } if (!b) return;
+      w.remove(); if (b.hasAttribute('data-tl')) window.DS_TL.open(); else if (b.hasAttribute('data-keys')) window.DS_KEYS.open(); else if (b.hasAttribute('data-design')) window.DS_DESIGN();
+    });
+  };
   window.DS_rotBtn = function () {};
   if (!touch) return;
   var KEY = 'ds_rotate_choice'; // 'land' | 'keep' — remembered for this visit only

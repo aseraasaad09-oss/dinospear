@@ -186,7 +186,7 @@ export async function playWorld(g, opts) {
     foes: pick('x_foes', { few: 0.5, many: 1.7, swarm: 2.6 }, 1), fspeed: pick('x_fspeed', { slow: 0.7, fast: 1.4 }, 1), fhp: pick('x_fhp', { weak: -9, tough: 2 }, 0), fsize: pick('x_fsize', { s: 0.7, l: 1.4 }, 1), fdmg: +ans.x_fdmg || 1, bsize: pick('x_bsize', { huge: 1.6 }, 1), bhp: pick('x_bhp', { weak: 0.5, tough: 1.8 }, 1),
     grav: pick('x_grav', { light: 0.55, heavy: 1.5 }, 1), fog: pick('x_fog', { clear: 2.2, thick: 0.45 }, 1), light: pick('x_light', { dim: 0.55, bright: 1.5 }, 1), sky: ans.x_sky && ans.x_sky !== 'auto' ? ans.x_sky : null, wx: pick('x_wx', { light: 0.4, heavy: 2.2 }, 1),
     hearts: pick('x_hearts', { none: 0, many: 2.5 }, 1), time: pick('x_time', { short: 0.7, long: 1.6 }, 1), camd: pick('x_camd', { close: 0.75, far: 1.35 }, 1), fov: pick('x_fov', { narrow: -10, wide: 14 }, 0), shake: ans.x_shake !== 'no', snd: pick('x_sound', { quiet: 0.35, off: 0 }, 1), cards: ans.x_cards || 'yes',
-    heroCol: colorWord(ans.w_color1), foeCol: colorWord(ans.w_color2) };
+    heroCol: colorWord(ans.w_color1), foeCol: (ans.x_foecol && ans.x_foecol !== 'auto') ? ans.x_foecol : colorWord(ans.w_color2) };   // V09: enemy colour from the design studio
   SND = X.snd;
   if (/(bow|arrow|gun|laser|قوس|سهم|مسدس|ليزر|بندقي)/i.test(ans.w_weapon || '')) ans.attack = 'shoot'; else if (/(sword|knife|سيف|سكين)/i.test(ans.w_weapon || '')) ans.attack = 'sword';
   const root = document.createElement('div'); root.className = 'ttw';

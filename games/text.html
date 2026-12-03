@@ -7,7 +7,8 @@
 <title>THE TEXT — DINOSPEAR V01</title>
 <link rel="stylesheet" href="ui.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-<script src="../assets/js/rotate.js?v=V59" data-noask defer></script>
+<script src="../assets/js/rotate.js?v=V60" data-noask defer></script>
+<script src="tt_design.js?v=V60" defer></script>
 <style>
 /* THE TEXT V01 — write a story, answer a few questions, get your own game */
 body{touch-action:manipulation;overflow:auto}
@@ -323,6 +324,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     if (!own) { var sv = document.createElement('button'); sv.type = 'button'; sv.textContent = T('📥 Save for offline', '📥 احفظها للأوفلاين'); sv.onclick = function () { saveMine({ id: 'g' + Date.now().toString(36), title: g.title, story: g.story, ans: g.ans || {}, author: g.author, v: g.v || 1, locked: true, saved: true }); sv.textContent = T('Saved ✓', 'اتحفظت ✓'); sv.disabled = true; }; a.appendChild(sv); }
     if (own && !g.locked) {
       var e = document.createElement('button'); e.type = 'button'; e.textContent = T('Update', 'حدّث'); e.onclick = function () { draft = JSON.parse(JSON.stringify(g)); openWrite(); }; a.appendChild(e);
+      var dz = document.createElement('button'); dz.type = 'button'; dz.textContent = T('🎨 Design', '🎨 الديزاين'); dz.onclick = function () { if (window.TT_DESIGN) window.TT_DESIGN.open(g, function () { g.made = Date.now(); saveMine(g); home(); play(g); }); }; a.appendChild(dz);
       var pub = document.createElement('button'); pub.type = 'button'; pub.textContent = g.remote ? T('Published ✓', 'منشورة ✓') : T('Publish', 'انشر'); pub.onclick = function () { publish(g, pub); }; a.appendChild(pub);
     }
     var ln = document.createElement('button'); ln.type = 'button'; ln.textContent = T('🔗 Own site', '🔗 موقع لوحدها'); ln.title = T('Open this game as its own page (you can add it to your home screen like an app)', 'افتح اللعبة كصفحة لوحدها (تقدر تضيفها للشاشة الرئيسية زي البرنامج)'); ln.onclick = function () { var u = soloUrl(g); try { navigator.clipboard.writeText(u); } catch (e) {} open(u, '_blank'); }; a.appendChild(ln);
@@ -388,15 +390,25 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     if (draft.story.length < 20) { $('wStory').focus(); return alertMsg(T('Write a bit more of the story (20 letters at least)', 'اكتب القصة أكتر شوية (20 حرف على الأقل)')); }
     show('pAsk'); renderQs();
   };
+  // V09: Design studio — before the game is built you get 3 designs, change them yourself, then the game is made (tt_design.js)
+  function designThen(g, go) { if (window.TT_DESIGN) window.TT_DESIGN.open(g, go); else go(); }
+  window.DS_DESIGN = function () {   // ⚙ settings → 🎨: change the design of the game you are playing (or your newest game)
+    var g = window.TT_CUR || mine()[0]; if (!g || !window.TT_DESIGN) return alertMsg(T('Make a game first', 'اعمل لعبة الأول'));
+    window.TT_DESIGN.open(g, function () { g.made = Date.now(); saveMine(g); try { sessionStorage.setItem('tt_autoplay', g.id); } catch (e) {} location.reload(); });
+  };
+  try { var ap = sessionStorage.getItem('tt_autoplay'); if (ap) { sessionStorage.removeItem('tt_autoplay'); setTimeout(function () { var g0 = mine().find(function (x) { return x.id === ap; }); if (g0) play(g0); }, 400); } } catch (e) {}
   function alertMsg(m) { var t = document.createElement('div'); t.className = 'note'; t.textContent = m; t.style.cssText += ';position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:50;background:#422006'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200); }
   $('aMake').onclick = function () {
     var badA = Object.keys(draft.ans).filter(function (k) { return typeof draft.ans[k] === 'string' && findLocal(draft.ans[k]).length; });
     if (badA.length) return alertMsg(T('Remove the bad words in the boxes (red) first', 'شيل الكلام الوحش اللي في المربعات (الأحمر) الأول'));
     var r = readStory(draft.story, draft.title);
     var old = mine().find(function (x) { return x.id === draft.id; });
-    draft.v = old ? (old.v || 1) + 1 : 1; draft.spec = r; draft.made = Date.now(); draft.tv = TT_VER; delete draft.classic; saveMine(draft); store.set('tt_prog_' + draft.id, 0);
-    if (draft.remote) publish(draft, null, true);
-    play(draft);
+    draft.v = old ? (old.v || 1) + 1 : 1; draft.spec = r; draft.made = Date.now(); draft.tv = TT_VER; delete draft.classic;
+    designThen(draft, function () {
+      saveMine(draft); store.set('tt_prog_' + draft.id, 0);
+      if (draft.remote) publish(draft, null, true);
+      play(draft);
+    });
   };
   function author() { try { return (localStorage.getItem('ds_name') || '').slice(0, 24); } catch (e) { return ''; } }
   function publish(g, btn, silent) {
@@ -490,6 +502,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
   }
 
   function play(g) {
+    window.TT_CUR = g;
     var a0 = Object.assign(newDraft().ans, g.ans || {});
     if (a0.view !== '2d') { $('pHome').hidden = $('pWrite').hidden = $('pAsk').hidden = true; import('./tt_world.js').then(function (m) { m.playWorld(Object.assign({}, g, { ans: a0 }), { onExit: function () { home(); } }); }).catch(function (e) { alertMsg(T('Could not load the 3D game. Check the internet.', 'اللعبة 3D ما اتحملتش. اتأكد من النت.')); home(); }); return; }
     var spec = g.spec || readStory(g.story, g.title), ans = Object.assign(newDraft().ans, g.ans || {});
@@ -807,6 +820,6 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
   window.DS_GAME = { name: 'THE TEXT', cmds: [['skip', 'Finish this chapter', 'خلّص الفصل ده'], ['clear', 'Remove all enemies', 'شيل كل الأعداء']], run: function (c) { if (!G || !G.L) return; if (c === 'skip') chapterDone(); if (c === 'clear') G.L.enemies.forEach(function (e) { e.alive = false; }); } };
 })();
 </script>
-<script src="../assets/js/game_admin.js?v=V59" defer></script>
+<script src="../assets/js/game_admin.js?v=V60" defer></script>
 </body>
 </html>
