@@ -1,0 +1,62 @@
+/* DINOSPEAR games hub V03 — graphics pass on top of hub_V02.css (V02 stays; this only adds depth, light and motion).
+   Moving aurora sky · paper grain · glossy card art with a light sweep · 3D tilt + spotlight under the finger/mouse ·
+   glowing play button · smoother entrance. Respects reduced motion. */
+#hub{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;isolation:isolate;font-family:Cairo,system-ui,sans-serif;--glowA:#facc15;--glowB:#a78bfa;--glowC:#38bdf8}
+#hub::before{content:"";position:fixed;inset:-20vmax;z-index:-2;pointer-events:none;
+  background:radial-gradient(40vmax 30vmax at 15% 20%,color-mix(in srgb,var(--glowA) 26%,transparent),transparent 70%),
+             radial-gradient(38vmax 32vmax at 85% 15%,color-mix(in srgb,var(--glowB) 30%,transparent),transparent 70%),
+             radial-gradient(44vmax 30vmax at 60% 90%,color-mix(in srgb,var(--glowC) 24%,transparent),transparent 70%);
+  filter:blur(10px);animation:dsAurora 26s ease-in-out infinite alternate}
+#hub::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes dsAurora{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(3vmax,-2vmax,0) rotate(8deg)}100%{transform:translate3d(-3vmax,2vmax,0) rotate(-6deg)}}
+html[data-theme="dark"] #hub::after{mix-blend-mode:screen;opacity:.05}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #hub::after{mix-blend-mode:screen;opacity:.05}}
+
+/* title: chunky ink + gradient light */
+#hub h1{background:linear-gradient(100deg,var(--ht,#f5f1ea) 0%,var(--ht,#f5f1ea) 40%,#f59e0b 52%,var(--ht,#f5f1ea) 64%,var(--ht,#f5f1ea) 100%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:dsShine 7s ease-in-out infinite;
+  font-family:Lalezar,Cairo,system-ui,sans-serif;letter-spacing:.5px;filter:drop-shadow(0 3px 0 color-mix(in srgb,var(--hi,#0b0b12) 18%,transparent))}
+@keyframes dsShine{0%,60%{background-position:100% 0}100%{background-position:-50% 0}}
+
+/* cards: depth, tilt, spotlight */
+#hub .games{perspective:1100px}
+#hub .gcard{--rx:0deg;--ry:0deg;--mx:50%;--my:30%;position:relative;overflow:hidden;transform-style:preserve-3d;
+  transform:rotateX(var(--rx)) rotateY(var(--ry)) translateY(0);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;
+  box-shadow:0 6px 0 var(--hi,#0b0b12),0 18px 34px -18px color-mix(in srgb,var(--hi,#0b0b12) 55%,transparent);animation:dsIn .55s cubic-bezier(.2,.8,.2,1) backwards}
+#hub .gcard:hover{transform:rotateX(var(--rx)) rotateY(var(--ry)) translateY(-6px);box-shadow:0 10px 0 var(--hi,#0b0b12),0 30px 44px -18px color-mix(in srgb,var(--hi,#0b0b12) 60%,transparent)}
+#hub .gcard::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .25s;
+  background:radial-gradient(260px 200px at var(--mx) var(--my),rgba(255,255,255,.38),transparent 65%);mix-blend-mode:soft-light}
+#hub .gcard:hover::after{opacity:1}
+@keyframes dsIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+#hub .gcard:nth-child(2){animation-delay:.04s}#hub .gcard:nth-child(3){animation-delay:.08s}#hub .gcard:nth-child(4){animation-delay:.12s}
+#hub .gcard:nth-child(5){animation-delay:.16s}#hub .gcard:nth-child(6){animation-delay:.2s}#hub .gcard:nth-child(n+7){animation-delay:.24s}
+
+/* card art: glossy light, pattern, floating icon, light sweep */
+#hub .gcard .art{position:relative;overflow:hidden;box-shadow:inset 0 -14px 24px -14px rgba(0,0,0,.25)}
+#hub .gcard .art::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.55),transparent 55%),
+                   radial-gradient(rgba(0,0,0,.09) 1.6px,transparent 1.8px);background-size:auto,14px 14px}
+#hub .gcard .art>svg{position:relative;z-index:1}#hub .gcard .art .tag,#hub .gcard .art .new{z-index:2}
+#hub .gcard .art::before{content:"";position:absolute;inset:-40% -60%;pointer-events:none;
+  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%);transform:translateX(-60%);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+#hub .gcard:hover .art::before{transform:translateX(60%)}
+#hub .gcard .art svg{transition:transform .35s cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(0 6px 0 rgba(0,0,0,.22)) drop-shadow(0 14px 18px rgba(0,0,0,.18));animation:dsBob 4.5s ease-in-out infinite}
+#hub .gcard:hover .art svg{transform:scale(1.12) rotate(-4deg) translateZ(30px)}
+@keyframes dsBob{0%,100%{translate:0 0}50%{translate:0 -5px}}
+
+/* play button: glossy, glowing */
+#hub .gcard .btn.go{position:relative;overflow:hidden;background:linear-gradient(180deg,#4ade80,#16a34a);color:#04210f;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+#hub .gcard .btn.go::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.05));border-radius:inherit;pointer-events:none}
+#hub .gcard:hover .btn.go{box-shadow:0 4px 0 var(--hi,#0b0b12),0 0 0 4px color-mix(in srgb,#22c55e 30%,transparent),0 0 26px -4px #22c55e}
+#hub .gcard .new{animation:dsPulse 2.2s ease-in-out infinite;box-shadow:0 0 0 0 rgba(250,204,21,.6)}
+@keyframes dsPulse{0%{box-shadow:0 0 0 0 rgba(250,204,21,.6)}70%{box-shadow:0 0 0 10px rgba(250,204,21,0)}100%{box-shadow:0 0 0 0 rgba(250,204,21,0)}}
+
+/* chips + top bar */
+#hub .hchips button{transition:transform .15s,box-shadow .15s;box-shadow:0 3px 0 var(--hi,#0b0b12)}
+#hub .hchips button:hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--hi,#0b0b12)}
+#hub .hchips button.on{background:linear-gradient(180deg,#fde047,#f59e0b)}
+#hub .top{box-shadow:0 10px 30px -22px rgba(0,0,0,.5)}
+
+@media (prefers-reduced-motion:reduce){#hub::before,#hub h1,#hub .gcard,#hub .gcard .art svg,#hub .gcard .new{animation:none!important}#hub .gcard{transform:none!important}}
+@media (hover:none){#hub .gcard{--rx:0deg!important;--ry:0deg!important}}
