@@ -2,7 +2,7 @@
 // three.js scene, blocky characters, wall collision, line of sight, phone joystick + keyboard, AR/EN text
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { install as dsGfx } from './ds_gfx3d.js?v=V62';   // graphics V01: sky, bloom, colour grade, vignette
+import { install as dsGfx } from './ds_gfx3d.js?v=V63';   // graphics V01: sky, bloom, colour grade, vignette
 export { THREE };
 
 // ---------- models made in Blender (games/models/*.glb) ----------

@@ -1,5 +1,17 @@
 [
  {
+  "v": "V63",
+  "date": "2026-12-03",
+  "ar": [
+   "التحديث بقى على إيدك: البرنامج مش بيحدّث نفسه لوحده خالص، بيحدّث بس لما تدوس «حدّث»",
+   "لو قلت «لأ» يفضل زرار صغير 🔄 حدّث في الركن، تدوس عليه وقت ما تحب"
+  ],
+  "en": [
+   "Updates are in your hands: the app never updates by itself, only when you tap Update",
+   "If you tap No, a small 🔄 Update button stays in the corner — tap it whenever you like"
+  ]
+ },
+ {
   "v": "V62",
   "date": "2026-12-03",
   "ar": [

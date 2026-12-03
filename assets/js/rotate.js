@@ -3,10 +3,10 @@
   var touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   var me = document.currentScript, noAsk = me && me.hasAttribute('data-noask'), inFrame = window.top !== window;
   // graphics V01: colour grade + glow + vignette for 2D canvas games (ds_fx2d.js finds the 2D canvas itself, skips three.js)
-  try { if (me && me.src && !window.DS_FX2D) { var fx = document.createElement('script'); fx.src = me.src.split('rotate.js')[0] + 'ds_fx2d.js?v=V62'; fx.defer = true; document.head.appendChild(fx); } } catch (e) {}
+  try { if (me && me.src && !window.DS_FX2D) { var fx = document.createElement('script'); fx.src = me.src.split('rotate.js')[0] + 'ds_fx2d.js?v=V63'; fx.defer = true; document.head.appendChild(fx); } } catch (e) {}
   // V08: ⚙ move / resize phone controls (touch_layout.js) + change any keyboard key, ⚙ / F2 on computers (ds_keys.js)
-  try { if (me && me.src && !window.DS_TL) { var tl = document.createElement('script'); tl.src = me.src.split('rotate.js')[0] + 'touch_layout.js?v=V62'; tl.defer = true; document.head.appendChild(tl); } } catch (e) {}
-  try { if (me && me.src && !window.DS_KEYS) { var dk = document.createElement('script'); dk.src = me.src.split('rotate.js')[0] + 'ds_keys.js?v=V62'; document.head.appendChild(dk); } } catch (e) {}
+  try { if (me && me.src && !window.DS_TL) { var tl = document.createElement('script'); tl.src = me.src.split('rotate.js')[0] + 'touch_layout.js?v=V63'; tl.defer = true; document.head.appendChild(tl); } } catch (e) {}
+  try { if (me && me.src && !window.DS_KEYS) { var dk = document.createElement('script'); dk.src = me.src.split('rotate.js')[0] + 'ds_keys.js?v=V63'; document.head.appendChild(dk); } } catch (e) {}
   window.DS_settings = window.DS_settings || function () {   // one settings sheet for every game
     var en2 = false; try { en2 = (localStorage.getItem('aser_lang') || 'ar') === 'en'; } catch (e) {}
     var t = function (a, e) { return en2 ? e : a; };

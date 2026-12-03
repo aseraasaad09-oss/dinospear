@@ -1,14 +1,12 @@
 {
- "v": "V62",
+ "v": "V63",
  "date": "2026-12-03",
  "ar": [
-  "✨ جرافيك جديد لكل الألعاب الـ3D: سما متدرّجة ونجوم بالليل، لمعة على الحاجات المنوّرة، ألوان أغنى، ضل أنعم، وضوء ورا الشخصيات",
-  "🎨 الألعاب الـ2D بقت ألوانها أقوى وفيها لمعة ونور خفيف — وبيقلّ لوحده لو الجهاز بطيء",
-  "🃏 صفحة الألعاب: خلفية بتتحرك، كروت بتلمع وبتميل مع الماوس"
+  "التحديث بقى على إيدك: البرنامج مش بيحدّث نفسه لوحده خالص، بيحدّث بس لما تدوس «حدّث»",
+  "لو قلت «لأ» يفضل زرار صغير 🔄 حدّث في الركن، تدوس عليه وقت ما تحب"
  ],
  "en": [
-  "✨ New graphics for every 3D game: gradient sky with stars at night, glow on bright things, richer colours, softer shadows and a rim light on characters",
-  "🎨 2D games get stronger colours, glow and soft light — it turns itself down on slow devices",
-  "🃏 Games page: moving background, shiny cards that tilt with the mouse"
+  "Updates are in your hands: the app never updates by itself, only when you tap Update",
+  "If you tap No, a small 🔄 Update button stays in the corner — tap it whenever you like"
  ]
 }
