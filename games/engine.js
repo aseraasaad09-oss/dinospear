@@ -2,6 +2,7 @@
 // three.js scene, blocky characters, wall collision, line of sight, phone joystick + keyboard, AR/EN text
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { install as dsGfx } from './ds_gfx3d.js?v=V62';   // graphics V01: sky, bloom, colour grade, vignette
 export { THREE };
 
 // ---------- models made in Blender (games/models/*.glb) ----------
@@ -65,6 +66,7 @@ export function makeWorld(opts) {
   sun.shadow.mapSize.set(2048, 2048);
   const s = sun.shadow.camera; s.left = -40; s.right = 40; s.top = 40; s.bottom = -40; s.far = 90;
   scene.add(sun); scene.add(sun.target);
+  dsGfx(renderer, scene, sun);   // graphics V01 (ds_gfx3d.js) — before any lag-fix wrapper so that wrapper still sees one render per frame
   function resize() {
     const w = innerWidth, h = innerHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h;
