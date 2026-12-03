@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>SHADOW DASH V09 — DINOSPEAR</title>
+<link rel="stylesheet" href="ui.css">
+<script src="../assets/js/rotate.js?v=V64" defer></script>
+<style>
+/* SHADOW DASH V09 — 52 bosses, a new ability per boss, 24 charms (Soul Dot: tap heal = stand & heal, any move cancels). V08 — rebuilt: 20 bosses, parkour between them, aim anywhere (mouse / right stick), slash up-left-right-down, soul heal, charms. */
+html,body{margin:0;background:#05070f;overflow:hidden;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.screen{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:radial-gradient(circle at 50% 25%,rgba(124,58,237,.38),rgba(5,8,20,.96));padding:14px;overflow:auto}
+[hidden]{display:none!important}
+.card{background:rgba(15,23,42,.9);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:20px;max-width:760px;width:100%;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.55);backdrop-filter:blur(8px);box-sizing:border-box}
+.card h1{margin:2px 0 4px;font-size:clamp(32px,7vw,56px);letter-spacing:2px;background:linear-gradient(90deg,#f472b6,#a78bfa,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(167,139,250,.45))}
+.card h2{margin:4px 0 8px}
+.card p{opacity:.9;line-height:1.7;margin:6px 0}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.big{border:0;border-radius:14px;padding:11px 18px;font-weight:900;font-size:15px;background:#a78bfa;color:#140b2e;cursor:pointer;font-family:inherit}
+.big.sec{background:rgba(255,255,255,.12);color:#fff}
+.big.on{background:#22c55e;color:#06210f}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin:12px 0;max-height:42vh;overflow:auto;padding:2px}
+.grid button{border-radius:14px;padding:9px 6px;color:#fff;font-weight:900;font-size:13px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);cursor:pointer;font-family:inherit}
+.grid button small{display:block;font-weight:600;opacity:.75;margin-top:3px;font-size:11px}
+.grid button[disabled]{opacity:.32;cursor:default}
+.grid button.won{border-color:#22c55e}
+.grid button.eq{border-color:#facc15;background:rgba(250,204,21,.16)}
+.diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.diffs button{border-radius:14px;padding:9px;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font-family:inherit;cursor:pointer;text-align:start}
+.diffs button b{display:block;font-size:15px}
+.diffs button span{display:block;font-size:11px;opacity:.8;line-height:1.5}
+.diffs button.on{border-color:#22c55e;background:rgba(34,197,94,.18)}
+#hudD{position:fixed;top:max(8px,env(safe-area-inset-top));inset-inline-end:max(8px,env(safe-area-inset-right));display:flex;gap:6px;z-index:8}
+#hudD button{border:0;border-radius:12px;padding:8px 12px;font-weight:900;background:rgba(15,23,42,.75);color:#fff;font-size:16px;cursor:pointer}
+.stick{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.22);touch-action:none;z-index:7}
+.stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(0,0,0,.4);pointer-events:none}
+#joy{left:max(16px,env(safe-area-inset-left))}
+#aim{right:max(16px,env(safe-area-inset-right));border-color:rgba(244,114,182,.6)}
+#aim i{background:rgba(244,114,182,.7)}
+#aim:after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;opacity:.6;pointer-events:none}
+.pb{position:fixed;width:66px;height:66px;border-radius:50%;border:0;color:#fff;font-weight:900;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35);touch-action:none;z-index:7;font-family:inherit}
+.pb b{font-size:20px;line-height:1}
+.pb.on{transform:scale(.9);filter:brightness(1.3)}
+#kJump{right:calc(max(16px,env(safe-area-inset-right)) + 140px);bottom:max(18px,env(safe-area-inset-bottom));background:rgba(34,197,94,.85)}
+#kDash{right:calc(max(16px,env(safe-area-inset-right)) + 140px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 76px);background:rgba(56,189,248,.85)}
+#kSlash{right:calc(max(16px,env(safe-area-inset-right)) + 30px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 140px);background:rgba(250,204,21,.9);color:#3b2f00}
+#kHeal{left:calc(max(16px,env(safe-area-inset-left)) + 140px);bottom:max(18px,env(safe-area-inset-bottom));background:rgba(96,165,250,.85);width:58px;height:58px}
+#kSpell{right:calc(max(16px,env(safe-area-inset-right)) + 140px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 152px);background:rgba(249,115,22,.9);width:58px;height:58px}
+@media (orientation:portrait){#kHeal{left:max(16px,env(safe-area-inset-left));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 146px)}}
+body:not(.touch) .stick,body:not(.touch) .pb{display:none}
+body:not(.playing) .stick,body:not(.playing) .pb{display:none}
+.lang{position:fixed;bottom:10px;inset-inline-start:10px;z-index:30;display:flex;gap:6px}
+.lang button{border:0;border-radius:10px;padding:6px 10px;background:rgba(255,255,255,.12);color:#fff;font-weight:800;cursor:pointer}
+body.playing .lang{display:none}
+.keys{font-size:12px;opacity:.75;line-height:1.8;margin-top:8px}
+kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-family:inherit}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hudD" hidden><button id="bPause" type="button">⏸</button></div>
+<div class="stick" id="joy" data-tl="joy"><i></i></div>
+<div class="stick" id="aim" data-tl="aim"><i></i></div>
+<button class="pb" id="kJump" data-tl="jump" type="button"><b>▲</b><span data-en="Jump" data-ar="نط"></span></button>
+<button class="pb" id="kDash" data-tl="dash" type="button"><b>➤</b><span data-en="Dash" data-ar="اندفع"></span></button>
+<button class="pb" id="kSlash" data-tl="slash" type="button"><b>⚔</b><span data-en="Slash" data-ar="سيف"></span></button>
+<button class="pb" id="kHeal" data-tl="heal" type="button"><b>✚</b><span data-en="Heal" data-ar="هيل"></span></button>
+<button class="pb" id="kSpell" data-tl="spell" type="button" hidden><b>🔥</b><span data-en="Blast" data-ar="روح"></span></button>
+
+<div class="screen" id="menu">
+ <div class="card">
+  <div style="opacity:.8;font-weight:800">DINOSPEAR · V09</div>
+  <h1>SHADOW DASH</h1>
+  <p data-en="The Shadow stole the colours of 52 lands. Run the parkour, rest on the bench, pick your charms — then beat the boss of each land. Every boss gives you a new ability." data-ar="الظل سرق ألوان 52 أرض. عدّي الباركور، ارتاح على الدكة، اختار التشارمز — وبعدين اهزم زعيم كل أرض. كل زعيم بيديك قدرة جديدة."></p>
+  <div class="row"><button class="big on" type="button" id="p1">👤 <span data-en="1 player" data-ar="لاعب واحد"></span></button><button class="big sec" type="button" id="p2">👥 <span data-en="2 players (same keyboard)" data-ar="2 لاعيبة (نفس الكيبورد)"></span></button></div>
+  <div class="diffs" id="diffs"></div>
+  <div class="grid" id="stages"></div>
+  <div class="row"><button class="big sec" type="button" id="bCharms">✧ <span data-en="Charms" data-ar="التشارمز"></span></button><button class="big sec" type="button" id="bAbil">⚡ <span data-en="Abilities" data-ar="القدرات"></span></button><button class="big sec" type="button" id="bSet">⚙ <span data-en="Move buttons" data-ar="مكان الأزرار"></span></button><a class="big sec" href="../demo/index.html" style="text-decoration:none" data-en="All games" data-ar="كل الألعاب"></a></div>
+  <div class="keys" id="keysTxt"></div>
+ </div>
+</div>
+<div class="screen" id="charmS" hidden><div class="card"><h2 id="cTitle"></h2><p id="cInfo"></p><div class="grid" id="charmGrid"></div><div class="row"><button class="big" type="button" id="cGo"></button></div></div></div>
+<div class="screen" id="pause" hidden><div class="card"><h2 data-en="Paused" data-ar="إيقاف مؤقت"></h2><div class="row"><button class="big" type="button" id="paGo" data-en="Continue" data-ar="كمّل"></button><button class="big sec" type="button" id="paSet" data-en="⚙ Move buttons" data-ar="⚙ حرّك الأزرار"></button><button class="big sec" type="button" id="paMenu" data-en="Menu" data-ar="القائمة"></button></div><div class="keys" id="keysTxt2"></div></div></div>
+<div class="screen" id="end" hidden><div class="card"><h2 id="eTitle"></h2><p id="eText"></p><div class="row" id="eBtns"></div></div></div>
+<div class="lang"><button type="button" data-l="ar">عربي</button><button type="button" data-l="en">English</button></div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var lang = 'ar'; try { lang = localStorage.getItem('aser_lang') || 'ar'; } catch (e) {}
+  var T = function (en, ar) { return lang === 'en' ? en : ar; };
+  var store = { get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  var isTouch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || location.search.indexOf('tl=1') >= 0;
+  if (isTouch) document.body.classList.add('touch');
+
+  // ---------- canvas ----------
+  var cv = $('cv'), cx = cv.getContext('2d'), W = 960, H = 540, FLOOR = 470, scale = 1, offX = 0, offY = 0, dpr = 1;
+  function size() { dpr = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; scale = Math.min(cv.width / W, cv.height / H); offX = (cv.width - W * scale) / 2; offY = (cv.height - H * scale) / 2; }
+  addEventListener('resize', size); size();
+  var INK = '#0b0718';
+  var ac = null; function beep(f, d, type, vol) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'square'; o.frequency.value = f; g.gain.value = vol || 0.035; o.connect(g); g.connect(ac.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.1)); o.stop(ac.currentTime + (d || 0.1)); } catch (e) {} }
+
+  // ---------- difficulty: real differences, not just one heart ----------
+  var DIFF = [
+    { n: ['Easy', 'سهل'], hp: 7, boss: 0.65, spd: 0.8, gap: 1.35, dmg: 1, soul: 1.3, refill: 99, cap: 9, d: ['7 hearts · weak bosses · slow attacks · full heal before every boss', '7 قلوب · زعما أضعف · ضربات أبطأ · هيل كامل قبل كل زعيم'] },
+    { n: ['Normal', 'متوسط'], hp: 5, boss: 1, spd: 1, gap: 1, dmg: 1, soul: 1, refill: 2, cap: 14, d: ['5 hearts · normal bosses · +2 hearts before a boss', '5 قلوب · زعما عاديين · +2 قلب قبل الزعيم'] },
+    { n: ['Hard', 'صعب'], hp: 4, boss: 1.4, spd: 1.25, gap: 0.7, dmg: 2, soul: 0.75, refill: 0, cap: 20, d: ['4 hearts · big attacks take 2 · fast bosses · no free heal', '4 قلوب · الضربات الكبيرة بقلبين · زعما أسرع · مفيش هيل ببلاش'] }
+  ];
+  var diff = store.get('sd8_diff', 1), players = 1;
+
+  // ---------- charms (like Hollow Knight) ----------
+  var CHARMS = [
+    { id: 'soul', ic: '◉', c: 1, n: ['Soul Catcher', 'صياد الأرواح'], d: ['+50% soul from hits', '+50% روح من الضرب'] },
+    { id: 'focus', ic: '✚', c: 2, n: ['Quick Focus', 'هيل سريع'], d: ['Heal twice as fast', 'الهيل أسرع الضعف'] },
+    { id: 'nail', ic: '⚔', c: 1, n: ['Long Blade', 'سيف طويل'], d: ['Bigger slash', 'السيف أطول'] },
+    { id: 'shot', ic: '✦', c: 2, n: ['Heavy Shot', 'طلقة تقيلة'], d: ['Shots hit 50% harder', 'الطلقات أقوى 50%'] },
+    { id: 'dash', ic: '➤', c: 1, n: ['Dashmaster', 'سيد الاندفاع'], d: ['Dash recharges twice as fast', 'الاندفاع يرجع أسرع الضعف'] },
+    { id: 'heart', ic: '❤', c: 2, n: ['Lifeblood', 'قلب زيادة'], d: ['+1 heart', '+1 قلب'] },
+    { id: 'thorn', ic: '✷', c: 1, n: ['Thorns', 'الشوك'], d: ['When hit, thorns cut everything near you', 'لما تتضرب، شوك يجرح اللي جنبك'] },
+    { id: 'swift', ic: '»', c: 1, n: ['Sprint', 'سرعة'], d: ['Run 20% faster', 'تجري أسرع 20%'] },
+    { id: 'shade', ic: '◐', c: 2, n: ['Shade Cloak', 'عباية الظل'], d: ['Dashing through a boss hurts it', 'لو اندفعت جوه الزعيم يتجرح'] },
+    { id: 'spore', ic: '✿', c: 1, n: ['Spore Heal', 'هيل الجراثيم'], d: ['Healing hurts bosses near you', 'الهيل بيجرح الزعيم اللي جنبك'] },
+    { id: 'pogo', ic: '⇣', c: 1, n: ['Pogo Soul', 'نطة الروح'], d: ['Down-slash bounce gives soul', 'النطة بالسيف لتحت تديك روح'] },
+    // ---- V09 charms ----
+    { id: 'dot', ic: '◎', c: 1, n: ['Soul Dot', 'السول دوت'], d: ['Tap Heal: you stop in place and keep healing. Move and it stops at once', 'دوسة واحدة على الهيل: بتقف مكانك وتفضل تتهيّل. أول ما تتحرك يقف'] },
+    { id: 'glass', ic: '◇', c: 2, n: ['Glass Fang', 'ناب الزجاج'], d: ['+60% damage, but −2 hearts', '+60% ضرب، بس −2 قلب'] },
+    { id: 'steady', ic: '⚓', c: 1, n: ['Iron Roots', 'جذور الحديد'], d: ['Hits don\'t push you back', 'الضربات مش بتزقّك لورا'] },
+    { id: 'quick', ic: '⚔', c: 2, n: ['Swift Edge', 'سيف سريع'], d: ['Slash twice as often', 'تضرب بالسيف أسرع الضعف'] },
+    { id: 'arc', ic: '◠', c: 1, n: ['Wide Arc', 'قوس واسع'], d: ['Slash 30% bigger', 'السيف أوسع 30%'] },
+    { id: 'regen', ic: '❦', c: 2, n: ['Sap Heart', 'قلب العصارة'], d: ['Get 1 heart back every 12 seconds', 'بيرجعلك قلب كل 12 ثانية'] },
+    { id: 'split', ic: '⋔', c: 2, n: ['Split Shot', 'طلقة متقسمة'], d: ['+2 side bullets on every shot', '+2 طلقات جانبية مع كل ضربة'] },
+    { id: 'orbit', ic: '☉', c: 2, n: ['Orbit Ward', 'الحارس اللف'], d: ['A small moon spins around you and eats bullets', 'قمر صغير بيلف حواليك وبياكل الطلقات'] },
+    { id: 'wing', ic: '🪶', c: 1, n: ['Sky Feather', 'ريشة السما'], d: ['+1 jump in the air', '+1 نطة في الهوا'] },
+    { id: 'blinkinv', ic: '✧', c: 1, n: ['Long Blink', 'رمشة طويلة'], d: ['Safe longer after you get hit', 'بتفضل محمي وقت أطول بعد ما تتضرب'] },
+    { id: 'spring', ic: '♒', c: 1, n: ['Soul Spring', 'نبع الروح'], d: ['+3 soul every second', '+3 روح كل ثانية'] },
+    { id: 'magnet', ic: '🧲', c: 1, n: ['Soul Magnet', 'مغناطيس الروح'], d: ['Pull soul orbs from far · +20% soul', 'بتشد كور الروح من بعيد · +20% روح'] },
+    { id: 'last', ic: '☠', c: 1, n: ['Last Stand', 'الوقفة الأخيرة'], d: ['On your last heart: double damage', 'على آخر قلب: ضربك الضعف'] }
+  ];
+  var owned = store.get('sd8_charms', [0]), equip = store.get('sd8_eq', [0]);
+  // Soul Dot is yours from the start (and equipped once, the first time you open V09)
+  (function () { var di = CHARMS.findIndex(function (c) { return c.id === 'dot'; }); if (owned.indexOf(di) < 0) owned.push(di); if (!store.get('sd9_dot', 0)) { var used = equip.reduce(function (s, i) { return s + (CHARMS[i] ? CHARMS[i].c : 0); }, 0); if (equip.indexOf(di) < 0 && used + 1 <= notches()) equip.push(di); store.set('sd9_dot', 1); store.set('sd8_eq', equip); } store.set('sd8_charms', owned); })();
+  function notches() { return 3 + Math.floor(store.get('sd8_won', []).length / 5); }
+  function has(id) { return equip.some(function (i) { return CHARMS[i] && CHARMS[i].id === id; }); }
+
+  // ---------- the 20 lands + bosses ----------
+  // fly = it floats (shoot up / slash up / it comes down when tired). moves come from the MOVES library below.
+  var BOSSES = [
+    { n: ['Desert Beetle', 'خنفسة الصحرا'], s: 'beetle', hue: 32, col: '#a16207', eye: '#fde047', hp: 70, w: 170, h: 120, moves: ['charge', 'hop', 'aim'], land: ['The desert lost its gold.', 'الصحرا خسرت دهبها.'] },
+    { n: ['Sky Ship', 'سفينة السما'], s: 'ship', fly: 1, hue: 205, col: '#64748b', eye: '#38bdf8', hp: 80, w: 210, h: 90, moves: ['bombs', 'rain', 'laser'], land: ['The clouds turned grey.', 'السحاب بقى رمادي.'] },
+    { n: ['Witch Twins', 'السحرة التوأم'], s: 'witch', fly: 1, twin: 1, hue: 275, col: '#7c3aed', eye: '#f0abfc', hp: 50, w: 80, h: 110, moves: ['homing', 'ring', 'teleport'], land: ['Two witches guard the purple forest.', 'ساحرتين حارسين الغابة البنفسجي.'] },
+    { n: ['Mushroom King', 'ملك المشروم'], s: 'mush', hue: 350, col: '#be123c', eye: '#fff', hp: 90, w: 150, h: 150, moves: ['summon', 'spikes', 'rain'], land: ['The cave is full of spores.', 'الكهف مليان جراثيم.'] },
+    { n: ['The Shadow', 'الظل'], s: 'shadow', hue: 250, col: '#1e1b4b', eye: '#f43f5e', hp: 95, w: 70, h: 100, moves: ['charge', 'aim', 'pillar', 'teleport'], land: ['Your own shadow wants to stop you.', 'ضلك نفسه عايز يوقفك.'] },
+    { n: ['Stone Golem', 'غولم الحجر'], s: 'golem', hue: 25, col: '#78716c', eye: '#fb923c', hp: 110, w: 170, h: 170, moves: ['hop', 'wave', 'rain'], land: ['The mountain woke up.', 'الجبل صحي.'] },
+    { n: ['Bat Queen', 'ملكة الوطاويط'], s: 'bat', fly: 1, hue: 290, col: '#581c87', eye: '#facc15', hp: 95, w: 170, h: 90, moves: ['swoop', 'ring', 'summon'], land: ['The night has wings.', 'الليل ليه جناحات.'] },
+    { n: ['Jelly Lord', 'سيد الجيلي'], s: 'jelly', hue: 165, col: '#14b8a6', eye: '#fff', hp: 100, w: 150, h: 130, moves: ['hop', 'homing', 'ring'], land: ['The lake became jelly.', 'البحيرة بقت جيلي.'] },
+    { n: ['Crab Admiral', 'الكابوريا الأدميرال'], s: 'crab', hue: 8, col: '#dc2626', eye: '#fff', hp: 110, w: 190, h: 110, moves: ['charge', 'bombs', 'wave'], land: ['The beach is under attack.', 'الشط عليه هجوم.'] },
+    { n: ['Snake Pharaoh', 'ثعبان الفرعون'], s: 'snake', hue: 48, col: '#ca8a04', eye: '#22c55e', hp: 115, w: 110, h: 180, moves: ['pillar', 'aim', 'spikes'], land: ['The pyramid hides a snake.', 'الهرم مستخبي فيه تعبان.'] },
+    { n: ['Big Eye', 'العين الكبيرة'], s: 'eye', fly: 1, hue: 330, col: '#f9a8d4', eye: '#7c3aed', hp: 110, w: 140, h: 140, moves: ['laser', 'ring', 'homing'], land: ['Something is watching.', 'في حاجة بتبص علينا.'] },
+    { n: ['Clock Master', 'سيد الساعة'], s: 'clock', fly: 1, hue: 45, col: '#eab308', eye: '#111827', hp: 120, w: 150, h: 150, moves: ['pillar', 'teleport', 'rain'], land: ['Time stopped in the tower.', 'الوقت وقف في البرج.'] },
+    { n: ['Fire Dragon', 'تنين النار'], s: 'dragon', fly: 1, hue: 15, col: '#ea580c', eye: '#fde047', hp: 130, w: 220, h: 110, moves: ['swoop', 'rain', 'laser'], land: ['The volcano breathes fire.', 'البركان بينفخ نار.'] },
+    { n: ['Spider Mother', 'أم العناكب'], s: 'spider', hue: 260, col: '#312e81', eye: '#ef4444', hp: 125, w: 180, h: 110, moves: ['summon', 'hop', 'aim'], land: ['Webs cover the old city.', 'الشبك مغطي المدينة القديمة.'] },
+    { n: ['Iron Knight', 'الفارس الحديد'], s: 'knight', hue: 215, col: '#94a3b8', eye: '#60a5fa', hp: 135, w: 100, h: 150, moves: ['charge', 'wave', 'pillar'], land: ['A knight that never sleeps.', 'فارس عمره ما نام.'] },
+    { n: ['Totem Trio', 'الطوطم التلاتة'], s: 'totem', hue: 120, col: '#15803d', eye: '#fde047', hp: 135, w: 90, h: 200, moves: ['aim', 'spikes', 'ring'], land: ['Three faces, one anger.', 'تلات وشوش، غضب واحد.'] },
+    { n: ['Ghost Captain', 'القبطان الشبح'], s: 'ghost', fly: 1, hue: 190, col: '#a5f3fc', eye: '#0e7490', hp: 130, w: 140, h: 140, moves: ['teleport', 'homing', 'swoop'], land: ['The ship of the dead returns.', 'سفينة الأشباح رجعت.'] },
+    { n: ['Bee Queen', 'ملكة النحل'], s: 'bee', fly: 1, hue: 50, col: '#facc15', eye: '#111827', hp: 135, w: 160, h: 120, moves: ['summon', 'aim', 'swoop'], land: ['The hive is angry.', 'الخلية زعلانة.'] },
+    { n: ['Mecha Dino', 'الديناصور الآلي'], s: 'mecha', hue: 200, col: '#475569', eye: '#ef4444', hp: 150, w: 200, h: 170, moves: ['laser', 'bombs', 'charge', 'wave'], land: ['A metal dino built by the Shadow.', 'ديناصور حديد الظل عمله.'] },
+    { n: ['Shadow Sun', 'شمس الظل'], s: 'sun', fly: 1, hue: 280, col: '#0f0a1e', eye: '#f472b6', hp: 170, w: 170, h: 170, moves: ['ring', 'pillar', 'rain', 'homing', 'laser'], land: ['The Shadow Sun falls… but the Shadow runs deeper.', 'شمس الظل وقعت… بس الظل لسه أعمق.'] },
+    // ---- V09: 32 more lands (21 → 52) ----
+    { n: ['Frost Beetle', 'خنفسة التلج'], s: 'beetle', hue: 195, col: '#67e8f9', eye: '#0e7490', hp: 150, w: 170, h: 120, moves: ['charge', 'hop', 'rain'], land: ['Ice covers the dunes.', 'التلج غطى الكثبان.'] },
+    { n: ['Storm Ship', 'سفينة العاصفة'], s: 'ship', fly: 1, hue: 230, col: '#334155', eye: '#facc15', hp: 150, w: 210, h: 90, moves: ['bombs', 'laser', 'homing'], land: ['Thunder over the sea.', 'رعد فوق البحر.'] },
+    { n: ['Moon Witches', 'سحرة القمر'], s: 'witch', fly: 1, twin: 1, hue: 220, col: '#1e3a8a', eye: '#93c5fd', hp: 85, w: 80, h: 110, moves: ['homing', 'ring', 'teleport', 'pillar'], land: ['The moon has two guards.', 'القمر ليه حارسين.'] },
+    { n: ['Poison Cap', 'المشروم السام'], s: 'mush', hue: 95, col: '#65a30d', eye: '#fef08a', hp: 155, w: 150, h: 150, moves: ['summon', 'spikes', 'bombs'], land: ['The swamp smells of poison.', 'المستنقع ريحته سم.'] },
+    { n: ['Mirror Shadows', 'ضلّين المراية'], s: 'shadow', twin: 1, hue: 300, col: '#3b0764', eye: '#22d3ee', hp: 85, w: 70, h: 100, moves: ['charge', 'aim', 'teleport'], land: ['Two of you. Both angry.', 'اتنين منك. الاتنين زعلانين.'] },
+    { n: ['Lava Golem', 'غولم الحمم'], s: 'golem', hue: 10, col: '#7c2d12', eye: '#f97316', hp: 165, w: 170, h: 170, moves: ['hop', 'wave', 'rain', 'pillar'], land: ['The mountain bleeds fire.', 'الجبل بينزف نار.'] },
+    { n: ['Blood Bat', 'وطواط الدم'], s: 'bat', fly: 1, hue: 345, col: '#7f1d1d', eye: '#fca5a5', hp: 155, w: 170, h: 90, moves: ['swoop', 'homing', 'summon'], land: ['A red night.', 'ليلة حمرا.'] },
+    { n: ['Thunder Jelly', 'جيلي الرعد'], s: 'jelly', hue: 55, col: '#ca8a04', eye: '#fff', hp: 160, w: 150, h: 130, moves: ['hop', 'laser', 'ring'], land: ['The lake crackles.', 'البحيرة بتطقطق كهربا.'] },
+    { n: ['Hermit King', 'ملك الصدف'], s: 'crab', hue: 30, col: '#b45309', eye: '#fde68a', hp: 165, w: 190, h: 110, moves: ['charge', 'bombs', 'spikes'], land: ['A king in a shell.', 'ملك جوه صدفة.'] },
+    { n: ['Sand Serpent', 'تعبان الرمل'], s: 'snake', hue: 38, col: '#d97706', eye: '#dc2626', hp: 165, w: 110, h: 180, moves: ['pillar', 'rain', 'aim', 'spikes'], land: ['The sand moves by itself.', 'الرمل بيتحرك لوحده.'] },
+    { n: ['Twin Eyes', 'العينين'], s: 'eye', fly: 1, twin: 1, hue: 0, col: '#fecaca', eye: '#b91c1c', hp: 90, w: 120, h: 120, moves: ['laser', 'aim', 'ring'], land: ['Now two things are watching.', 'دلوقتي حاجتين بيبصوا علينا.'] },
+    { n: ['Hour Reaper', 'حاصد الساعات'], s: 'clock', fly: 1, hue: 260, col: '#a855f7', eye: '#1e1b4b', hp: 170, w: 150, h: 150, moves: ['teleport', 'pillar', 'homing', 'rain'], land: ['Every second hurts.', 'كل ثانية بتوجع.'] },
+    { n: ['Ice Dragon', 'تنين التلج'], s: 'dragon', fly: 1, hue: 190, col: '#0891b2', eye: '#e0f2fe', hp: 175, w: 220, h: 110, moves: ['swoop', 'rain', 'laser', 'ring'], land: ['A cold wind with wings.', 'ريح ساقعة ليها جناحات.'] },
+    { n: ['Web Queen', 'ملكة الشبك'], s: 'spider', hue: 320, col: '#831843', eye: '#f9a8d4', hp: 170, w: 180, h: 110, moves: ['summon', 'hop', 'aim', 'spikes'], land: ['The palace is all webs.', 'القصر كله شبك.'] },
+    { n: ['Gold Knight', 'الفارس الدهب'], s: 'knight', hue: 45, col: '#ca8a04', eye: '#fef08a', hp: 175, w: 100, h: 150, moves: ['charge', 'wave', 'pillar', 'aim'], land: ['He guards the treasure.', 'هو حارس الكنز.'] },
+    { n: ['Ice Totems', 'طوطم التلج'], s: 'totem', hue: 200, col: '#0369a1', eye: '#bae6fd', hp: 175, w: 90, h: 200, moves: ['aim', 'spikes', 'ring', 'laser'], land: ['Frozen faces, burning eyes.', 'وشوش متلجة، عيون والعة.'] },
+    { n: ['Sea Phantom', 'شبح البحر'], s: 'ghost', fly: 1, hue: 170, col: '#5eead4', eye: '#134e4a', hp: 175, w: 140, h: 140, moves: ['teleport', 'homing', 'swoop', 'ring'], land: ['It rose from the deep.', 'طلع من القاع.'] },
+    { n: ['Hornet General', 'جنرال الدبابير'], s: 'bee', fly: 1, hue: 25, col: '#f97316', eye: '#111827', hp: 175, w: 160, h: 120, moves: ['summon', 'aim', 'swoop', 'bombs'], land: ['An army of stingers.', 'جيش من الإبر.'] },
+    { n: ['Mecha Rex', 'ريكس الآلي'], s: 'mecha', hue: 0, col: '#7f1d1d', eye: '#fde047', hp: 190, w: 200, h: 170, moves: ['laser', 'bombs', 'charge', 'wave', 'hop'], land: ['Bigger. Louder. Metal.', 'أكبر. أعلى صوت. حديد.'] },
+    { n: ['Twin Suns', 'الشمسين'], s: 'sun', fly: 1, twin: 1, hue: 30, col: '#7c2d12', eye: '#fde047', hp: 100, w: 130, h: 130, moves: ['ring', 'rain', 'homing'], land: ['Two suns burn the sky.', 'شمسين بيحرقوا السما.'] },
+    { n: ['Crystal Beetle', 'خنفسة الكريستال'], s: 'beetle', hue: 280, col: '#c084fc', eye: '#fff', hp: 185, w: 170, h: 120, moves: ['charge', 'hop', 'aim', 'ring'], land: ['The cave shines.', 'الكهف بيلمع.'] },
+    { n: ['Void Ship', 'سفينة الفراغ'], s: 'ship', fly: 1, hue: 270, col: '#1e1b4b', eye: '#e879f9', hp: 185, w: 210, h: 90, moves: ['bombs', 'rain', 'laser', 'teleport'], land: ['It sails on nothing.', 'بتبحر على ولا حاجة.'] },
+    { n: ['Grave Mushroom', 'مشروم المقابر'], s: 'mush', hue: 140, col: '#14532d', eye: '#a7f3d0', hp: 185, w: 150, h: 150, moves: ['summon', 'spikes', 'rain', 'pillar'], land: ['It grows on old bones.', 'بيطلع على عضم قديم.'] },
+    { n: ['Black Knight', 'الفارس الأسود'], s: 'knight', hue: 250, col: '#1f2937', eye: '#ef4444', hp: 190, w: 100, h: 150, moves: ['charge', 'wave', 'pillar', 'teleport'], land: ['No name. No mercy.', 'من غير اسم. من غير رحمة.'] },
+    { n: ['Bone Dragon', 'تنين العضم'], s: 'dragon', fly: 1, hue: 40, col: '#e7e5e4', eye: '#dc2626', hp: 195, w: 220, h: 110, moves: ['swoop', 'rain', 'laser', 'homing'], land: ['Even dead, it flies.', 'حتى وهو ميت بيطير.'] },
+    { n: ['Abyss Jelly', 'جيلي الهاوية'], s: 'jelly', hue: 240, col: '#312e81', eye: '#a5b4fc', hp: 195, w: 150, h: 130, moves: ['hop', 'homing', 'ring', 'laser'], land: ['The deepest water.', 'أعمق مية.'] },
+    { n: ['Ancient Golem', 'الغولم القديم'], s: 'golem', hue: 60, col: '#854d0e', eye: '#22d3ee', hp: 200, w: 170, h: 170, moves: ['hop', 'wave', 'rain', 'spikes'], land: ['Older than the world.', 'أقدم من الدنيا.'] },
+    { n: ['Spider Twins', 'العنكبوتين'], s: 'spider', twin: 1, hue: 100, col: '#3f6212', eye: '#facc15', hp: 105, w: 150, h: 100, moves: ['summon', 'hop', 'aim'], land: ['Two mothers, one nest.', 'أمّين، عش واحد.'] },
+    { n: ['Ghost King', 'ملك الأشباح'], s: 'ghost', fly: 1, hue: 280, col: '#e9d5ff', eye: '#6b21a8', hp: 205, w: 140, h: 140, moves: ['teleport', 'homing', 'ring', 'pillar'], land: ['He rules the quiet ones.', 'هو بيحكم الساكتين.'] },
+    { n: ['Mecha Shadow', 'الظل الآلي'], s: 'mecha', hue: 260, col: '#0f172a', eye: '#f472b6', hp: 210, w: 200, h: 170, moves: ['laser', 'bombs', 'charge', 'wave', 'homing'], land: ['The Shadow built a body.', 'الظل عمل لنفسه جسم.'] },
+    { n: ['Shadow Eye', 'عين الظل'], s: 'eye', fly: 1, hue: 300, col: '#4c1d95', eye: '#f43f5e', hp: 215, w: 150, h: 150, moves: ['laser', 'ring', 'homing', 'pillar'], land: ['It sees everything you do.', 'شايفة كل حاجة بتعملها.'] },
+    { n: ['Shadow King', 'ملك الظل'], s: 'shadow', hue: 280, col: '#020617', eye: '#f472b6', hp: 260, w: 90, h: 130, moves: ['charge', 'aim', 'pillar', 'teleport', 'rain', 'ring', 'laser'], land: ['The last land. Bring the colours home.', 'آخر أرض. رجّع الألوان.'] }
+  ];
+  var LAST = BOSSES.length - 1;
+
+  // ---------- V09: every boss you beat gives you a NEW ABILITY ----------
+  var ABIL_INFO = {
+    spell: { ic: '🔥', n: ['Soul Blast', 'كورة الروح'], d: ['Q / 🔥 button: 33 soul → a big fireball that goes through everything', 'Q أو زرار 🔥: 33 روح → كورة نار كبيرة بتعدّي من كل حاجة'] },
+    blink: { ic: '➤', n: ['Long Dash', 'اندفاع طويل'], d: ['Your dash goes 40% farther', 'الاندفاع بيروح أبعد 40%'] },
+    jump3: { ic: '⇈', n: ['Triple Jump', 'نطة تالتة'], d: ['Jump 3 times in the air', 'تنط 3 مرات في الهوا'] },
+    spread: { ic: '⁂', n: ['Spread Shot', 'ضرب متفرّق'], d: ['Every shot fires 3 bullets', 'كل ضربة بتطلع 3 طلقات'] },
+    glide: { ic: '🪂', n: ['Glide', 'طيران هادي'], d: ['Hold jump while falling to float', 'دوس نط كتير وانت نازل عشان تطير بالراحة'] },
+    pierce: { ic: '➶', n: ['Piercing Shots', 'طلقات خارقة'], d: ['Shots pass through bosses and enemies', 'الطلقات بتعدّي من الزعيم والأعداء'] },
+    bigblast: { ic: '☄', n: ['Big Blast', 'انفجار كبير'], d: ['Soul Blast is bigger and 50% stronger', 'كورة الروح أكبر وأقوى 50%'] },
+    dashhit: { ic: '⚡', n: ['Dash Strike', 'اندفاع ضارب'], d: ['Dashing through a boss hurts it', 'الاندفاع جوه الزعيم بيجرحه'] },
+    quake: { ic: '⬇', n: ['Ground Slam', 'خبطة الأرض'], d: ['In the air: S/down + Q = slam the ground (big damage)', 'في الهوا: S أو لتحت + Q = تخبط الأرض (ضرب كبير)'] },
+    seek: { ic: '🎯', n: ['Seeking Shots', 'طلقات بتدوّر'], d: ['Your shots curve toward the boss', 'طلقاتك بتلف ناحية الزعيم'] },
+    parry: { ic: '🛡', n: ['Parry', 'صد'], d: ['Your slash breaks ANY boss bullet', 'السيف بيكسر أي طلقة من الزعيم'] },
+    steal: { ic: '◉', n: ['Soul Steal', 'سرقة الروح'], d: ['Shots give double soul', 'الطلقات بتديك روح الضعف'] },
+    wind: { ic: '♥', n: ['Second Wind', 'نَفَس تاني'], d: ['Once per fight: survive a killing hit with 1 heart', 'مرة كل معركة: الضربة القاتلة تسيبك بقلب'] },
+    rapid: { ic: '≫', n: ['Rapid Fire', 'ضرب سريع'], d: ['Shoot 50% faster', 'بتضرب أسرع 50%'] },
+    guard: { ic: '✚', n: ['Heal Guard', 'درع الهيل'], d: ['After every heal you can\'t be hurt for 1 second', 'بعد كل هيل محدش يقدر يضربك ثانية'] },
+    storm: { ic: '🌩', n: ['Blast Storm', 'عاصفة الروح'], d: ['Soul Blast fires 3 fireballs', 'كورة الروح بتطلع 3 كور'] },
+    heart: { ic: '❤', n: ['Heart Shard', 'قلب زيادة'], d: ['+1 max heart', '+1 قلب'] },
+    dmg: { ic: '⚔', n: ['Power +6%', 'قوة +6%'], d: ['All your damage +6%', 'كل ضربك +6%'] },
+    soulp: { ic: '◌', n: ['Soul +8%', 'روح +8%'], d: ['You gain 8% more soul', 'بتاخد روح أكتر 8%'] },
+    speed: { ic: '»', n: ['Speed +3%', 'سرعة +3%'], d: ['Run 3% faster', 'بتجري أسرع 3%'] },
+    edge: { ic: '🗡', n: ['Sharp Blade +10%', 'سيف أحد +10%'], d: ['Slash damage +10%', 'ضرب السيف +10%'] }
+  };
+  var ABIL = (function () {
+    var main = { 0: 'spell', 2: 'blink', 4: 'jump3', 6: 'spread', 8: 'glide', 10: 'pierce', 12: 'bigblast', 14: 'dashhit', 16: 'quake', 18: 'seek', 20: 'parry', 22: 'steal', 24: 'wind', 26: 'rapid', 28: 'guard', 30: 'storm' }, cyc = ['dmg', 'soulp', 'speed', 'edge'], out = [], c = 0;
+    for (var i = 0; i < BOSSES.length; i++) out.push(main[i] || (i % 10 === 9 ? 'heart' : cyc[c++ % cyc.length]));
+    return out;
+  })();
+  var AB = {};
+  function calcAb() { AB = {}; (won || []).forEach(function (i) { var a = ABIL[i]; if (a) AB[a] = (AB[a] || 0) + 1; }); }
+  function ab(id) { return AB[id] || 0; }
+  var won = store.get('sd8_won', []); calcAb();
+
+  // ---------- input ----------
+  var keys = {}, pressed = {}, mouse = { x: 0, y: 0, l: false, rp: false, t: -9 };
+  addEventListener('keydown', function (e) { if (!keys[e.code]) pressed[e.code] = true; keys[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) >= 0) e.preventDefault(); if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'play') pause(); });
+  addEventListener('keyup', function (e) { keys[e.code] = false; });
+  addEventListener('blur', function () { keys = {}; mouse.l = false; if (state === 'play') pause(); });
+  cv.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; mouse.x = e.clientX; mouse.y = e.clientY; mouse.t = time; });
+  cv.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; mouse.x = e.clientX; mouse.y = e.clientY; mouse.t = time; if (e.button === 2) mouse.rp = true; else mouse.l = true; });
+  addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse' && e.button !== 2) mouse.l = false; });
+  cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  var touch = { mx: 0, my: 0, ax: 0, ay: 0, aim: false, jump: false, jp: false, dash: false, dp: false, slash: false, sp: false, heal: false, hp: false, spell: false, cp: false };
+  function stick(id, cb) {
+    var el = $(id), knob = el.firstElementChild, pid = null;
+    function set(e) { var r = el.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), m = Math.hypot(dx, dy), k = m > 48 ? 48 / m : 1; knob.style.transform = 'translate(' + dx * k + 'px,' + dy * k + 'px)'; cb(dx * k / 48, dy * k / 48, true); }
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); pid = e.pointerId; try { el.setPointerCapture(pid); } catch (x) {} set(e); });
+    el.addEventListener('pointermove', function (e) { if (e.pointerId === pid) set(e); });
+    var end = function (e) { if (e.pointerId !== pid) return; pid = null; knob.style.transform = ''; cb(0, 0, false); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  }
+  stick('joy', function (x, y) { touch.mx = x; touch.my = y; });
+  stick('aim', function (x, y, on) { touch.ax = x; touch.ay = y; touch.aim = on && Math.hypot(x, y) > 0.25; });
+  [['kJump', 'jump', 'jp'], ['kDash', 'dash', 'dp'], ['kSlash', 'slash', 'sp'], ['kHeal', 'heal', 'hp'], ['kSpell', 'spell', 'cp']].forEach(function (b) {
+    var el = $(b[0]);
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); touch[b[1]] = true; if (b[2]) touch[b[2]] = true; el.classList.add('on'); });
+    var up = function () { touch[b[1]] = false; el.classList.remove('on'); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
+  });
+  function toWorld(px, py) { return { x: (px * dpr - offX) / scale + camX, y: (py * dpr - offY) / scale }; }
+  // one controller per player: move, jump, dash, aim (free angle), shoot (held), slash (pressed), heal (held)
+  function ctl(i, p) {
+    var c = { mx: 0, jump: false, jp: false, dp: false, shoot: false, sp: false, heal: false, hp: false, cp: false, ax: 0, ay: 0, up: false, down: false };
+    if (i === 0) {
+      var solo = players === 1;
+      c.mx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + (solo ? (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0) : 0) + touch.mx;
+      c.jump = keys.Space || touch.jump; c.jp = pressed.Space || touch.jp;
+      c.dp = pressed.ShiftLeft || pressed.ShiftRight || pressed.KeyL || touch.dp; c.shoot = keys.KeyJ || mouse.l || touch.aim; c.sp = pressed.KeyK || mouse.rp || touch.sp; c.heal = keys.KeyF || touch.heal; c.hp = pressed.KeyF || touch.hp; c.cp = pressed.KeyQ || touch.cp;
+      c.up = keys.KeyW || (solo && keys.ArrowUp) || touch.my < -0.6; c.down = keys.KeyS || (solo && keys.ArrowDown) || touch.my > 0.6;
+      if (touch.aim) { c.ax = touch.ax; c.ay = touch.ay; }
+      else if (time - mouse.t < 3 && !isTouch) { var w = toWorld(mouse.x, mouse.y); c.ax = w.x - p.x; c.ay = w.y - (p.y - 40); }
+    } else {
+      c.mx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
+      c.jump = keys.Numpad0 || keys.Period; c.jp = pressed.Numpad0 || pressed.Period;
+      c.dp = pressed.Numpad3 || pressed.Quote; c.shoot = keys.Numpad1 || keys.Comma; c.sp = pressed.Numpad2 || pressed.Slash; c.heal = keys.Numpad4 || keys.Semicolon; c.hp = pressed.Numpad4 || pressed.Semicolon; c.cp = pressed.Numpad5 || pressed.Enter;
+      c.up = keys.ArrowUp; c.down = keys.ArrowDown;
+    }
+    c.mx = Math.max(-1, Math.min(1, c.mx));
+    if (!c.ax && !c.ay) { c.ax = c.up ? c.mx * 0.7 : (c.down && !p.ground ? c.mx * 0.7 : p.face); c.ay = c.up ? -1 : (c.down && !p.ground ? 1 : 0); }
+    return c;
+  }
+
+  // ---------- state ----------
+  var state = 'menu', time = 0, stage = 0, phaseName = 'park', P = [], bosses = [], shots = [], hz = [], enemies = [], orbs = [], parts = [], texts = [], plats = [], spikes = [], camX = 0, levelLen = W, gateX = 0, shake = 0, stop = 0, banner = null, stageT = 0;
+  var D = function () { return DIFF[diff]; };
+  function maxHp() { return Math.max(1, D().hp + (has('heart') ? 1 : 0) + ab('heart') - (has('glass') ? 2 : 0)); }
+  function dmgMul() { return (1 + 0.06 * ab('dmg')) * (has('glass') ? 1.6 : 1) * (has('last') && alive().some(function (p) { return p.hp === 1; }) ? 2 : 1); }
+  function maxJumps() { return 2 + (ab('jump3') ? 1 : 0) + (has('wing') ? 1 : 0); }
+  function makePlayer(i) { var h = maxHp(); return { i: i, x: 120 + i * 50, y: FLOOR, vx: 0, vy: 0, face: 1, ground: true, coy: 0, buf: 0, jumps: 0, dash: 0, dashCd: 0, inv: 1, hp: h, max: h, soul: 0, cd: 0, scd: 0, slash: 0, sdir: null, focus: 0, dead: false, col: i ? '#38bdf8' : '#f472b6', kb: 0, sq: 1, safe: { x: 120, y: FLOOR }, aimX: 1, aimY: 0, recoil: 0, dot: false, regenT: 0, wind: 1, slam: false }; }
+  function rnd(seed) { var s = seed >>> 0 || 1; return function () { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+
+  // ---------- parkour level between bosses (always jumpable, spikes only on short strips) ----------
+  function buildPark(i) {
+    var r = rnd(1013 + i * 7919), x, y = FLOOR; plats = []; spikes = []; enemies = []; orbs = [];
+    plats.push({ x: -200, y: FLOOR, w: 620, h: 90 }); x = 420;
+    var segs = 9 + Math.floor(i / 2), hard = Math.min(1, i / 19);
+    for (var k = 0; k < segs; k++) {
+      var kind = r(), gap = 90 + r() * (60 + hard * 50);
+      if (kind < 0.25) {   // steps up
+        x += gap; var ny = Math.max(260, Math.min(FLOOR, y - 50 - r() * 50)); var pw = 150 + r() * 80; plats.push({ x: x, y: ny, w: pw, h: 24 }); x += pw; y = ny;
+        if (r() < 0.6) orbs.push({ x: x - 70, y: y - 60, t: 0 });
+      } else if (kind < 0.45) {   // moving platform over a wide pit
+        x += 30; var rx = 140 + hard * 60, mp = { x: x, y: Math.min(FLOOR - 40, y), w: 130, h: 22, mx: x, rx: rx, sp: 0.9 + r() * 0.4 + hard * 0.4, ph: r() * 6 }; plats.push(mp); x += rx + 130 - 50; y = mp.y;
+      } else if (kind < 0.7) {   // ground run with a short spike strip + a crawler
+        x += gap; var w = 380 + r() * 260; plats.push({ x: x, y: FLOOR, w: w, h: 90 }); var sw = 60 + r() * (40 + hard * 50); spikes.push({ x: x + w * 0.5, w: sw, y: FLOOR });
+        if (r() < 0.8) enemies.push({ type: 'crawl', x: x + 60, y: FLOOR, x0: x + 20, x1: x + w * 0.46, vx: 70 + hard * 60, hp: 3, t: 0 });
+        if (r() < 0.5) plats.push({ x: x + w * 0.5 - 20, y: FLOOR - 120, w: 100, h: 18 });
+        x += w; y = FLOOR;
+      } else {   // floating islands (some crumble) with a flyer
+        x += gap; var c = 2 + Math.floor(r() * 2);
+        for (var q = 0; q < c; q++) { var iy = FLOOR - 40 - r() * 110; plats.push({ x: x, y: iy, w: 110, h: 20, crumble: r() < 0.3 * hard + 0.1 ? 0 : -1 }); x += 110 + 70 + r() * 50; }
+        enemies.push({ type: 'fly', x: x - 200, y: FLOOR - 230, by: FLOOR - 230, hp: 2, t: r() * 6 }); orbs.push({ x: x - 120, y: FLOOR - 250, t: 0 }); y = FLOOR - 80;
+      }
+    }
+    plats.push({ x: x + 100, y: FLOOR, w: 700, h: 90 }); gateX = x + 560; levelLen = x + 800;
+  }
+  function buildArena() { plats = [{ x: -100, y: FLOOR, w: W + 200, h: 90 }, { x: 150, y: FLOOR - 150, w: 150, h: 18, arena: 1 }, { x: W - 300, y: FLOOR - 150, w: 150, h: 18, arena: 1 }]; spikes = []; enemies = []; orbs = []; levelLen = W; camX = 0; }
+
+  // ---------- flow ----------
+  function start(i, toBoss) {
+    stage = i; time = 0; stageT = 0; shots = []; hz = []; parts = []; texts = []; bosses = []; banner = null;
+    P = [makePlayer(0)]; if (players === 2) P.push(makePlayer(1));
+    hideScreens(); state = 'play'; hud(true); last = performance.now();
+    if (toBoss) fight(); else { phaseName = 'park'; buildPark(i); camX = 0; banner = { t: 2.4, a: T('Land ', 'الأرض ') + (i + 1) + ' · ' + T(BOSSES[i].n[0], BOSSES[i].n[1]), b: T(BOSSES[i].land[0], BOSSES[i].land[1]) }; }
+    if (window.DSNet && DSNet.status) try { DSNet.status('play'); } catch (e) {}
+  }
+  function fight() {
+    phaseName = 'boss'; buildArena(); shots = []; hz = [];
+    var B = BOSSES[stage], n = B.twin ? 2 : 1;
+    P.forEach(function (p, i) { p.max = maxHp(); p.x = 140 + i * 50; p.y = FLOOR; p.vx = p.vy = 0; p.inv = 1.5; p.dead = false; p.hp = Math.min(p.max, Math.max(1, p.hp) + D().refill); p.safe = { x: 140, y: FLOOR }; p.wind = 1; p.dot = false; });
+    for (var k = 0; k < n; k++) {
+      var hp = Math.round(B.hp * D().boss * (1 + Math.min(stage, 19) * 0.02 + Math.max(0, stage - 19) * 0.035));
+      bosses.push({ B: B, i: k, x: W - 200 - k * 160, y: B.fly ? 230 + k * 40 : FLOOR, vx: 0, vy: 0, w: B.w, h: B.h, hp: hp, max: hp, face: -1, st: 'idle', t: 1.2 + k * 0.7, mv: null, last: '', phase: 0, flash: 0, hurts: false, alpha: 1, marks: [] });
+    }
+    banner = { t: 2, a: T(B.n[0], B.n[1]), b: T('BOSS', 'زعيم') }; beep(110, 0.5, 'sawtooth', 0.05);
+  }
+  function hideScreens() { ['menu', 'charmS', 'pause', 'end'].forEach(function (s) { $(s).hidden = true; }); }
+  function hud(on) { document.body.classList.toggle('playing', on); $('hudD').hidden = !on; $('kSpell').hidden = !ab('spell'); }
+  function pause() { if (state !== 'play') return; state = 'pause'; $('pause').hidden = false; $('keysTxt2').innerHTML = keysHelp(); }
+  $('bPause').onclick = pause; $('paGo').onclick = function () { $('pause').hidden = true; state = 'play'; last = performance.now(); };
+  $('paMenu').onclick = function () { menu(); };
+  // ⚙ settings → move / resize every phone button (touch_layout.js, loaded by rotate.js)
+  function openLayout() {
+    if (!isTouch || !window.DS_TL || !DS_TL.open) { alert(T('Moving buttons works on phones and tablets (or open this page with ?tl=1).', 'تحريك الأزرار بيشتغل على الموبايل والتابلت (أو افتح الصفحة بـ ?tl=1).')); return; }
+    var was = state; hideScreens(); hud(true); state = 'layout'; DS_TL.open();
+    addEventListener('tl:edit', function f(e) { if (e.detail && e.detail.on) return; removeEventListener('tl:edit', f); if (was === 'pause') { state = 'pause'; $('pause').hidden = false; } else menu(); });
+  }
+  $('paSet').onclick = openLayout; $('bSet').onclick = openLayout;
+
+  // ---------- helpers ----------
+  function hitStop(s) { stop = Math.max(stop, s); }
+  function burst(x, y, col, n, sp) { for (var k = 0; k < (n || 10); k++) { var a = Math.random() * 6.28, s = (sp || 1) * (80 + Math.random() * 260); parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, t: 0.4 + Math.random() * 0.5, col: col, r: 2 + Math.random() * 4 }); } }
+  function popText(x, y, s, col) { texts.push({ x: x, y: y, s: s, col: col || '#fff', t: 0.9 }); }
+  function alive() { return P.filter(function (p) { return !p.dead; }); }
+  function target(b) { var a = alive(); if (!a.length) return P[0]; return a.reduce(function (m, p) { return Math.abs(p.x - b.x) < Math.abs(m.x - b.x) ? p : m; }); }
+  function addSoul(p, n) { if (p) p.soul = Math.min(99, p.soul + n * D().soul * (has('soul') ? 1.5 : 1) * (1 + 0.08 * ab('soulp')) * (has('magnet') ? 1.2 : 1)); }
+  function shoot(x, y, vx, vy, o) {
+    o = o || {}; if (!o.good && shots.filter(function (q) { return !q.good; }).length >= D().cap + (bosses[0] ? bosses[0].phase * 4 : 0)) return;
+    shots.push({ x: x, y: y, vx: vx, vy: vy, r: o.r || 9, good: !!o.good, pink: !!o.pink, col: o.col || '#f43f5e', grav: o.grav || 0, life: o.life || 5, home: o.home || 0, hp: o.hp || 0, dmg: o.dmg || 1, by: o.by, bomb: !!o.bomb, pierce: !!o.pierce, seek: !!o.seek, blast: !!o.blast, hit: [] });
+  }
+  // a rect hazard: shows as a warning first (no damage), then hurts while active
+  function hazard(o) { hz.push({ x: o.x, y: o.y, w: o.w, h: o.h, warn: o.warn || 0, life: o.life || 0.5, t: 0, vx: o.vx || 0, col: o.col || '#ef4444', kind: o.kind || 'rect', heavy: !!o.heavy }); }
+  function hurtP(p, n, from) {
+    if (p.inv > 0 || p.dead || p.dash > 0 || state !== 'play') return;
+    if ((window.DS_ADM || {}).powerful) return;
+    n = Math.min(n || 1, D().dmg); p.hp -= n; p.inv = has('blinkinv') ? 2 : 1.2; p.focus = 0; if (p.dot) { p.dot = false; popText(p.x, p.y - 96, T('Heal stopped', 'الهيل وقف'), '#93c5fd'); } shake = 0.35; hitStop(0.12);
+    if (p.hp <= 0 && ab('wind') && p.wind) { p.wind = 0; p.hp = 1; p.inv = 2; banner = { t: 1.3, a: T('Second Wind!', 'نَفَس تاني!'), b: '♥' }; burst(p.x, p.y - 30, '#f472b6', 30, 1.3); }
+    if (!has('steady')) { p.kb = (from != null ? (from > p.x ? -1 : 1) : -p.face) * 480; p.vy = Math.min(p.vy, -380); }
+    beep(140, 0.25, 'sawtooth', 0.06); burst(p.x, p.y - 30, p.col, 14);
+    if (has('thorn')) { bosses.forEach(function (b) { if (b.hp > 0 && Math.abs(b.x - p.x) < 170 && Math.abs(b.y - b.h / 2 - p.y) < 200) damageBoss(b, 4, p); }); enemies.forEach(function (e) { if (Math.abs(e.x - p.x) < 150) e.hp -= 3; }); burst(p.x, p.y - 30, '#a3e635', 18, 1.4); }
+    if (p.hp <= 0) { p.dead = true; burst(p.x, p.y - 30, '#fff', 30); if (!alive().length) lose(); }
+  }
+  function damageBoss(b, n) {
+    if (b.hp <= 0) return; var tired = b.st === 'tired'; n *= (tired ? 1.5 : 1) * dmgMul();
+    b.hp -= n; b.flash = 0.07; popText(b.x + (Math.random() - 0.5) * 60, b.y - b.h - 10, (tired ? '✦' : '') + Math.round(n * 10) / 10, tired ? '#facc15' : '#fff');
+    if (b.phase === 0 && b.hp < b.max * 0.5) { b.phase = 1; banner = { t: 1.4, a: T('It is angry!', 'اتعصب!'), b: '' }; shake = 0.5; burst(b.x, b.y - b.h / 2, b.B.eye, 40); }
+    if (b.hp <= 0) { b.hp = 0; burst(b.x, b.y - b.h / 2, b.B.eye, 70, 1.5); shake = 1; hitStop(0.3); beep(80, 0.6, 'sawtooth', 0.07); if (bosses.every(function (q) { return q.hp <= 0; })) { shots = shots.filter(function (s) { return s.good; }); hz = []; setTimeout(winFight, 900); } }
+  }
+
+  // ---------- boss move library: every move WARNS first, then attacks, then the boss is TIRED (★ = hit it for 1.5×) ----------
+  function S(b) { return D().spd * (1 + b.phase * 0.2) * (1 + Math.max(0, stage - 19) * 0.004); }
+  var MOVES = {
+    charge: function (b) { if (b.B.fly) return MOVES.swoop(b); var d = target(b).x < b.x ? -1 : 1; b.face = d; var x0 = d > 0 ? b.x : 0, x1 = d > 0 ? W : b.x; return { warn: 0.75 / S(b), dur: 2.5, marks: [{ t: 'rect', x: x0, y: FLOOR - b.h * 0.7, w: x1 - x0, h: b.h * 0.7, arrow: d }], hurts: true,
+      tick: function (dt) { b.x += d * 560 * S(b) * dt; if (b.x < b.w / 2 || b.x > W - b.w / 2) { b.x = Math.max(b.w / 2, Math.min(W - b.w / 2, b.x)); shake = 0.45; beep(70, 0.2, 'square', 0.05); return true; } } }; },
+    hop: function (b) { var n = 1 + b.phase, k = 0, mk = [], land = 0; return { warn: 0.3, dur: 4, hurts: true, marks: mk, tick: function (dt) {
+      if (b.y >= FLOOR && b.vy >= 0) { if (land) { land = 0; shake = 0.4; wave(b.x, 1); mk.length = 0; if (k >= n) return true; } var tx = Math.max(b.w / 2, Math.min(W - b.w / 2, target(b).x)); mk.push({ t: 'oval', x: tx, w: b.w }); b.vx = (tx - b.x) / 0.9; b.vy = -900; b.y = FLOOR - 1; k++; land = 1; }
+      b.vy += 2000 * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.y > FLOOR) { b.y = FLOOR; b.vy = 0; } } }; },
+    aim: function (b) { var n = 4 + b.phase * 2, k = 0; return { warn: 0.35, dur: 0.3 * n / S(b) + 0.4, tick: function (dt, t) { if (t > k * 0.3 / S(b) && k < n) { var tg = target(b), sx = b.x, sy = b.y - b.h * 0.6, a = Math.atan2(tg.y - 30 - sy, tg.x - sx); shoot(sx, sy, Math.cos(a) * 330 * S(b), Math.sin(a) * 330 * S(b), { pink: k % 3 === 2, col: b.B.eye }); k++; beep(500, 0.04, 'square', 0.02); } } }; },
+    ring: function (b) { var n = 1 + b.phase, k = 0; return { warn: 0.55, dur: 0.6 * n + 0.3, tick: function (dt, t) { if (t > k * 0.6 && k < n) { var c = 14 + b.phase * 4, off = Math.random(), gap = Math.floor(Math.random() * c); for (var q = 0; q < c; q++) { if (Math.abs(q - gap) < 2) continue; var a = (q + off) / c * 6.283; shoot(b.x, b.y - b.h / 2, Math.cos(a) * 220 * S(b), Math.sin(a) * 220 * S(b), { r: 9, col: '#c084fc', pink: q % 6 === 0 }); } k++; shake = 0.15; } } }; },
+    rain: function (b) { var cols = 8, cw = W / cols, safe = Math.floor(Math.random() * (cols - 1)), mk = [], bad = []; for (var q = 0; q < cols; q++) if (q !== safe && q !== safe + 1 && Math.random() < 0.75) { bad.push(q); mk.push({ t: 'col', x: q * cw, w: cw }); }
+      return { warn: 0.95 / S(b), dur: 1.5, marks: mk, tick: function (dt) { if (bad.length && Math.random() < dt * 14 * S(b)) { var c = bad[Math.floor(Math.random() * bad.length)]; shoot(c * cw + 15 + Math.random() * (cw - 30), -10, 0, 400 * S(b), { r: 10, col: b.B.eye, pink: Math.random() < 0.12 }); } } }; },
+    spikes: function (b) { var n = 2 + b.phase, zw = 140, used = []; for (var q = 0; q < n; q++) { var x, tries = 0; do { x = 40 + Math.random() * (W - 80 - zw); tries++; } while (used.some(function (u) { return Math.abs(u - x) < zw + 60; }) && tries < 30); used.push(x); hazard({ x: x, y: FLOOR - 36, w: zw, h: 36, warn: 0.9 / S(b), life: 1.3, kind: 'spike', col: b.B.eye }); }
+      return { warn: 0.2, dur: 1.2 }; },
+    laser: function (b) { var n = 1 + b.phase, k = 0; return { warn: 0.3, dur: 1.2 * n, tick: function (dt, t) { if (t > k * 1.1 && k < n) { var low = Math.random() < 0.5; hazard({ x: 0, y: low ? FLOOR - 34 : FLOOR - 128, w: W, h: low ? 26 : 30, warn: 0.85 / S(b), life: 0.45, kind: 'laser', col: '#f43f5e', heavy: true }); k++; } } }; },
+    swoop: function (b) { var tg = target(b), tx = Math.max(80, Math.min(W - 80, tg.x)), sx = b.x, sy = b.y, hit = 0; return { warn: 0.6 / S(b), dur: 1.3, hurts: true, marks: [{ t: 'oval', x: tx, w: b.w }], tick: function (dt, t) { var k = Math.min(1, t / (0.5 / S(b))); b.x = sx + (tx - sx) * k; b.y = sy + (FLOOR - sy) * k * k; if (k >= 1 && !hit) { hit = 1; shake = 0.4; wave(b.x, 0.7); } if (t > 0.9) return true; } }; },
+    summon: function (b) { var n = 2 + b.phase, k = 0; return { warn: 0.4, dur: 0.4 * n + 0.2, tick: function (dt, t) { if (t > k * 0.4 && k < n && enemies.length < 6) { enemies.push({ type: b.B.fly ? 'fly' : 'crawl', x: b.x, y: b.B.fly ? b.y : FLOOR, by: 180 + Math.random() * 160, x0: 30, x1: W - 30, vx: (Math.random() < 0.5 ? -1 : 1) * (110 + b.phase * 30), hp: 3, t: 0 }); k++; beep(300, 0.08, 'triangle'); } } }; },
+    bombs: function (b) { var n = 3 + b.phase * 2, k = 0, mk = []; return { warn: 0.3, dur: 0.38 * n + 1, marks: mk, tick: function (dt, t) { mk.forEach(function (m) { m.life -= dt; }); for (var q = mk.length - 1; q >= 0; q--) if (mk[q].life <= 0) mk.splice(q, 1); if (t > k * 0.38 && k < n) { var tx = Math.max(40, Math.min(W - 40, target(b).x + (Math.random() - 0.5) * 200)), ft = 1.0, sy = b.y - b.h / 2; mk.push({ t: 'oval', x: tx, w: 110, life: ft }); shoot(b.x, sy, (tx - b.x) / ft, (FLOOR - sy) / ft - 0.5 * 700 * ft, { r: 13, col: '#111827', grav: 700, bomb: 1, pink: k === 2 }); k++; } } }; },
+    teleport: function (b) { var tg = target(b), nx = tg.x + (tg.x < W / 2 ? 260 : -260), ny = b.B.fly ? FLOOR - 160 - Math.random() * 120 : FLOOR, on = 0, k = 0; nx = Math.max(b.w / 2, Math.min(W - b.w / 2, nx)); return { warn: 0.7 / S(b), dur: 1.4, marks: [{ t: 'circle', x: nx, y: ny - b.h / 2, r: b.w * 0.6 }], start: function () { b.alpha = 0.15; },
+      tick: function (dt, t) { if (!on) { on = 1; burst(b.x, b.y - b.h / 2, b.B.eye, 20); b.x = nx; b.y = ny; b.alpha = 1; burst(b.x, b.y - b.h / 2, b.B.eye, 20); } if (t > 0.3 + k * 0.22 && k < 3 + b.phase) { var tg2 = target(b), a = Math.atan2(tg2.y - 30 - (b.y - b.h / 2), tg2.x - b.x); shoot(b.x, b.y - b.h / 2, Math.cos(a) * 360 * S(b), Math.sin(a) * 360 * S(b), { col: b.B.eye, pink: k === 1 }); k++; } } }; },
+    homing: function (b) { var n = 3 + b.phase, k = 0; return { warn: 0.45, dur: 0.35 * n + 0.3, tick: function (dt, t) { if (t > k * 0.35 && k < n) { var a = -Math.PI / 2 + (k - n / 2) * 0.6; shoot(b.x, b.y - b.h / 2, Math.cos(a) * 170, Math.sin(a) * 170, { r: 14, col: '#818cf8', home: 1.4, life: 5, hp: 2, pink: k % 2 === 1 }); k++; } } }; },
+    pillar: function (b) { var n = 2 + b.phase, k = 0; return { warn: 0.2, dur: 0.6 * n / S(b) + 0.8, tick: function (dt, t) { if (t > k * 0.6 / S(b) && k < n) { var tx = target(b).x; hazard({ x: tx - 40, y: 0, w: 80, h: FLOOR, warn: 0.7 / S(b), life: 0.35, kind: 'pillar', col: b.B.eye, heavy: true }); k++; } } }; },
+    wave: function (b) { var n = 1 + b.phase, k = 0; return { warn: 0.5, dur: 0.7 * n + 0.2, start: function () { b.vy = -500; }, tick: function (dt, t) { if (!b.B.fly) { b.vy += 2000 * dt; b.y = Math.min(FLOOR, b.y + b.vy * dt); } if (t > 0.2 + k * 0.7 && k < n) { wave(b.B.fly ? b.x : b.x, 1); shake = 0.35; k++; } } }; }
+  };
+  function wave(x, sz) { [-1, 1].forEach(function (d) { hazard({ x: x - 20, y: FLOOR - 28 * sz - 6, w: 40, h: 28 * sz + 6, warn: 0, life: 2.4, vx: d * 380 * D().spd, kind: 'wave', col: '#fde047' }); }); }
+  function pickMove(b) {
+    var list = b.B.moves.slice(); if (b.phase && list.indexOf('ring') < 0 && b.B.fly) list.push('ring'); if (b.phase && !b.B.fly && list.indexOf('wave') < 0) list.push('wave');
+    var opts = list.filter(function (m) { return m !== b.last; }), m = opts[Math.floor(Math.random() * opts.length)] || list[0]; b.last = m; return m;
+  }
+  function bossStep(b, dt) {
+    if (b.hp <= 0) { b.y = Math.min(FLOOR, b.y + 200 * dt); return; }
+    b.flash = Math.max(0, b.flash - dt); b.t -= dt; var tg = target(b);
+    if (b.st === 'idle') {
+      b.hurts = false; b.marks = []; b.vy = 0;
+      if (b.B.fly) { var hx = (tg.x < W / 2 ? W * 0.68 : W * 0.32) + Math.sin(time * 0.9 + b.i * 2) * 90 + (b.i ? -120 : 0); b.x += (hx - b.x) * dt * 1.4; b.y += (200 + b.i * 50 + Math.sin(time * 2 + b.i) * 30 - b.y) * dt * 2; }
+      else { var dx = tg.x - b.x; if (Math.abs(dx) > 190) b.x += Math.sign(dx) * 90 * S(b) * dt; b.y = Math.min(FLOOR, b.y + 600 * dt); }
+      b.face = tg.x < b.x ? -1 : 1;
+      if (b.t <= 0) { var name = pickMove(b); b.mv = MOVES[name](b); b.mvName = name; b.st = 'warn'; b.t = b.mv.warn || 0.3; b.marks = b.mv.marks || []; beep(880, 0.06, 'square', 0.03); if (b.mv.start) b.mv.start(); }
+    } else if (b.st === 'warn') {
+      if (b.t <= 0) { b.st = 'act'; b.at = 0; b.hurts = !!b.mv.hurts; if (b.mvName !== 'hop' && b.mvName !== 'bombs') b.marks = []; }
+    } else if (b.st === 'act') {
+      b.at += dt; var done = b.mv.tick ? b.mv.tick(dt, b.at) : false;
+      if (done === true || b.at > b.mv.dur) { b.st = 'tired'; b.t = (1.1 + (b.B.twin ? 0.6 : 0)) * D().gap; b.hurts = false; b.marks = []; b.alpha = 1; b.vy = 0; }
+    } else if (b.st === 'tired') {
+      if (b.B.fly) b.y += (FLOOR - 70 - b.y) * dt * 3; else { b.vy += 2000 * dt; b.y = Math.min(FLOOR, b.y + b.vy * dt); }
+      if (b.t <= 0) { b.st = 'idle'; b.t = (0.5 + Math.random() * 0.4) * D().gap; }
+    }
+    b.x = Math.max(b.w / 2 - 20, Math.min(W - b.w / 2 + 20, b.x));
+  }
+
+  // ---------- player ----------
+  function landOn(p, oy) {
+    if (p.vy < 0) return null; var best = null;
+    plats.forEach(function (pl) { if (pl.gone) return; if (p.x > pl.x - 12 && p.x < pl.x + pl.w + 12 && oy <= pl.y + 2 && p.y >= pl.y) { if (!best || pl.y < best.y) best = pl; } });
+    return best;
+  }
+  function stepPlayer(p, dt) {
+    if (p.dead) return; var c = ctl(p.i, p);
+    var sp = 330 * (has('swift') ? 1.2 : 1) * (1 + 0.03 * ab('speed'));
+    p.cd -= dt; p.scd -= dt; p.dashCd -= dt; p.inv -= dt; p.slash -= dt; p.coy -= dt; p.buf -= dt; p.recoil -= dt;
+    var al = Math.hypot(c.ax, c.ay) || 1; p.aimX = c.ax / al; p.aimY = c.ay / al;
+    if (has('spring')) addSoul(p, 3 * dt);
+    if (has('regen') && p.hp < p.max) { p.regenT += dt; if (p.regenT >= 12) { p.regenT = 0; p.hp++; popText(p.x, p.y - 80, '+❤', '#86efac'); beep(600, 0.15, 'sine', 0.04); } } else p.regenT = 0;
+    // SOUL DOT (charm): one tap on Heal → you stop in place and keep healing (33 soul per heart) until full / out of soul.
+    // Any move (walk, jump, dash, shoot, slash, blast) or getting hit stops it at once.
+    var healTime = has('focus') ? 0.45 : 0.9;
+    if (has('dot')) {
+      if (!p.dot && c.hp && p.ground && p.dash <= 0) { if (p.soul < 33) popText(p.x, p.y - 90, T('Need 33 soul ◉', 'محتاج 33 روح ◉'), '#93c5fd'); else if (p.hp >= p.max) popText(p.x, p.y - 90, T('Hearts are full', 'القلوب مليانة'), '#93c5fd'); else { p.dot = true; p.focus = 0; p.vx = 0; p.kb = 0; beep(520, 0.12, 'sine', 0.04); } }
+      else if (p.dot && (Math.abs(c.mx) > 0.25 || c.jp || c.dp || c.sp || c.cp || c.shoot || c.hp || !p.ground)) { p.dot = false; p.focus = 0; popText(p.x, p.y - 96, T('Heal stopped', 'الهيل وقف'), '#93c5fd'); beep(300, 0.08, 'triangle', 0.03); }
+    } else p.dot = false;
+    var healing = p.dot || (!has('dot') && c.heal && p.ground && p.soul >= 33 && p.hp < p.max);
+    if (healing) {
+      p.focus += dt; p.vx = p.dot ? 0 : p.vx * 0.8; p.kb = 0; if (Math.random() < 0.6) parts.push({ x: p.x + (Math.random() - 0.5) * 50, y: p.y - Math.random() * 60, vx: 0, vy: -90, t: 0.5, col: '#93c5fd', r: 3, ghost: 1 });
+      if (p.focus >= healTime) { p.focus = 0; p.soul -= 33; p.hp++; popText(p.x, p.y - 80, '+❤', '#f472b6'); beep(660, 0.2, 'sine', 0.05); burst(p.x, p.y - 40, '#93c5fd', 20);
+        if (ab('guard')) p.inv = Math.max(p.inv, 1);
+        if (has('spore')) bosses.forEach(function (b) { if (Math.abs(b.x - p.x) < 200) damageBoss(b, 5); });
+        if (p.dot && (p.hp >= p.max || p.soul < 33)) { p.dot = false; popText(p.x, p.y - 100, p.hp >= p.max ? T('Full!', 'اتملت!') : T('Out of soul', 'الروح خلصت'), '#93c5fd'); } }
+    } else {
+      p.focus = 0;
+      if (p.dash > 0) { p.dash -= dt; p.vx = p.dface * 900; p.vy = 0; parts.push({ x: p.x, y: p.y - 30, vx: -p.dface * 60, vy: 0, t: 0.25, col: p.col, r: 6, ghost: 1 }); }
+      else { var tv = c.mx * sp; p.vx += (tv - p.vx) * Math.min(1, dt * (p.ground ? 16 : 9)); if (Math.abs(c.mx) > 0.2) p.face = c.mx > 0 ? 1 : -1; }
+      if (c.dp && p.dashCd <= 0) { p.dash = ab('blink') ? 0.24 : 0.17; p.slam = false; p.dface = Math.abs(c.mx) > 0.2 ? Math.sign(c.mx) : p.face; p.dashCd = has('dash') ? 0.28 : 0.55; beep(320, 0.06, 'triangle'); p.shadeHit = false; }
+    }
+    if (p.kb) { p.vx = p.kb; p.kb *= Math.pow(0.001, dt); if (Math.abs(p.kb) < 30) p.kb = 0; }
+    // jump: coyote time + buffer + double jump + short hop when you let go
+    if (c.jp) p.buf = 0.12;
+    if (p.buf > 0 && p.dash <= 0) { if (p.ground || p.coy > 0) { p.vy = -770; p.ground = false; p.coy = 0; p.buf = 0; p.jumps = 1; p.sq = 1.25; beep(520, 0.05, 'square', 0.025); } else if (p.jumps < maxJumps()) { p.vy = -680; p.jumps = Math.max(1, p.jumps) + 1; p.buf = 0; p.slam = false; burst(p.x, p.y, '#fff', 6, 0.5); beep(640, 0.05, 'square', 0.025); } }
+    if (!c.jump && p.vy < -260) p.vy += 2600 * dt;
+    if (p.dash <= 0) p.vy = Math.min(p.slam ? 1500 : 1100, p.vy + 2000 * dt);
+    if (ab('glide') && c.jump && !p.ground && !p.slam && p.vy > 140 && p.dash <= 0) { p.vy = 140; if (Math.random() < 0.3) parts.push({ x: p.x + (Math.random() - 0.5) * 40, y: p.y - 70, vx: 0, vy: 40, t: 0.4, col: '#e0f2fe', r: 2, ghost: 1 }); }
+    if (p.slam) { p.vx = 0; p.vy = Math.max(p.vy, 1400); }
+    var oy = p.y; p.x += p.vx * dt; p.y += p.vy * dt;
+    var wasG = p.ground; p.ground = false; var pl = landOn(p, oy);
+    if (pl && p.slam) { p.slam = false; shake = 0.7; hitStop(0.08); beep(90, 0.35, 'sawtooth', 0.07); burst(p.x, pl.y - 6, '#fb923c', 30, 1.4);
+      bosses.forEach(function (b) { if (b.hp > 0 && Math.abs(b.x - p.x) < 230 && b.y - b.h < pl.y + 10 && b.y > pl.y - 260) damageBoss(b, 12 * (ab('bigblast') ? 1.5 : 1)); });
+      enemies.forEach(function (e) { if (Math.abs(e.x - p.x) < 230 && Math.abs(e.y - pl.y) < 160) { e.hp -= 6; if (e.hp <= 0) killEnemy(e); } });
+      shots.forEach(function (s) { if (!s.good && Math.hypot(s.x - p.x, s.y - pl.y) < 200) s.life = 0; }); p.inv = Math.max(p.inv, 0.4); }
+    if (pl) { p.y = pl.y; p.vy = 0; p.ground = true; p.jumps = 0; p.coy = 0.1; if (pl.dx) p.x += pl.dx; if (!wasG) p.sq = 0.75; if (pl.crumble === 0) pl.crumble = 0.01; if (!pl.arena && phaseName === 'park' && pl.mx == null && !(pl.crumble >= 0)) p.safe = { x: Math.max(pl.x + 30, Math.min(pl.x + pl.w - 30, p.x)), y: pl.y }; }
+    p.sq += (1 - p.sq) * Math.min(1, dt * 12);
+    p.x = Math.max(16, Math.min((phaseName === 'boss' ? W : levelLen) - 16, p.x));
+    // fell in a pit → lose a heart, back to the last safe ground
+    if (p.y > H + 120) { p.inv = 0; p.dash = 0; if (diff > 0) hurtP(p, 1); else popText(p.safe.x, p.safe.y - 80, T('Easy: no heart lost', 'سهل: مفيش قلب راح'), '#86efac'); if (!p.dead) { p.x = p.safe.x; p.y = p.safe.y - 2; p.vx = p.vy = 0; p.kb = 0; p.slam = false; p.inv = 1.2; } }
+    // SHOOT in any direction (mouse / right stick / W-S keys)
+    if (c.shoot && p.cd <= 0 && !healing) { p.cd = ab('rapid') ? 0.11 : 0.17;
+      var spread = [0].concat(ab('spread') ? [-0.13, 0.13] : [], has('split') ? [-0.26, 0.26] : []), ba = Math.atan2(p.aimY, p.aimX);
+      spread.forEach(function (off, si) { var a = ba + off; shoot(p.x + Math.cos(a) * 30, p.y - 40 + Math.sin(a) * 30, Math.cos(a) * 950, Math.sin(a) * 950, { good: 1, r: si ? 5 : 6, col: p.col, life: 0.75, dmg: (has('shot') ? 1.5 : 1) * (si ? 0.5 : 1), by: p.i, pierce: !!ab('pierce'), seek: !!ab('seek') }); });
+      p.recoil = 0.08; beep(900, 0.03, 'square', 0.015); if (Math.abs(p.aimX) > 0.3) p.face = p.aimX > 0 ? 1 : -1; }
+    // SLASH up / down (in the air = pogo) / left / right
+    if (c.sp && p.scd <= 0) {
+      p.scd = has('quick') ? 0.16 : 0.3; p.slash = 0.14; var dir = Math.abs(p.aimY) > Math.abs(p.aimX) * 1.1 ? (p.aimY < 0 ? 'up' : (p.ground ? (p.face > 0 ? 'r' : 'l') : 'down')) : (p.aimX > 0 ? 'r' : 'l'); p.sdir = dir; if (dir === 'r') p.face = 1; if (dir === 'l') p.face = -1;
+      var L = (has('nail') ? 1.4 : 1) * (has('arc') ? 1.3 : 1), box = dir === 'up' ? { x: p.x - 50 * L, y: p.y - 60 - 100 * L, w: 100 * L, h: 100 * L } : dir === 'down' ? { x: p.x - 45 * L, y: p.y - 10, w: 90 * L, h: 90 * L } : { x: dir === 'r' ? p.x : p.x - 100 * L, y: p.y - 80, w: 100 * L, h: 80 };
+      p.sbox = box; beep(240, 0.06, 'sawtooth', 0.03); var hit = false;
+      bosses.forEach(function (b) { if (b.hp > 0 && overlap(box, bodyBox(b))) { damageBoss(b, 2.6 * (1 + 0.1 * ab('edge'))); addSoul(p, 11); hit = true; } });
+      enemies.forEach(function (e) { if (e.hp > 0 && overlap(box, { x: e.x - 22, y: e.y - 40, w: 44, h: 44 })) { e.hp -= 2; e.hitT = 0.12; addSoul(p, 8); hit = true; if (e.hp <= 0) killEnemy(e); } });
+      shots.forEach(function (s) { if (!s.good && (s.pink || s.hp || ab('parry')) && s.x > box.x && s.x < box.x + box.w && s.y > box.y && s.y < box.y + box.h) { s.life = 0; addSoul(p, 6); burst(s.x, s.y, '#f472b6', 8); hit = true; } });
+      if (dir === 'down') { var pogo = hit || hz.some(function (h) { return h.t >= h.warn && overlap(box, h); }) || spikes.some(function (sk) { return overlap(box, { x: sk.x, y: sk.y - 30, w: sk.w, h: 30 }); }); if (pogo) { p.vy = -720; p.jumps = 1; if (has('pogo')) addSoul(p, 6); } }
+      if (hit) { hitStop(0.05); if ((dir === 'l' || dir === 'r') && !has('steady')) p.kb = -p.face * 160; }
+    }
+    // SOUL BLAST (ability from boss 1): 33 soul → big piercing fireball where you aim. In the air + down = GROUND SLAM (ability)
+    if (c.cp && ab('spell') && !p.dot) {
+      if (p.soul < 33) popText(p.x, p.y - 90, T('Need 33 soul ◉', 'محتاج 33 روح ◉'), '#fdba74');
+      else if (ab('quake') && !p.ground && c.down) { p.soul -= 33; p.slam = true; p.dash = 0; p.vy = 1400; beep(180, 0.15, 'sawtooth', 0.05); }
+      else { p.soul -= 33; var big = ab('bigblast') ? 1.5 : 1, a0 = Math.atan2(p.aimY, p.aimX);
+        (ab('storm') ? [-0.22, 0, 0.22] : [0]).forEach(function (off) { var a = a0 + off; shoot(p.x + Math.cos(a) * 30, p.y - 40 + Math.sin(a) * 30, Math.cos(a) * 720, Math.sin(a) * 720, { good: 1, r: 18 * big, col: '#fb923c', life: 1.3, dmg: 9 * big, by: p.i, pierce: 1, blast: 1 }); });
+        shake = 0.25; beep(200, 0.25, 'sawtooth', 0.06); burst(p.x + p.aimX * 30, p.y - 40 + p.aimY * 30, '#fb923c', 14); if (!has('steady')) p.kb = -p.aimX * 220; }
+    }
+    if (p.dash > 0 && ab('dashhit') && !p.dashHit) bosses.forEach(function (b) { if (b.hp > 0 && overlap(pBox(p), bodyBox(b))) { damageBoss(b, 3.5); p.dashHit = true; burst(p.x, p.y - 30, '#facc15', 12); } });
+    if (p.dash <= 0) p.dashHit = false;
+    if (p.dash > 0 && has('shade') && !p.shadeHit) bosses.forEach(function (b) { if (b.hp > 0 && overlap(pBox(p), bodyBox(b))) { damageBoss(b, 4); p.shadeHit = true; } });
+  }
+  function overlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+  function bodyBox(b) { return { x: b.x - b.w / 2, y: b.y - b.h, w: b.w, h: b.h }; }
+  function pBox(p) { return { x: p.x - 14, y: p.y - 56, w: 28, h: 56 }; }
+  function killEnemy(e) { burst(e.x, e.y - 20, '#be123c', 14); P.forEach(function (p) { addSoul(p, 4); }); }
+
+  // ---------- world step ----------
+  function step(dt) {
+    time += dt; stageT += dt;
+    if (banner) { banner.t -= dt; if (banner.t <= 0) banner = null; }
+    plats.forEach(function (pl) { if (pl.mx != null) { var nx = pl.mx + (Math.sin(time * pl.sp + pl.ph) * 0.5 + 0.5) * pl.rx; pl.dx = nx - pl.x; pl.x = nx; } if (pl.crumble > 0) { pl.crumble += dt; if (pl.crumble > 0.6) pl.gone = true; if (pl.crumble > 3.5) { pl.gone = false; pl.crumble = 0; } } });
+    P.forEach(function (p) { stepPlayer(p, dt); });
+    bosses.forEach(function (b) { bossStep(b, dt); });
+    // boss body hurts only while it attacks (charge, hop, swoop); otherwise it just pushes you
+    bosses.forEach(function (b) { if (b.hp <= 0) return; P.forEach(function (p) { if (p.dead || !overlap(pBox(p), bodyBox(b))) return; if (b.hurts) hurtP(p, 1, b.x); else if (p.dash <= 0) p.x += (p.x < b.x ? -1 : 1) * 260 * dt; }); });
+    shots.forEach(function (s) {
+      s.life -= dt; if (s.home) { var tg = target(s), a = Math.atan2(tg.y - 30 - s.y, tg.x - s.x), sp = Math.hypot(s.vx, s.vy), cur = Math.atan2(s.vy, s.vx), d = Math.atan2(Math.sin(a - cur), Math.cos(a - cur)); cur += Math.max(-s.home * dt, Math.min(s.home * dt, d)); s.vx = Math.cos(cur) * sp; s.vy = Math.sin(cur) * sp; }
+      if (s.seek) { var nb = null; bosses.forEach(function (b) { if (b.hp > 0 && s.hit.indexOf(b) < 0 && (!nb || Math.hypot(b.x - s.x, b.y - s.y) < Math.hypot(nb.x - s.x, nb.y - s.y))) nb = b; }); if (nb) { var sa = Math.atan2(nb.y - nb.h / 2 - s.y, nb.x - s.x), ssp = Math.hypot(s.vx, s.vy), sc = Math.atan2(s.vy, s.vx), sd = Math.atan2(Math.sin(sa - sc), Math.cos(sa - sc)); sc += Math.max(-5 * dt, Math.min(5 * dt, sd)); s.vx = Math.cos(sc) * ssp; s.vy = Math.sin(sc) * ssp; } }
+      s.vy += s.grav * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      if (s.bomb && s.y >= FLOOR - 6) { s.life = 0; hazard({ x: s.x - 55, y: FLOOR - 70, w: 110, h: 70, warn: 0, life: 0.25, kind: 'boom', col: '#fb923c' }); burst(s.x, FLOOR - 20, '#fb923c', 16); shake = 0.2; }
+      if (s.good) {
+        bosses.forEach(function (b) { if (s.life > 0 && b.hp > 0 && s.hit.indexOf(b) < 0 && overlap({ x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }, bodyBox(b))) { if (s.pierce) s.hit.push(b); else s.life = 0; damageBoss(b, s.dmg); if (!s.blast) addSoul(P[s.by], 2.5 * (ab('steal') ? 2 : 1)); burst(s.x, s.y, s.col, s.blast ? 18 : 5); } });
+        enemies.forEach(function (e) { if (s.life > 0 && e.hp > 0 && s.hit.indexOf(e) < 0 && Math.abs(s.x - e.x) < 24 + s.r && Math.abs(s.y - (e.y - 20)) < 26 + s.r) { if (s.pierce) s.hit.push(e); else s.life = 0; e.hp -= s.blast ? 6 : 1; e.hitT = 0.1; if (e.hp <= 0) killEnemy(e); } });
+        shots.forEach(function (o) { if (s.life > 0 && !o.good && (o.hp || s.blast) && Math.hypot(o.x - s.x, o.y - s.y) < o.r + s.r) { if (s.blast) { o.life = 0; return; } s.life = 0; o.hp--; if (o.hp <= 0) { o.life = 0; burst(o.x, o.y, '#818cf8', 10); } } });
+        if (plats.some(function (pl) { return !pl.gone && pl.h > 60 && s.x > pl.x && s.x < pl.x + pl.w && s.y > pl.y; })) s.life = 0;
+      } else {
+        P.forEach(function (p) { if (s.life > 0 && !p.dead && Math.hypot(s.x - p.x, s.y - (p.y - 30)) < s.r + 15) { if (p.dash > 0 || p.inv > 0) return; hurtP(p, 1, s.x); s.life = 0; } });
+        if (s.y > FLOOR + 20 || s.x < -60 || s.x > W + 60) s.life = 0;
+      }
+    });
+    // Orbit Ward charm: a small moon spins around you and eats boss bullets
+    if (has('orbit')) alive().forEach(function (p) { var oa = time * 4 + p.i * 3, ox = p.x + Math.cos(oa) * 58, oy2 = p.y - 36 + Math.sin(oa) * 58; shots.forEach(function (s) { if (!s.good && s.life > 0 && Math.hypot(s.x - ox, s.y - oy2) < s.r + 13) { s.life = 0; burst(s.x, s.y, '#fde68a', 6); } }); });
+    shots = shots.filter(function (s) { return s.life > 0; });
+    hz.forEach(function (h) { h.t += dt; if (h.t < h.warn) return; h.x += h.vx * dt; if (h.t - h.warn < h.life) P.forEach(function (p) { if (!p.dead && overlap(pBox(p), h)) hurtP(p, h.heavy ? 2 : 1, h.x + h.w / 2); }); });
+    hz = hz.filter(function (h) { return h.t < h.warn + h.life && h.x > -80 && h.x < W + 80; });
+    spikes.forEach(function (sk) { P.forEach(function (p) { if (!p.dead && p.x > sk.x + 4 && p.x < sk.x + sk.w - 4 && p.y > sk.y - 24 && p.y <= sk.y + 4) hurtP(p, 1, sk.x + sk.w / 2); }); });
+    enemies.forEach(function (e) {
+      e.t += dt; e.hitT = Math.max(0, (e.hitT || 0) - dt); if (e.hp <= 0) return;
+      if (e.type === 'crawl') { e.x += e.vx * dt; if (e.x < e.x0 || e.x > e.x1) { e.vx *= -1; e.x = Math.max(e.x0, Math.min(e.x1, e.x)); } }
+      else { var tg = alive()[0]; if (tg && Math.abs(tg.x - e.x) < 420) { e.x += Math.sign(tg.x - e.x) * 70 * dt; e.y += ((tg.y - 90) - e.y) * dt * 0.6; } else e.y = e.by + Math.sin(e.t * 2) * 30; }
+      P.forEach(function (p) { if (!p.dead && Math.abs(p.x - e.x) < 26 && Math.abs((p.y - 28) - (e.y - 20)) < 38) hurtP(p, 1, e.x); });
+    });
+    enemies = enemies.filter(function (e) { return e.hp > 0; });
+    orbs.forEach(function (o) { o.t += dt; P.forEach(function (p) { if (!o.got && !p.dead && has('magnet') && Math.hypot(p.x - o.x, p.y - 30 - o.y) < 260) { o.x += (p.x - o.x) * dt * 5; o.y += (p.y - 30 - o.y) * dt * 5; } if (!o.got && !p.dead && Math.hypot(p.x - o.x, p.y - 30 - o.y) < 40) { o.got = 1; addSoul(p, 22); popText(o.x, o.y - 20, '+◉', '#93c5fd'); beep(990, 0.08, 'sine', 0.04); } }); });
+    parts.forEach(function (q) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!q.ghost) q.vy += 500 * dt; }); parts = parts.filter(function (q) { return q.t > 0; }); if (parts.length > 400) parts.splice(0, parts.length - 400);
+    texts.forEach(function (t) { t.t -= dt; t.y -= 40 * dt; }); texts = texts.filter(function (t) { return t.t > 0; });
+    P.forEach(function (p) { if (p.dead && players === 2 && alive().length) { p.deadT = (p.deadT || 0) + dt; if (p.deadT > 8) { var a = alive()[0]; p.dead = false; p.hp = 1; p.inv = 2; p.x = a.x; p.y = a.y - 60; p.vy = 0; p.deadT = 0; banner = { t: 1.2, a: T('Back in the fight!', 'رجع للمعركة!'), b: '' }; } } });
+    if (phaseName === 'park') {
+      var al = alive(); if (al.length) { var mx = al.reduce(function (s, p) { return s + p.x; }, 0) / al.length; camX += (Math.max(0, Math.min(levelLen - W, mx - W * 0.4)) - camX) * Math.min(1, dt * 6); }
+      if (state === 'play' && al.some(function (p) { return p.x > gateX; })) bench();
+    }
+    shake = Math.max(0, shake - dt * 1.6);
+    pressed = {}; touch.jp = touch.dp = touch.sp = touch.hp = touch.cp = false; mouse.rp = false;
+  }
+
+  // ---------- bench (rest + charms) / win / lose ----------
+  function bench() {
+    state = 'bench'; hud(false); P.forEach(function (p) { p.soul = Math.min(99, p.soul + 33); });
+    showCharms(T('🪑 Bench — rest before the boss', '🪑 الدكة — ارتاح قبل الزعيم'), T('Pick your charms, then fight ', 'اختار التشارمز وبعدين حارب ') + T(BOSSES[stage].n[0], BOSSES[stage].n[1]), function () { hideScreens(); state = 'play'; hud(true); fight(); last = performance.now(); });
+  }
+  function showCharms(title, info, go) {
+    hideScreens(); $('charmS').hidden = false; $('cTitle').textContent = title || T('Charms', 'التشارمز');
+    var used = equip.reduce(function (s, i) { return s + CHARMS[i].c; }, 0), max = notches();
+    $('cInfo').textContent = (info ? info + ' · ' : '') + T('Notches ', 'الخانات ') + used + '/' + max + ' · ' + T('beat bosses to get more charms', 'اهزم زعما عشان تاخد تشارمز أكتر');
+    var g = $('charmGrid'); g.innerHTML = '';
+    CHARMS.map(function (C, i) { return i; }).sort(function (a, b2) { return (owned.indexOf(a) < 0) - (owned.indexOf(b2) < 0) || a - b2; }).forEach(function (i) { var C = CHARMS[i], b = document.createElement('button'); b.type = 'button'; var own = owned.indexOf(i) >= 0, on = equip.indexOf(i) >= 0; b.disabled = !own; if (on) b.className = 'eq';
+      b.innerHTML = '<span style="font-size:22px">' + (own ? C.ic : '🔒') + '</span><br>' + (own ? T(C.n[0], C.n[1]) : '???') + '<small>' + (own ? T(C.d[0], C.d[1]) + ' · ' + '●'.repeat(C.c) : T('Win a boss', 'اكسب زعيم')) + '</small>';
+      b.onclick = function () { if (on) equip.splice(equip.indexOf(i), 1); else if (used + C.c <= max) equip.push(i); else { b.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 200); return; } store.set('sd8_eq', equip); showCharms(title, info, go); };
+      g.appendChild(b); });
+    $('cGo').textContent = go ? T('Fight! ⚔', 'يلا نحارب! ⚔') : T('Back', 'رجوع'); $('cGo').onclick = go || menu;
+  }
+  $('bCharms').onclick = function () { showCharms('', '', null); };
+  // ⚡ abilities list: one per boss
+  function showAbil() {
+    hideScreens(); $('charmS').hidden = false; $('cTitle').textContent = T('⚡ Abilities', '⚡ القدرات');
+    $('cInfo').textContent = T('Every boss you beat gives you one. Got: ', 'كل زعيم تهزمه بيديك واحدة. معاك: ') + won.length + '/' + BOSSES.length;
+    var g = $('charmGrid'); g.innerHTML = '';
+    ABIL.forEach(function (id, i) { var A = ABIL_INFO[id], got = won.indexOf(i) >= 0, b = document.createElement('button'); b.type = 'button'; if (got) b.className = 'won'; else b.disabled = true;
+      b.innerHTML = '<span style="font-size:20px">' + (got ? A.ic : '🔒') + '</span><br>' + (i + 1) + '. ' + T(A.n[0], A.n[1]) + '<small>' + (got ? T(A.d[0], A.d[1]) : T('Beat ', 'اهزم ') + T(BOSSES[i].n[0], BOSSES[i].n[1])) + '</small>'; g.appendChild(b); });
+    $('cGo').textContent = T('Back', 'رجوع'); $('cGo').onclick = menu;
+  }
+  $('bAbil').onclick = showAbil;
+  function winFight() {
+    if (state !== 'play') return; state = 'end'; hud(false); if (window.DSNet && DSNet.status) try { DSNet.status('win'); } catch (e) {}
+    beep(523, 0.2, 'triangle'); setTimeout(function () { beep(784, 0.3, 'triangle'); }, 180); setTimeout(function () { beep(1046, 0.4, 'triangle'); }, 400);
+    var newA = won.indexOf(stage) < 0 ? ABIL_INFO[ABIL[stage]] : null;
+    if (won.indexOf(stage) < 0) won.push(stage); store.set('sd8_won', won); calcAb();
+    var newC = null; for (var k = 0; k < CHARMS.length; k++) if (owned.indexOf(k) < 0) { if (won.length >= k) { owned.push(k); newC = CHARMS[k]; } break; } store.set('sd8_charms', owned);
+    var lost = P.reduce(function (a, p) { return a + (p.max - Math.max(0, p.hp)); }, 0), grade = lost === 0 ? 'S' : lost <= 1 ? 'A' : lost <= 3 ? 'B' : 'C', best = store.get('sd8_best_' + stage, 0), tt = Math.round(stageT);
+    if (!best || tt < best) store.set('sd8_best_' + stage, tt);
+    var nxt = stage < LAST ? stage + 1 : 0;
+    setTimeout(function () {
+      hideScreens(); $('end').hidden = false; $('eTitle').textContent = (stage === LAST ? T('THE COLOURS ARE BACK! ', 'الألوان رجعت! ') : T('Boss beaten! ', 'هزمت الزعيم! ')) + '★ ' + grade;
+      $('eText').innerHTML = T(BOSSES[stage].n[0], BOSSES[stage].n[1]) + ' · ⏱ ' + tt + 's' + ' · ' + won.length + '/' + BOSSES.length + (newA ? '<br>⚡ ' + T('New ability: ', 'قدرة جديدة: ') + '<b>' + newA.ic + ' ' + T(newA.n[0], newA.n[1]) + '</b><br><small style="opacity:.8">' + T(newA.d[0], newA.d[1]) + '</small>' : '') + (newC ? '<br>✧ ' + T('New charm: ', 'تشارم جديد: ') + '<b>' + newC.ic + ' ' + T(newC.n[0], newC.n[1]) + '</b>' : '') + (won.length % 5 === 0 ? '<br>' + T('+1 charm notch!', '+1 خانة تشارم!') : '');
+      btns([[stage < LAST ? T('Next land ▶', 'الأرض الجاية ▶') : T('Play again', 'العب تاني'), function () { start(nxt); }], [T('Charms', 'التشارمز'), function () { showCharms('', '', function () { start(nxt); }); }, 1], [T('Menu', 'القائمة'), menu, 1]]);
+    }, 700);
+  }
+  function lose() {
+    if (state !== 'play') return; state = 'end'; hud(false); if (window.DSNet && DSNet.status) try { DSNet.status('dead'); } catch (e) {}
+    var inBoss = phaseName === 'boss';
+    setTimeout(function () {
+      hideScreens(); $('end').hidden = false; $('eTitle').textContent = T('You fell…', 'وقعت…');
+      $('eText').innerHTML = inBoss ? T('Boss health left: ', 'صحة الزعيم الباقية: ') + Math.round(100 * bosses.reduce(function (s, q) { return s + q.hp; }, 0) / bosses.reduce(function (s, q) { return s + q.max; }, 0)) + '%<br>' + T('Tip: hit it while it is tired (★) — 1.5× damage. Hold Heal to turn soul into hearts.', 'نصيحة: اضربه وهو تعبان (★) — ضرب 1.5×. دوس هيل كتير عشان الروح تبقى قلوب.') : T('Tip: soul orbs ◉ and enemies fill your soul — hold Heal.', 'نصيحة: كور الروح ◉ والأعداء بيملوا الروح — دوس هيل كتير.');
+      btns(inBoss ? [[T('Retry the boss', 'حاول تاني مع الزعيم'), function () { start(stage, true); }], [T('From the parkour', 'من أول الباركور'), function () { start(stage); }, 1], [T('Menu', 'القائمة'), menu, 1]] : [[T('Try again', 'حاول تاني'), function () { start(stage); }], [T('Menu', 'القائمة'), menu, 1]]);
+    }, 900);
+  }
+  function btns(list) { var r = $('eBtns'); r.innerHTML = ''; list.forEach(function (l) { var b = document.createElement('button'); b.type = 'button'; b.className = 'big' + (l[2] ? ' sec' : ''); b.textContent = l[0]; b.onclick = l[1]; r.appendChild(b); }); }
+  function keysHelp() {
+    var dot = has('dot'), sp = ab('spell');
+    if (isTouch) return T('Left stick = move (push up = aim up) · Right stick = aim + shoot · ⚔ slash where you aim · ', 'الجويستيك الشمال = حركة (لفوق = نيشان لفوق) · الجويستيك اليمين = نيشان + ضرب · ⚔ سيف في اتجاه النيشان · ')
+      + (dot ? T('✚ tap once = Soul Dot heal (move to stop)', '✚ دوسة واحدة = هيل السول دوت (اتحرك عشان يقف)') : T('✚ hold to heal', '✚ دوس كتير للهيل')) + (sp ? T(' · 🔥 Soul Blast', ' · 🔥 كورة الروح') : '') + T(' · ⚙ move the buttons', ' · ⚙ حرّك الأزرار');
+    return T('P1: <kbd>A</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · <kbd>W</kbd>/<kbd>S</kbd> aim up/down · <kbd>J</kbd> or 🖱 left = shoot at the mouse · <kbd>K</kbd> or 🖱 right = slash · <kbd>Shift</kbd> dash · ', 'لاعب 1: <kbd>A</kbd><kbd>D</kbd> حركة · <kbd>Space</kbd> نط · <kbd>W</kbd>/<kbd>S</kbd> نيشان فوق/تحت · <kbd>J</kbd> أو 🖱 شمال = ضرب ناحية الماوس · <kbd>K</kbd> أو 🖱 يمين = سيف · <kbd>Shift</kbd> اندفاع · ')
+      + (dot ? T('tap <kbd>F</kbd> = Soul Dot heal (move to stop)', '<kbd>F</kbd> دوسة = هيل السول دوت (اتحرك يقف)') : T('hold <kbd>F</kbd> = heal', '<kbd>F</kbd> كتير = هيل'))
+      + (sp ? T(' · <kbd>Q</kbd> Soul Blast', ' · <kbd>Q</kbd> كورة الروح') + (ab('quake') ? T(' (air + <kbd>S</kbd> = slam)', ' (في الهوا + <kbd>S</kbd> = خبطة)') : '') : '')
+      + (players === 2 ? '<br>' + T('P2: arrows move/aim · <kbd>.</kbd> jump · <kbd>,</kbd> shoot · <kbd>/</kbd> slash · <kbd>\'</kbd> dash · <kbd>;</kbd> heal · <kbd>Enter</kbd> blast (or Numpad 0-5)', 'لاعب 2: الأسهم حركة/نيشان · <kbd>.</kbd> نط · <kbd>,</kbd> ضرب · <kbd>/</kbd> سيف · <kbd>\'</kbd> اندفاع · <kbd>;</kbd> هيل · <kbd>Enter</kbd> كورة (أو نامباد 0-5)') : '');
+  }
+  function menu() {
+    state = 'menu'; hud(false); hideScreens(); $('menu').hidden = false; bosses = []; shots = []; hz = []; phaseName = 'park';
+    var dr = $('diffs'); dr.innerHTML = '';
+    DIFF.forEach(function (d, i) { var b = document.createElement('button'); b.type = 'button'; if (diff === i) b.className = 'on'; b.innerHTML = '<b>' + T(d.n[0], d.n[1]) + ' · ' + d.hp + '❤</b><span>' + T(d.d[0], d.d[1]) + '</span>'; b.onclick = function () { diff = i; store.set('sd8_diff', i); menu(); }; dr.appendChild(b); });
+    var g = $('stages'); g.innerHTML = '';
+    BOSSES.forEach(function (B, i) { var b = document.createElement('button'); b.type = 'button'; var open = i === 0 || won.indexOf(i - 1) >= 0 || won.indexOf(i) >= 0; b.disabled = !open; if (won.indexOf(i) >= 0) b.className = 'won'; var best = store.get('sd8_best_' + i, 0);
+      b.innerHTML = (i + 1) + '. ' + T(B.n[0], B.n[1]) + '<small>' + (open ? (B.fly ? '🪽 ' : '') + (won.indexOf(i) >= 0 ? '✓ ' : '') + (best ? '⏱ ' + best + 's' : T('parkour + boss', 'باركور + زعيم')) : '🔒') + ' ' + (open ? ABIL_INFO[ABIL[i]].ic : '') + '</small>'; b.onclick = function () { start(i); }; g.appendChild(b); });
+    $('keysTxt').innerHTML = keysHelp();
+  }
+  $('p1').onclick = function () { players = 1; $('p1').className = 'big on'; $('p2').className = 'big sec'; menu(); };
+  $('p2').onclick = function () { players = 2; $('p2').className = 'big on'; $('p1').className = 'big sec'; menu(); };
+
+  // ---------- drawing ----------
+  function ink(w) { cx.lineWidth = w || 4; cx.strokeStyle = INK; cx.lineJoin = 'round'; cx.lineCap = 'round'; cx.stroke(); }
+  function blob(x, y, rx, ry, fill, lw) { cx.beginPath(); cx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, 6.283); cx.fillStyle = fill; cx.fill(); if (lw) ink(lw); }
+  function rr(x, y, w, h, r, fill, lw) { cx.beginPath(); if (cx.roundRect) cx.roundRect(x, y, w, h, r); else cx.rect(x, y, w, h); cx.fillStyle = fill; cx.fill(); if (lw) ink(lw); }
+  function tri(a, b, c, fill, lw) { cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.lineTo(c[0], c[1]); cx.closePath(); cx.fillStyle = fill; cx.fill(); if (lw) ink(lw); }
+  function eye(x, y, r, iris, angry) { blob(x, y, r, r, '#fff', 3); cx.fillStyle = iris; cx.beginPath(); cx.arc(x - r * 0.3, y + r * 0.1, r * 0.5, 0, 6.28); cx.fill(); if (angry) { cx.beginPath(); cx.moveTo(x - r * 1.2, y - r * 1.4); cx.lineTo(x + r * 1.1, y - r * 0.6); ink(4); } }
+  function hsl(h, s, l, a) { return 'hsla(' + h + ',' + s + '%,' + l + '%,' + (a == null ? 1 : a) + ')'; }
+  function background() {
+    var B = BOSSES[stage], h = B.hue, park = phaseName === 'park';
+    var g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, hsl(h, 55, park ? 20 : 12)); g.addColorStop(0.65, hsl(h + 20, 60, park ? 42 : 30)); g.addColorStop(1, hsl(h + 30, 70, 58)); cx.fillStyle = g; cx.fillRect(-20, -20, W + 40, H + 40);
+    var sg = cx.createRadialGradient(760, 120, 10, 760, 120, 150); sg.addColorStop(0, hsl(h + 40, 100, 88, 0.95)); sg.addColorStop(0.3, hsl(h + 40, 100, 70, 0.4)); sg.addColorStop(1, hsl(h, 100, 60, 0)); cx.fillStyle = sg; cx.fillRect(600, -40, 320, 320);
+    for (var k = 0; k < 40; k++) { var sx = ((k * 137 - camX * 0.05) % W + W) % W, sy = (k * 61) % 230; cx.globalAlpha = 0.3 + 0.3 * Math.sin(time * 2 + k); cx.fillStyle = '#fff'; cx.fillRect(sx, sy, 2, 2); } cx.globalAlpha = 1;
+    [[0.12, 26, 300, 70], [0.3, 18, 360, 55], [0.55, 11, 410, 40]].forEach(function (L, li) {
+      cx.fillStyle = hsl(h + li * 8, 45, L[1]); cx.beginPath(); cx.moveTo(-20, H); for (var x = -20; x <= W + 20; x += 16) { var wx = x + camX * L[0]; cx.lineTo(x, L[2] - Math.abs(Math.sin(wx / (120 - li * 20))) * L[3] - Math.sin(wx / 47) * 10); } cx.lineTo(W + 20, H); cx.fill();
+    });
+    for (k = 0; k < 18; k++) { var dx = ((k * 97 + time * 12 - camX * 0.6) % (W + 40) + W + 40) % (W + 40) - 20, dy = 120 + (k * 53 % 300) + Math.sin(time + k) * 10; cx.fillStyle = hsl(h + 50, 90, 80, 0.35); cx.beginPath(); cx.arc(dx, dy, 2 + k % 3, 0, 6.28); cx.fill(); }
+  }
+  function drawPlats() {
+    var h = BOSSES[stage].hue;
+    plats.forEach(function (pl) { if (pl.gone) return; var x = pl.x, y = pl.y, w = pl.w, th = Math.min(pl.h, H - y + 40), sh = pl.crumble > 0 ? (Math.random() - 0.5) * 4 : 0;
+      if (x + w < camX - 20 || x > camX + W + 20) return;
+      var g = cx.createLinearGradient(0, y, 0, y + th); g.addColorStop(0, hsl(h + 20, 35, 30)); g.addColorStop(1, hsl(h, 40, 10)); rr(x + sh, y, w, th, pl.h > 60 ? 4 : 8, g, 3);
+      cx.fillStyle = pl.crumble >= 0 ? '#a8a29e' : hsl(h + 60, 70, 55); cx.fillRect(x + 3 + sh, y, w - 6, 5);
+      if (pl.mx != null) { cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fillRect(x + w / 2 - 12, y + 9, 24, 4); } });
+    spikes.forEach(function (sk) { for (var x = sk.x; x < sk.x + sk.w - 4; x += 16) tri([x, sk.y], [x + 8, sk.y - 24], [x + 16, sk.y], '#e2e8f0', 2); cx.fillStyle = 'rgba(239,68,68,.25)'; cx.fillRect(sk.x, sk.y - 26, sk.w, 26); });
+    orbs.forEach(function (o) { if (o.got) return; var yy = o.y + Math.sin(o.t * 3) * 6; cx.save(); cx.shadowColor = '#93c5fd'; cx.shadowBlur = 18; blob(o.x, yy, 11, 11, '#bfdbfe', 2); cx.restore(); blob(o.x - 3, yy - 3, 3, 3, '#fff', 0); });
+    if (phaseName === 'park' && gateX) {
+      cx.save(); cx.translate(gateX, FLOOR); rr(-60, -170, 18, 170, 4, '#334155', 3); rr(42, -170, 18, 170, 4, '#334155', 3); cx.beginPath(); cx.arc(0, -170, 51, Math.PI, 0); cx.lineWidth = 16; cx.strokeStyle = '#334155'; cx.stroke(); var gg = cx.createRadialGradient(0, -90, 5, 0, -90, 80); gg.addColorStop(0, hsl(h + 40, 100, 75, 0.9)); gg.addColorStop(1, hsl(h, 100, 50, 0)); cx.fillStyle = gg; cx.fillRect(-42, -220, 84, 220);
+      rr(-140, -26, 60, 10, 3, '#92400e', 2); rr(-136, -16, 6, 16, 2, '#78350f', 2); rr(-92, -16, 6, 16, 2, '#78350f', 2); cx.fillStyle = '#fff'; cx.font = '900 16px system-ui'; cx.textAlign = 'center'; cx.fillText(T('BENCH → BOSS', 'الدكة ← الزعيم'), 0, -235); cx.restore(); cx.textAlign = 'start'; }
+  }
+  function drawMarks() {
+    var pulse = 0.25 + 0.2 * Math.sin(time * 18);
+    bosses.forEach(function (b) { if (b.hp <= 0) return; (b.marks || []).forEach(function (m) {
+      cx.save(); cx.fillStyle = 'rgba(239,68,68,' + pulse + ')'; cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.setLineDash([10, 8]);
+      if (m.t === 'rect') { cx.fillRect(m.x, m.y, m.w, m.h); cx.strokeRect(m.x, m.y, m.w, m.h); if (m.arrow) { cx.fillStyle = '#fff'; cx.font = '900 40px system-ui'; cx.textAlign = 'center'; cx.fillText(m.arrow > 0 ? '➜' : '⬅', m.x + m.w / 2, m.y + m.h / 2 + 14); } }
+      else if (m.t === 'oval') { cx.beginPath(); cx.ellipse(m.x, FLOOR + 3, m.w / 2 + 10, 12, 0, 0, 6.28); cx.fill(); cx.stroke(); }
+      else if (m.t === 'col') { cx.fillRect(m.x + 4, 0, m.w - 8, FLOOR); cx.setLineDash([]); cx.fillStyle = '#ef4444'; cx.fillRect(m.x + 4, FLOOR - 6, m.w - 8, 6); }
+      else if (m.t === 'circle') { cx.beginPath(); cx.arc(m.x, m.y, m.r, 0, 6.28); cx.fill(); cx.stroke(); }
+      cx.restore(); }); });
+    hz.forEach(function (h) {
+      if (h.t < h.warn) { cx.save(); cx.fillStyle = 'rgba(239,68,68,' + pulse + ')'; cx.fillRect(h.x, h.y, h.w, h.h); cx.strokeStyle = '#fff'; cx.setLineDash([8, 6]); cx.lineWidth = 2; cx.strokeRect(h.x, h.y, h.w, h.h); cx.restore(); cx.fillStyle = '#fff'; cx.font = '900 22px system-ui'; cx.textAlign = 'center'; cx.fillText('!', h.x + h.w / 2, h.kind === 'pillar' ? FLOOR - 20 : h.y - 6); cx.textAlign = 'start'; return; }
+      cx.save(); cx.shadowColor = h.col; cx.shadowBlur = 20;
+      if (h.kind === 'spike') { for (var x = h.x; x < h.x + h.w - 6; x += 18) tri([x, FLOOR], [x + 9, FLOOR - 36], [x + 18, FLOOR], h.col, 2); }
+      else if (h.kind === 'laser') { cx.fillStyle = h.col; cx.fillRect(h.x, h.y, h.w, h.h); cx.fillStyle = '#fff'; cx.fillRect(h.x, h.y + h.h * 0.35, h.w, h.h * 0.3); }
+      else if (h.kind === 'pillar') { var gg = cx.createLinearGradient(h.x, 0, h.x + h.w, 0); gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(0.5, h.col); gg.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gg; cx.fillRect(h.x, h.y, h.w, h.h); cx.fillStyle = '#fff'; cx.fillRect(h.x + h.w / 2 - 5, h.y, 10, h.h); }
+      else if (h.kind === 'wave') { cx.fillStyle = h.col; cx.beginPath(); cx.moveTo(h.x, FLOOR); cx.quadraticCurveTo(h.x + h.w / 2, h.y - 10, h.x + h.w, FLOOR); cx.fill(); }
+      else { cx.globalAlpha = 0.8; blob(h.x + h.w / 2, FLOOR - 30, h.w / 2, 40, h.col, 0); }
+      cx.restore();
+    });
+  }
+  function drawEnemy(e) {
+    cx.save(); cx.translate(e.x, e.y); if (e.hitT > 0) cx.globalAlpha = 0.5;
+    if (e.type === 'crawl') { var bob = Math.abs(Math.sin(e.t * 10)) * 4; cx.scale(e.vx < 0 ? -1 : 1, 1); blob(0, -16 - bob, 22, 16, '#be123c', 3); blob(-10, -24 - bob, 4, 4, '#fff', 0); blob(6, -28 - bob, 3, 3, '#fff', 0); blob(14, -14 - bob, 5, 5, '#fff', 2); cx.fillStyle = INK; cx.beginPath(); cx.arc(16, -14 - bob, 2.5, 0, 6.28); cx.fill(); for (var k = -1; k <= 1; k++) { cx.beginPath(); cx.moveTo(k * 10, -4); cx.lineTo(k * 10 + Math.sin(e.t * 14 + k) * 5, 0); ink(3); } }
+    else { var f = Math.sin(e.t * 18) * 10; tri([-4, -22], [-30, -34 - f], [-14, -14], '#7c3aed', 2); tri([4, -22], [30, -34 - f], [14, -14], '#7c3aed', 2); blob(0, -20, 14, 14, '#4c1d95', 3); blob(0, -22, 5, 5, '#fde047', 2); }
+    cx.restore();
+  }
+  function drawHero(p) {
+    cx.save(); cx.translate(p.x, p.y); var sq = p.sq || 1; cx.scale(p.face / Math.sqrt(sq), sq);
+    cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.ellipse(0, 2, 20, 5, 0, 0, 6.28); cx.fill();
+    var run = Math.abs(p.vx) > 20 && p.ground ? Math.sin(time * 18) : 0, air = !p.ground;
+    cx.beginPath(); cx.moveTo(-4, -46); for (var k = 1; k <= 5; k++) cx.lineTo(-4 - k * 9, -46 + Math.sin(time * 10 + k) * 4 + k * (air ? -2 : 2)); cx.strokeStyle = '#fde047'; cx.lineWidth = 7; cx.stroke();
+    tri([-10, -26], [-38, -12 + run * 3], [-8, -12], p.col, 3);
+    rr(-12 + run * 6, -18, 10, 18, 4, '#1e293b', 3); rr(3 - run * 6, -18, 10, 18, 4, '#1e293b', 3);
+    blob(0, -32, 17, 19, p.col, 3.5); blob(5, -30, 9, 12, 'rgba(255,255,255,.5)', 0);
+    tri([-14, -62], [-22, -70], [-10, -70], '#fde047', 3); tri([-8, -70], [-12, -80], [-2, -74], '#fde047', 3);
+    blob(4, -60, 16, 14, p.col, 3.5); blob(17, -56, 11, 8, p.col, 3.5);
+    blob(8, -64, 5, 5, '#fff', 2); cx.fillStyle = INK; cx.beginPath(); cx.arc(10, -64, 2.6, 0, 6.28); cx.fill();
+    cx.restore();
+    // blaster arm points where you aim
+    var rc = p.recoil > 0 ? -6 : 0;
+    cx.save(); cx.translate(p.x, p.y - 38); cx.rotate(Math.atan2(p.aimY, p.aimX)); rr(4 + rc, -5, 30, 10, 5, '#e2e8f0', 2.5); blob(34 + rc, 0, 5, 5, p.col, 2); cx.restore();
+    // slash arc in the slash direction
+    if (p.slash > 0 && p.sdir) { var ang = { r: 0, l: Math.PI, up: -Math.PI / 2, down: Math.PI / 2 }[p.sdir], R = 66 * (has('nail') ? 1.4 : 1); cx.save(); cx.globalAlpha = p.slash / 0.14; cx.strokeStyle = '#fff'; cx.lineWidth = 9; cx.shadowColor = p.col; cx.shadowBlur = 20; cx.beginPath(); cx.arc(p.x, p.y - 36, R, ang - 1.1, ang + 1.1); cx.stroke(); cx.lineWidth = 3; cx.strokeStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y - 36, R - 8, ang - 0.9, ang + 0.9); cx.stroke(); cx.restore(); }
+    if (p.dot) { cx.save(); var pr2 = 0.5 + 0.5 * Math.sin(time * 6); cx.globalAlpha = 0.35 + 0.25 * pr2; cx.fillStyle = '#93c5fd'; cx.beginPath(); cx.ellipse(p.x, p.y + 2, 46 + pr2 * 6, 11, 0, 0, 6.28); cx.fill(); cx.globalAlpha = 0.9; cx.fillStyle = '#fff'; cx.font = '900 13px system-ui'; cx.textAlign = 'center'; cx.fillText('◎ ' + T('Soul Dot', 'سول دوت'), p.x, p.y - 104); cx.textAlign = 'start'; cx.restore(); }
+    if (p.focus > 0) { cx.save(); cx.globalAlpha = 0.7; cx.strokeStyle = '#93c5fd'; cx.lineWidth = 4; cx.beginPath(); cx.arc(p.x, p.y - 34, 38, -Math.PI / 2, -Math.PI / 2 + 6.28 * p.focus / (has('focus') ? 0.45 : 0.9)); cx.stroke(); cx.restore(); }
+    if (has('orbit') && !p.dead) { var oa = time * 4 + p.i * 3; cx.save(); cx.shadowColor = '#fde68a'; cx.shadowBlur = 14; blob(p.x + Math.cos(oa) * 58, p.y - 36 + Math.sin(oa) * 58, 9, 9, '#fde68a', 2); cx.restore(); }
+    if (p.slam) { cx.save(); cx.globalAlpha = 0.6; cx.fillStyle = '#fb923c'; cx.fillRect(p.x - 16, p.y - 140, 32, 120); cx.restore(); }
+  }
+  function drawPlayer(p) {
+    if (p.dead) { cx.globalAlpha = 0.5; blob(p.x, p.y - 30 - Math.sin(time * 3) * 6, 14, 14, '#fff', 2); cx.globalAlpha = 1; return; }
+    if (p.inv > 0 && Math.floor(p.inv * 14) % 2 && p.dash <= 0) return;
+    drawHero(p);
+    if (players === 2) { cx.fillStyle = p.col; cx.font = '900 12px system-ui'; cx.textAlign = 'center'; cx.fillText('P' + (p.i + 1), p.x, p.y - 92); cx.textAlign = 'start'; }
+  }
+  // one boss painter, a few features per shape
+  function drawBoss(b) {
+    var B = b.B, w = b.w, h = b.h, s = B.s, t = time, c = B.col, e = B.eye, k;
+    cx.save(); cx.globalAlpha = b.hp <= 0 ? 0.35 : b.alpha; var shk = b.st === 'warn' ? (Math.random() - 0.5) * 6 : 0;
+    cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.ellipse(b.x, FLOOR + 3, w * 0.45, 10, 0, 0, 6.28); cx.fill();
+    cx.translate(b.x + shk, b.y); cx.scale(b.face < 0 ? 1 : -1, 1); if (b.flash > 0) cx.filter = 'brightness(2.3)';
+    var bob = Math.sin(t * 3) * (B.fly ? 8 : 2), angry = b.phase > 0, cy = -h / 2 + bob;
+    if (s === 'beetle' || s === 'crab' || s === 'spider') {
+      for (k = 0; k < 3; k++) { var lg = Math.sin(t * 10 + k) * 6; cx.beginPath(); cx.moveTo(-w * 0.2 + k * w * 0.2, -h * 0.3); cx.lineTo(-w * 0.35 + k * w * 0.25 + lg, 0); ink(6); }
+      if (s === 'spider') for (k = 0; k < 4; k++) { cx.beginPath(); cx.moveTo(0, -h * 0.5); cx.quadraticCurveTo((k - 1.5) * w * 0.4, -h * 1.1, (k - 1.5) * w * 0.55, 0); ink(5); }
+      blob(0, -h * 0.5, w / 2, h / 2.3, c, 5); cx.beginPath(); cx.moveTo(0, -h * 0.93); cx.lineTo(0, -h * 0.1); ink(3);
+      if (s === 'crab') { blob(-w * 0.55, -h * 0.75 + Math.sin(t * 4) * 6, 28, 20, c, 4); blob(w * 0.55, -h * 0.75 - Math.sin(t * 4) * 6, 28, 20, c, 4); }
+      if (s === 'beetle') tri([-w * 0.45, -h * 0.6], [-w * 0.75, -h * 1.0], [-w * 0.35, -h * 0.85], '#fde047', 4);
+      eye(-w * 0.3, -h * 0.6, 12, '#111', angry); eye(-w * 0.12, -h * 0.68, 10, '#111', angry);
+    } else if (s === 'ship' || s === 'mecha') {
+      rr(-w / 2, cy - h * 0.25, w, h * 0.6, 18, c, 5); rr(-w * 0.25, cy - h * 0.75, w * 0.5, h * 0.5, 12, '#334155', 4); cx.save(); cx.shadowColor = e; cx.shadowBlur = 20; blob(-w * 0.1, cy - h * 0.5, 14, 14, e, 3); cx.restore();
+      for (k = 0; k < 3; k++) blob(-w * 0.35 + k * w * 0.35, cy + h * 0.35, 12, 8, '#fde047', 3);
+      if (s === 'mecha') { tri([-w * 0.5, cy - h * 0.2], [-w * 0.8, cy], [-w * 0.5, cy + h * 0.2], '#94a3b8', 4); rr(-w * 0.5, cy - h * 0.05, w * 0.15, 14, 4, '#ef4444', 2); rr(-w * 0.3, cy + h * 0.35, 22, h * 0.3, 6, '#334155', 3); rr(w * 0.1, cy + h * 0.35, 22, h * 0.3, 6, '#334155', 3); }
+      else { cx.beginPath(); cx.moveTo(w * 0.1, cy - h * 0.75); cx.lineTo(w * 0.1, cy - h * 1.3); ink(4); tri([w * 0.1, cy - h * 1.3], [w * 0.45, cy - h * 1.15], [w * 0.1, cy - h], '#f43f5e', 3); }
+    } else if (s === 'witch' || s === 'ghost' || s === 'shadow' || s === 'knight') {
+      var robe = s === 'ghost' ? 'rgba(165,243,252,.85)' : c;
+      cx.beginPath(); cx.moveTo(-w * 0.45, cy + h * 0.5); for (k = 0; k <= 6; k++) cx.lineTo(-w * 0.45 + k * w * 0.15, cy + h * 0.5 + (k % 2 ? -10 : 0) + Math.sin(t * 6 + k) * 4); cx.lineTo(w * 0.3, cy - h * 0.2); cx.lineTo(-w * 0.3, cy - h * 0.2); cx.closePath(); cx.fillStyle = robe; cx.fill(); ink(4);
+      blob(0, cy - h * 0.3, w * 0.32, w * 0.32, s === 'knight' ? '#cbd5e1' : s === 'shadow' ? '#0b0718' : '#fde7f3', 4);
+      if (s === 'witch') tri([-w * 0.5, cy - h * 0.42], [w * 0.5, cy - h * 0.42], [w * 0.1, cy - h * 0.98], '#3b0764', 4);
+      if (s === 'knight') { rr(-w * 0.32, cy - h * 0.34, w * 0.64, 8, 3, INK, 0); tri([w * 0.3, cy], [w * 0.4, cy - h * 0.8], [w * 0.5, cy], '#e2e8f0', 3); }
+      if (s === 'shadow') { cx.save(); cx.shadowColor = e; cx.shadowBlur = 25; blob(-w * 0.12, cy - h * 0.32, 6, 4, e, 0); blob(w * 0.1, cy - h * 0.32, 5, 4, e, 0); cx.restore(); }
+      else { eye(-w * 0.12, cy - h * 0.32, 7, '#111', angry); eye(w * 0.08, cy - h * 0.32, 6, '#111', angry); }
+    } else if (s === 'mush') {
+      rr(-w * 0.22, -h * 0.55, w * 0.44, h * 0.55, 12, '#fef3c7', 4); cx.beginPath(); cx.ellipse(0, -h * 0.58, w * 0.6, h * 0.42, 0, Math.PI, 0); cx.closePath(); cx.fillStyle = c; cx.fill(); ink(5);
+      [[-0.3, -0.75, 16], [0.15, -0.88, 20], [0.35, -0.68, 12]].forEach(function (d) { blob(d[0] * w, d[1] * h, d[2], d[2] * 0.8, '#fff', 3); }); eye(-w * 0.12, -h * 0.35, 9, '#111', angry); eye(w * 0.08, -h * 0.35, 8, '#111', angry);
+      tri([-w * 0.25, -h * 0.98], [w * 0.25, -h * 0.98], [0, -h * 1.22], '#fde047', 4);
+    } else if (s === 'golem' || s === 'totem') {
+      var n = s === 'totem' ? 3 : 2; if (s === 'golem') { blob(-w * 0.62, -h * 0.5 + bob, 26, 30, '#78716c', 5); blob(w * 0.62, -h * 0.5 - bob, 26, 30, '#78716c', 5); }
+      for (k = 0; k < n; k++) { var bh = h / n, yy = -bh * (k + 1); rr(-w / 2 + (k % 2) * 6, yy, w, bh - 4, 10, k % 2 ? c : (s === 'totem' ? '#166534' : '#57534e'), 5); eye(-w * 0.2, yy + bh * 0.4, 8, '#111', angry); eye(w * 0.15, yy + bh * 0.4, 8, '#111', angry); rr(-w * 0.2, yy + bh * 0.68, w * 0.4, 6, 3, INK, 0); }
+      if (s === 'golem') { cx.fillStyle = e; cx.fillRect(-4, -h * 0.75, 8, h * 0.3); }
+    } else if (s === 'bat' || s === 'bee' || s === 'dragon') {
+      var fl = Math.sin(t * (s === 'bee' ? 30 : 10)) * 22, wc = s === 'bee' ? 'rgba(224,242,254,.8)' : c;
+      tri([0, cy], [w * 0.7, cy - 40 - fl], [w * 0.3, cy + 20], wc, 4); tri([0, cy], [-w * 0.7, cy - 40 - fl], [-w * 0.3, cy + 20], wc, 4);
+      blob(0, cy, w * 0.3, h * 0.38, c, 5);
+      if (s === 'bee') { for (k = -1; k <= 1; k++) rr(-w * 0.28, cy + k * 14 - 3, w * 0.56, 7, 3, INK, 0); tri([w * 0.25, cy], [w * 0.45, cy + 6], [w * 0.25, cy + 12], INK, 2); }
+      if (s === 'dragon') { blob(-w * 0.35, cy - h * 0.15, 30, 22, c, 4); tri([-w * 0.45, cy - h * 0.3], [-w * 0.4, cy - h * 0.6], [-w * 0.3, cy - h * 0.3], '#fde047', 3); for (k = 0; k < 4; k++) tri([w * 0.2 + k * 14, cy - h * 0.3], [w * 0.27 + k * 14, cy - h * 0.48], [w * 0.34 + k * 14, cy - h * 0.3], '#fde047', 2); }
+      if (s === 'bat') { tri([-14, cy - h * 0.3], [-24, cy - h * 0.6], [-4, cy - h * 0.35], c, 3); tri([14, cy - h * 0.3], [24, cy - h * 0.6], [4, cy - h * 0.35], c, 3); }
+      if (s === 'dragon') eye(-w * 0.4, cy - h * 0.18, 8, e, angry); else { eye(-12, cy - 6, 8, e, angry); eye(10, cy - 6, 7, e, angry); }
+    } else if (s === 'jelly') {
+      for (k = 0; k < 5; k++) { cx.beginPath(); cx.moveTo(-w * 0.35 + k * w * 0.17, -h * 0.3); cx.quadraticCurveTo(-w * 0.35 + k * w * 0.17 + Math.sin(t * 4 + k) * 15, -h * 0.1, -w * 0.35 + k * w * 0.17, 0); ink(6); }
+      blob(0, -h * 0.55 + bob, w / 2, h * 0.38, c, 5); blob(-w * 0.15, -h * 0.7 + bob, 14, 9, 'rgba(255,255,255,.5)', 0); eye(-w * 0.15, -h * 0.5 + bob, 10, '#111', angry); eye(w * 0.12, -h * 0.5 + bob, 9, '#111', angry);
+    } else if (s === 'snake') {
+      cx.beginPath(); cx.moveTo(w * 0.4, 0); cx.bezierCurveTo(w * 0.6, -h * 0.4, -w * 0.4, -h * 0.4, 0, -h * 0.75); cx.lineWidth = 46; cx.strokeStyle = INK; cx.stroke(); cx.lineWidth = 38; cx.strokeStyle = c; cx.stroke();
+      blob(-8, -h * 0.82 + bob, 36, 26, c, 5); tri([-30, -h * 0.97], [30, -h * 0.97], [0, -h * 1.22], '#1d4ed8', 4); eye(-18, -h * 0.85 + bob, 7, e, angry); eye(4, -h * 0.85 + bob, 6, e, angry); cx.beginPath(); cx.moveTo(-40, -h * 0.76); cx.lineTo(-56, -h * 0.74 + Math.sin(t * 12) * 4); cx.strokeStyle = '#ef4444'; cx.lineWidth = 3; cx.stroke();
+    } else if (s === 'eye') {
+      for (k = 0; k < 8; k++) { var a = k / 8 * 6.283 + t; tri([Math.cos(a) * w * 0.4, cy + Math.sin(a) * w * 0.4], [Math.cos(a + 0.2) * w * 0.62, cy + Math.sin(a + 0.2) * w * 0.62], [Math.cos(a + 0.35) * w * 0.4, cy + Math.sin(a + 0.35) * w * 0.4], c, 3); }
+      blob(0, cy, w * 0.45, w * 0.45, '#fff', 5); var tg = alive()[0] || { x: b.x, y: 0 }, la = Math.atan2(tg.y - 30 - b.y + h / 2, (tg.x - b.x) * (b.face < 0 ? 1 : -1)); blob(Math.cos(la) * w * 0.16, cy + Math.sin(la) * w * 0.16, w * 0.2, w * 0.2, e, 3); blob(Math.cos(la) * w * 0.2, cy + Math.sin(la) * w * 0.2, w * 0.08, w * 0.08, INK, 0);
+      if (b.st === 'tired') { cx.beginPath(); cx.moveTo(-w * 0.45, cy); cx.lineTo(w * 0.45, cy); ink(6); }
+    } else if (s === 'clock' || s === 'sun') {
+      if (s === 'sun') for (k = 0; k < 12; k++) { var a2 = k / 12 * 6.283 + t * 0.6; tri([Math.cos(a2 - 0.15) * w * 0.42, cy + Math.sin(a2 - 0.15) * w * 0.42], [Math.cos(a2) * w * 0.7, cy + Math.sin(a2) * w * 0.7], [Math.cos(a2 + 0.15) * w * 0.42, cy + Math.sin(a2 + 0.15) * w * 0.42], '#f472b6', 3); }
+      blob(0, cy, w * 0.45, w * 0.45, c, 6);
+      if (s === 'clock') { blob(0, cy, w * 0.38, w * 0.38, '#fef9c3', 3); for (k = 0; k < 12; k++) { var a3 = k / 12 * 6.283; cx.fillStyle = INK; cx.fillRect(Math.cos(a3) * w * 0.32 - 2, cy + Math.sin(a3) * w * 0.32 - 2, 4, 4); } cx.save(); cx.translate(0, cy); cx.rotate(t * 2); rr(-3, -w * 0.3, 6, w * 0.3, 3, INK, 0); cx.rotate(-t * 1.8); rr(-3, -w * 0.2, 6, w * 0.2, 3, '#ef4444', 0); cx.restore(); }
+      else { cx.save(); cx.shadowColor = e; cx.shadowBlur = 30; eye(-w * 0.15, cy - 6, 12, e, angry); eye(w * 0.13, cy - 6, 11, e, angry); cx.restore(); cx.beginPath(); cx.arc(0, cy + 20, 20, 0.2, Math.PI - 0.2); ink(5); }
+    }
+    cx.filter = 'none'; cx.restore();
+    if (b.st === 'tired' && b.hp > 0) { cx.fillStyle = '#facc15'; cx.font = '900 20px system-ui'; cx.textAlign = 'center'; for (var q = 0; q < 3; q++) { var ang = time * 4 + q * 2.1; cx.fillText('★', b.x + Math.cos(ang) * 34, b.y - b.h - 10 + Math.sin(ang) * 8); } cx.textAlign = 'start'; }
+    if (b.st === 'warn' && b.hp > 0) { cx.fillStyle = '#fff'; cx.strokeStyle = '#ef4444'; cx.lineWidth = 5; cx.font = '900 44px system-ui'; cx.textAlign = 'center'; cx.strokeText('!', b.x, b.y - b.h - 18); cx.fillText('!', b.x, b.y - b.h - 18); cx.textAlign = 'start'; }
+  }
+  function heart(x, y, r) { cx.beginPath(); cx.moveTo(x, y + r * 0.6); cx.bezierCurveTo(x - r * 1.4, y - r * 0.4, x - r * 0.6, y - r * 1.4, x, y - r * 0.5); cx.bezierCurveTo(x + r * 0.6, y - r * 1.4, x + r * 1.4, y - r * 0.4, x, y + r * 0.6); cx.fill(); }
+  function drawHud() {
+    P.forEach(function (p, i) {
+      var x0 = 18 + i * 360, y0 = 22;
+      blob(x0 + 26, y0 + 22, 24, 24, 'rgba(0,0,0,.5)', 3); cx.save(); cx.beginPath(); cx.arc(x0 + 26, y0 + 22, 22, 0, 6.28); cx.clip(); cx.fillStyle = p.soul >= 33 ? '#bfdbfe' : '#60a5fa'; cx.fillRect(x0, y0 + 44 - 44 * p.soul / 99, 52, 44); cx.restore(); cx.fillStyle = '#0b0718'; cx.font = '900 11px system-ui'; cx.textAlign = 'center'; cx.fillText(Math.floor(p.soul / 33) + '✚', x0 + 26, y0 + 26); cx.textAlign = 'start';
+      for (var k = 0; k < p.max; k++) { cx.fillStyle = k < p.hp ? p.col : 'rgba(255,255,255,.18)'; heart(x0 + 66 + k * 26, y0 + 16, 10); ink(2); }
+      if (players === 2) { cx.fillStyle = p.col; cx.font = '900 12px system-ui'; cx.fillText('P' + (i + 1), x0 + 66, y0 + 42); }
+    });
+    cx.save(); cx.direction = 'ltr'; cx.textAlign = 'left'; cx.fillStyle = 'rgba(255,255,255,.7)'; cx.font = '800 14px system-ui'; cx.fillText(equip.map(function (i) { return CHARMS[i].ic; }).join(' ') + '   ⚡' + won.length + '/' + BOSSES.length, 20, 92); cx.restore();
+    if (phaseName === 'boss') {
+      var tot = bosses.reduce(function (s, b) { return s + Math.max(0, b.hp); }, 0), mx = bosses.reduce(function (s, b) { return s + b.max; }, 0) || 1, w = 420;
+      rr(W / 2 - w / 2, H - 34, w, 16, 8, 'rgba(0,0,0,.5)', 2); var g = cx.createLinearGradient(W / 2 - w / 2, 0, W / 2 + w / 2, 0); g.addColorStop(0, '#f43f5e'); g.addColorStop(1, BOSSES[stage].eye); if (tot > 0) rr(W / 2 - w / 2 + 1, H - 33, (w - 2) * tot / mx, 14, 7, g, 0);
+      cx.fillStyle = 'rgba(255,255,255,.9)'; cx.fillRect(W / 2, H - 36, 2, 20);
+      cx.fillStyle = '#fff'; cx.font = '900 14px system-ui'; cx.textAlign = 'center'; cx.fillText(T(BOSSES[stage].n[0], BOSSES[stage].n[1]), W / 2, H - 42); cx.textAlign = 'start';
+    } else { var pr = Math.max(0, Math.min(1, (alive()[0] || P[0]).x / gateX)); rr(W / 2 - 150, 20, 300, 10, 5, 'rgba(0,0,0,.45)', 2); cx.fillStyle = '#a78bfa'; cx.fillRect(W / 2 - 149, 21, 298 * pr, 8); cx.fillStyle = '#fff'; cx.font = '800 12px system-ui'; cx.textAlign = 'center'; cx.fillText(T('Parkour → bench → boss', 'باركور ← دكة ← زعيم'), W / 2, 46); cx.textAlign = 'start'; }
+    if (banner) { cx.globalAlpha = Math.min(1, banner.t * 2); cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(0, H / 2 - 70, W, 110); cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.font = '900 38px system-ui'; cx.fillText(banner.a, W / 2, H / 2 - 18); cx.font = '700 18px system-ui'; cx.fillStyle = '#fde047'; cx.fillText(banner.b, W / 2, H / 2 + 18); cx.textAlign = 'start'; cx.globalAlpha = 1; }
+  }
+  function draw() {
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#05070f'; cx.fillRect(0, 0, cv.width, cv.height);
+    var sx = shake > 0 ? (Math.random() - 0.5) * 18 * shake : 0, sy = shake > 0 ? (Math.random() - 0.5) * 18 * shake : 0;
+    cx.setTransform(scale, 0, 0, scale, offX + sx * scale, offY + sy * scale);
+    cx.save(); cx.beginPath(); cx.rect(0, 0, W, H); cx.clip();
+    background();
+    cx.save(); cx.translate(-camX, 0);
+    drawPlats(); drawMarks();
+    bosses.forEach(drawBoss);
+    enemies.forEach(drawEnemy);
+    shots.forEach(function (s) { cx.save(); cx.shadowColor = s.pink ? '#f472b6' : s.col; cx.shadowBlur = s.good ? 10 : 16; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28); cx.fillStyle = s.pink ? '#f472b6' : s.col; cx.fill(); cx.restore(); if (!s.good) { cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28); ink(2); } else { cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(s.x, s.y); cx.lineTo(s.x - s.vx * 0.025, s.y - s.vy * 0.025); cx.stroke(); } if (s.pink) { cx.strokeStyle = '#fff'; cx.lineWidth = 2; var a = time * 8; cx.beginPath(); cx.arc(s.x, s.y, s.r + 5, a, a + 1.5); cx.stroke(); } });
+    P.forEach(drawPlayer);
+    parts.forEach(function (q) { cx.globalAlpha = Math.max(0, Math.min(1, q.t * 2)) * (q.ghost ? 0.5 : 1); cx.fillStyle = q.col; cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, 6.28); cx.fill(); }); cx.globalAlpha = 1;
+    texts.forEach(function (t) { cx.globalAlpha = Math.min(1, t.t * 2); cx.fillStyle = t.col; cx.font = '900 18px system-ui'; cx.textAlign = 'center'; cx.strokeStyle = INK; cx.lineWidth = 4; cx.strokeText(t.s, t.x, t.y); cx.fillText(t.s, t.x, t.y); cx.textAlign = 'start'; }); cx.globalAlpha = 1;
+    if (!isTouch && P[0] && !P[0].dead && time - mouse.t < 3 && state === 'play') { var w = toWorld(mouse.x, mouse.y); cx.strokeStyle = 'rgba(255,255,255,.85)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(w.x, w.y, 10, 0, 6.28); cx.moveTo(w.x - 16, w.y); cx.lineTo(w.x - 6, w.y); cx.moveTo(w.x + 6, w.y); cx.lineTo(w.x + 16, w.y); cx.stroke(); }
+    cx.restore();
+    var vg = cx.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, W * 0.7); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+    if (P.length && (state === 'play' || state === 'pause' || state === 'layout')) drawHud();
+    cx.restore();
+  }
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.033, (now - last) / 1000); last = now;
+    if (stop > 0) { stop -= dt; dt = 0; }
+    if (state === 'play' && dt > 0) step(dt); else if (state !== 'play') { time += dt * 0.3; parts.forEach(function (q) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; }); parts = parts.filter(function (q) { return q.t > 0; }); }
+    if (state === 'menu') { stage = Math.floor(time / 4) % BOSSES.length; camX = 0; }
+    draw(); requestAnimationFrame(frame);
+  }
+  function applyLang() { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.querySelectorAll('[data-en]').forEach(function (el) { el.textContent = lang === 'en' ? el.dataset.en : el.dataset.ar; }); }
+  document.querySelectorAll('.lang button').forEach(function (b) { b.onclick = function () { lang = b.dataset.l; try { localStorage.setItem('aser_lang', lang); } catch (e) {} applyLang(); menu(); }; });
+  window.DS_GAME = { name: 'SHADOW DASH', cmds: [['win', 'Beat this boss', 'اهزم الزعيم ده'], ['unlock', 'Open all lands + charms', 'افتح كل الأراضي والتشارمز'], ['heal', 'Full hearts + soul', 'قلوب وروح كاملة'], ['boss', 'Skip to the boss', 'روح للزعيم على طول']], run: function (c) {
+    if (c === 'win' && state === 'play') bosses.forEach(function (b) { damageBoss(b, b.hp + 1); });
+    if (c === 'unlock') { won = BOSSES.map(function (_, i) { return i; }); owned = CHARMS.map(function (_, i) { return i; }); store.set('sd8_won', won); store.set('sd8_charms', owned); calcAb(); menu(); }
+    if (c === 'heal') P.forEach(function (p) { p.hp = p.max; p.soul = 99; p.dead = false; });
+    if (c === 'boss' && state === 'play' && phaseName === 'park') bench(); } };
+  window.DS_SD_PEEK = function () { return { bosses: bosses, P: P, shots: shots, hz: hz, state: state, phase: phaseName, stage: stage, camX: camX, gateX: gateX, plats: plats, spikes: spikes, enemies: enemies, start: start, fight: fight, sim: function (n, bot) { for (var k = 0; k < n && state === 'play'; k++) { if (bot) bot(); step(1 / 60); } return state; } }; };   // sim = test-only fast steps
+  applyLang(); menu(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
