@@ -13,14 +13,39 @@
     if (ev.repeat === 'monthly') { while (s.getTime() + len < now) { s = new Date(s); s.setMonth(s.getMonth() + 1); } }
     return { s: s.getTime(), e: s.getTime() + len };
   }
+  // V02 (player idea "events every week or month"): when the admin has no event on, a built-in
+  // challenge runs by itself — a new one every week (Mon→Mon) and a bigger one on the first
+  // weekend of each month. Only real goals inside the games, no fake prizes or numbers.
+  var WEEKLY = [
+    ['moto', 'Fuel master', 'سيد البنزين', 'Finish 3 MOTOR BIKE levels without running out of fuel.', 'خلّص 3 مراحل في MOTOR BIKE من غير ما البنزين يخلص.'],
+    ['zombie', 'Mars survivor', 'الناجي من المريخ', 'Survive 3 nights in ZOMBIE MARS.', 'اعدّي 3 ليالي في ZOMBIE MARS.'],
+    ['hide', 'Ghost', 'الشبح', 'Win 3 Hide & Seek rounds without being found.', 'اكسب 3 جولات في الاستغماية من غير ما حد يلاقيك.'],
+    ['killer', 'Mars missions', 'مهمات المريخ', 'Finish 10 missions in THE KILLER WINNER.', 'خلّص 10 مهمات في THE KILLER WINNER.'],
+    ['world', 'Farmer week', 'أسبوع الفلاح', 'Plant and harvest 20 crops in ASER WORLD.', 'ازرع واحصد 20 زرعة في ASER WORLD.'],
+    ['', 'Arcade week', 'أسبوع الأركيد', 'Beat your best score in 3 DINOSPEAR ARCADE games.', 'اكسر أعلى سكور ليك في 3 ألعاب من DINOSPEAR ARCADE.'],
+    ['text', 'Story week', 'أسبوع الحكاية', 'Play a whole THE TEXT story to the end.', 'العب حكاية كاملة في THE TEXT لحد النهاية.'],
+    ['', 'Play with a friend', 'العب مع صاحبك', 'Play any game online with a friend (🌐 button).', 'العب أي لعبة أونلاين مع صاحبك (زرار 🌐).']
+  ];
+  var MONTHLY = [
+    ['', 'Big month weekend', 'ويك إند الشهر الكبير', 'This weekend: show your best run in any game on Discord.', 'الويك إند ده: ورّينا أحسن لعبة ليك في أي لعبة على Discord.']
+  ];
+  function autoEvent(now) {
+    var d = new Date(now), mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+    // first Fri→Mon of the month
+    var f = new Date(d.getFullYear(), d.getMonth(), 1); while (f.getDay() !== 5) f.setDate(f.getDate() + 1);
+    var fe = new Date(f); fe.setDate(f.getDate() + 3);
+    if (now >= f.getTime() && now < fe.getTime()) { var m = MONTHLY[d.getMonth() % MONTHLY.length]; return [{ game: m[0], title_en: m[1], title_ar: m[2], body_en: m[3], body_ar: m[4] }, { s: f.getTime(), e: fe.getTime() }]; }
+    var wk = Math.floor(mon.getTime() / (7 * 864e5)), c = WEEKLY[((wk % WEEKLY.length) + WEEKLY.length) % WEEKLY.length];
+    return [{ game: c[0], title_en: 'Weekly challenge: ' + c[1], title_ar: 'تحدي الأسبوع: ' + c[2], body_en: c[3], body_ar: c[4], auto: true }, { s: mon.getTime(), e: mon.getTime() + 7 * 864e5 }];
+  }
   function fmt(t) { try { return new Date(t).toLocaleString(en() ? 'en-GB' : 'ar-EG', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return new Date(t).toISOString(); } }
   function banner(list) {
     var old = document.getElementById('evBanner'); if (old) old.remove();
     var now = Date.now(), live = [], next = [];
     list.forEach(function (ev) { var w = windowOf(ev, now); if (w.s <= now && now < w.e) live.push([ev, w]); else if (w.s > now) next.push([ev, w]); });
     next.sort(function (a, b) { return a[1].s - b[1].s; });
-    var show = live[0] || next[0]; if (!show) return;
-    var ev = show[0], w = show[1], isLive = !!live[0];
+    var show = live[0] || next[0]; if (!show) show = autoEvent(now);
+    var ev = show[0], w = show[1], isLive = w.s <= now && now < w.e;
     var b = document.createElement('div'); b.id = 'evBanner';
     b.style.cssText = 'margin:12px auto;max-width:1100px;border-radius:18px;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:700;color:#fff;background:' + (isLive ? 'linear-gradient(135deg,#7c3aed,#db2777)' : 'linear-gradient(135deg,#1e3a8a,#0f766e)');
     var tag = document.createElement('span'); tag.style.cssText = 'background:rgba(0,0,0,.25);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:900';

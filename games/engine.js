@@ -73,7 +73,46 @@ export function makeWorld(opts) {
     camera.fov = w < h ? 68 : 55; camera.updateProjectionMatrix();
   }
   addEventListener('resize', resize); resize();
+  autoQuality(renderer, sun);
   return { renderer, scene, camera, sun };
+}
+
+// ---------- auto quality (player idea: "less lag") ----------
+// Watches real frame time; if the game is slow it lowers resolution, then shadows, step by step.
+// The level is remembered per device (ds_gfx_lvl), so the next game starts already light.
+// Levels: 0 full • 1 lighter pixels • 2 small soft shadows • 3 no shadows, low pixels.
+function autoQuality(renderer, sun) {
+  const touch = matchMedia('(pointer:coarse)').matches;
+  let lvl = 0; try { lvl = +localStorage.getItem('ds_gfx_lvl') || 0; } catch (e) {}
+  if (touch && lvl < 1) lvl = 1;               // phones start one step lighter
+  const apply = () => {
+    const dpr = devicePixelRatio || 1;
+    renderer.setPixelRatio([Math.min(dpr, 2), Math.min(dpr, 1.5), Math.min(dpr, 1), Math.min(dpr, 0.8)][lvl]);
+    const ms = [2048, 1536, 1024, 512][lvl];
+    if (sun.shadow.mapSize.x !== ms) { sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    renderer.shadowMap.type = lvl >= 2 ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = lvl < 3; renderer.shadowMap.needsUpdate = true;
+    renderer.setSize(innerWidth, innerHeight, false);
+    try { localStorage.setItem('ds_gfx_lvl', String(lvl)); } catch (e) {}
+  };
+  apply();
+  const orig = renderer.render.bind(renderer);
+  let last = 0, sum = 0, n = 0, good = 0;
+  renderer.render = function (s, c) {
+    const now = performance.now();
+    if (last && !document.hidden) {
+      const d = now - last;
+      if (d < 250) { sum += d; n++; }            // ignore pauses / tab switches
+      if (n >= 90) {
+        const avg = sum / n; sum = 0; n = 0;
+        if (avg > 30 && lvl < 3) { lvl++; good = 0; apply(); }
+        else if (avg < 17 && lvl > (touch ? 1 : 0)) { if (++good >= 6) { lvl--; good = 0; apply(); } }
+        else good = 0;
+      }
+    }
+    last = now;
+    return orig(s, c);
+  };
 }
 
 // ---------- materials & boxes ----------
