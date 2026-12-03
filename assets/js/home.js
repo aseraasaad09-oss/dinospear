@@ -331,7 +331,7 @@
     setTimeout(function () { t && t.remove(); }, 12000);
   }, 600000);
   // V10: in-app updates — the app checks by itself, shows "new update" with what changed, one tap updates
-  var APP_V = 'V55';
+  var APP_V = 'V66';
   var UPD = { box: null, shown: '' };
   function wipeAndReload() {
     var p = [];
@@ -448,6 +448,12 @@
     };
     o3.appendChild(l3); o3.appendChild(b3);
     opt.parentNode.insertBefore(o3, opt.nextSibling);
+    // V65: go back to any older update (if the newest one has a problem) or come back to the newest
+    var o4 = document.createElement('div'); o4.className = 'opt';
+    var l4 = document.createElement('b'); l4.textContent = DSA.t('Older updates', 'التحديثات القديمة');
+    var b4 = document.createElement('a'); b4.className = 'btn ghost'; b4.href = 'versions.html'; b4.style.cssText = 'padding:8px 12px;text-decoration:none'; b4.textContent = DSA.t('📜 All versions', '📜 كل النسخ');
+    o4.appendChild(l4); o4.appendChild(b4);
+    o3.parentNode.insertBefore(o4, o3.nextSibling);
   })();
   // V13: settings switch for the movable "turn the screen" button (phones)
   (function () {

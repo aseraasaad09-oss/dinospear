@@ -1,7 +1,7 @@
 /* DINOSPEAR games hub V03 — graphics pass on top of hub_V02.css (V02 stays; this only adds depth, light and motion).
    Moving aurora sky · paper grain · glossy card art with a light sweep · 3D tilt + spotlight under the finger/mouse ·
    glowing play button · smoother entrance. Respects reduced motion. */
-#hub{position:relative;isolation:isolate;font-family:Cairo,system-ui,sans-serif;--glowA:#facc15;--glowB:#a78bfa;--glowC:#38bdf8}
+#hub{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;isolation:isolate;font-family:Cairo,system-ui,sans-serif;--glowA:#facc15;--glowB:#a78bfa;--glowC:#38bdf8}
 #hub::before{content:"";position:fixed;inset:-20vmax;z-index:-2;pointer-events:none;
   background:radial-gradient(40vmax 30vmax at 15% 20%,color-mix(in srgb,var(--glowA) 26%,transparent),transparent 70%),
              radial-gradient(38vmax 32vmax at 85% 15%,color-mix(in srgb,var(--glowB) 30%,transparent),transparent 70%),

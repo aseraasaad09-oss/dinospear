@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>SUGARCANE SLICE</title></head><body>
+<script type="module">
+// 19) SUGARCANE SLICE — sugarcane, mangoes and guavas fly up: swipe to slice them. Never slice a bomb. 3 misses = over.
+import { game, T, beep, blob, rr, text } from './arcade.js';
+const FR = ['🥭', '🍉', '🍊', '🍋', '🍐'];
+function em(cx, s, x, y, z) { cx.font = z + 'px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(s, x, y); cx.textBaseline = 'alphabetic'; cx.textAlign = 'start'; }
+function segDist(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)); return Math.hypot(px - ax - t * dx, py - ay - t * dy); }
+game({
+  id: 'cane', title: ['SUGARCANE SLICE', 'قطّع القصب'], sky: ['#14532d', '#166534'], pads: 'lr',
+  help: ['Swipe (hold and drag) across the sugarcane and fruit to slice them. Keyboard: move the knife with the arrows and hold Space to cut. Never cut a 💣! 3 misses and it\'s over.', 'اسحب صباعك (اضغط واسحب) على القصب والفاكهة عشان تقطعهم. كيبورد: حرّك السكينة بالأسهم واضغط Space عشان تقطع. ما تقطعش 💣! 3 مرات تفوّت وتخسر.'],
+  btns: [{ k: 'up', label: ['▲', '▲'], col: '#15803d' }, { k: 'down', label: ['▼', '▼'], col: '#15803d' }, { k: 'a', label: ['Cut', 'اقطع'], col: '#ef4444' }],
+  init(G) { G.o = []; G.next = 0.6; G.lives = 3; G.trail = []; G.bx = 480; G.by = 270; },
+  update(G, dt) {
+    let cut = false;
+    if (G.key('tap')) { G.bx = G.mouse.x; G.by = G.mouse.y; cut = true; }
+    else { G.bx = Math.max(0, Math.min(960, G.bx + ((G.key('right') ? 1 : 0) - (G.key('left') ? 1 : 0)) * 950 * dt)); G.by = Math.max(0, Math.min(540, G.by + ((G.key('down') ? 1 : 0) - (G.key('up') ? 1 : 0)) * 950 * dt)); cut = G.key('a'); }
+    const prev = G.trail[G.trail.length - 1]; G.trail.push({ x: G.bx, y: G.by, t: 0.18, on: cut }); G.trail.forEach(p => (p.t -= dt)); G.trail = G.trail.filter(p => p.t > 0);
+    G.next -= dt;
+    if (G.next <= 0) { G.next = Math.max(0.45, 1.1 - G.t * 0.01); const n = 1 + Math.floor(Math.random() * Math.min(3, 1 + G.t / 20)); for (let k = 0; k < n; k++) { const x = 160 + Math.random() * 640, bomb = Math.random() < Math.min(0.28, 0.12 + G.t / 300), cane = !bomb && Math.random() < 0.45; G.o.push({ x, y: 580, vx: (480 - x) * 0.35 + (Math.random() - 0.5) * 120, vy: -(640 + Math.random() * 160), a: Math.random() * 6, va: (Math.random() - 0.5) * 6, bomb, cane, g: FR[Math.floor(Math.random() * FR.length)] }); } }
+    for (const o of G.o) {
+      o.vy += 720 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.a += o.va * dt;
+      if (!o.cut && cut && prev && prev.on && Math.hypot(G.bx - prev.x, G.by - prev.y) > 5 && segDist(o.x, o.y, prev.x, prev.y, G.bx, G.by) < (o.cane ? 46 : 38)) {
+        o.cut = 1;
+        if (o.bomb) { G.burst(o.x, o.y, '#f97316', 40, 400); G.shake = 0.6; G.over(T('You cut a bomb!', 'قطعت قنبلة!')); }
+        else { G.score += o.cane ? 2 : 1; beep(700 + Math.random() * 300, 0.05, 'triangle'); G.burst(o.x, o.y, o.cane ? '#bef264' : '#fde047', 12); }
+      }
+      if (!o.cut && !o.gone && o.y > 600 && o.vy > 0) { o.gone = 1; if (!o.bomb) { G.lives--; beep(150, 0.2, 'sawtooth'); if (G.lives <= 0) G.over(T('Too many missed!', 'فوّت كتير!')); } }
+    }
+    G.o = G.o.filter(o => !o.cut && !o.gone);
+  },
+  draw(G, cx) {
+    for (let k = 0; k < 14; k++) rr(cx, k * 72, 380 + (k % 3) * 20, 10, 200, 4, 'rgba(0,0,0,.15)', 0);
+    for (const o of G.o) {
+      cx.save(); cx.translate(o.x, o.y); cx.rotate(o.a);
+      if (o.bomb) { blob(cx, 0, 0, 26, 26, '#111827', 3); cx.fillStyle = '#f97316'; cx.fillRect(-3, -34, 6, 10); blob(cx, 0, -36, 5, 5, '#fde047', 0); }
+      else if (o.cane) { rr(cx, -60, -9, 120, 18, 8, '#a3e635', 3); for (let k = -2; k <= 2; k++) { cx.fillStyle = '#4d7c0f'; cx.fillRect(k * 24 - 2, -9, 4, 18); } }
+      else em(cx, o.g, 0, 0, 48);
+      cx.restore();
+    }
+    if (G.trail.length > 1) { cx.beginPath(); G.trail.forEach((p, i) => (i ? cx.lineTo(p.x, p.y) : cx.moveTo(p.x, p.y))); cx.strokeStyle = G.trail[G.trail.length - 1].on ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.25)'; cx.lineWidth = 8; cx.lineCap = 'round'; cx.stroke(); }
+    if (!G.key('tap')) { blob(cx, G.bx, G.by, 8, 8, G.key('a') ? '#fff' : 'rgba(255,255,255,.4)', 2); }
+    text(cx, '❤'.repeat(Math.max(0, G.lives)), 30, 50, 28, '#ef4444', 'left');
+  }
+});
+</script></body></html>

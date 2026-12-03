@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>DINOSPEAR — نسخة قديمة / Old version</title>
+<style>
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#0f172a;color:#fff;font:700 18px system-ui,sans-serif;text-align:center}
+.c{padding:28px}small{display:block;opacity:.7;font-weight:500;margin-top:6px}a{color:#86efac}
+.sp{width:38px;height:38px;border:4px solid #1e293b;border-top-color:#f59e0b;border-radius:50%;margin:18px auto;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+</style>
+</head>
+<body>
+<div class="c">
+  <div id="t">بيفتح النسخة القديمة…</div>
+  <small id="e">Opening the old version…</small>
+  <div class="sp"></div>
+  <small id="s"></small>
+</div>
+<script>
+// Loader for an old DINOSPEAR version: starts its player (versions/<V>/sw.js), then opens the page again.
+// Also used as the site's 404.html: a link deep inside an old version lands here and is brought back.
+(function () {
+  var m = location.pathname.match(/^(.*\/versions\/(V\d+)\/)/);
+  var s = document.getElementById('s');
+  function fail(msg) {
+    document.getElementById('t').textContent = msg[0]; document.getElementById('e').textContent = msg[1];
+    document.querySelector('.sp').remove();
+    var home = m ? m[1].replace(/versions\/V\d+\/$/, '') : location.pathname.replace(/[^/]*$/, '');
+    s.innerHTML = '<a href="' + home + '?latest=1">⬆ آخر تحديث / Latest version</a> · <a href="' + home + 'versions.html">📜 كل النسخ / All versions</a>';
+  }
+  if (!m) return fail(['الصفحة دي مش موجودة', 'This page does not exist']);
+  if (!('serviceWorker' in navigator)) return fail(['المتصفح ده ما بيشغّلش النسخ القديمة', 'This browser cannot play old versions']);
+  var tries = +(sessionStorage.getItem('dsver_try') || 0);
+  if (tries > 2) { sessionStorage.removeItem('dsver_try'); return fail(['النسخة ' + m[2] + ' مش راضية تفتح', 'Version ' + m[2] + ' would not open']); }
+  s.textContent = m[2];
+  navigator.serviceWorker.register(m[1] + 'sw.js', { scope: m[1], updateViaCache: 'none' }).then(function (reg) {
+    var w = reg.active || reg.waiting || reg.installing;
+    function done() { sessionStorage.setItem('dsver_try', tries + 1); location.reload(); }   // the version's own page clears the counter
+    if (reg.active) return done();
+    w.addEventListener('statechange', function () { if (w.state === 'activated') done(); });
+  }).catch(function () { fail(['النسخة ' + m[2] + ' مش راضية تفتح', 'Version ' + m[2] + ' would not open']); });
+})();
+</script>
+</body>
+</html>

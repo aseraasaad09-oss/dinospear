@@ -1,8 +1,8 @@
 // DINOSPEAR service worker V08
 // • every update of the site reaches the phone app by itself (new version = auto reload)
 // • works with no internet: offline page, article and the offline games stay saved
-const V = 'dinospear-v64';
-const CORE = ['./', 'index.html', 'offline.html', 'article.html', 'manifest.webmanifest', 'favicon.svg',
+const V = 'dinospear-v66';   // v66: SHADOW DASH V09 (52 bosses, abilities, Soul Dot)
+const CORE = ['./', 'index.html', 'versions.html', 'offline.html', 'article.html', 'manifest.webmanifest', 'favicon.svg',
   'assets/css/style.css', 'assets/js/home.js', 'assets/js/events.js', 'assets/js/translate.js', 'assets/js/pets.js', 'assets/js/game_admin.js', 'assets/js/only_chat.js', 'assets/js/changes.js', 'assets/js/ss_online.js', 'assets/js/aw_social.js', 'changes.json', 'assets/js/helper_kb.js', 'assets/vendor/supabase-2.45.4.js', 'assets/js/viewdist.js', 'games/models/dog.glb', 'games/models/cat.glb', 'games/models/dinopet.glb', 'assets/js/icons.js', 'assets/js/upd_cine.js', 'assets/js/ds_auth.js', 'assets/js/config.js', 'key.js',
   'assets/img/logo_v02.svg', 'assets/img/dino_v03.svg', 'assets/img/dinospear.svg', 'assets/img/icon-192.png', 'assets/img/icon-512.png',
   'demo/index.html', 'games/engine.js', 'games/tt_world.js', 'games/models/knife.glb', 'games/models/pistol.glb', 'games/models/shotgun.glb', 'games/models/sniper.glb', 'games/models/bat.glb', 'games/models/slipper.glb', 'games/models/lantern.glb', 'games/models/boat.glb', 'games/models/cactus.glb', 'games/models/car.glb', 'games/models/chest.glb', 'games/models/coin.glb', 'games/models/crystal.glb', 'games/models/dragon.glb', 'games/models/ghost.glb', 'games/models/house.glb', 'games/models/mushroom.glb', 'games/models/palm.glb', 'games/models/portal.glb', 'games/models/robot.glb', 'games/models/rocket.glb', 'games/models/snowman.glb', 'games/models/star.glb', 'games/models/sword.glb', 'games/models/tower.glb', 'games/ui.css', 'games/killer.html', 'games/hide.html', 'games/moto.html', 'games/mm.html', 'games/models/person.glb', 'games/models/key.glb', 'games/models/creature.glb', 'games/models/tree.glb', 'games/models/rock.glb', 'games/models/bush.glb', 'games/models/bike.glb', 'games/models/sofa.glb', 'games/models/table.glb', 'games/models/shelf.glb', 'games/models/bed.glb', 'games/models/wardrobe.glb', 'games/models/crate.glb', 'games/models/lamp.glb', 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/environments/RoomEnvironment.js', 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/GLTFLoader.js', 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/utils/BufferGeometryUtils.js', 'games/text.html', 'games/tt_wizard.js', 'games/versus.html', 'games/versus2.html', 'assets/js/prof_board_V01.js', 'assets/js/prof_style_V01.js', 'assets/js/season.js', 'assets/js/upd_cine.js', 'games/dash.html', 'games/zombie.html', 'games/aserworld.html', 'games/aw_eco.js', 'games/aw_fight.js', 'games/aw_dungeon.js', 'games/aw_ride.js', 'games/aw_bank.js', 'games/aw_home.js', 'assets/js/rotate.js',
@@ -19,7 +19,7 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x.indexOf('dsver-') !== 0).map(x => caches.delete(x)))).then(() => self.clients.claim()));
 });
 self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });
 

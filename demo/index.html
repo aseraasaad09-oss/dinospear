@@ -14,7 +14,7 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline
 #disc{position:fixed;left:50%;bottom:max(6px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:rgba(15,23,42,.82);border:1px solid rgba(250,204,21,.55);color:#fde68a;padding:5px 14px;border-radius:999px;font-size:12.5px;font-weight:700;text-align:center;pointer-events:none;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(6px)}
 #disc span{opacity:.75;font-weight:600;direction:ltr;unicode-bidi:isolate}#disc b{opacity:.5}
 /* hub */
-#hub{position:fixed;inset:0;overflow:auto;touch-action:pan-y;background:radial-gradient(1200px 600px at 50% -10%,#1e3a8a 0%,#0b1020 60%);padding:28px 18px 70px}
+#hub{position:fixed;inset:0;overflow:auto;touch-action:pan-x pan-y;background:radial-gradient(1200px 600px at 50% -10%,#1e3a8a 0%,#0b1020 60%);padding:28px 18px 70px}
 #hub .top{display:flex;justify-content:space-between;align-items:center;max-width:980px;margin:0 auto 10px}
 #hub .brand{font-weight:900;letter-spacing:2px;font-size:15px;opacity:.85}
 #hub .lang{display:flex;gap:6px}
@@ -43,7 +43,7 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline
 .btn.sm{padding:8px 12px;font-size:13px;border-radius:10px;background:#2563eb}
 .btn[disabled]{opacity:.45;pointer-events:none}
 /* overlay card */
-.overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(5,10,25,.62);backdrop-filter:blur(4px);padding:16px;touch-action:pan-y}
+.overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(5,10,25,.62);backdrop-filter:blur(4px);padding:16px;touch-action:pan-x pan-y}
 .overlay[hidden]{display:none}
 .card{background:linear-gradient(180deg,#1e293b,#0f172a);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:24px 22px;max-width:720px;width:100%;max-height:calc(100% - 50px);overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6);text-align:center}
 .card.small{max-width:460px}
@@ -137,7 +137,7 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline
 <link rel="manifest" href="../manifest.webmanifest">
 <script>/* V01 offline mode: no online scripts; a link with #game opens the hub at that game */(function(){var off=!navigator.onLine;try{if(/offline=1/.test(location.search))sessionStorage.setItem("ds_offline","1");if(/online=1/.test(location.search))sessionStorage.removeItem("ds_offline");off=off||sessionStorage.getItem("ds_offline")==="1";if(location.hash.length>1)sessionStorage.removeItem("demo_pick")}catch(e){}window.DS_OFFLINE=off;if(off)document.documentElement.classList.add("ds-off");["../assets/js/icons.js?v=V64"].concat(off?[]:["../assets/js/aw_social.js?v=V64","../assets/js/ss_online.js?v=V64"]).forEach(function(s){var e=document.createElement("script");e.src=s;e.defer=true;document.head.appendChild(e)})})();</script>
 <style>.ds-off .gcard.aw,.ds-off .gcard.tc,.ds-off [data-online]{display:none!important}#offbar{max-width:980px;margin:0 auto 12px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.5);color:#fecaca;border-radius:14px;padding:10px 14px;font-weight:800;display:none;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.ds-off #offbar{display:flex}#offbar a{color:#fff;background:rgba(255,255,255,.12);border-radius:10px;padding:6px 12px;text-decoration:none}.gcard.flash{outline:4px solid #facc15;outline-offset:3px}.gcard.bg .art{background:linear-gradient(135deg,#facc15,#7c3aed)}.gcard.aww .art{background:linear-gradient(135deg,#0ea5e9,#16a34a)}.gcard.fg .art{background:linear-gradient(135deg,#7c3aed,#0b0a1a)}</style><script src="../assets/js/rotate.js?v=V64" defer></script></head>
-<link rel="stylesheet" href="../assets/css/hub_V02.css?v=V02"><script src="../assets/js/hub_V02.js?v=V02" defer></script><link rel="stylesheet" href="../assets/css/hub_V03.css?v=V03"><script src="../assets/js/hub_V03.js?v=V03" defer></script><link rel="stylesheet" href="../assets/css/hub_V04.css?v=V04"><script src="../assets/js/hub_V04.js?v=V05" defer></script>
+<link rel="stylesheet" href="../assets/css/hub_V02.css?v=V02"><script src="../assets/js/hub_V02.js?v=V02" defer></script><link rel="stylesheet" href="../assets/css/hub_V03.css?v=V03b"><script src="../assets/js/hub_V03.js?v=V03" defer></script><link rel="stylesheet" href="../assets/css/hub_V04.css?v=V04"><script src="../assets/js/hub_V04.js?v=V05" defer></script>
 <body>
 <div id="app"></div>
 <div id="disc">🧪 نسخة تجريبية <b>•</b> <span>Trial version</span></div>
@@ -182,7 +182,7 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline
    <h2>VERSUS 2</h2><p>🆕 26 لعبة جديدة لاتنين: كورة طايرة، قنابل المتاهة، حرب الفضاء، البرج، بولينج، مدافع، ملاكمة، حرب التلج، الأرض حمم والباقي · 26 new two-player games on one device</p>
    <a class="btn go" href="../games/versus2.html" style="text-decoration:none;text-align:center">▶ <span data-i="hub_play"></span></a></div></div>
   <div class="gcard sd" id="dash"><div class="art">⚔️<span class="tag">V08</span></div><div class="body">
-   <h2>SHADOW DASH</h2><p>⚔️ 20 زعيم تقدر تقتلهم، باركور بين كل زعيم والتاني، تشارمز، وسول بيعالجك. اضرب فوق وتحت ويمين وشمال، ونيّشن بالماوس أو بجويستيك تاني · 20 killable bosses, parkour, charms and soul healing — 1 or 2 players</p>
+   <h2>SHADOW DASH</h2><p>⚔️ 52 زعيم تقدر تقتلهم، كل زعيم بيديك قدرة جديدة، باركور بين كل زعيم والتاني، 24 تشارم (منهم السول دوت)، وسول بيعالجك. اضرب فوق وتحت ويمين وشمال، ونيّشن بالماوس أو بجويستيك تاني · 52 killable bosses, a new ability per boss, parkour, 24 charms and soul healing — 1 or 2 players</p>
    <a class="btn go" href="../games/dash.html" style="text-decoration:none;text-align:center">▶ <span data-i="hub_play"></span></a></div></div>
   <div class="gcard sd" id="arcade"><div class="art">🕹️<span class="tag">NEW · 10</span></div><div class="body">
    <h2>DINOSPEAR ARCADE</h2><p>🕹️ 10 ألعاب جديدة: عاصفة الشباشب، برج الطعمية، داينو البالونة، معزة الجاذبية، بوسطجي السطوح، رمية الرمح، إيقاع الدربكة، شد الحبل، صنارة الدهب، ونط الجزر 3D · 10 new games for phone and computer</p>

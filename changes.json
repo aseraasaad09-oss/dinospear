@@ -1,5 +1,35 @@
 [
  {
+  "v": "V66",
+  "date": "2026-12-04",
+  "ar": [
+   "⚔️ SHADOW DASH بقت 52 زعيم بدل 20 — وكلهم ينفع تهزمهم",
+   "⚡ كل زعيم تهزمه بيديك قدرة جديدة: كورة الروح (Q)، نطة تالتة، ضرب متفرّق، طيران هادي، خبطة الأرض، وأكتر — شوفهم من زرار «⚡ القدرات»",
+   "✧ 24 تشارم بدل 11، ومنهم ◎ السول دوت: دوسة واحدة على الهيل بتوقفك مكانك وتفضل تتهيّل، وأول ما تتحرك الهيل يقف",
+   "📜 السكرول في الألعاب اتصلّح: المنيو مبقاش بيتقص من فوق والموبايل بالعرض (الاستغماية، الموتو، معمل الزومبي)، القوايم بتتسكرول حتى لو البرنامج قالب الشاشة، وعجلة الماوس فوق القوايم بقت بتسكرول بس من غير ما تعمل زووم للكاميرا"
+  ],
+  "en": [
+   "⚔️ SHADOW DASH now has 52 bosses instead of 20 — and every one can be beaten",
+   "⚡ Every boss you beat gives you a new ability: Soul Blast (Q), Triple Jump, Spread Shot, Glide, Ground Slam and more — see them under “⚡ Abilities”",
+   "✧ 24 charms instead of 11, including ◎ Soul Dot: tap Heal once and you stand still and keep healing; move and it stops",
+   "📜 Scrolling in games fixed: menus are no longer cut off at the top on a sideways phone (Hide & Seek, Moto, Zombie Lab), lists scroll even when the app turns the screen for you, and the mouse wheel over a list just scrolls instead of zooming the camera"
+  ]
+ },
+ {
+  "v": "V65",
+  "date": "2026-12-04",
+  "ar": [
+   "📜 كل النسخ: من ⚙ الإعدادات تقدر ترجع لأي تحديث قديم (من أول نسخة V07 لحد V64) لو آخر تحديث فيه مشكلة، والبرنامج يفضل يفتح عليه لحد ما تدوس «⬆ آخر تحديث»",
+   "النسخ القديمة شغّالة أونلاين زي ما كانت بالظبط — ممكن يكون فيها شوية مشاكل، وحسابك وفلوسك ما بيتمسحوش",
+   "رسالة «تحديث جديد» مش هتطلع تاني وانت عندك آخر نسخة"
+  ],
+  "en": [
+   "📜 All versions: from ⚙ Settings you can go back to any older update (from the first V07 up to V64) if the newest one has a problem; the app keeps opening it until you tap “⬆ Latest update”",
+   "Old versions stay playable online exactly as they were — some things may be a bit broken; your account and coins are kept",
+   "The “new update” box no longer shows when you already have the newest version"
+  ]
+ },
+ {
   "v": "V64",
   "date": "2026-12-04",
   "ar": [

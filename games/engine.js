@@ -265,9 +265,10 @@ export function beep(f, d, type, vol) {
 }
 
 // ---------- camera zoom: pinch with two fingers on phones, mouse wheel on PC (a player idea picked by the admin) ----------
+// V66: the wheel zooms only over the game itself — scrolling a menu or list no longer zooms the camera too
 export const view = { zoom: store.get('ds_zoom', 1) };
 const clampZoom = z => Math.max(0.45, Math.min(1.6, z));
-addEventListener('wheel', e => { view.zoom = clampZoom(view.zoom * (e.deltaY > 0 ? 1.08 : 0.93)); store.set('ds_zoom', view.zoom); }, { passive: true });
+addEventListener('wheel', e => { if (!e.target || e.target.tagName !== 'CANVAS') return; view.zoom = clampZoom(view.zoom * (e.deltaY > 0 ? 1.08 : 0.93)); store.set('ds_zoom', view.zoom); }, { passive: true });
 {
   const pts = new Map(); let d0 = 0, z0 = 1;
   addEventListener('pointerdown', e => { if (e.target.tagName !== 'CANVAS') return; pts.set(e.pointerId, e); if (pts.size === 2) { const [a, b] = [...pts.values()]; d0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); z0 = view.zoom; } });
