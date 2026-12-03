@@ -1,0 +1,10 @@
+{
+  "v": "V25",
+  "date": "2026-11-26",
+  "ar": [
+    "إصلاح: الحيوانات الأليفة بقت بتظهر في المدينة (زرار G)، ومسافة الرؤية بتشتغل طول الوقت"
+  ],
+  "en": [
+    "Fix: pets now show in the town (key G), and view distance always applies"
+  ]
+}

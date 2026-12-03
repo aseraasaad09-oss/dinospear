@@ -1,0 +1,217 @@
+/* DINOSPEAR ONLINE V01 — one shared online layer for every game.
+   Rooms with a 4-letter code + a list of public rooms, over Supabase Realtime (anon key only, never service_role).
+   API:
+     DSNet.lobby({ game, title, max, onJoin(room) })   -> shows the "Play online" panel
+     room: { code, game, me, isHost, people[], send(ev, data), on(ev, fn), onPeople(fn), leave() }
+     DSNet.race({ game, title, onGo(seed) })           -> 🌐 button + live score board for real-time games
+     DSNet.score(n) / DSNet.status('play'|'dead'|'win') -> report your score to the room
+   Offline (offline.html / ?offline=1 / no internet): nothing is shown. */
+(function () {
+  if (window.DSNet) return;
+  var SB_URL = 'https://djpgranztcqxyfehynux.supabase.co';
+  var me = document.currentScript, ROOT = '../';
+  try { if (me && me.src) ROOT = me.src.replace(/assets\/js\/ds_net\.js.*$/, ''); } catch (e) {}
+  var en = function () { try { return (localStorage.getItem('aser_lang') || localStorage.getItem('ds_lang')) === 'en'; } catch (e) { return false; } };
+  var T = function (a, b) { return en() ? a : b; };
+  function offline() { try { return window.DS_OFFLINE === true || /[?&]offline=1/.test(location.search) || sessionStorage.getItem('ds_offline') === '1' || !navigator.onLine; } catch (e) { return !navigator.onLine; } }
+  var myId = (function () { try { var v = sessionStorage.getItem('ds_net_id'); if (!v) { v = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('ds_net_id', v); } return v; } catch (e) { return Math.random().toString(36).slice(2, 10); } })();
+  function myName() {
+    try {
+      var k = Object.keys(localStorage).find(function (x) { return /^sb-.*-auth-token$/.test(x); }), j = k && JSON.parse(localStorage.getItem(k));
+      var u = j && j.user && j.user.user_metadata && j.user.user_metadata.username;
+      return String(u || localStorage.getItem('ds_name') || T('Player ', 'لاعب ') + myId.slice(0, 2).toUpperCase()).slice(0, 14);
+    } catch (e) { return 'Player'; }
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  var sb = null;
+  function client() {
+    if (sb) return Promise.resolve(sb);
+    var p = Promise.resolve();
+    if (!window.supabase) p = p.then(function () { return load(ROOT + 'assets/vendor/supabase-2.45.4.js'); });
+    if (!window.ASER_KEY) p = p.then(function () { return load(ROOT + 'key.js'); });
+    return p.then(function () {
+      if (!window.supabase || !window.ASER_KEY || /__ANON_KEY__/.test(window.ASER_KEY)) throw new Error('nokey');
+      sb = window.supabase.createClient(SB_URL, window.ASER_KEY, { auth: { persistSession: false } }); return sb;
+    });
+  }
+  function code4() { var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ', s = ''; for (var i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
+
+  // ---------- style ----------
+  function css() {
+    if (document.getElementById('dsnet-css')) return;
+    var s = document.createElement('style'); s.id = 'dsnet-css';
+    s.textContent = '.dsn-bg{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}' +
+      '.dsn-box{background:#fff;color:#0f172a;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.35);width:min(420px,100%);max-height:92vh;overflow:auto;padding:18px;border:4px solid #0b0b12}' +
+      '.dsn-box h3{margin:0 0 6px;font-size:22px}.dsn-box small{color:#475569}.dsn-r{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}' +
+      '.dsn-b{border:3px solid #0b0b12;border-radius:14px;padding:10px 14px;font-weight:800;font-size:16px;background:#22c55e;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0b0b12}.dsn-b:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0b12}' +
+      '.dsn-b.sec{background:#3b82f6}.dsn-b.gray{background:#e2e8f0;color:#0f172a}.dsn-b[disabled]{opacity:.45;cursor:default}' +
+      '.dsn-i{border:3px solid #0b0b12;border-radius:12px;padding:9px 10px;font-size:16px;font-weight:700;min-width:0;flex:1}' +
+      '.dsn-pub{display:flex;flex-direction:column;gap:6px;margin-top:6px}.dsn-pr{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f1f5f9;border-radius:12px;padding:8px 10px}' +
+      '.dsn-ppl{display:flex;flex-direction:column;gap:6px;margin:8px 0}.dsn-p{display:flex;align-items:center;gap:8px;background:#f1f5f9;border-radius:12px;padding:8px 10px;font-weight:700}' +
+      '.dsn-dot{width:14px;height:14px;border-radius:50%;border:2px solid #0b0b12;flex:none}' +
+      '.dsn-code{font-size:34px;font-weight:900;letter-spacing:6px;text-align:center;background:#fef3c7;border:3px dashed #0b0b12;border-radius:14px;padding:6px;margin:8px 0}' +
+      '.dsn-fab{position:fixed;z-index:2147482000;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);border:3px solid #0b0b12;border-radius:999px;background:#2563eb;color:#fff;font-weight:900;font-size:14px;padding:7px 14px;box-shadow:0 4px 0 #0b0b12;cursor:pointer;font-family:system-ui,sans-serif}' +
+      '.dsn-board{position:fixed;z-index:2147482000;top:calc(52px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));max-width:46vw;background:rgba(255,255,255,.93);color:#0f172a;border:3px solid #0b0b12;border-radius:14px;padding:6px 10px;font:700 13px system-ui,sans-serif;min-width:170px;box-shadow:0 6px 16px rgba(0,0,0,.25);pointer-events:auto}' +
+      '.dsn-board .row{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:2px 0}.dsn-board .row b{font-variant-numeric:tabular-nums}' +
+      '.dsn-toast{position:fixed;z-index:2147483001;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border-radius:999px;padding:10px 18px;font:800 15px system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3)}';
+    document.head.appendChild(s);
+  }
+  var COLS = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316'];
+  function toast(msg, ms) { css(); var t = document.createElement('div'); t.className = 'dsn-toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 1800); }
+  function modal(html) { css(); var bg = document.createElement('div'); bg.className = 'dsn-bg'; bg.dir = en() ? 'ltr' : 'rtl'; bg.innerHTML = '<div class="dsn-box">' + html + '</div>'; document.body.appendChild(bg); return bg; }
+
+  // ---------- rooms ----------
+  function makeRoom(game, code, cfg) {
+    return client().then(function (c) {
+      var ch = c.channel('dsn-' + game + '-' + code, { config: { broadcast: { self: false }, presence: { key: myId } } });
+      var hs = {}, ph = [], at = Date.now();
+      var room = { code: code, game: game, me: myId, name: myName(), isHost: false, people: [], cfg: cfg || {}, ch: ch,
+        send: function (ev, d) { try { ch.send({ type: 'broadcast', event: 'm', payload: { e: ev, d: d, f: myId } }); } catch (e) {} },
+        on: function (ev, fn) { (hs[ev] = hs[ev] || []).push(fn); return room; },
+        onPeople: function (fn) { ph.push(fn); fn(room.people); return room; },
+        track: function (extra) { var o = { n: myName(), at: at, cfg: room.cfg }; for (var k in extra) o[k] = extra[k]; room.mine = o; try { ch.track(o); } catch (e) {} },
+        leave: function () { try { ch.unsubscribe(); } catch (e) {} if (room.lob) try { room.lob.unsubscribe(); } catch (e) {} if (DSNet.room === room) DSNet.room = null; room.left = true; }
+      };
+      ch.on('broadcast', { event: 'm' }, function (m) { var p = m.payload || {}; (hs[p.e] || []).forEach(function (fn) { try { fn(p.d, p.f); } catch (e) { console.error(e); } }); });
+      ch.on('presence', { event: 'sync' }, function () {
+        var st = ch.presenceState(), ppl = Object.keys(st).map(function (k) { var o = st[k][0] || {}; return { id: k, n: o.n || '?', at: o.at || 0, cfg: o.cfg, s: o.s, st: o.st }; }).sort(function (a, b) { return a.at - b.at || (a.id < b.id ? -1 : 1); });
+        ppl.forEach(function (p, i) { p.col = COLS[i % COLS.length]; });
+        room.people = ppl; room.isHost = !!ppl.length && ppl[0].id === myId;
+        if (!room.isHost && ppl[0] && ppl[0].cfg) room.cfg = ppl[0].cfg;
+        if (room.isHost && room.lob && room.cfg.pub) try { room.lob.track({ code: code, host: myName(), n: ppl.length, max: room.cfg.max || 0, title: room.cfg.title || '' }); } catch (e) {}
+        ph.forEach(function (fn) { try { fn(ppl); } catch (e) { console.error(e); } });
+      });
+      return new Promise(function (ok, no) {
+        var done = false;
+        ch.subscribe(function (s) { if (s === 'SUBSCRIBED' && !done) { done = true; room.track({}); DSNet.room = room; ok(room); } else if ((s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') && !done) { done = true; no(new Error(s)); } });
+        setTimeout(function () { if (!done) { done = true; no(new Error('timeout')); } }, 12000);
+      });
+    });
+  }
+
+  // lobby panel: make / join / public list, then a waiting room until onJoin is called
+  function lobby(o) {
+    if (offline()) { toast(T('Online needs internet', 'الأونلاين محتاج نت')); return; }
+    var game = o.game, max = o.max || 8, bg = modal(
+      '<h3>🌐 ' + esc(T('Play online', 'العب أونلاين')) + (o.title ? ' · ' + esc(o.title) : '') + '</h3>' +
+      '<small>' + esc(T('Make a room and send the code to your friends, or join one.', 'اعمل أوضة وابعت الكود لصحابك، أو ادخل أوضة.')) + '</small>' +
+      '<div class="dsn-r"><input class="dsn-i" id="dsnName" maxlength="14" placeholder="' + esc(T('Your name', 'اسمك')) + '"></div>' +
+      '<div class="dsn-r"><label style="font-weight:700"><input type="checkbox" id="dsnPub" checked> ' + esc(T('Public room', 'أوضة عامة')) + '</label></div>' +
+      '<div class="dsn-r"><button class="dsn-b" id="dsnMake" type="button">' + esc(T('Make a room', 'اعمل أوضة')) + '</button>' +
+      '<input class="dsn-i" id="dsnCode" maxlength="4" placeholder="ABCD" style="max-width:96px;text-transform:uppercase">' +
+      '<button class="dsn-b sec" id="dsnJoin" type="button">' + esc(T('Join', 'ادخل')) + '</button></div>' +
+      '<b>' + esc(T('Public rooms now', 'الأوض العامة دلوقتي')) + '</b><div class="dsn-pub" id="dsnPubL"><small>' + esc(T('Looking…', 'بدوّر…')) + '</small></div>' +
+      '<div class="dsn-r"><small id="dsnMsg"></small></div><div class="dsn-r"><button class="dsn-b gray" id="dsnX" type="button">' + esc(T('Close', 'اقفل')) + '</button></div>');
+    var $ = function (id) { return bg.querySelector('#' + id); };
+    $('dsnName').value = myName();
+    $('dsnName').oninput = $('dsnName').onchange = function () { try { localStorage.setItem('ds_name', $('dsnName').value.trim().slice(0, 14)); } catch (e) {} };
+    var lob = null;
+    function close() { if (lob && !(DSNet.room && DSNet.room.lob === lob)) try { lob.unsubscribe(); } catch (e) {} bg.remove(); if (o.onClose) o.onClose(); }
+    $('dsnX').onclick = close;
+    client().then(function (c) {
+      lob = c.channel('dsn-lobby-' + game, { config: { presence: { key: myId } } });
+      lob.on('presence', { event: 'sync' }, function () {
+        var st = lob.presenceState(), L = $('dsnPubL'), rooms = []; if (!L) return;
+        Object.keys(st).forEach(function (k) { (st[k] || []).forEach(function (x) { if (x.code) rooms.push(x); }); });
+        L.innerHTML = rooms.length ? '' : '<small>' + esc(T('No public rooms right now — make one!', 'مفيش أوض عامة دلوقتي — اعمل واحدة!')) + '</small>';
+        rooms.forEach(function (x) {
+          var d = document.createElement('div'); d.className = 'dsn-pr';
+          d.innerHTML = '<span><b>' + esc(x.code) + '</b> · ' + esc(x.host) + (x.title ? ' · ' + esc(x.title) : '') + ' · ' + (x.n || 1) + (x.max ? '/' + x.max : '') + ' 👤</span>';
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'dsn-b'; b.textContent = T('Join', 'ادخل'); b.onclick = function () { go(x.code, false); };
+          d.appendChild(b); L.appendChild(d);
+        });
+      }).subscribe(function (s) { if (s === 'SUBSCRIBED') lob.track({ v: 1 }); });
+    }).catch(function () { var L = $('dsnPubL'); if (L) L.innerHTML = '<small>' + esc(T('Online is not available here (no key).', 'الأونلاين مش متاح هنا (مفيش مفتاح).')) + '</small>'; });
+    function go(code, make) {
+      code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (code.length !== 4) { $('dsnMsg').textContent = T('Write the 4-letter code', 'اكتب الكود (4 حروف)'); return; }
+      $('dsnMsg').textContent = T('Connecting…', 'بوصل…'); $('dsnMake').disabled = $('dsnJoin').disabled = true;
+      makeRoom(game, code, make ? { pub: $('dsnPub').checked, max: max, title: o.title || '' } : null).then(function (room) {
+        if (make && room.cfg.pub && lob) { room.lob = lob; lob.untrack().then(function () { room.track({}); }); }
+        setTimeout(function () {
+          if (!make && room.people.length > max) { room.leave(); $('dsnMsg').textContent = T('The room is full', 'الأوضة مليانة'); $('dsnMake').disabled = $('dsnJoin').disabled = false; return; }
+          if (!make && room.people.length < 2) { room.leave(); $('dsnMsg').textContent = T('No room with this code', 'مفيش أوضة بالكود ده'); $('dsnMake').disabled = $('dsnJoin').disabled = false; return; }
+          bg.remove(); if (lob && room.lob !== lob) try { lob.unsubscribe(); } catch (e) {}
+          o.onJoin(room);
+        }, make ? 50 : 1300);
+      }).catch(function () { $('dsnMsg').textContent = T('Could not connect — try again', 'ما عرفتش أوصل — جرّب تاني'); $('dsnMake').disabled = $('dsnJoin').disabled = false; });
+    }
+    $('dsnMake').onclick = function () { go(code4(), true); };
+    $('dsnJoin').onclick = function () { go($('dsnCode').value, false); };
+    $('dsnCode').onkeydown = function (e) { if (e.key === 'Enter') go($('dsnCode').value, false); };
+  }
+
+  // a small "waiting room" card: shows the code + people; the host presses Start
+  function waiting(room, o) {
+    var bg = modal('<h3>🌐 ' + esc(o.title || T('Room', 'الأوضة')) + '</h3><small>' + esc(T('Send this code to your friends:', 'ابعت الكود ده لصحابك:')) + '</small>' +
+      '<div class="dsn-code">' + esc(room.code) + '</div><div class="dsn-ppl" id="dsnP"></div><small id="dsnW"></small>' +
+      '<div class="dsn-r"><button class="dsn-b" id="dsnGo" type="button">' + esc(o.startText || T('▶ Start', '▶ ابدأ')) + '</button><button class="dsn-b gray" id="dsnL" type="button">' + esc(T('Leave', 'اخرج')) + '</button></div>');
+    var $ = function (id) { return bg.querySelector('#' + id); };
+    room.onPeople(function (ppl) {
+      if (!bg.isConnected) return;
+      $('dsnP').innerHTML = ppl.map(function (p, i) { return '<div class="dsn-p"><span class="dsn-dot" style="background:' + p.col + '"></span>' + esc(p.n) + (i === 0 ? ' 👑' : '') + (p.id === myId ? ' (' + esc(T('you', 'إنت')) + ')' : '') + '</div>'; }).join('');
+      var need = o.min || 2; $('dsnGo').hidden = !room.isHost; $('dsnGo').disabled = ppl.length < need;
+      $('dsnW').textContent = ppl.length < need ? T('Waiting for players…', 'مستني لاعيبة…') : (room.isHost ? T('Ready! Press Start.', 'جاهزين! دوس ابدأ.') : T('Waiting for the host to start…', 'مستني صاحب الأوضة يبدأ…'));
+    });
+    $('dsnGo').onclick = function () { if (o.onStart) o.onStart(); };
+    $('dsnL').onclick = function () { room.leave(); bg.remove(); if (o.onLeave) o.onLeave(); };
+    return { close: function () { bg.remove(); } };
+  }
+
+  // ---------- race mode for real-time games: everybody plays the same game at the same time, live score board ----------
+  var R = { score: 0, st: 'wait', last: 0, timer: 0 };
+  function raceBoard() {
+    var room = DSNet.room; if (!room || !R.on) return;
+    var el = document.getElementById('dsnBoard'); if (!el) { el = document.createElement('div'); el.id = 'dsnBoard'; el.className = 'dsn-board'; document.body.appendChild(el); }
+    el.dir = en() ? 'ltr' : 'rtl';
+    var ppl = room.people.slice(), sc = R.scores;
+    ppl.forEach(function (p) { var v = sc[p.id]; p.sc = v ? v.s : 0; p.st2 = v ? v.st : 'wait'; if (p.id === myId) { p.sc = R.score; p.st2 = R.st; } });
+    ppl.sort(function (a, b) { return b.sc - a.sc; });
+    var ic = { play: '🎮', dead: '💀', win: '🏆', wait: '⏳' };
+    el.innerHTML = '<div class="row"><span>🌐 ' + esc(room.code) + '</span><span>' + ppl.length + ' 👤</span></div>' + ppl.map(function (p, i) {
+      return '<div class="row"><span><span class="dsn-dot" style="display:inline-block;vertical-align:-2px;background:' + p.col + '"></span> ' + (i + 1) + '. ' + esc(p.n) + (p.id === myId ? ' ★' : '') + ' ' + (ic[p.st2] || '') + '</span><b>' + Math.floor(p.sc) + '</b></div>';
+    }).join('') + (room.isHost ? '<div class="row"><button type="button" class="dsn-b" id="dsnRgo" style="padding:4px 10px;font-size:13px;margin-top:4px">' + esc(T('▶ Start together', '▶ ابدأوا مع بعض')) + '</button><button type="button" class="dsn-b gray" id="dsnRx" style="padding:4px 10px;font-size:13px;margin-top:4px">✕</button></div>'
+      : '<div class="row"><small>' + esc(T('The host starts the race', 'صاحب الأوضة بيبدأ السباق')) + '</small><button type="button" class="dsn-b gray" id="dsnRx" style="padding:4px 10px;font-size:13px;margin-top:4px">✕</button></div>');
+    var g = document.getElementById('dsnRgo'); if (g) g.onclick = function () { var seed = Math.floor(Math.random() * 1e9); room.send('go', { seed: seed }); goRace(seed); };
+    document.getElementById('dsnRx').onclick = function () { room.leave(); R.on = false; el.remove(); var f = document.getElementById('dsnFab'); if (f) f.hidden = false; };
+  }
+  function goRace(seed) { R.score = 0; R.st = 'play'; R.scores = {}; R.t0 = Date.now(); toast(T('GO! Race your friends', 'يلا! سابق صحابك'), 1400); if (R.o.onGo) try { R.o.onGo(seed); } catch (e) { console.error(e); } push(true); raceBoard(); }
+  function push(now) {
+    var room = DSNet.room; if (!room || !R.on) return;
+    var t = Date.now(); if (!now && t - R.last < 500) { if (!R.timer) R.timer = setTimeout(function () { R.timer = 0; push(true); }, 520); return; }
+    R.last = t; room.send('sc', { s: Math.floor(R.score), st: R.st }); raceBoard();
+  }
+  function race(o) {
+    if (offline() || R.o) return; R.o = o; R.scores = {};
+    // games without points: the score is how many seconds you stayed alive / playing since GO
+    if (o.autoTime) setInterval(function () { if (R.on && R.st === 'play' && R.t0) { R.score = Math.floor((Date.now() - R.t0) / 1000); push(false); } }, 1000);
+    function boot() {
+      css(); var b = document.createElement('button'); b.type = 'button'; b.id = 'dsnFab'; b.className = 'dsn-fab'; b.setAttribute('data-online', '1');
+      b.textContent = '🌐 ' + T('Online', 'أونلاين');
+      b.onclick = function () {
+        lobby({ game: o.game, title: o.title, max: o.max || 8, onJoin: function (room) {
+          R.on = true; b.hidden = true; R.st = 'wait';
+          room.on('sc', function (d, f) { R.scores[f] = d; raceBoard(); });
+          room.on('go', function (d) { goRace(d.seed); });
+          room.on('hi', function () { push(true); });
+          room.onPeople(function () { raceBoard(); }); room.send('hi', {});
+          if (room.isHost) toast(T('Room ', 'الأوضة ') + room.code + T(' — send the code to your friends', ' — ابعت الكود لصحابك'), 3500);
+        } });
+      };
+      if (o.fabStyle) b.style.cssText += ';' + o.fabStyle;
+      document.body.appendChild(b);
+    }
+    if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
+  }
+
+  // seeded random so everyone in a room gets the same dice / the same level
+  function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  window.DSNet = {
+    ver: 'V01', id: myId, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
+    lobby: lobby, waiting: waiting, join: makeRoom, race: race, rng: rng, client: client,
+    score: function (n) { if (!R.on) return; R.score = n; push(false); },
+    status: function (s) { if (!R.on) return; R.st = s; push(true); },
+    racing: function () { return !!R.on; }
+  };
+})();
