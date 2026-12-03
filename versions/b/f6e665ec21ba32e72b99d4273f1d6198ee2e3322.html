@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>DINOSPEAR — كل النسخ / All versions</title>
+<link rel="icon" href="favicon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:#0f172a;color:#e2e8f0;font:500 15px system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 14px 40px}
+.w{max-width:640px;margin:0 auto}
+h1{font-size:22px;margin:6px 0 4px;color:#fff}
+.sub{opacity:.75;margin:0 0 14px;line-height:1.6}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.btn{border:0;border-radius:14px;padding:11px 16px;font:800 15px system-ui;cursor:pointer;background:#22c55e;color:#04210f;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.g{background:#1e293b;color:#fff;border:1px solid #334155}
+.warn{background:#422006;border:1px solid #f59e0b;color:#fde68a;border-radius:14px;padding:10px 12px;margin:0 0 14px;line-height:1.6;font-size:14px}
+.cur{background:#052e16;border:1px solid #22c55e;border-radius:14px;padding:10px 12px;margin:0 0 14px;font-weight:700}
+input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#fff;font:600 15px system-ui;margin-bottom:12px}
+.v{display:flex;gap:12px;align-items:flex-start;background:#111c33;border:1px solid #1e293b;border-radius:16px;padding:12px;margin-bottom:8px}
+.v.on{border-color:#22c55e}
+.v .n{font:900 18px system-ui;color:#fff;min-width:52px;direction:ltr;text-align:center}
+.v .n small{display:block;font:600 11px system-ui;opacity:.6;margin-top:2px}
+.v .d{flex:1;min-width:0;line-height:1.55;font-size:13.5px}
+.v .d b{color:#fff;font-size:14px}
+.v .d ul{margin:4px 0 0;padding-inline-start:18px;opacity:.85}
+.v .btn{padding:9px 12px;font-size:13px;flex:none}
+.tag{display:inline-block;background:#22c55e;color:#04210f;border-radius:999px;padding:1px 8px;font:800 11px system-ui;margin-inline-start:6px}
+.msg{position:fixed;inset:0;display:none;place-items:center;background:rgba(2,6,23,.85);z-index:9;font:800 18px system-ui;color:#fff;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1 data-ar="📜 كل نسخ DINOSPEAR" data-en="📜 All DINOSPEAR versions"></h1>
+  <p class="sub" data-ar="لو آخر تحديث فيه مشكلة، اختار أي تحديث قديم وهيفضل يفتح عليه لحد ما تدوس «آخر تحديث»." data-en="If the newest update has a problem, pick any older update — the app keeps opening it until you tap “Latest”."></p>
+  <div class="top">
+    <a class="btn" id="latest" href="./?latest=1"></a>
+    <a class="btn g" href="./" data-ar="🏠 الرئيسية" data-en="🏠 Home"></a>
+    <button class="btn g" id="lang" type="button">EN</button>
+  </div>
+  <div class="cur" id="cur" hidden></div>
+  <div class="warn" data-ar="⚠️ النسخ القديمة زي ما كانت بالظبط، فممكن يكون فيها شوية مشاكل — خصوصًا الحاجات الأونلاين (الحسابات، الغرف، الشات) لأن السيرفر اتغيّر بعدها. حسابك وفلوسك في اللعبة مش بتتمسح." data-en="⚠️ Old versions are exactly as they were, so some things may be a bit broken — especially online parts (accounts, rooms, chat) because the server changed since. Your account and game coins are not deleted."></div>
+  <input id="q" type="search">
+  <div id="list"></div>
+</div>
+<div class="msg" id="msg"></div>
+<script>
+(function () {
+  var lang = 'ar'; try { lang = localStorage.getItem('aser_lang') === 'en' ? 'en' : 'ar'; } catch (e) {}
+  var pin = ''; try { pin = localStorage.getItem('ds_pin') || ''; } catch (e) {}
+  var DATA = null;
+  function T(ar, en) { return lang === 'en' ? en : ar; }
+  function $(id) { return document.getElementById(id); }
+  function paint() {
+    document.documentElement.lang = lang; document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+    document.querySelectorAll('[data-ar]').forEach(function (el) { el.textContent = el.getAttribute('data-' + lang); });
+    $('lang').textContent = lang === 'en' ? 'عربي' : 'EN';
+    $('q').placeholder = T('🔍 دوّر على نسخة (مثلاً V55 أو اسم لعبة)', '🔍 Find a version (e.g. V55 or a game name)');
+    $('latest').textContent = T('⬆ آخر تحديث', '⬆ Latest update') + (DATA ? ' (' + DATA.latest + ')' : '');
+    var c = $('cur'); c.hidden = !pin;
+    if (pin) c.textContent = T('📌 البرنامج دلوقتي بيفتح على النسخة ' + pin + ' — دوس «آخر تحديث» علشان ترجع للجديد.', '📌 The app now opens version ' + pin + ' — tap “Latest update” to go back to the newest.');
+    draw();
+  }
+  function draw() {
+    var box = $('list'); box.innerHTML = '';
+    if (!DATA) { box.textContent = T('بيحمّل…', 'Loading…'); return; }
+    var q = $('q').value.trim().toLowerCase();
+    DATA.versions.forEach(function (v, i) {
+      var notes = (lang === 'en' ? v.en : v.ar) || [];
+      var text = (v.v + ' ' + v.title + ' ' + notes.join(' ')).toLowerCase();
+      if (q && text.indexOf(q) < 0) return;
+      var row = document.createElement('div'); row.className = 'v' + (pin === v.v ? ' on' : '');
+      var n = document.createElement('div'); n.className = 'n'; n.textContent = v.v;
+      var sm = document.createElement('small'); sm.textContent = v.date; n.appendChild(sm);
+      var d = document.createElement('div'); d.className = 'd';
+      var b = document.createElement('b'); b.textContent = v.title || '';
+      d.appendChild(b);
+      if (i === 0) { var t = document.createElement('span'); t.className = 'tag'; t.textContent = T('الأحدث', 'newest'); d.appendChild(t); }
+      if (i === DATA.versions.length - 1) { var t1 = document.createElement('span'); t1.className = 'tag'; t1.style.background = '#f59e0b'; t1.textContent = T('أول نسخة', 'first'); d.appendChild(t1); }
+      if (notes.length) { var ul = document.createElement('ul'); notes.slice(0, 2).forEach(function (x) { var li = document.createElement('li'); li.textContent = x; ul.appendChild(li); }); d.appendChild(ul); }
+      var go = document.createElement('button'); go.type = 'button'; go.className = 'btn' + (i === 0 ? '' : ' g');
+      go.textContent = i === 0 ? T('افتح', 'Open') : (pin === v.v ? T('▶ مفتوحة', '▶ Current') : T('↩ ارجع لها', '↩ Use this'));
+      go.onclick = function () { i === 0 ? toLatest() : open(v.v); };
+      row.appendChild(n); row.appendChild(d); row.appendChild(go); box.appendChild(row);
+    });
+    if (!box.children.length) box.textContent = T('مفيش نسخة بالاسم ده', 'No version matches');
+  }
+  function toLatest() { try { localStorage.removeItem('ds_pin'); } catch (e) {} location.href = './?latest=1'; }
+  function open(v) {
+    var m = $('msg'); m.style.display = 'grid'; m.textContent = T('بيجهّز النسخة ' + v + '…', 'Getting version ' + v + ' ready…');
+    try { localStorage.setItem('ds_pin', v); } catch (e) {}
+    var dir = 'versions/' + v + '/';
+    if (!('serviceWorker' in navigator)) { m.textContent = T('المتصفح ده ما بيشغّلش النسخ القديمة', 'This browser cannot play old versions'); return; }
+    navigator.serviceWorker.register(dir + 'sw.js', { scope: dir, updateViaCache: 'none' }).then(function (reg) {
+      var w = reg.active || reg.waiting || reg.installing;
+      function go() { location.href = dir; }
+      if (reg.active) return go();
+      w.addEventListener('statechange', function () { if (w.state === 'activated') go(); });
+    }).catch(function () { location.href = dir; });
+  }
+  $('lang').onclick = function () { lang = lang === 'en' ? 'ar' : 'en'; try { localStorage.setItem('aser_lang', lang); } catch (e) {} paint(); };
+  $('latest').onclick = function (e) { e.preventDefault(); toLatest(); };
+  $('q').oninput = draw;
+  fetch('versions/list.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
+    .then(function (d) { DATA = d; paint(); })
+    .catch(function () { $('list').textContent = T('محتاج نت علشان تشوف النسخ', 'You need internet to see the versions'); });
+  paint();
+})();
+</script>
+</body>
+</html>
