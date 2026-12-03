@@ -3,8 +3,8 @@
   var touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   var me = document.currentScript, noAsk = me && me.hasAttribute('data-noask'), inFrame = window.top !== window;
   // V08: ⚙ move / resize phone controls (touch_layout.js) + change any keyboard key, ⚙ / F2 on computers (ds_keys.js)
-  try { if (me && me.src && !window.DS_TL) { var tl = document.createElement('script'); tl.src = me.src.split('rotate.js')[0] + 'touch_layout.js?v=V60'; tl.defer = true; document.head.appendChild(tl); } } catch (e) {}
-  try { if (me && me.src && !window.DS_KEYS) { var dk = document.createElement('script'); dk.src = me.src.split('rotate.js')[0] + 'ds_keys.js?v=V60'; document.head.appendChild(dk); } } catch (e) {}
+  try { if (me && me.src && !window.DS_TL) { var tl = document.createElement('script'); tl.src = me.src.split('rotate.js')[0] + 'touch_layout.js?v=V61'; tl.defer = true; document.head.appendChild(tl); } } catch (e) {}
+  try { if (me && me.src && !window.DS_KEYS) { var dk = document.createElement('script'); dk.src = me.src.split('rotate.js')[0] + 'ds_keys.js?v=V61'; document.head.appendChild(dk); } } catch (e) {}
   window.DS_settings = window.DS_settings || function () {   // one settings sheet for every game
     var en2 = false; try { en2 = (localStorage.getItem('aser_lang') || 'ar') === 'en'; } catch (e) {}
     var t = function (a, e) { return en2 ? e : a; };

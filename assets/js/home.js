@@ -308,13 +308,13 @@
     setTimeout(function () { t && t.remove(); }, 12000);
   }, 600000);
   // V10: in-app updates — the app checks by itself, shows "new update" with what changed, one tap updates
-  var APP_V = 'V60';
+  var APP_V = 'V61';
   var UPD = { box: null, shown: '' };
   function wipeAndReload() {
     var p = [];
     if ('serviceWorker' in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
     if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
-    ['./', 'index.html', 'assets/js/home.js', 'assets/js/events.js', 'assets/js/translate.js', 'assets/js/rotate.js', 'assets/js/ds_auth.js', 'assets/js/icons.js', 'sw.js', 'demo/index.html', 'town/index.html', 'app/city.html'].forEach(function (u) { p.push(fetch(u, { cache: 'reload' }).catch(function () {})); });
+    ['./', 'index.html', 'assets/js/home.js', 'assets/js/events.js', 'assets/js/translate.js', 'assets/js/rotate.js', 'assets/js/ds_auth.js', 'assets/js/icons.js', 'assets/js/upd_cine.js', 'sw.js', 'demo/index.html', 'town/index.html', 'app/city.html'].forEach(function (u) { p.push(fetch(u, { cache: 'reload' }).catch(function () {})); });
     try { sessionStorage.setItem('ds_upd_done', UPD.target || ''); } catch (e) {}
     Promise.all(p).catch(function () {}).then(function () { location.replace(location.pathname + '?v=' + Date.now() + location.hash); });
   }
@@ -366,11 +366,46 @@
       if (!info || !info.v || info.v === APP_V) return;
       var done = ''; try { done = sessionStorage.getItem('ds_upd_done') || ''; } catch (e) {}
       if (done === info.v) return;                       // already updated to this one in this visit: never loop
-      if (UPD.no === info.v) return;                     // the player pressed "No" for this version
-      UPD.target = info.v;
+      UPD.target = info.v; UPD.info = info;
+      if (idleNow()) { autoUpdate(); return; }            // V57: nobody is using the app → update by itself
+      if (UPD.no === info.v) return;                     // the player pressed "No" for this version (idle update still comes later)
       if (UPD.shown !== info.v || !UPD.box) { UPD.shown = info.v; updBox(info, false); notify(info); }
     }).catch(function () { if (manual) manual(null); });
   }
+  // V57: auto update when the player leaves the app alone for N minutes (default 5, changed in settings; 0 = off)
+  var lastAct = Date.now();
+  function act() { lastAct = Date.now(); }
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (ev) { addEventListener(ev, act, { passive: true, capture: true }); });
+  setInterval(function () {   // games, town and city live in iframes — count moves inside them too
+    document.querySelectorAll('iframe').forEach(function (f) {
+      try { var w = f.contentWindow; if (!w || w.__dsAct) return; w.__dsAct = 1; ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { w.addEventListener(ev, act, { passive: true, capture: true }); }); } catch (e) {}
+    });
+  }, 3000);
+  function idleMins() { var m = 5; try { var s = localStorage.getItem('ds_auto_upd'); if (s !== null && s !== '') m = +s; } catch (e) {} return isFinite(m) ? m : 5; }
+  function busy() {   // watching a video or full screen = not idle, even with no moves
+    if (document.fullscreenElement || document.webkitFullscreenElement || document.getElementById('dsCine')) return true;
+    var docs = [document]; document.querySelectorAll('iframe').forEach(function (f) { try { if (f.contentDocument) docs.push(f.contentDocument); } catch (e) {} });
+    return docs.some(function (d) { return [].some.call(d.querySelectorAll('video,audio'), function (v) { return !v.paused && !v.ended; }); });
+  }
+  function idleNow() { var m = idleMins(); if (m > 0 && busy()) { act(); return false; } return m > 0 && Date.now() - lastAct >= m * 60000; }
+  function autoUpdate() {
+    if (UPD.auto) return; UPD.auto = true;
+    if (UPD.box) { UPD.box.remove(); UPD.box = null; }
+    updBox(UPD.info || { v: UPD.target }, true);
+    setTimeout(wipeAndReload, 900);
+  }
+  setInterval(function () { if (UPD.target && UPD.target !== APP_V && idleNow()) autoUpdate(); }, 10000);
+  // after an update: the lightning-vs-virus cinematic, then what's new (only when the version really changed)
+  (function () {
+    var last = ''; try { last = localStorage.getItem('ds_last_v') || ''; localStorage.setItem('ds_last_v', APP_V); } catch (e) {}
+    var force = /[?&]cine\b/.test(location.search);
+    if (!force && (!last || last === APP_V)) return;    // first visit or same version: nothing to show
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return { v: APP_V }; }).then(function (info) {
+      if (!info || !info.v) info = { v: APP_V };
+      var go = function () { window.DS_cine && window.DS_cine(info); };
+      if (window.DS_cine) go(); else { var s = document.createElement('script'); s.src = 'assets/js/upd_cine.js?v=' + APP_V; s.onload = go; document.head.appendChild(s); }
+    });
+  })();
   window.DS_checkUpdate = checkUpdate;
   // settings: show the version + a "check for updates" button
   (function () {
@@ -391,6 +426,30 @@
     };
     wrap.appendChild(vv); wrap.appendChild(bt); opt.appendChild(lb); opt.appendChild(wrap);
     acc.parentNode.parentNode.insertBefore(opt, acc.parentNode.nextSibling);
+    // V57: how long the app waits (no moves) before it updates by itself + replay the update cinematic
+    var o2 = document.createElement('div'); o2.className = 'opt';
+    var l2 = document.createElement('b'); l2.textContent = DSA.t('Auto update after', 'يتحدّث لوحده بعد');
+    var seg = document.createElement('div'); seg.className = 'seg';
+    var cur = String(idleMins());
+    [['1', '1 min', 'دقيقة'], ['5', '5 min', '5 دقايق'], ['15', '15 min', '15 دقيقة'], ['0', 'Off', 'مقفول']].forEach(function (x) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = DSA.t(x[1], x[2]); if (x[0] === cur) b.className = 'on';
+      b.onclick = function () { try { localStorage.setItem('ds_auto_upd', x[0]); } catch (e) {} act(); seg.querySelectorAll('button').forEach(function (y) { y.className = y === b ? 'on' : ''; }); };
+      seg.appendChild(b);
+    });
+    o2.appendChild(l2); o2.appendChild(seg);
+    opt.parentNode.insertBefore(o2, opt.nextSibling);
+    var o3 = document.createElement('div'); o3.className = 'opt';
+    var l3 = document.createElement('b'); l3.textContent = DSA.t('Update movie', 'فيلم التحديث');
+    var b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'btn ghost'; b3.style.cssText = 'padding:8px 12px'; b3.textContent = DSA.t('▶ Watch again', '▶ شوفه تاني');
+    b3.onclick = function () {
+      $('sheet').hidden = true;
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return { v: APP_V }; }).then(function (info) {
+        var go = function () { window.DS_cine(info || { v: APP_V }); };
+        if (window.DS_cine) go(); else { var s = document.createElement('script'); s.src = 'assets/js/upd_cine.js?v=' + APP_V; s.onload = go; document.head.appendChild(s); }
+      });
+    };
+    o3.appendChild(l3); o3.appendChild(b3);
+    o2.parentNode.insertBefore(o3, o2.nextSibling);
   })();
   // V13: settings switch for the movable "turn the screen" button (phones)
   (function () {
