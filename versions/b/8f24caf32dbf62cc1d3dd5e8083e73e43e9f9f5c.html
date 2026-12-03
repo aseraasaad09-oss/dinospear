@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>HIDE & SEEK — DINOSPEAR V01</title>
+<link rel="stylesheet" href="ui.css">
+<script src="../assets/js/rotate.js?v=V47" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app"></div>
+
+<div class="hud" id="hud" hidden>
+ <div class="bar">
+  <button class="chip btn" id="bBack" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="chip" id="hMode"></div>
+  <div class="chip" id="hInfo"></div>
+  <div class="chip" id="hTime">0</div>
+ </div>
+ <div class="toast" id="toast"></div>
+ <div id="joy"><div id="knob"></div></div>
+ <div class="acts">
+  <button class="act" id="bAct" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span id="actTxt"></span></button>
+  <button class="act alt" id="bRun" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M13 4a2 2 0 1 0 0 .1M7 21l3-6 3 2v4M10 15l1-5 4 2 3-1M8 10l3-1"/></svg><span data-en="Run" data-ar="اجري"></span></button>
+ </div>
+ <div class="keys" data-en="Move: WASD / arrows · Run: Shift · Search / Hide: E · Menu: Esc" data-ar="الحركة: WASD أو الأسهم · الجري: Shift · دوّر / استخبى: E · القايمة: Esc"></div>
+</div>
+
+<div class="lang"><button type="button" data-l="ar">عربي</button><button type="button" data-l="en">English</button></div>
+
+<div class="screen" id="menu" style="--c1:#7c2d12">
+ <div class="card">
+  <h1 data-en="HIDE & SEEK" data-ar="الاستغماية"></h1>
+  <p data-en="A house, a big garden, 15 hiding places and 4 friends. Pick your side:" data-ar="بيت وجنينة كبيرة و15 مكان للاستخباء و4 أصحاب. اختار انت هتبقى إيه:"></p>
+  <div class="lv">
+   <button type="button" id="mSeek"><b data-en="I seek" data-ar="أنا اللي بدوّر"></b><span data-en="Find the 4 hidden friends before time runs out. Hiding places shake a little when someone is inside." data-ar="لاقي الـ 4 أصحاب المستخبيين قبل الوقت ما يخلص. مكان الاستخباء بيتهز شوية لو فيه حد جوّه."></span></button>
+   <button type="button" id="mHide"><b data-en="I hide" data-ar="أنا اللي بستخبى"></b><span data-en="You have 15 seconds to hide. Survive 90 seconds without being found. Don't let the seeker see you walking!" data-ar="معاك 15 ثانية تستخبى. اصمد 90 ثانية من غير ما يلاقيك. وماتخليش اللي بيدوّر يشوفك وانت ماشي!"></span></button>
+  </div>
+  <p id="mBest" style="opacity:.75"></p>
+  <div class="row"><a class="big sec" href="../demo/index.html" style="text-decoration:none;display:inline-block" data-en="All games" data-ar="كل الألعاب"></a></div>
+ </div>
+</div>
+
+<div class="screen" id="end" hidden style="--c1:#1e3a8a">
+ <div class="card">
+  <h1 id="eTitle"></h1>
+  <p id="eText"></p>
+  <div class="row">
+   <button class="big" id="eAgain" type="button" data-en="Play again" data-ar="العب تاني"></button>
+   <button class="big sec" id="eMenu" type="button" data-en="Change side" data-ar="غيّر الدور"></button>
+  </div>
+ </div>
+</div>
+
+<script type="module">
+import { THREE, makeWorld, mat, walls, box, floor, makeChar, moveCircle, canSee, dist, readInput, hit, endFrame, setupJoystick, bindButton, beep, follow, T, setLang, L, store , preload, model } from './engine.js';
+await preload(['person', 'tree', 'bush', 'wardrobe', 'crate', 'bed', 'sofa', 'lamp', 'cactus', 'snowman', 'palm', 'rock', 'mushroom']);
+
+// '#' wall, 'H' hiding place in the house (wardrobe / boxes / bed), 'B' bush in the garden, 'T' tree (sofa inside the house), 'S' base, 'P' player start
+const MAP0 = [
+ '########################',
+ '#H.....#.....H#.......H#',
+ '#......#......#........#',
+ '#..T.......S........T..#',
+ '#......#......#........#',
+ '#H....H#..H...#H......H#',
+ '####.######..#####.#####',
+ '#B..T.....B......T...B.#',
+ '#......................#',
+ '#..B...T.....T....B....#',
+ '#......................#',
+ '#.T....B...P....B...T..#',
+ '########################'];
+const HOUSE_ROWS = 6;
+// ---------- V02: online rooms get a generated map (up to 7×7 houses = about 50× bigger) with hiding places at random free spots ----------
+const NET = (() => { try { return JSON.parse(sessionStorage.getItem('hs_net') || 'null'); } catch (e) { return null; } })();
+function rng(seed) { let x = (seed >>> 0) % 2147483646 + 1; return () => (x = (x * 16807) % 2147483647, (x - 1) / 2147483646); }
+const THEMES = [
+  [/(صحرا|رمل|desert|sand)/i, { name: 'desert', grass: 0xe3c07a, sky: 0xffe0a8, tree: 'cactus', bush: 'rock' }],
+  [/(تلج|ثلج|شتا|snow|ice|winter)/i, { name: 'snow', grass: 0xeef5ff, sky: 0xcfe6ff, tree: 'snowman', bush: 'rock' }],
+  [/(بحر|شاطئ|جزير|beach|sea|island)/i, { name: 'beach', grass: 0xf1d79a, sky: 0x8fd3ff, tree: 'palm', bush: 'bush' }],
+  [/(غاب|شجر|forest|jungle|woods)/i, { name: 'forest', grass: 0x3f7f32, sky: 0x9fd8ff, tree: 'tree', bush: 'bush' }],
+  [/(مدين|شارع|city|street)/i, { name: 'city', grass: 0x8a8f98, sky: 0xa9d6ff, tree: 'tree', bush: 'crate' }],
+  [/(رعب|مسكون|شبح|ليل|haunted|scary|ghost|night)/i, { name: 'night', grass: 0x2f3b2f, sky: 0x1b2552, tree: 'tree', bush: 'mushroom' }]];
+const THEME = (NET && (THEMES.find(t => t[0].test(NET.cfg.desc || '')) || [0, null])[1]) || { name: 'garden', grass: 0x4d9a3c, sky: 0x9bd8f5, tree: 'tree', bush: 'bush' };
+const BLOCKS = NET ? ({ s: 1, m: 2, l: 4, xl: 7 }[NET.cfg.size] || 2) : 1;
+function genMap(cfg) {
+  const R = rng(cfg.seed), base = MAP0.slice(1, -1).map(row => row.slice(1, -1).replace(/[HBSP]/g, '.'));
+  const bw = base[0].length, bh = base.length, N = BLOCKS, W = N * bw + (N - 1), Hh2 = N * bh + (N - 1);
+  const g = []; for (let r = 0; r < Hh2; r++) { let row = ''; for (let c = 0; c < W; c++) { const br = r % (bh + 1), bc = c % (bw + 1); row += (br === bh || bc === bw) ? '.' : base[br][bc]; } g.push(row.split('')); }
+  const mid = Math.floor(N / 2), oy = mid * (bh + 1), ox = mid * (bw + 1);
+  g[oy + 2][ox + 10] = 'S'; g[oy + 10][ox + 10] = 'P';
+  const ok = (r, c) => { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const ch = (g[r + dr] || [])[c + dc]; if (ch !== '.') return false; } return true; };
+  let want = N * N * 9, tries = 0;
+  while (want > 0 && tries++ < 20000) { const r = 1 + Math.floor(R() * (Hh2 - 2)), c = 1 + Math.floor(R() * (W - 2)); if (!ok(r, c)) continue; g[r][c] = (r % (bh + 1)) < 5 ? 'H' : 'B'; want--; }
+  const out = ['#'.repeat(W + 2)]; g.forEach(row => out.push('#' + row.join('') + '#')); out.push('#'.repeat(W + 2)); return out;
+}
+const MAP = NET ? genMap(NET.cfg) : MAP0;
+const houseRow = r => BLOCKS === 1 ? r < HOUSE_ROWS : (r === 0 || ((r - 1) % 12) < 5);
+const FRIENDS = [
+ { en: 'Mona', ar: 'منى', shirt: 0xec4899, hair: 0x111111, skin: 0xc68642 },
+ { en: 'Omar', ar: 'عمر', shirt: 0xf59e0b, hair: 0x3b2314, skin: 0xf2c49b },
+ { en: 'Lina', ar: 'لينا', shirt: 0x8b5cf6, hair: 0x7c2d12, skin: 0xf2c49b },
+ { en: 'Yusuf', ar: 'يوسف', shirt: 0x10b981, hair: 0x111111, skin: 0x8d5524 }];
+
+const W = makeWorld({ sky: THEME.sky, fog: THEME.sky, fogNear: 30, fogFar: 80 + BLOCKS * 10, ambient: THEME.name === 'night' ? 0.45 : 0.7, sun: THEME.name === 'night' ? 0.6 : 1.25 });
+const { scene, camera, renderer, sun } = W;
+setupJoystick(); bindButton('bAct', 'KeyE'); bindButton('bRun', 'Run');
+const $ = id => document.getElementById(id);
+const Hh = MAP.length, Wd = MAP[0].length, grid = MAP.map(r => r.split(''));
+const cell = (c, r) => ({ x: (c - Wd / 2) * 2 + 1, z: (r - Hh / 2) * 2 + 1 });
+function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms || 1800); }
+
+// ---------- build the house and garden once ----------
+floor(scene, Wd * 2, Hh * 2, THEME.grass, 3);
+if (BLOCKS === 1) { const wood = floor(scene, Wd * 2 - 0.2, HOUSE_ROWS * 2, 0xb07a4a, 1.5); wood.position.set(0, 0.01, cell(0, 0).z - 1 + HOUSE_ROWS); }
+else for (let by = 0; by < BLOCKS; by++) for (let bx = 0; bx < BLOCKS; bx++) { const a = cell(1 + bx * 23, 1 + by * 12), wd = floor(scene, 44, 10, 0xb07a4a, 1.5); wd.position.set(a.x + 21, 0.01, a.z + 4); }
+const wallCells = []; grid.forEach((row, r) => row.forEach((ch, c) => { if (ch === '#') wallCells.push([c, r]); }));
+const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(2, 2.6, 2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }), wallCells.length);
+const fence = [], m4 = new THREE.Matrix4();
+wallCells.forEach(([c, r], i) => { const p = cell(c, r); const low = !houseRow(r); m4.compose(new THREE.Vector3(p.x, low ? 0.6 : 1.3, p.z), new THREE.Quaternion(), new THREE.Vector3(1, low ? 1.2 / 2.6 : 1, 1)); inst.setMatrixAt(i, m4); if (low) fence.push(i); });
+inst.castShadow = inst.receiveShadow = true; scene.add(inst);
+fence.forEach(i => inst.setColorAt(i, new THREE.Color(0xd6a46c))); wallCells.forEach((w, i) => { if (!fence.includes(i)) inst.setColorAt(i, new THREE.Color(0xfef3c7)); }); inst.instanceColor.needsUpdate = true;
+grid.forEach((row, r) => { let s = -1; for (let c = 0; c <= Wd; c++) { const isW = row[c] === '#'; if (isW && s < 0) s = c; if (!isW && s >= 0) { const a = cell(s, r), b = cell(c - 1, r); walls.push({ x0: a.x - 1, x1: b.x + 1, z0: a.z - 1, z1: a.z + 1, tall: houseRow(r) }); s = -1; } } });
+
+const spots = []; let base = null, startP = null;
+grid.forEach((row, r) => row.forEach((ch, c) => {
+  const p = cell(c, r);
+  if (ch === 'S') base = p;
+  if (ch === 'P') startP = p;
+  if (ch === 'T') {
+    if (houseRow(r)) { const so = model('sofa'); if (so) { so.position.set(p.x, 0, p.z); scene.add(so); walls.push({ x0: p.x - 0.9, x1: p.x + 0.9, z0: p.z - 0.4, z1: p.z + 0.4, tall: false }); const la = model('lamp'); if (la) { la.position.set(p.x + 1.3, 0, p.z); scene.add(la); } } else { box(scene, p.x, p.z, 1.8, 0.8, 0.5, 0x2563eb); box(scene, p.x, p.z - 0.35, 1.8, 0.2, 1.0, 0x1d4ed8, { solid: false }); } }
+    else {
+      const tm = model(THEME.tree);
+      if (tm) { tm.position.set(p.x, 0, p.z); tm.rotation.y = c * 1.3; scene.add(tm); walls.push({ x0: p.x - 0.3, x1: p.x + 0.3, z0: p.z - 0.3, z1: p.z + 0.3, tall: true }); }
+      else { box(scene, p.x, p.z, 0.4, 0.4, 1.4, 0x7c4a1e); const top = new THREE.Mesh(new THREE.ConeGeometry(1.2, 2.6, 9), mat(0x15803d, { flatShading: true })); top.position.set(p.x, 2.6, p.z); top.castShadow = true; scene.add(top); }
+    }
+  }
+  if (ch === 'H' || ch === 'B') {
+    const g = new THREE.Group(); let kind;
+    if (ch === 'B') {
+      kind = 'bush'; const bm = model(THEME.bush);
+      if (bm) g.add(bm); else [[0, 0.6, 0, 0.9], [0.5, 0.5, 0.2, 0.65], [-0.45, 0.5, -0.15, 0.7]].forEach(b => { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(b[3], 1), mat(0x22863a, { flatShading: true })); s.position.set(b[0], b[1], b[2]); s.castShadow = true; g.add(s); });
+    } else {
+      kind = ['wardrobe', 'boxes', 'bed'][spots.length % 3];
+      const fm = model(kind === 'boxes' ? 'crate' : kind);
+      if (fm) { if (kind === 'boxes') { const c2 = model('crate'); c2.position.set(0.35, 0, 0.35); c2.scale.setScalar(0.7); c2.rotation.y = 0.5; fm.add(c2); } g.add(fm); }
+      else {
+      if (kind === 'wardrobe') { const b = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.2, 0.9), mat(0x92400e)); b.position.y = 1.1; b.castShadow = true; g.add(b); [-0.35, 0.35].forEach(x => { const k = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.06), mat(0xfacc15)); k.position.set(x * 0.3, 1.2, 0.47); g.add(k); }); }
+      if (kind === 'boxes') { [[0, 0.4, 0, 1.1], [0.3, 1.1, 0.1, 0.7], [-0.35, 0.3, 0.3, 0.6]].forEach(b => { const s = new THREE.Mesh(new THREE.BoxGeometry(b[3], b[3] * 0.8, b[3]), mat(0xc8a06a)); s.position.set(b[0], b[1], b[2]); s.rotation.y = b[0]; s.castShadow = true; g.add(s); }); }
+      if (kind === 'bed') { const f = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.55, 1.9), mat(0x1e40af)); f.position.y = 0.45; const pl = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.15, 0.45), mat(0xf8fafc)); pl.position.set(0, 0.8, -0.6); const leg = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.18, 1.9), mat(0x78350f)); leg.position.y = 0.09; g.add(f, pl, leg); f.castShadow = true; }
+      }
+    }
+    g.position.set(p.x, 0, p.z); scene.add(g);
+    walls.push({ x0: p.x - 0.7, x1: p.x + 0.7, z0: p.z - 0.6, z1: p.z + 0.6, tall: kind === 'wardrobe' });
+    spots.push({ p, mesh: g, kind, who: null, wob: 0 });
+  }
+}));
+// garden flowers so the grass is not empty
+for (let i = 0; i < 70 * BLOCKS * BLOCKS; i++) {
+  const c = 1 + Math.floor(Math.random() * (Wd - 2)), r = 1 + Math.floor(Math.random() * (Hh - 2));
+  if (grid[r][c] !== '.' || houseRow(r)) continue;
+  const p = cell(c, r), f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 5), new THREE.MeshBasicMaterial({ color: [0xfde047, 0xf472b6, 0xffffff, 0xfb923c][i % 4] }));
+  f.position.set(p.x + Math.random() * 1.6 - 0.8, 0.1, p.z + Math.random() * 1.6 - 0.8); scene.add(f);
+}
+
+// ---------- path finding (spots and walls block) ----------
+const free = (c, r) => { const ch = grid[r]?.[c]; return ch && ch !== '#' && ch !== 'H' && ch !== 'B' && ch !== 'T'; };
+const toCell = p => ({ c: Math.round((p.x - 1) / 2 + Wd / 2), r: Math.round((p.z - 1) / 2 + Hh / 2) });
+function nearFree(p) { const a = toCell(p); if (free(a.c, a.r)) return a; for (const [dc, dr] of [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) if (free(a.c + dc, a.r + dr)) return { c: a.c + dc, r: a.r + dr }; return a; }
+function path(from, to) {
+  const a = nearFree(from), b = nearFree(to), key = (c, r) => r * 1000 + c;
+  const prev = new Map([[key(a.c, a.r), null]]), q = [[a.c, a.r]];
+  while (q.length) { const [c, r] = q.shift(); if (c === b.c && r === b.r) break; for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nc = c + dc, nr = r + dr, k = key(nc, nr); if (!prev.has(k) && free(nc, nr)) { prev.set(k, [c, r]); q.push([nc, nr]); } } }
+  if (!prev.has(key(b.c, b.r))) return [];
+  const out = []; let cur = [b.c, b.r]; while (cur) { out.unshift(cell(cur[0], cur[1])); cur = prev.get(key(cur[0], cur[1])); }
+  return out.slice(1);
+}
+function walkTo(a, dt, sp) {
+  if (!a.path.length) return false;
+  const t = a.path[0], dx = t.x - a.pos.x, dz = t.z - a.pos.z, m = Math.hypot(dx, dz);
+  if (m < 0.3) { a.path.shift(); return true; }
+  moveCircle(a.pos, dx / m * sp * dt, dz / m * sp * dt, 0.35);
+  const want = Math.atan2(dx, dz); a.dir += (((want - a.dir) + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 10);
+  return true;
+}
+
+// ---------- characters ----------
+const player = { mesh: makeChar({ shirt: 0x2563eb, hair: 0x3b2314 }), pos: { x: 0, z: 0 }, dir: Math.PI, hidden: null };
+scene.add(player.mesh);
+const friends = FRIENDS.map(f => { const m = makeChar(f); scene.add(m); return { f, mesh: m, pos: { x: 0, z: 0 }, dir: 0, path: [], spot: null, found: false }; });
+const seeker = { mesh: makeChar({ shirt: 0xdc2626, hair: 0x111111, skin: 0xc68642 }), pos: { x: 0, z: 0 }, dir: 0, path: [], target: null, check: 0, checked: new Set() };
+const band = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.12, 0.54), mat(0x111827)); band.position.y = 0.04; seeker.mesh.userData.head.add(band);
+scene.add(seeker.mesh);
+const sCone = new THREE.Mesh(new THREE.CircleGeometry(10, 28, -Math.PI / 2 - 0.55, 1.1), new THREE.MeshBasicMaterial({ color: 0xfca5a5, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }));
+sCone.rotation.x = -Math.PI / 2; sCone.position.y = 0.05; scene.add(sCone);
+
+// ---------- round state ----------
+let mode = null, state = 'menu', t = 0, phase = '', foundN = 0, hintT = 0;
+function place(a, p) { a.pos.x = p.x; a.pos.z = p.z; a.mesh.position.set(p.x, 0, p.z); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function startRound(m) {
+  mode = m; state = 'play'; t = 0; foundN = 0; hintT = 0;
+  spots.forEach(s => { s.who = null; s.wob = 0; s.mesh.rotation.z = 0; });
+  player.hidden = null; player.mesh.visible = true; place(player, startP);
+  const order = shuffle(spots.slice());
+  friends.forEach((f, i) => { f.found = false; f.spot = order[i]; f.mesh.visible = true; place(f, mode === 'seek' ? order[i].p : { x: base.x + (i - 1.5) * 1.2, z: base.z + 1.6 }); f.path = []; });
+  if (mode === 'seek') {
+    friends.forEach(f => { f.spot.who = f; f.mesh.visible = false; });
+    seeker.mesh.visible = false; sCone.visible = false; place(player, base);
+    phase = 'search'; t = 120;
+    toast(T('Find all 4 friends! Watch for shaking hiding places', 'لاقي الـ 4 أصحاب! خلّي بالك من الأماكن اللي بتتهز'), 2600);
+  } else {
+    seeker.mesh.visible = true; sCone.visible = false; place(seeker, base); seeker.path = []; seeker.target = null; seeker.checked = new Set(); band.visible = true;
+    friends.forEach(f => { f.path = path(f.pos, f.spot.p); });
+    phase = 'count'; t = 15;
+    toast(T('Run and hide! The seeker is counting to 15', 'اجري واستخبى! اللي بيدوّر بيعد لحد 15'), 2600);
+  }
+  $('menu').hidden = true; $('end').hidden = true; $('hud').hidden = false;
+  $('hMode').textContent = mode === 'seek' ? T('You seek', 'انت بتدوّر') : T('You hide', 'انت بتستخبى');
+  $('actTxt').textContent = mode === 'seek' ? T('Search', 'دوّر') : T('Hide', 'استخبى');
+  info();
+}
+function info() { $('hInfo').textContent = mode === 'seek' ? T('Found ' + foundN + '/4', 'لقيت ' + foundN + '/4') : (phase === 'count' ? T('Hide now!', 'استخبى دلوقتي!') : T('Friends found: ' + foundN + '/3', 'أصحاب اتلقوا: ' + foundN + '/3')); }
+
+function step(dt) {
+  const inp = readInput();
+  // player movement
+  if (!player.hidden) {
+    const sp = (inp.run ? 5.4 : 3.4) * ((window.DS_ADM || {}).fast ? 2 : 1), mv = Math.hypot(inp.x, inp.z);
+    moveCircle(player.pos, inp.x * sp * dt, inp.z * sp * dt, 0.38);
+    if (mv > 0.05) player.dir = Math.atan2(inp.x, inp.z);
+    player.mesh.position.set(player.pos.x, 0, player.pos.z); player.mesh.rotation.y = player.dir; player.mesh.userData.anim(dt, mv * (inp.run ? 1.6 : 1));
+  }
+  const near = spots.filter(s => dist(s.p, player.pos) < 2.2).sort((a, b) => dist(a.p, player.pos) - dist(b.p, player.pos))[0];
+  $('bAct').classList.toggle('off', !near && !player.hidden);
+  t -= dt; $('hTime').textContent = Math.max(0, Math.ceil(t));
+  spots.forEach(s => { s.wob = Math.max(0, s.wob - dt); s.mesh.rotation.z = Math.sin(s.wob * 30) * 0.06 * s.wob; });
+
+  if (mode === 'seek') {
+    if (hit('KeyE') && near) {
+      if (near.who && !near.who.found) {
+        const f = near.who; f.found = true; foundN++; near.who = null; f.mesh.visible = true;
+        place(f, { x: near.p.x + 1.3, z: near.p.z + 1.3 }); f.path = path(f.pos, base);
+        beep(700, 0.1, 'triangle'); beep(1050, 0.15, 'triangle');
+        toast(T('Found ' + f.f.en + '!', 'لقيت ' + f.f.ar + '!')); info();
+        if (foundN === 4) return finish(true);
+      } else { near.wob = 0.4; beep(200, 0.08); toast(T('Nobody here', 'مفيش حد هنا'), 900); }
+    }
+    hintT -= dt;
+    if (hintT <= 0) { hintT = 3 + Math.random() * 2; const cand = spots.filter(s => s.who && dist(s.p, player.pos) < 9); if (cand.length) { const s = cand[Math.floor(Math.random() * cand.length)]; s.wob = 0.8; beep(880 + Math.random() * 200, 0.05, 'sine', 0.03); } }
+    friends.forEach(f => { if (f.found) { const moving = walkTo(f, dt, 3); f.mesh.position.set(f.pos.x, 0, f.pos.z); f.mesh.rotation.y = f.dir; f.mesh.userData.anim(dt, moving ? 1 : 0); } });
+    if (t <= 0) return finish(false);
+  } else {
+    // hider mode
+    if (hit('KeyE')) {
+      if (player.hidden) { player.mesh.visible = true; player.hidden.who = null; place(player, player.back); player.hidden = null; toast(T('You left your spot!', 'خرجت من مكانك!'), 1000); }
+      else if (near && !near.who) { player.back = { x: player.pos.x, z: player.pos.z }; player.hidden = near; near.who = player; player.mesh.visible = false; beep(300, 0.12, 'sine'); toast(T('Hidden. Stay quiet…', 'استخبيت. اسكت خالص…')); }
+      else if (near) toast(T('Someone is already there!', 'فيه حد هنا أصلاً!'), 1000);
+    }
+    friends.forEach(f => {
+      if (f.found) { walkTo(f, dt, 3); }
+      else if (f.path.length) { walkTo(f, dt, 4.2); if (!f.path.length) { if (f.spot.who) { const alt = spots.find(s => !s.who && s !== player.hidden); if (alt) { f.spot = alt; f.path = path(f.pos, alt.p); } } else { f.spot.who = f; f.mesh.visible = false; } } }
+      f.mesh.position.set(f.pos.x, 0, f.pos.z); f.mesh.rotation.y = f.dir; f.mesh.userData.anim(dt, f.path.length ? 1.3 : 0);
+    });
+    if (phase === 'count') {
+      seeker.mesh.rotation.y = Math.PI; seeker.mesh.userData.anim(dt, 0);
+      if (Math.ceil(t) !== Math.ceil(t + dt) && t > 0) beep(440, 0.05, 'sine', 0.025);
+      if (t <= 0) { phase = 'search'; t = 90; band.visible = false; sCone.visible = true; toast(T('Ready or not, here I come!', 'جاهزين ولا لأ، أنا جاي!'), 2000); info(); }
+    } else {
+      // seeker AI: walk to the next unchecked spot (closest first, a bit random), look inside
+      if (seeker.check > 0) {
+        seeker.check -= dt; seeker.target.wob = 0.3;
+        if (seeker.check <= 0) {
+          const s = seeker.target, who = s.who; seeker.checked.add(s);
+          if (who === player) return finish(false, T('The seeker opened your hiding place!', 'اللي بيدوّر فتح مكانك!'));
+          if (who) { who.found = true; foundN++; s.who = null; who.mesh.visible = true; place(who, { x: s.p.x + 1.2, z: s.p.z + 1.2 }); who.path = path(who.pos, base); beep(250, 0.2, 'square', 0.03); toast(T(who.f.en + ' was found!', who.f.ar + ' اتلقى!'), 1400); info(); }
+          seeker.target = null;
+        }
+      } else {
+        if (!seeker.target) {
+          let left = spots.filter(s => !seeker.checked.has(s));
+          if (!left.length) { seeker.checked.clear(); left = spots.slice(); }
+          left.sort((a, b) => dist(a.p, seeker.pos) + Math.random() * 10 - dist(b.p, seeker.pos) - Math.random() * 10);
+          seeker.target = left[0]; seeker.path = path(seeker.pos, seeker.target.p);
+        }
+        const moving = walkTo(seeker, dt, 3.1);
+        if (!moving || dist(seeker.pos, seeker.target.p) < 1.9) { seeker.path = []; seeker.check = 1.2; }
+        seeker.mesh.userData.anim(dt, moving ? 1.2 : 0);
+      }
+      seeker.mesh.position.set(seeker.pos.x, 0, seeker.pos.z); seeker.mesh.rotation.y = seeker.dir;
+      sCone.position.set(seeker.pos.x, 0.05, seeker.pos.z); sCone.rotation.z = seeker.dir;
+      // seeing the player out in the open = caught
+      if (!player.hidden) {
+        const d = dist(seeker.pos, player.pos), ang = Math.atan2(player.pos.x - seeker.pos.x, player.pos.z - seeker.pos.z);
+        const da = Math.abs(((ang - seeker.dir) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
+        if ((d < 10 && da < 0.55 && canSee(seeker.pos, player.pos)) || d < 1.3) return finish(false, T('The seeker saw you walking!', 'اللي بيدوّر شافك وانت ماشي!'));
+      }
+      if (t <= 0) return finish(true);
+    }
+  }
+  const focus = player.hidden ? player.back : player.pos;
+  follow(camera, focus, dt, 0, 0, player.hidden ? null : player.mesh);
+  sun.position.set(focus.x + 14, 28, focus.z + 10); sun.target.position.set(focus.x, 0, focus.z);
+}
+
+function finish(won, why) {
+  if (!won && (window.DS_ADM || {}).powerful && t > 0) return;
+  if (state !== 'play') return; state = 'end';
+  const key = mode === 'seek' ? 'hs_seek_wins' : 'hs_hide_wins';
+  if (won) { store.set(key, store.get(key, 0) + 1); beep(523, 0.15, 'triangle'); setTimeout(() => beep(784, 0.3, 'triangle'), 150); } else beep(160, 0.4, 'sawtooth');
+  $('eTitle').textContent = won ? T('You win!', 'كسبت!') : T('Round over', 'الجولة خلصت');
+  $('eText').textContent = mode === 'seek'
+    ? (won ? T('You found everyone with ' + Math.ceil(t) + ' seconds left!', 'لقيت الكل وفاضل ' + Math.ceil(t) + ' ثانية!') : T('Time is up — you found ' + foundN + ' of 4.', 'الوقت خلص — لقيت ' + foundN + ' من 4.'))
+    : (won ? T('Nobody found you for 90 seconds. Master hider!', 'محدش لقاك 90 ثانية. انت بطل الاستخباء!') : (why || '') + ' ' + T('Try a different spot next time.', 'جرّب مكان تاني المرة الجاية.'));
+  $('hud').hidden = true; $('end').hidden = false;
+}
+function showMenu() {
+  state = 'menu'; $('hud').hidden = true; $('end').hidden = true; $('menu').hidden = false;
+  $('mBest').textContent = T('Wins — seeking: ' + store.get('hs_seek_wins', 0) + ' · hiding: ' + store.get('hs_hide_wins', 0), 'مرات الفوز — بتدوّر: ' + store.get('hs_seek_wins', 0) + ' · بتستخبى: ' + store.get('hs_hide_wins', 0));
+}
+$('mSeek').onclick = () => startRound('seek'); $('mHide').onclick = () => startRound('hide');
+$('eAgain').onclick = () => startRound(mode); $('eMenu').onclick = showMenu; $('bBack').onclick = showMenu;
+addEventListener('keydown', e => { if (e.code === 'Escape' && state === 'play') showMenu(); });
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { setLang(b.dataset.l); showMenu(); });
+setLang(L()); if (!NET) showMenu();
+place(player, startP); place(seeker, base); friends.forEach((f, i) => place(f, { x: base.x + (i - 1.5) * 1.3, z: base.z + 2 }));
+
+// ---------- V02: ONLINE ROOMS — public or private (code), host picks time, map size and describes the map ----------
+const SB_URL = 'https://djpgranztcqxyfehynux.supabase.co';
+const myId = (() => { try { let i = sessionStorage.getItem('hs_id'); if (!i) { i = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('hs_id', i); } return i; } catch (e) { return Math.random().toString(36).slice(2, 10); } })();
+function myName() { try { const k = Object.keys(localStorage).find(x => /^sb-.*-auth-token$/.test(x)); const j = k && JSON.parse(localStorage.getItem(k)); return ((j && j.user && j.user.user_metadata && j.user.user_metadata.username) || localStorage.getItem('ds_name') || T('Player ', 'لاعب ') + myId.slice(0, 2).toUpperCase()).slice(0, 14); } catch (e) { return 'Player'; } }
+let sb = null; const client = () => sb || (window.supabase && window.ASER_KEY ? (sb = window.supabase.createClient(SB_URL, window.ASER_KEY, { auth: { persistSession: false } })) : null);
+const code4 = () => { let c = '', A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; for (let i = 0; i < 4; i++) c += A[Math.floor(Math.random() * A.length)]; return c; };
+const SIZE_N = { s: [T('Small', 'صغيرة'), 1], m: [T('Medium (4 houses)', 'متوسطة (4 بيوت)'), 4], l: [T('Big (16 houses)', 'كبيرة (16 بيت)'), 16], xl: [T('Huge (49 houses, 50×)', 'ضخمة (49 بيت، 50 مرة)'), 49] };
+
+// --- lobby UI (in the menu) ---
+(function lobby() {
+  const card = $('menu').querySelector('.card'); if (!card || NET) return;
+  const box = document.createElement('div'); box.className = 'hsl';
+  box.innerHTML = `<style>.hsl{margin-top:14px;display:grid;gap:10px;text-align:start}.hsl h3{margin:0}.hsl .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hsl select,.hsl input{border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;padding:8px;font:700 14px system-ui}.hsl input{min-width:0;flex:1}.hsl .pub{display:grid;gap:6px;max-height:200px;overflow:auto}.hsl .pr{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:12px;padding:8px}.hsl small{opacity:.8}</style>
+  <h3>🌐 ${T('Play online with people', 'العب أونلاين مع ناس')}</h3>
+  <div class="r"><label>${T('Time', 'الوقت')} <select id="nTime"><option value="120">2 ${T('min', 'دقيقة')}</option><option value="240" selected>4 ${T('min', 'دقايق')}</option><option value="360">6 ${T('min', 'دقايق')}</option><option value="600">10 ${T('min', 'دقايق')}</option></select></label>
+  <label>${T('Map', 'الخريطة')} <select id="nSize">${Object.keys(SIZE_N).map(k => `<option value="${k}" ${k === 'm' ? 'selected' : ''}>${SIZE_N[k][0]}</option>`).join('')}</select></label>
+  <label><input type="checkbox" id="nPub" checked style="flex:none"> ${T('Public room', 'أوضة عامة')}</label></div>
+  <div class="r"><input id="nDesc" maxlength="60" placeholder="${T('Describe the map: desert, snow, beach, forest, city, haunted…', 'اوصف الخريطة: صحرا، تلج، شاطئ، غابة، مدينة، مسكونة…')}"></div>
+  <div class="r"><button type="button" class="big" id="nMake">${T('Make a room', 'اعمل أوضة')}</button><input id="nCode" maxlength="4" placeholder="ABCD" style="max-width:90px;text-transform:uppercase"><button type="button" class="big sec" id="nJoin">${T('Join', 'ادخل')}</button></div>
+  <b>${T('Public rooms now', 'الأوض العامة دلوقتي')}</b><div class="pub" id="nPubList"><small>${T('Looking…', 'بدوّر…')}</small></div><small id="nMsg"></small>`;
+  card.appendChild(box);
+  // public rooms are announced on one lobby channel
+  const c = client(); if (!c) { $('nPubList').innerHTML = `<small>${T('Online needs the internet.', 'الأونلاين محتاج نت.')}</small>`; return; }
+  const lob = c.channel('hs-lobby', { config: { presence: { key: myId } } });
+  const drawPub = () => {
+    const st = lob.presenceState(), rooms = []; Object.keys(st).forEach(k => (st[k] || []).forEach(x => { if (x.code && x.pub) rooms.push(x); }));
+    const L2 = $('nPubList'); L2.innerHTML = '';
+    if (!rooms.length) { L2.innerHTML = `<small>${T('No public rooms right now — make one!', 'مفيش أوض عامة دلوقتي — اعمل واحدة!')}</small>`; return; }
+    rooms.forEach(x => { const d = document.createElement('div'); d.className = 'pr'; const t = document.createElement('div'); t.textContent = `${x.code} · ${x.host} · ${SIZE_N[x.size] ? SIZE_N[x.size][0] : ''} · ${x.n || 1} 👤`; const sm = document.createElement('small'); sm.textContent = x.desc || ''; t.appendChild(document.createElement('br')); t.appendChild(sm); const b = document.createElement('button'); b.type = 'button'; b.className = 'big'; b.textContent = T('Join', 'ادخل'); b.onclick = () => joinRoom(x.code, false); d.appendChild(t); d.appendChild(b); L2.appendChild(d); });
+  };
+  lob.on('presence', { event: 'sync' }, drawPub).subscribe(st => { if (st === 'SUBSCRIBED') lob.track({ v: 1 }); });   // everyone in the lobby is counted, so the room list arrives
+  window.HS_LOBBY = lob;
+  $('nMake').onclick = () => joinRoom(code4(), true);
+  $('nJoin').onclick = () => { const v = $('nCode').value.trim().toUpperCase(); if (/^[A-Z]{4}$/.test(v)) joinRoom(v, false); else $('nMsg').textContent = T('Write the 4-letter code.', 'اكتب الكود (4 حروف).'); };
+})();
+
+// --- waiting room ---
+let room = null;
+function joinRoom(code, host) {
+  const c = client(); if (!c) return;
+  if (room) try { room.ch.unsubscribe(); } catch (e) {}
+  const cfg = host ? { seed: Math.floor(Math.random() * 1e9), size: $('nSize').value, desc: ($('nDesc').value || '').replace(/[<>]/g, '').slice(0, 60), time: +$('nTime').value, pub: $('nPub').checked } : null;
+  const ch = c.channel('hs-' + code, { config: { broadcast: { self: false }, presence: { key: myId } } });
+  room = { code, ch, host, cfg, at: Date.now() };
+  const wait = document.createElement('div'); wait.className = 'screen'; wait.id = 'hsWait'; wait.innerHTML = `<div class="card"><h2>🌐 ${T('Room', 'الأوضة')} ${code}</h2><p id="wInfo"></p><div id="wList" style="display:grid;gap:6px"></div><div class="row"><button type="button" class="big" id="wStart" hidden>${T('Start', 'ابدأ')}</button><button type="button" class="big sec" id="wLeave">${T('Leave', 'اخرج')}</button></div></div>`;
+  document.body.appendChild(wait); $('menu').hidden = true;
+  const draw = () => {
+    const st = ch.presenceState(), ppl = Object.keys(st).map(k => Object.assign({ id: k }, st[k][0] || {})).sort((a, b) => a.at - b.at);
+    room.people = ppl; room.isHost = ppl.length && ppl[0].id === myId; if (room.isHost && !room.cfg) room.cfg = ppl[0].cfg;
+    $('wList').innerHTML = ''; ppl.forEach((p, i) => { const d = document.createElement('div'); d.textContent = (i === 0 ? '👑 ' : '👤 ') + (p.n || '?') + (p.id === myId ? T(' (you)', ' (انت)') : ''); $('wList').appendChild(d); });
+    const cf = (ppl[0] || {}).cfg || room.cfg || {};
+    $('wInfo').textContent = `${SIZE_N[cf.size] ? SIZE_N[cf.size][0] : ''} · ${Math.round((cf.time || 240) / 60)} ${T('min', 'دقيقة')} · ${cf.desc || T('garden', 'جنينة')} · ${cf.pub ? T('public', 'عامة') : T('private — send the code', 'خاصة — ابعت الكود')}`;
+    $('wStart').hidden = !room.isHost || ppl.length < 2;
+    if (room.isHost && window.HS_LOBBY && cf.pub) window.HS_LOBBY.track({ code, pub: true, host: myName(), size: cf.size, desc: cf.desc, n: ppl.length });
+  };
+  ch.on('presence', { event: 'sync' }, draw);
+  ch.on('broadcast', { event: 'start' }, ({ payload }) => go(payload));
+  ch.subscribe(st => { if (st === 'SUBSCRIBED') ch.track({ n: myName(), at: room.at, cfg: room.cfg }); });
+  $('wLeave').onclick = () => { try { ch.unsubscribe(); if (window.HS_LOBBY) window.HS_LOBBY.untrack(); } catch (e) {} wait.remove(); room = null; $('menu').hidden = false; };
+  $('wStart').onclick = () => {
+    const ppl = room.people, seekerId = ppl[Math.floor(Math.random() * ppl.length)].id;
+    const pay = { code, cfg: room.cfg || ppl[0].cfg, seeker: seekerId, t0: Date.now() + 1500, ids: ppl.map(p => p.id) };
+    ch.send({ type: 'broadcast', event: 'start', payload: pay }); go(pay);
+  };
+  function go(p) { try { if (window.HS_LOBBY) window.HS_LOBBY.untrack(); sessionStorage.setItem('hs_net', JSON.stringify(p)); } catch (e) {} location.reload(); }
+}
+
+// --- the online round ---
+const others = new Map();
+let net = null;
+if (NET) (function () {
+  const c = client(); if (!c) { sessionStorage.removeItem('hs_net'); showMenu(); return; }
+  const ch = c.channel('hs-' + NET.code, { config: { broadcast: { self: false }, presence: { key: myId } } });
+  net = { ch, role: NET.seeker === myId ? 'seek' : 'hide', found: false, send: 0, endAt: NET.t0 + (15 + (NET.cfg.time || 240)) * 1000 };
+  friends.forEach(f => { f.mesh.visible = false; }); seeker.mesh.visible = false;
+  ch.on('broadcast', { event: 'p' }, ({ payload: d }) => {
+    if (!d || d.id === myId) return; let o = others.get(d.id);
+    if (!o) { o = { mesh: makeChar({ shirt: d.role === 'seek' ? 0xdc2626 : 0x22c55e, hair: 0x3b2314 }), pos: { x: d.x, z: d.z }, d }; scene.add(o.mesh); others.set(d.id, o); }
+    if (o.d.role !== d.role) { scene.remove(o.mesh); o.mesh = makeChar({ shirt: d.role === 'seek' ? 0xdc2626 : 0x22c55e, hair: 0x3b2314 }); scene.add(o.mesh); }
+    o.d = d; o.seen = performance.now();
+  });
+  ch.on('broadcast', { event: 'found' }, ({ payload: d }) => { if (d.id === myId && net.role === 'hide') { net.role = 'seek'; net.found = true; if (player.hidden) { player.hidden.who = null; player.mesh.visible = true; place(player, player.back || player.pos); player.hidden = null; } toast(T('You were found! Now help seek', 'اتلقيت! دلوقتي دوّر معاهم'), 2200); retint(); } else { const o = others.get(d.id); toast((o ? o.d.n : '?') + T(' was found!', ' اتلقى!'), 1500); } });
+  ch.subscribe(st => { if (st === 'SUBSCRIBED') ch.track({ n: myName() }); });
+  function retint() { scene.remove(player.mesh); player.mesh = makeChar({ shirt: net.role === 'seek' ? 0xdc2626 : 0x2563eb, hair: 0x3b2314 }); scene.add(player.mesh); $('hMode').textContent = net.role === 'seek' ? T('You seek', 'انت بتدوّر') : T('You hide', 'انت بتستخبى'); $('actTxt').textContent = net.role === 'seek' ? T('Search', 'دوّر') : T('Hide', 'استخبى'); }
+  net.retint = retint;
+  // start the round as soon as the page is ready
+  mode = 'net'; state = 'play'; spots.forEach(s => { s.who = null; }); player.hidden = null; place(player, net.role === 'seek' ? base : startP);
+  $('menu').hidden = true; $('end').hidden = true; $('hud').hidden = false; retint();
+  toast(net.role === 'seek' ? T('You seek! Count to 15 with your eyes closed…', 'انت اللي بتدوّر! غمّض وعد لحد 15…') : T('Run and hide! You have 15 seconds', 'اجري واستخبى! معاك 15 ثانية'), 2600);
+  const blind = document.createElement('div'); blind.id = 'hsBlind'; blind.style.cssText = 'position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:none;place-items:center;font:900 40px system-ui'; document.body.appendChild(blind);
+})();
+function stepNet(dt) {
+  const now = Date.now(), countLeft = (NET.t0 + 15000 - now) / 1000, left = (net.endAt - now) / 1000;
+  const inp = readInput(), frozen = net.role === 'seek' && !net.found && countLeft > 0;
+  const bl = $('hsBlind'); bl.style.display = frozen ? 'grid' : 'none'; if (frozen) bl.textContent = Math.ceil(countLeft);
+  if (!player.hidden && !frozen) {
+    const sp = (inp.run ? 5.6 : 3.6), mv = Math.hypot(inp.x, inp.z);
+    moveCircle(player.pos, inp.x * sp * dt, inp.z * sp * dt, 0.38); if (mv > 0.05) player.dir = Math.atan2(inp.x, inp.z);
+    player.mesh.position.set(player.pos.x, 0, player.pos.z); player.mesh.rotation.y = player.dir; player.mesh.userData.anim(dt, mv * (inp.run ? 1.6 : 1));
+  }
+  const near = spots.filter(s => dist(s.p, player.pos) < 2.2).sort((a, b) => dist(a.p, player.pos) - dist(b.p, player.pos))[0];
+  const taken = new Map(); others.forEach((o, id) => { if (o.d.hid >= 0) taken.set(o.d.hid, id); });
+  if (hit('KeyE') && !frozen) {
+    if (net.role === 'hide') {
+      if (player.hidden) { player.mesh.visible = true; player.hidden = null; place(player, player.back); }
+      else if (near && !taken.has(spots.indexOf(near))) { player.back = { x: player.pos.x, z: player.pos.z }; player.hidden = near; player.mesh.visible = false; beep(300, 0.12, 'sine'); toast(T('Hidden. Stay quiet…', 'استخبيت. اسكت خالص…')); }
+      else if (near) toast(T('Someone is already there!', 'فيه حد هنا أصلاً!'), 1000);
+    } else if (near) {
+      const who = taken.get(spots.indexOf(near));
+      if (who) { net.ch.send({ type: 'broadcast', event: 'found', payload: { id: who } }); const o = others.get(who); if (o) o.d.hid = -1; beep(700, 0.1, 'triangle'); toast(T('Found ', 'لقيت ') + (o ? o.d.n : '') + '!'); }
+      else { near.wob = 0.4; beep(200, 0.08); toast(T('Nobody here', 'مفيش حد هنا'), 900); }
+    }
+  }
+  spots.forEach(s => { s.wob = Math.max(0, s.wob - dt); s.mesh.rotation.z = Math.sin(s.wob * 30) * 0.06 * s.wob; });
+  // seekers catch hiders walking in the open by touching them
+  if (net.role === 'seek' && !frozen) others.forEach((o, id) => { if (o.d.role === 'hide' && o.d.hid < 0 && dist(o.pos, player.pos) < 1.2) { net.ch.send({ type: 'broadcast', event: 'found', payload: { id } }); o.d.role = 'seek'; } });
+  // remote players
+  const nowP = performance.now(); let hiders = net.role === 'hide' ? 1 : 0;
+  others.forEach((o, id) => {
+    if (nowP - o.seen > 6000) { scene.remove(o.mesh); others.delete(id); return; }
+    if (o.d.role === 'hide') hiders++;
+    const dx = o.d.x - o.pos.x, dz = o.d.z - o.pos.z; o.pos.x += dx * 0.2; o.pos.z += dz * 0.2;
+    o.mesh.visible = o.d.hid < 0; o.mesh.position.set(o.pos.x, 0, o.pos.z); o.mesh.rotation.y = o.d.dir; o.mesh.userData.anim(dt, Math.min(2, Math.hypot(dx, dz) * 10));
+  });
+  net.send -= dt;
+  if (net.send <= 0) { net.send = 0.1; net.ch.send({ type: 'broadcast', event: 'p', payload: { id: myId, n: myName(), x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2), dir: +player.dir.toFixed(2), hid: player.hidden ? spots.indexOf(player.hidden) : -1, role: net.role } }); }
+  $('hTime').textContent = Math.max(0, Math.ceil(countLeft > 0 ? countLeft : left));
+  $('hInfo').textContent = T('Hiders left: ', 'اللي لسه مستخبيين: ') + hiders + ' · ' + T('Room ', 'أوضة ') + NET.code;
+  if (countLeft < -3 && hiders === 0) return endNet(T('The seekers found everyone!', 'اللي بيدوّروا لقوا الكل!'));
+  if (left <= 0) return endNet(T('Time is up — the hiders win!', 'الوقت خلص — اللي استخبوا كسبوا!'));
+  const focus = player.hidden ? player.back : player.pos;
+  follow(camera, focus, dt, 0, 0, player.hidden ? null : player.mesh);
+  sun.position.set(focus.x + 14, 28, focus.z + 10); sun.target.position.set(focus.x, 0, focus.z);
+}
+function endNet(msg) {
+  state = 'end'; try { sessionStorage.removeItem('hs_net'); net.ch.unsubscribe(); } catch (e) {}
+  $('eTitle').textContent = T('Round over', 'الجولة خلصت'); $('eText').textContent = msg; $('hud').hidden = true; $('end').hidden = false; $('hsBlind').style.display = 'none';
+  $('eAgain').onclick = () => location.reload(); $('eMenu').onclick = () => location.reload();
+}
+if (NET) addEventListener('pagehide', () => { try { if (state !== 'play') sessionStorage.removeItem('hs_net'); } catch (e) {} });
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (state === 'play') (mode === 'net' ? stepNet(dt) : step(dt));
+  else { const a = now / 5000; camera.position.set(Math.sin(a) * 20, 18, Math.cos(a) * 20); camera.lookAt(0, 0, 0); }
+  renderer.render(scene, camera); endFrame();
+  requestAnimationFrame(frame);
+}
+window.DS_GAME = { name: T('HIDE & SEEK', 'الاستغماية'), cmds: [['reveal', 'Show where everyone hides', 'ورّيني الكل مستخبي فين'], ['time', '+60 seconds', '+60 ثانية']], run: c => { if (state !== 'play') return; if (c === 'reveal') spots.forEach(s => { if (s.who && s.who !== player) s.wob = 3; }); if (c === 'time') t += 60; } };
+requestAnimationFrame(frame);
+</script>
+<script src="../assets/vendor/supabase-2.45.4.js"></script>
+<script src="../key.js"></script>
+<script src="../assets/js/game_admin.js?v=V47" defer></script>
+</body>
+</html>

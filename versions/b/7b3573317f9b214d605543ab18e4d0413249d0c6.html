@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>THE KILLER WINNER CLASSIC 3D — DINOSPEAR V01</title>
+<link rel="stylesheet" href="fg.css">
+<script src="../assets/js/rotate.js?v=V64" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<style>#scare{position:fixed;inset:0;z-index:25;background:radial-gradient(#7f1d1d,#000);display:none;align-items:center;justify-content:center;font-size:30vmin}#scare.on{display:flex}#vig{position:fixed;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 160px 60px #000}</style>
+</head>
+<body>
+<div id="vig"></div><div id="scare">👁️</div>
+<script type="module">
+import { THREE, createWorld, ui, game, T, mat, glow, box, makeChar, burst, beep, noise, axis, tapped, held, down, consumeLook, look, IS_PHONE, store } from './f3d.js';
+
+// THE KILLER WINNER CLASSIC 3D — the first 3D KILLER WINNER (removed 2026-12-02) rebuilt: first person in a dark house,
+// a lantern, keys to find, and something that hunts you. Hide in wardrobes.
+const PARTS = [
+ { en: 'Part 1: The House', ar: 'الجزء 1: البيت', speed: 2.6, chase: 3.9, hunters: 1, map: [
+  '################', '#P...#....K#...#', '#.##.#.##..#.#.#', '#.#..H..#....#.#', '#.#.###.####.#.#', '#...#K.....#...#', '###.#.####.#.###',
+  '#.....#..E.#...#', '#.###.#.##.###.#', '#.#H....#....#.#', '#.#####.#.##.#.#', '#...K...#..H...#', '#.#####...####D#', '################'] },
+ { en: 'Part 2: The Basement', ar: 'الجزء 2: البدروم', speed: 2.9, chase: 4.3, hunters: 2, map: [
+  '##################', '#P..#.....#....K.#', '#.#.#.###.#.##.#.#', '#.#...#K#...#..#.#', '#.#####.#####.##.#', '#...H.....E......#', '#.###.###.###.##.#',
+  '#.#K#.#.....#.#H.#', '#.#.#.#.###.#.#..#', '#...#...#K#...#.##', '###.#####.#####..#', '#H.....E.......#.#', '#.#######.####.#D#', '##################'] }
+];
+const C = 3;
+const W = createWorld({ sky: 0x000000, fogColor: 0x000000, fogNear: 2, fogFar: 24, sun: 0.02, hemi: 0.05, skyLight: 0x6b7280, groundLight: 0x111111, shadowSize: 30, fov: 72, exposure: 1.2, bloom: { strength: 0.6, radius: 0.4, threshold: 0.9 } });
+const { scene, camera } = W; camera.rotation.order = 'YXZ'; scene.add(camera);
+const lantern = new THREE.SpotLight(0xffe2a8, 90, 28, 0.55, 0.45, 1.4); lantern.castShadow = W.Q <= 1; lantern.shadow.mapSize.set(1024, 1024);
+lantern.position.set(0.25, -0.25, 0); lantern.target.position.set(0, -0.6, -6); camera.add(lantern, lantern.target);
+const glowL = new THREE.PointLight(0xffd08a, 2, 6, 2); camera.add(glowL);
+let part, map, rows, cols, world = null, keys = [], wards = [], door = null, hunters = [], need = 0, got = 0, hidden = null, stamina = 1, battery = 1, batteries = [];
+const P = { yaw: 0, pitch: 0, x: 0, z: 0, bob: 0 };
+const cx = i => (i - cols / 2 + 0.5) * C, cz = j => (j - rows / 2 + 0.5) * C;
+const cell = (x, z) => [Math.floor(x / C + cols / 2), Math.floor(z / C + rows / 2)];
+const solid = (x, z) => { const [i, j] = cell(x, z); const ch = map[j] && map[j][i]; return ch === undefined || ch === '#' || (ch === 'D' && got < need); };
+const blocked = (x, z, r) => solid(x - r, z - r) || solid(x + r, z - r) || solid(x - r, z + r) || solid(x + r, z + r);
+function slide(o, dx, dz, r) { if (!blocked(o.x + dx, o.z, r)) o.x += dx; if (!blocked(o.x, o.z + dz, r)) o.z += dz; }
+function sees(a, b, range) { const d = Math.hypot(b.x - a.x, b.z - a.z); if (d > range) return false; const n = Math.ceil(d / 0.5); for (let k = 1; k < n; k++) { const t = k / n; if (solid(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t)) return false; } return true; }
+
+function build(n) {
+  part = PARTS[n]; map = part.map; rows = map.length; cols = map[0].length;
+  if (world) scene.remove(world); world = new THREE.Group(); scene.add(world);
+  keys = []; wards = []; hunters = []; batteries = []; need = 0; got = 0; door = null;
+  const fl = box(cols * C, 0.2, rows * C, mat(0x3b2a1a, { roughness: 0.75 }), 0, -0.1, 0); fl.castShadow = false; world.add(fl);
+  const ce = box(cols * C, 0.2, rows * C, mat(0x1c1917, { roughness: 1 }), 0, 3.3, 0); ce.castShadow = false; world.add(ce);
+  let wc = 0; map.forEach(r => { for (const ch of r) if (ch === '#') wc++; });
+  const wm = new THREE.InstancedMesh(new THREE.BoxGeometry(C, 3.2, C), mat(0x4a3f35, { roughness: 0.9 }), wc); wm.castShadow = wm.receiveShadow = true;
+  const bm = new THREE.InstancedMesh(new THREE.BoxGeometry(C + 0.04, 0.3, C + 0.04), mat(0x2a1f17), wc);
+  const m4 = new THREE.Matrix4(); let k = 0;
+  map.forEach((r, j) => { for (let i = 0; i < r.length; i++) {
+    const ch = r[i], x = cx(i), z = cz(j);
+    if (ch === '#') { m4.makeTranslation(x, 1.6, z); wm.setMatrixAt(k, m4); m4.makeTranslation(x, 0.15, z); bm.setMatrixAt(k, m4); k++; }
+    if (ch === 'P') { P.x = x; P.z = z; }
+    if (ch === 'K') { const g = new THREE.Group(); g.position.set(x, 1, z);
+      g.add(new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.05, 8, 20), glow(0xfacc15, 2.5))); g.add(box(0.06, 0.06, 0.45, glow(0xfacc15, 2.5), 0, 0, 0.35, false));
+      const l = new THREE.PointLight(0xfacc15, 3, 4, 2); g.add(l); world.add(g); keys.push(g); need++; }
+    if (ch === 'H') { const g = new THREE.Group(); g.position.set(x, 0, z);
+      g.add(box(1.4, 2.6, 0.9, mat(0x5b3a1e, { roughness: 0.7 }), 0, 1.3, 0)); g.add(box(0.05, 2.3, 0.02, mat(0x1c1007), 0, 1.3, 0.46, false));
+      g.add(box(0.08, 0.2, 0.06, mat(0xd4a017, { metalness: 0.9, roughness: 0.3 }), 0.12, 1.3, 0.48, false), box(0.08, 0.2, 0.06, mat(0xd4a017, { metalness: 0.9, roughness: 0.3 }), -0.12, 1.3, 0.48, false));
+      world.add(g); wards.push(g); }
+    if (ch === 'D') { door = new THREE.Group(); door.position.set(x, 0, z);
+      door.add(box(C, 3.2, 0.4, mat(0x7f1d1d, { roughness: 0.6 }), 0, 1.6, 0)); const sign = box(1.2, 0.4, 0.05, glow(0x22c55e, 0.4), 0, 2.8, -0.25, false); door.add(sign); door.userData.sign = sign; world.add(door); }
+    if (ch === 'E' && hunters.length < part.hunters) {
+      const h = makeChar({ shirt: 0x0a0a0a, pants: 0x0a0a0a, skin: 0x262626, eyes: 0xff1a1a, scale: 1.45 });
+      h.userData.aL.rotation.x = h.userData.aR.rotation.x = -1.3; h.position.set(x, 0, z); world.add(h);
+      hunters.push({ m: h, tx: x, tz: z, chase: 0, last: null, lx: x, lz: z });
+    }
+    if (ch === '.' && Math.random() < 0.035) { const b = new THREE.Group(); b.position.set(x, 0.3, z); b.add(box(0.2, 0.4, 0.2, mat(0x16a34a, { metalness: 0.5 }))); b.add(box(0.21, 0.08, 0.21, glow(0x4ade80, 2), 0, 0.12, 0, false)); world.add(b); batteries.push(b); }
+  } });
+  wm.instanceMatrix.needsUpdate = bm.instanceMatrix.needsUpdate = true; world.add(wm, bm);
+}
+function pickNext(h) {
+  const [i, j] = cell(h.m.position.x, h.m.position.z);
+  const opts = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => { const ch = map[j + b] && map[j + b][i + a]; return ch && ch !== '#' && ch !== 'D' && !(h.last && h.last[0] === i + a && h.last[1] === j + b); });
+  const o = opts.length ? opts[Math.random() * opts.length | 0] : [0, 0]; h.last = [i, j]; h.tx = cx(i + o[0]); h.tz = cz(j + o[1]);
+}
+function reset(n) {
+  build(n); P.yaw = Math.PI; P.pitch = 0; hidden = null; stamina = 1; battery = 1; W.time = 0; hunters.forEach(pickNext);
+  document.getElementById('scare').classList.remove('on');
+  U.toast(T(`${part.en} — find ${need} keys`, `${part.ar} — لاقي ${need} مفاتيح`), 2400);
+}
+// mouse look with pointer lock on computers
+addEventListener('click', e => { if (!IS_PHONE && !W.paused && e.target.id === 'gl' && !document.pointerLockElement) { try { const p = e.target.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (x) {} } });
+addEventListener('mousemove', e => { if (document.pointerLockElement) { look.dx += e.movementX; look.dy += e.movementY; } });
+const U = ui({ title: 'THE KILLER WINNER CLASSIC', buttons: [{ id: 'hide', label: '🚪', keys: ['KeyE', 'KeyF'] }, { id: 'run', label: '⇧', keys: ['ShiftLeft', 'ShiftRight'] }] });
+let beat = 0;
+W.update = dt => {
+  const lk = consumeLook(); P.yaw -= lk.dx * 0.0042; P.pitch = Math.max(-1.1, Math.min(1.1, P.pitch - lk.dy * 0.0032));
+  if (down('KeyQ') || down('KeyJ')) P.yaw += dt * 2.4; if (down('KeyL')) P.yaw -= dt * 2.4;
+  const a = axis();
+  if (tapped('hide')) {
+    if (hidden) { hidden = null; beep(260, 0.1); }
+    else { const w = wards.find(w => Math.hypot(w.position.x - P.x, w.position.z - P.z) < 2.2); if (w) { hidden = w; P.x = w.position.x; P.z = w.position.z + 0.01; beep(180, 0.15, 'triangle'); U.toast(T('Hidden… hold your breath 🤫', 'استخبيت… اكتم نفسك 🤫')); } else U.toast(T('No wardrobe here', 'مفيش دولاب هنا')); }
+  }
+  let sp = 0;
+  if (!hidden) {
+    const run = held('run') && stamina > 0.05 && (a.x || a.y);
+    sp = run ? 5.2 : 3; stamina = Math.max(0, Math.min(1, stamina + (run ? -dt * 0.35 : dt * 0.2)));
+    const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
+    const o = { x: P.x, z: P.z }; slide(o, (fx * a.y + rx * a.x) * sp * dt, (fz * a.y + rz * a.x) * sp * dt, 0.35); P.x = o.x; P.z = o.z;
+    if (a.x || a.y) P.bob += dt * sp * 2.2;
+  }
+  camera.position.set(P.x, (hidden ? 1.4 : 1.6) + Math.sin(P.bob) * 0.05, P.z); camera.rotation.set(P.pitch, P.yaw, 0);
+  // lantern battery
+  battery = Math.max(0, battery - dt * 0.012); lantern.intensity = hidden ? 0 : 20 + 70 * battery * (battery < 0.15 && Math.random() < 0.2 ? 0.2 : 1); glowL.intensity = hidden ? 0.3 : 1.5;
+  // pickups
+  keys.forEach(k => { if (!k.visible) return; k.rotation.y += dt * 2; k.position.y = 1 + Math.sin(W.time * 2.5 + k.position.x) * 0.1;
+    if (Math.hypot(k.position.x - P.x, k.position.z - P.z) < 1.2) { k.visible = false; got++; beep(990, 0.18, 'triangle', 0.08, 300); burst(k.position.clone(), 0xfacc15, 18, 4);
+      U.toast(got < need ? `🗝 ${got}/${need}` : T('All keys! Find the red door 🚪', 'كل المفاتيح! دوّر على الباب الأحمر 🚪')); } });
+  batteries.forEach(b => { if (b.visible && Math.hypot(b.position.x - P.x, b.position.z - P.z) < 1.1) { b.visible = false; battery = Math.min(1, battery + 0.5); beep(700, 0.1, 'triangle', 0.06, 200); U.toast(T('🔋 Lantern +50%', '🔋 الفانوس +50%')); } });
+  if (door) { door.userData.sign.material.emissiveIntensity = got >= need ? 2.5 : 0.3;
+    if (got >= need && Math.hypot(door.position.x - P.x, door.position.z - P.z) < 2.2) { document.exitPointerLock && document.pointerLockElement && document.exitPointerLock(); W.end(true, T('YOU ESCAPED! 🎉', 'هربت! 🎉') + `<br><small>⏱ ${fmt(W.time)}</small>`); return; } }
+  // the hunters
+  let nearest = 99;
+  for (const h of hunters) {
+    const hp = h.m.position, me = { x: P.x, z: P.z };
+    const d = Math.hypot(me.x - hp.x, me.z - hp.z); nearest = Math.min(nearest, d);
+    if (!hidden && sees(hp, me, battery > 0.05 ? 13 : 8)) { if (h.chase <= 0) { noise(0.25, 0.08); U.toast(T('IT SEES YOU — RUN! 👁', 'شافك — اجري! 👁')); } h.chase = 4; h.lx = me.x; h.lz = me.z; }
+    let tx = h.tx, tz = h.tz, s = part.speed;
+    if (h.chase > 0) { h.chase -= dt; tx = h.lx; tz = h.lz; s = part.chase; if (h.chase <= 0 || Math.hypot(tx - hp.x, tz - hp.z) < 0.3) { h.chase = Math.min(h.chase, 0); pickNext(h); } }
+    const dx = tx - hp.x, dz = tz - hp.z, dd = Math.hypot(dx, dz);
+    if (dd < 0.15 && h.chase <= 0) pickNext(h);
+    else if (dd > 0.01) { const b = hp.clone(); slide(hp, dx / dd * s * dt, dz / dd * s * dt, 0.4); if (b.distanceTo(hp) < 0.001 && h.chase <= 0) pickNext(h); h.m.rotation.y = Math.atan2(dx, dz); }
+    h.m.anim(dt, s);
+    if (d < 0.9 && !hidden) { document.getElementById('scare').classList.add('on'); noise(0.8, 0.3); beep(90, 0.8, 'sawtooth', 0.15, -40); W.shake(1.5);
+      document.pointerLockElement && document.exitPointerLock(); setTimeout(() => document.getElementById('scare').classList.remove('on'), 900);
+      W.end(false, T('IT GOT YOU 👁️', 'مسكك 👁️') + `<br><small>🗝 ${got}/${need}</small>`); return; }
+  }
+  // heartbeat gets faster when it is close
+  beat -= dt; if (nearest < 14 && beat <= 0) { beat = 0.25 + nearest * 0.06; beep(60, 0.12, 'sine', 0.18); }
+  U.stats(`<span>🗝 ${got}/${need}</span><span>🔦 ${Math.round(battery * 100)}%</span><span>🏃 ${Math.round(stamina * 100)}%</span>${hidden ? '<span>🤫</span>' : ''}`);
+  U.bar(nearest < 10 ? 1 - nearest / 10 : null, T('DANGER', 'خطر'));
+};
+const fmt = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
+W.always = () => { if (W.paused && world) { camera.position.set(P.x, 1.6, P.z); camera.rotation.set(0, performance.now() / 4000, 0); } };
+window.FG_DEBUG = { P, get keys() { return keys; }, get door() { return door; }, get hunters() { return hunters; } };
+build(0);
+game(W, U, {
+  id: 'fg_kc', title: 'THE KILLER WINNER CLASSIC', levels: PARTS.map(p => T(p.en, p.ar)),
+  story: () => T('The first 3D KILLER WINNER, back from the old files. You wake up in a dark house with a lantern. Find every key and open the red door — and do not let it see you.', 'أول نسخة 3D من KILLER WINNER، راجعة من الملفات القديمة. بتصحى في بيت ضلمة ومعاك فانوس. لاقي كل المفاتيح وافتح الباب الأحمر — وأوعى يشوفك.'),
+  controls: () => [T('WASD / joystick: walk • SHIFT: run (stamina)', 'WASD أو الجويستيك: مشي • SHIFT: جري (نَفَس)'), T('Click to look with the mouse • on phones drag the right side', 'اضغط عشان تبص بالماوس • على الموبايل اسحب يمين الشاشة'), T('E / F / 🚪: hide in a wardrobe • green batteries fill the lantern', 'E أو F أو 🚪: استخبى في الدولاب • البطاريات الخضرا بتملى الفانوس')],
+  reset
+});
+</script>
+</body>
+</html>

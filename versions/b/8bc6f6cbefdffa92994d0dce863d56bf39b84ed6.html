@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a0b07">
+<title>ZOMBIE MARS 3D — DINOSPEAR V01</title>
+<link rel="stylesheet" href="fg.css">
+<script src="../assets/js/rotate.js?v=V64" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import { THREE, createWorld, ui, game, T, mat, glow, box, sphere, makeChar, burst, beep, noise, axis, tapped, held, down, consumeLook, store } from './f3d.js';
+
+// ZOMBIE MARS 3D — your rocket broke on Mars. Find the rocket parts, blast the zombies, reach the rocket and survive the countdown.
+const HALF = 70;
+const W = createWorld({ sky: 0xd9825b, fogColor: 0xc8714c, fogNear: 25, fogFar: 120, sunColor: 0xffd7b0, sun: 2.4, skyLight: 0xffc49a, groundLight: 0x5a1e0e, hemi: 0.7, shadowSize: 30, bloom: { strength: 0.55, radius: 0.4, threshold: 0.95 } });
+const { scene, camera } = W;
+// ---------- Mars ground: bumpy red plane ----------
+const g = new THREE.PlaneGeometry(HALF * 2.6, HALF * 2.6, 90, 90);
+const pos = g.attributes.position;
+const H = (x, z) => Math.sin(x * 0.08) * 0.9 + Math.cos(z * 0.07) * 0.8 + Math.sin((x + z) * 0.03) * 1.4;
+for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); pos.setZ(i, H(x, -y)); }
+g.computeVertexNormals();
+const gm = new THREE.Mesh(g, mat(0xb4532a, { roughness: 0.95 })); gm.rotation.x = -Math.PI / 2; gm.receiveShadow = true; scene.add(gm);
+const hAt = (x, z) => H(x, z);
+// rocks (instanced) + craters
+const rockGeo = new THREE.DodecahedronGeometry(1, 0), rocks = new THREE.InstancedMesh(rockGeo, mat(0x7c2d12, { roughness: 1 }), 160);
+rocks.castShadow = rocks.receiveShadow = true;
+const ROCKS = []; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+for (let i = 0; i < 160; i++) {
+  let x, z; do { x = (Math.random() * 2 - 1) * HALF * 1.2; z = (Math.random() * 2 - 1) * HALF * 1.2; } while (Math.hypot(x, z) < 10);
+  const s = 0.6 + Math.random() * 2.4; q.setFromEuler(new THREE.Euler(Math.random() * 3, Math.random() * 3, 0)); sc.set(s, s * (0.6 + Math.random() * 0.5), s);
+  m4.compose(new THREE.Vector3(x, hAt(x, z) + s * 0.3, z), q, sc); rocks.setMatrixAt(i, m4); ROCKS.push({ x, z, r: s * 0.9 });
+}
+scene.add(rocks);
+// two moons + distant mountains
+const moon1 = sphere(6, glow(0xfde68a, 0.6)); moon1.position.set(-80, 70, -150); scene.add(moon1);
+const moon2 = sphere(3, glow(0xfed7aa, 0.5)); moon2.position.set(60, 55, -140); scene.add(moon2);
+for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, r = 150; const mtn = new THREE.Mesh(new THREE.ConeGeometry(18 + Math.random() * 12, 25 + Math.random() * 25, 6), mat(0x8a3a1c, { roughness: 1 })); mtn.position.set(Math.cos(a) * r, 8, Math.sin(a) * r); scene.add(mtn); }
+// the broken rocket at the base
+const rocket = new THREE.Group(); rocket.position.set(0, hAt(0, 0), 0); scene.add(rocket);
+const body = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.6, 8, 24), mat(0xf1f5f9, { metalness: 0.6, roughness: 0.3 })); body.position.y = 4; body.castShadow = true; rocket.add(body);
+const nose = new THREE.Mesh(new THREE.ConeGeometry(1.4, 3, 24), mat(0xef4444, { metalness: 0.4, roughness: 0.4 })); nose.position.y = 9.5; nose.castShadow = true; rocket.add(nose);
+for (let i = 0; i < 3; i++) { const f = box(0.2, 2.6, 2, mat(0xef4444), 0, 1.3, 0); const p = new THREE.Group(); p.rotation.y = i * Math.PI * 2 / 3; f.position.set(0, 1.3, 1.9); p.add(f); rocket.add(p); }
+rocket.add(box(0.8, 0.8, 0.1, glow(0x38bdf8, 2), 0, 6, 1.5, false));
+const flame = new THREE.Mesh(new THREE.ConeGeometry(1.2, 4, 16), glow(0xff7a18, 4)); flame.rotation.x = Math.PI; flame.position.y = -2; flame.visible = false; rocket.add(flame);
+const pad = new THREE.Mesh(new THREE.RingGeometry(4, 4.6, 40), glow(0x38bdf8, 2)); pad.rotation.x = -Math.PI / 2; pad.position.y = 0.1; rocket.add(pad);
+
+// ---------- player ----------
+const me = makeChar({ shirt: 0xf8fafc, pants: 0xf8fafc, skin: 0xf1c27d, arms: 0xe2e8f0 }); scene.add(me);
+const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.48, 20, 14), new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.35, metalness: 0.9, roughness: 0.05 })); helmet.position.y = 1.9; me.add(helmet);
+me.add(box(0.5, 0.6, 0.25, mat(0x94a3b8, { metalness: 0.7 }), 0, 1.3, -0.32));
+const P = { yaw: 0, pitch: 0.35, hp: 100, cd: 0, vy: 0, inv: 0 };
+
+const MISSIONS = [
+  { en: 'Mission 1', ar: 'المهمة 1', parts: 4, zombies: 6, every: 6, speed: 2.6, count: 30 },
+  { en: 'Mission 2', ar: 'المهمة 2', parts: 6, zombies: 9, every: 4.5, speed: 3.1, count: 40 },
+  { en: 'Mission 3 (final)', ar: 'المهمة 3 (النهائية)', parts: 8, zombies: 12, every: 3.5, speed: 3.6, count: 50 }
+];
+let M, parts = [], zombies = [], bolts = [], got = 0, spawnT = 0, launch = -1, kills = 0;
+const boltGeo = new THREE.CapsuleGeometry(0.08, 0.7, 4, 8);
+function clear(a) { a.forEach(o => scene.remove(o.m)); a.length = 0; }
+function spawnZombie() {
+  const a = Math.random() * Math.PI * 2, r = 32 + Math.random() * 20;
+  const x = Math.max(-HALF, Math.min(HALF, me.position.x + Math.cos(a) * r)), z = Math.max(-HALF, Math.min(HALF, me.position.z + Math.sin(a) * r));
+  const m = makeChar({ shirt: 0x3f6212, pants: 0x1c1917, skin: 0x84cc16, eyes: 0xff2d2d, scale: 1 + Math.random() * 0.25 });
+  m.userData.aL.rotation.x = m.userData.aR.rotation.x = -1.4;
+  m.position.set(x, hAt(x, z), z); scene.add(m);
+  zombies.push({ m, hp: 2, sp: M.speed * (0.8 + Math.random() * 0.4), hit: 0 });
+}
+function reset(n) {
+  M = MISSIONS[n]; clear(parts); clear(zombies); clear(bolts); got = 0; kills = 0; launch = -1; flame.visible = false; rocket.position.y = hAt(0, 0);
+  for (let i = 0; i < M.parts; i++) {
+    const a = i / M.parts * Math.PI * 2 + Math.random() * 0.5, r = 20 + Math.random() * (HALF - 25);
+    const x = Math.cos(a) * r, z = Math.sin(a) * r, m = new THREE.Group(); m.position.set(x, hAt(x, z) + 1, z);
+    m.add(box(0.9, 0.9, 0.9, mat(0xcbd5e1, { metalness: 0.8, roughness: 0.25 })));
+    m.add(box(0.95, 0.2, 0.95, glow(0x38bdf8, 2.5), 0, 0, 0, false));
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 30, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.18, depthWrite: false })); beam.position.y = 15; m.add(beam);
+    scene.add(m); parts.push({ m });
+  }
+  for (let i = 0; i < M.zombies; i++) spawnZombie();
+  me.position.set(0, hAt(0, 6), 6); P.hp = 100; P.yaw = 0; P.inv = 0; spawnT = M.every; W.time = 0;
+  U.toast(T(`${M.en}: find ${M.parts} rocket parts`, `${M.ar}: لاقي ${M.parts} قطع للصاروخ`), 2200);
+}
+function shoot() {
+  if (P.cd > 0) return; P.cd = 0.22;
+  const fwd = new THREE.Vector3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw));
+  // aim help: closest zombie in front
+  let best = null, bd = 0.32;
+  zombies.forEach(z => { const v = z.m.position.clone().sub(me.position); v.y = 0; if (v.length() > 40) return; const a = v.angleTo(fwd); if (a < bd) { bd = a; best = z; } });
+  if (best) { fwd.copy(best.m.position).sub(me.position); fwd.y = 0; fwd.normalize(); }
+  const m = new THREE.Mesh(boltGeo, glow(0x22d3ee, 4)); m.position.copy(me.position).add(new THREE.Vector3(0, 1.4, 0)).addScaledVector(fwd, 0.7);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), fwd); scene.add(m);
+  bolts.push({ m, v: fwd.multiplyScalar(42), t: 1.1 });
+  me.rotation.y = Math.atan2(fwd.x, fwd.z); beep(900, 0.07, 'sawtooth', 0.04, -600);
+}
+function blockedByRock(x, z) { for (const r of ROCKS) if (Math.hypot(x - r.x, z - r.z) < r.r) return r; return null; }
+
+const U = ui({ title: 'ZOMBIE MARS 3D', clickTap: 'fire', buttons: [{ id: 'jump', label: '⤒', keys: ['Space'] }, { id: 'fire', label: '🔫', keys: ['KeyF', 'KeyJ'] }, { id: 'run', label: '⇧', keys: ['ShiftLeft', 'ShiftRight'] }] });
+W.update = dt => {
+  const lk = consumeLook(); P.yaw -= lk.dx * 0.006; P.pitch = Math.max(0.1, Math.min(0.85, P.pitch + lk.dy * 0.003));
+  if (down('KeyQ')) P.yaw += dt * 2.2; if (down('KeyE')) P.yaw -= dt * 2.2;
+  const a = axis(), sp = held('run') ? 9 : 6;
+  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
+  let mx = (fx * a.y + rx * a.x) * sp * dt, mz = (fz * a.y + rz * a.x) * sp * dt;
+  const nx = Math.max(-HALF, Math.min(HALF, me.position.x + mx)), nz = Math.max(-HALF, Math.min(HALF, me.position.z + mz));
+  if (!blockedByRock(nx, me.position.z)) me.position.x = nx; if (!blockedByRock(me.position.x, nz)) me.position.z = nz;
+  const gy = hAt(me.position.x, me.position.z);
+  if (tapped('jump') && me.position.y <= gy + 0.05) { P.vy = 7; beep(380, 0.1, 'triangle', 0.04, 200); }
+  P.vy -= 14 * dt; me.position.y += P.vy * dt;                                    // low Mars gravity
+  if (me.position.y < gy) { me.position.y = gy; P.vy = 0; }
+  const moving = Math.abs(a.x) + Math.abs(a.y) > 0.05;
+  if (moving) me.rotation.y = Math.atan2(mx, mz);
+  me.anim(dt, moving ? sp : 0);
+  P.cd -= dt; if (held('fire')) shoot();
+  if (P.inv > 0) P.inv -= dt;
+  // parts
+  parts.forEach(p => { if (!p.m.visible) return; p.m.rotation.y += dt * 1.5;
+    if (p.m.position.distanceTo(me.position) < 2) { p.m.visible = false; got++; burst(p.m.position.clone(), 0x38bdf8, 24, 6); beep(1040, 0.14, 'triangle', 0.07, 300);
+      U.toast(got < M.parts ? `🔧 ${got}/${M.parts}` : T('All parts! Run to the rocket 🚀', 'كل القطع! اجري على الصاروخ 🚀')); } });
+  // launch countdown
+  if (got >= M.parts && launch < 0 && Math.hypot(me.position.x, me.position.z) < 4.5) { launch = 15; U.toast(T('Survive the countdown! 🚀', 'استحمل لحد العد التنازلي! 🚀'), 2000); spawnT = 0; }
+  if (launch >= 0) { launch -= dt; flame.visible = true; flame.scale.setScalar(0.8 + Math.random() * 0.5); W.shake(0.08);
+    if (launch <= 0) { flame.scale.setScalar(2); W.end(true, T('LIFT OFF! 🚀🎉', 'الصاروخ طار! 🚀🎉') + `<br><small>🧟 ${kills} · ⏱ ${fmt(W.time)}</small>`); return; } }
+  // zombies
+  spawnT -= dt; if (spawnT <= 0 && zombies.length < M.zombies + 6) { spawnT = launch >= 0 ? 1.2 : M.every; spawnZombie(); }
+  for (let i = zombies.length - 1; i >= 0; i--) {
+    const z = zombies[i], zp = z.m.position, dx = me.position.x - zp.x, dz = me.position.z - zp.z, d = Math.hypot(dx, dz);
+    if (d > 0.9) { let nx = zp.x + dx / d * z.sp * dt, nz = zp.z + dz / d * z.sp * dt; const r = blockedByRock(nx, nz); if (r) { nx = zp.x - dz / d * z.sp * dt; nz = zp.z + dx / d * z.sp * dt; } zp.x = nx; zp.z = nz; }
+    zp.y = hAt(zp.x, zp.z); z.m.rotation.y = Math.atan2(dx, dz); z.m.anim(dt, z.sp);
+    if (z.hit > 0) z.hit -= dt;
+    if (d < 1.1 && P.inv <= 0) { P.hp -= 12; P.inv = 0.8; W.shake(0.6); noise(0.2, 0.12); burst(me.position.clone().setY(me.position.y + 1.4), 0xef4444, 12, 4);
+      if (P.hp <= 0) { P.hp = 0; W.end(false, T('THE ZOMBIES GOT YOU 🧟', 'الزومبي مسكوك 🧟') + `<br><small>🔧 ${got}/${M.parts} · 🧟 ${kills}</small>`); return; } }
+  }
+  // bolts
+  for (let i = bolts.length - 1; i >= 0; i--) {
+    const b = bolts[i]; b.t -= dt; b.m.position.addScaledVector(b.v, dt);
+    let gone = b.t <= 0 || !!blockedByRock(b.m.position.x, b.m.position.z);
+    if (!gone) for (let j = zombies.length - 1; j >= 0; j--) {
+      const z = zombies[j]; if (b.m.position.distanceTo(z.m.position.clone().setY(z.m.position.y + 1.2)) < 1) {
+        z.hp--; gone = true; burst(b.m.position.clone(), 0x84cc16, 14, 5); beep(220, 0.08, 'square', 0.05);
+        if (z.hp <= 0) { kills++; burst(z.m.position.clone().setY(z.m.position.y + 1), 0x65a30d, 30, 7, 0.18, 0.9); scene.remove(z.m); zombies.splice(j, 1); W.shake(0.2); }
+        break; } }
+    if (gone) { scene.remove(b.m); bolts.splice(i, 1); }
+  }
+  // camera
+  const dist = 10;
+  camera.position.set(me.position.x + Math.sin(P.yaw) * dist * Math.cos(P.pitch), me.position.y + 2 + Math.sin(P.pitch) * dist, me.position.z + Math.cos(P.yaw) * dist * Math.cos(P.pitch));
+  camera.lookAt(me.position.x, me.position.y + 1.6, me.position.z); W.follow(me.position);
+  U.stats(`<span>❤ ${Math.ceil(P.hp)}</span><span>🔧 ${got}/${M.parts}</span><span>🧟 ${kills}</span>${launch >= 0 ? `<span>🚀 ${Math.ceil(launch)}</span>` : ''}<span>⏱ ${fmt(W.time)}</span>`);
+};
+const fmt = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
+W.always = () => { if (W.paused) { const t = performance.now() / 6000; camera.position.set(Math.sin(t) * 26, 12, Math.cos(t) * 26); camera.lookAt(0, 4, 0); } };
+window.FG_DEBUG = { me, P, get parts() { return parts; }, get zombies() { return zombies; } };
+game(W, U, {
+  id: 'fg_zm', title: 'ZOMBIE MARS 3D', levels: MISSIONS.map(m => T(m.en, m.ar)),
+  story: () => T('Your rocket broke on Mars and the zombies woke up. Follow the blue light beams to the rocket parts, blast the zombies, then stand on the rocket pad and survive the countdown.', 'الصاروخ بتاعك باظ على المريخ والزومبي صحيوا. امشي ورا النور الأزرق لحد قطع الصاروخ، اضرب الزومبي، وبعدين اقف على قاعدة الصاروخ واستحمل لحد العد التنازلي.'),
+  controls: () => [T('WASD / joystick: move • SHIFT: run • SPACE: jump (low gravity)', 'WASD أو الجويستيك: مشي • SHIFT: جري • SPACE: نط (جاذبية خفيفة)'), T('F / Click / 🔫: blaster (aims at the closest zombie in front)', 'F أو كليك أو 🔫: المسدس (بينشّن على أقرب زومبي قدامك)'), T('Drag mouse or Q/E: turn camera', 'اسحب بالماوس أو Q/E: لف الكاميرا')],
+  reset
+});
+</script>
+</body>
+</html>
