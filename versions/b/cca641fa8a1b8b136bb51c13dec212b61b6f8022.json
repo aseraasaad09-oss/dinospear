@@ -1,0 +1,15 @@
+{
+ "v": "V65",
+ "date": "2026-12-04",
+ "ar": [
+  "📜 كل النسخ: من ⚙ الإعدادات تقدر ترجع لأي تحديث قديم (من أول نسخة V07 لحد V64) لو آخر تحديث فيه مشكلة، والبرنامج يفضل يفتح عليه لحد ما تدوس «⬆ آخر تحديث»",
+  "النسخ القديمة شغّالة أونلاين زي ما كانت بالظبط — ممكن يكون فيها شوية مشاكل، وحسابك وفلوسك ما بيتمسحوش",
+  "رسالة «تحديث جديد» مش هتطلع تاني وانت عندك آخر نسخة"
+ ],
+ "en": [
+  "📜 All versions: from ⚙ Settings you can go back to any older update (from the first V07 up to V64) if the newest one has a problem; the app keeps opening it until you tap “⬆ Latest update”",
+  "Old versions stay playable online exactly as they were — some things may be a bit broken; your account and coins are kept",
+  "The “new update” box no longer shows when you already have the newest version"
+ ],
+ "features": 3
+}

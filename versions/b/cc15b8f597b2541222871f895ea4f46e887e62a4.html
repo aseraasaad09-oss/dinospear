@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DINOSPEAR</title>
+<meta name="description" content="DINOSPEAR — موقع ASER WORLD: المدينة 3D، الشات، الشطرنج، الأفكار، والديمو.">
+<meta name="theme-color" content="#2f6fe4">
+<script>try{var t=localStorage.getItem("ds_theme")||"day";if(t==="auto"){var h=new Date().getHours();t=(h>=19||h<6)?"night":"day"}document.documentElement.dataset.theme=t;if(localStorage.getItem("ds_motion")==="off")document.documentElement.dataset.motion="off"}catch(e){}</script>
+<link rel="icon" href="assets/img/logo_v02.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Lalezar&display=swap">
+<style>
+:root{--bg:#eef4ff;--bg2:#f8fbff;--card:#ffffff;--ink:#172449;--muted:#55628a;--line:#d5def3;--blue:#2f6fe4;--blue2:#1d4fb8;--gold:#ffc83d;--green:#2fa865;--red:#dc2626;--r:20px;--disp:"Lalezar","Cairo",system-ui,sans-serif;--body:"Cairo",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--body);background:linear-gradient(180deg,#dce9ff 0,var(--bg) 380px,var(--bg2) 100%);color:var(--ink);line-height:1.7;-webkit-text-size-adjust:100%}
+a{color:inherit}
+img{max-width:100%;display:block}
+button{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--disp);font-size:26px;letter-spacing:1px;color:var(--blue2)}
+.brand img{width:40px;height:40px}
+nav.main{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+nav.main::-webkit-scrollbar{display:none}
+nav.main a{white-space:nowrap;text-decoration:none;font-weight:700;font-size:15px;padding:8px 12px;border-radius:12px;color:var(--muted)}
+nav.main a:hover{background:#e8efff;color:var(--blue2)}
+.acct{display:flex;align-items:center;gap:8px}
+.acct .who{font-weight:800;font-size:14px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 20px;font-weight:800;font-size:16px;cursor:pointer;text-decoration:none;background:var(--blue);color:#fff;transition:transform .1s,filter .15s;min-height:48px}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:#fff;color:var(--blue2);border:2px solid var(--line)}
+.btn.gold{background:var(--gold);color:#3a2a00}
+.btn.green{background:var(--green)}
+.btn.sm{padding:8px 14px;font-size:14px;min-height:40px;border-radius:12px}
+.btn svg{width:22px;height:22px;flex:none}
+.lang{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.lang button{border:0;background:#fff;padding:6px 10px;font-weight:800;cursor:pointer;color:var(--muted)}
+.lang button.on{background:var(--blue);color:#fff}
+/* gate */
+#gate{min-height:calc(100vh - 64px);display:grid;place-items:center;padding:30px 16px 60px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:0 24px 60px rgba(30,60,140,.16);max-width:440px;width:100%;padding:26px 22px}
+.gcard .logo{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:8px}
+.gcard .logo img{width:76px;height:76px}
+.gcard h1{font-family:var(--disp);font-size:38px;margin:0;color:var(--blue2);letter-spacing:1px;font-weight:400}
+.gcard .sub{color:var(--muted);text-align:center;margin:0 0 16px;font-size:15px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#eef3ff;border-radius:14px;padding:4px;margin-bottom:14px}
+.tabs button{border:0;background:none;padding:10px;border-radius:11px;font-weight:800;font-size:15px;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--blue2);box-shadow:0 2px 8px rgba(30,60,140,.12)}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input[type=text],input[type=password]{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:14px;font:600 16px var(--body);background:#fbfcff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--blue)}
+.rule{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.status{min-height:24px;font-weight:700;font-size:14px;margin:10px 0 0;text-align:center}
+.status.err{color:var(--red)}.status.ok{color:var(--green)}
+.gcard form .btn{width:100%;margin-top:14px}
+.note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:14px}
+/* sections */
+section{padding:56px 0}
+.kicker{color:var(--blue);font-weight:800;font-size:14px;letter-spacing:.5px}
+h2{font-family:var(--disp);font-weight:400;font-size:clamp(32px,5vw,46px);margin:0 0 10px;line-height:1.2;color:var(--ink)}
+.lead{color:var(--muted);font-size:17px;max-width:720px}
+.hero{padding:28px 0 40px}
+.hero .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:center}
+.hero .pic{border-radius:28px;overflow:hidden;box-shadow:0 26px 60px rgba(30,60,140,.25);aspect-ratio:16/10;background:#cfe0ff}
+.hero .pic img{width:100%;height:100%;object-fit:cover}
+.hero h1{font-family:var(--disp);font-weight:400;font-size:clamp(44px,7vw,76px);line-height:1.05;margin:6px 0 8px;color:var(--blue2)}
+.hero .by{font-weight:800;color:var(--muted)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.pill{display:inline-block;background:#fff3cf;color:#7a5600;font-weight:800;border-radius:999px;padding:4px 12px;font-size:13px}
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:20px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.step b{font-family:var(--disp);font-weight:400;font-size:26px;color:var(--blue);min-width:34px}
+.step span{flex:1;font-weight:700}
+.step em{font-style:normal;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:#e6f6ec;color:#1d7a46;white-space:nowrap}
+.step em.soon{background:#eef1f8;color:var(--muted)}.step em.vote{background:#fff3cf;color:#7a5600}
+.bar{height:14px;background:#dfe7f8;border-radius:999px;overflow:hidden;margin-top:14px;max-width:520px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#46b4ff);width:56%}
+/* features */
+.feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:22px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 8px 24px rgba(30,60,140,.08)}
+.feat img{aspect-ratio:16/10;object-fit:cover;width:100%}
+.feat div{padding:12px 16px 16px}.feat h3{margin:0 0 2px;font-size:19px}.feat p{margin:0;color:var(--muted);font-size:14.5px}
+/* app frames */
+.frame{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 14px 40px rgba(30,60,140,.12);margin-top:18px}
+.frame iframe{display:block;width:100%;border:0;height:900px}
+.frame.mid iframe{height:760px}
+.frame.town iframe{height:min(82vh,820px);min-height:520px}
+/* cards row */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:21px}.card p{margin:0;color:var(--muted)}
+.card .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center}
+.card .ic svg{width:30px;height:30px}
+.watch{position:relative;border-radius:26px;overflow:hidden;min-height:300px;display:flex;align-items:flex-end;margin-top:10px}
+.watch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.6)}
+.watch div{position:relative;padding:28px;color:#fff}.watch h2{color:#fff}
+footer{padding:36px 0 60px;color:var(--muted);text-align:center;font-size:14px}
+#installBtn[hidden]{display:none}
+@media (max-width:860px){
+ .hero .grid{grid-template-columns:1fr}
+ .frame iframe{height:1150px}.frame.mid iframe{height:900px}
+ header .wrap{flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+ nav.main{order:3;flex-basis:100%}
+ .brand{font-size:22px}.brand img{width:34px;height:34px}
+ .acct .who{display:none}
+ section{padding:40px 0}
+}
+
+/* views: one screen at a time, iframes fill the screen (no double scrolling) */
+section[data-v]{display:none}body.v-home section[data-v="home"]{display:block}
+body.v-pchat #pchat,body.v-wa #wa,body.v-admin #admin,body.v-town3d #town3d,body.v-app #app,body.v-demo #demo,body.v-ideas #ideas,body.v-helper #helper{display:block}
+section.full{padding:8px 0 0}section.full .wrap{max-width:none;padding:0 8px}
+section.full .kicker,section.full h2,section.full .lead{display:none}#admin h2{display:block!important}
+section.full .frame{margin-top:0;border-radius:16px}
+section.full .frame iframe{height:calc(100dvh - var(--hh,64px) - 16px)!important;min-height:0}
+section.full .cta{display:none}
+body.v-full footer{display:none}body.v-full{overflow:hidden}
+nav.main a.on{background:var(--blue);color:#fff}
+
+html[data-theme="night"]{--bg:#0b1226;--bg2:#0f1833;--card:#16213f;--ink:#eef2ff;--muted:#a9b6dc;--line:#2a3a6b;--blue:#4f8dff;--blue2:#8fb4ff}
+html[data-theme="night"] body{background:radial-gradient(1200px 700px at 80% -10%,#1d2f6b 0,var(--bg) 55%,#070b18 100%)}
+html[data-theme="night"] header{background:rgba(12,18,40,.85)}
+html[data-theme="night"] input[type=text],html[data-theme="night"] input[type=password],html[data-theme="night"] textarea{background:#0f1833;color:var(--ink)}
+html[data-theme="night"] .tabs{background:#0f1833}html[data-theme="night"] .tabs button[aria-selected="true"]{background:#1d2b55}
+html[data-theme="night"] .btn.ghost{background:transparent;color:var(--ink)}
+html[data-theme="night"] .lang button{background:transparent;color:var(--muted)}
+body{transition:background .4s,color .4s}
+.hero .pic{position:relative}.hero .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.35));pointer-events:none}
+.hero .dino{position:absolute;inset-inline-end:-18px;bottom:-26px;width:42%;max-width:260px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45));animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-1deg)}}
+.feat{transition:transform .2s,box-shadow .2s}.feat:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(30,60,140,.18)}
+.iconbtn{width:42px;height:42px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.iconbtn svg{width:22px;height:22px}
+/* settings + admin + public chat */
+.sheet{position:fixed;inset:0;z-index:80;background:rgba(5,10,25,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet[hidden]{display:none}
+.sheet .box{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;max-width:460px;width:100%;padding:22px;max-height:90vh;overflow:auto}
+.sheet h3{margin:0 0 14px;font-size:22px}.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}.seg button{border:0;background:transparent;color:var(--muted);padding:8px 12px;font-weight:800;cursor:pointer}.seg button.on{background:var(--blue);color:#fff}
+.pc{display:flex;flex-direction:column;height:calc(100dvh - var(--hh,64px) - 16px);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pc .feed{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.pc .msg{max-width:80%;padding:8px 12px;border-radius:14px;background:var(--bg);align-self:flex-start;line-height:1.6}
+.pc .msg.me{align-self:flex-end;background:var(--blue);color:#fff}.pc .msg b{display:block;font-size:12.5px;opacity:.8}.pc .msg .adm{color:#f5b800}
+.pc form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.pc input{flex:1;padding:12px;border-radius:12px;border:2px solid var(--line);font:600 16px var(--body);background:var(--bg2);color:var(--ink)}
+.pc .note{padding:6px 14px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}
+.adm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px}
+.adm-grid button{min-height:52px}.adm-out{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;margin-top:12px;min-height:48px;font-family:ui-monospace,monospace;font-size:13.5px;direction:ltr;text-align:left}
+.admin-wrap{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;height:calc(100dvh - var(--hh,64px) - 16px);overflow:auto}
+.admin-wrap input{width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);font:600 16px var(--body);background:var(--bg2);color:var(--ink);margin-top:6px}
+html[data-motion="off"] *{animation:none!important;transition:none!important}</style>
+<style id="v04">
+/* V04: one long page — no small scrolling boxes; compact header on phones; uses the full width */
+body.v-scroll #app,body.v-scroll #ideas,body.v-scroll #helper,body.v-scroll #pchat,body.v-scroll #admin{padding:8px 0 24px}
+body.v-scroll section .wrap{max-width:none;padding:0 8px}
+body.v-scroll section .kicker,body.v-scroll section h2:not(#admin h2),body.v-scroll section .lead,body.v-scroll section .cta{display:none}
+body.v-scroll .frame{margin-top:0;border-radius:16px}
+body.v-scroll .pc{height:auto;min-height:calc(100dvh - var(--hh,64px) - 24px)}body.v-scroll .pc .feed{overflow:visible;min-height:50vh}
+body.v-scroll .pc form{position:sticky;bottom:0;background:var(--card);z-index:2}
+body.v-scroll .admin-wrap{height:auto;overflow:visible}
+body.v-scroll #app,body.v-scroll #ideas,body.v-scroll #helper,body.v-scroll #pchat,body.v-scroll #admin{display:none}
+body.v-app #app,body.v-wa #wa,body.v-ideas #ideas,body.v-helper #helper,body.v-pchat #pchat,body.v-admin #admin{display:block}
+@media (max-width:760px){
+ header .wrap{gap:6px;padding-top:6px;padding-bottom:6px}
+ .brand{font-size:18px}.brand img{width:30px;height:30px}
+ .iconbtn{width:38px;height:38px}
+ nav.main{display:flex;overflow-x:auto;scrollbar-width:none;gap:4px;-webkit-overflow-scrolling:touch}nav.main::-webkit-scrollbar{display:none}
+ nav.main a{white-space:nowrap;padding:8px 12px;font-size:14.5px}
+}
+@media (min-width:1500px){.wrap{max-width:1400px}}
+</style><script src="assets/js/icons.js?v=V39" defer></script><style id="navfix">@media(max-width:760px){nav.main{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);padding-inline:10px}nav.main a{scroll-snap-align:center}}</style></head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="brand" href="#top" aria-label="DINOSPEAR"><img src="assets/img/logo_v02.svg" alt="">DINOSPEAR</a>
+  <nav class="main" id="nav" hidden>
+   <a href="#home" data-i="n_home"></a><a href="#town3d" data-i="n_town"></a><a href="#app" data-i="n_app"></a><a href="#pchat" data-i="n_pchat"></a><a href="#wa" data-i="n_wa"></a><a href="#demo" data-i="n_demo"></a><a href="#ideas" data-i="n_ideas"></a><a href="#helper" data-i="n_helper"></a><a href="#video" data-i="n_video"></a><a href="article.html" data-i="n_art"></a><a href="#roadmap" data-i="n_road"></a><a href="#community" data-i="n_comm"></a><a href="#admin" id="navAdmin" hidden data-i="n_admin"></a>
+  </nav>
+  <div class="acct">
+   <div class="lang"><button type="button" data-l="ar">ع</button><button type="button" data-l="en">EN</button></div>
+   <span class="who" id="who"></span><button class="iconbtn" type="button" id="themeBtn" title="Day / Night"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button class="iconbtn" type="button" id="setBtn" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+   <button class="btn sm ghost" type="button" id="outBtn" hidden data-i="signout"></button>
+  </div>
+ </div>
+</header>
+
+<main id="top">
+<!-- ===== sign-in gate: nothing else is shown until you sign in ===== -->
+<div id="gate">
+ <div class="gcard">
+  <div class="logo"><img src="assets/img/logo_v02.svg" alt=""><h1>DINOSPEAR</h1></div>
+  <p class="sub" data-i="g_sub"></p>
+  <div class="tabs" role="tablist"><button type="button" id="tIn" aria-selected="true" data-i="signin"></button><button type="button" id="tUp" aria-selected="false" data-i="signup"></button></div>
+  <form id="aForm" autocomplete="on" novalidate>
+   <label for="uname" data-i="uname"></label>
+   <input type="text" id="uname" maxlength="40" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+   <p class="rule" id="urule"></p>
+   <label for="pass" data-i="pass"></label>
+   <input type="password" id="pass" maxlength="72" autocomplete="current-password" required>
+   <div id="p2box" hidden><label for="pass2" data-i="pass2"></label><input type="password" id="pass2" maxlength="72" autocomplete="new-password"></div>
+   <p class="rule" id="prule"></p>
+   <button class="btn" type="submit" id="aBtn"></button>
+   <div class="status" id="ast" role="status" aria-live="polite"></div>
+  </form>
+  <p class="note" data-i="g_note"></p>
+ </div>
+</div>
+
+<!-- ===== the site (after sign-in) ===== -->
+<div id="site" hidden>
+ <section class="hero" id="home" data-v="home"><div class="wrap grid">
+  <div>
+   <span class="pill" data-i="h_pill"></span>
+   <h1>ASER WORLD</h1>
+   <p class="lead" data-i="h_lead"></p>
+   <p class="by" data-i="h_by"></p>
+   <div class="cta">
+    <a class="btn" href="#town3d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg><span data-i="c_town"></span></a>
+    <a class="btn gold" href="#demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="12" rx="5"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="14.5" r="1.2" fill="currentColor"/></svg><span data-i="c_demo"></span></a>
+    <button class="btn ghost" type="button" id="installBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span data-i="install"></span></button>
+   </div>
+  </div>
+  <div class="pic"><img src="assets/img/world.jpg" alt="ASER WORLD" loading="eager"><img class="dino" src="assets/img/dino_v03.svg" alt=""></div>
+ </div></section>
+
+
+
+ <section id="town3d" data-v="town3d" class="full"><div class="wrap">
+  <span class="kicker" data-i="t_k"></span><h2 data-i="t_h"></h2><p class="lead" data-i="t_p"></p>
+  <div class="frame"><iframe id="townFrame" data-src="town/index.html" title="TOWN DINOSPEAR 3D" loading="lazy" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe></div>
+  <div class="cta"><button class="btn" type="button" id="townFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-i="t_full"></span></button></div>
+ </div></section>
+ <section id="video" data-v="home"><div class="wrap">
+  <span class="kicker" data-i="v_k"></span><h2 data-i="v_h"></h2>
+  <div class="frame"><video src="assets/video/DINOSPEAR_Video_V01.mp4" poster="assets/video/poster.jpg" controls preload="none" playsinline style="display:block;width:100%;aspect-ratio:16/9;background:#000"></video></div>
+ </div></section>
+ <section id="app" data-v="app" class="full"><div class="wrap">
+  <span class="kicker" data-i="a_k"></span><h2 data-i="a_h"></h2><p class="lead" data-i="a_p"></p>
+  <div class="frame"><iframe data-src="app/city.html" title="DINOSPEAR app" loading="lazy" allow="clipboard-write"></iframe></div>
+ </div></section>
+
+
+ <section id="demo" data-v="demo" class="full"><div class="wrap">
+  <div class="frame"><iframe data-src="demo/index.html" title="ASER demos" allow="fullscreen; autoplay" allowfullscreen></iframe></div>
+ </div></section>
+
+ <section id="wa" data-v="wa" class="full"><div class="wrap">
+  <div class="frame"><iframe data-src="app/city.html?only=chat" title="WhatsApp" loading="lazy" allow="clipboard-write"></iframe></div>
+ </div></section>
+ <section id="pchat" data-v="pchat" class="full"><div class="wrap">
+  <div class="pc"><div class="feed" id="pcFeed" aria-live="polite"></div>
+   <div class="note" data-i="pc_rules"></div>
+   <form id="pcForm" autocomplete="off"><input id="pcIn" maxlength="300" data-ph="pc_ph"><button class="btn" type="submit" data-i="pc_send"></button></form></div>
+ </div></section>
+ <section id="admin" data-v="admin" class="full"><div class="wrap"><div class="admin-wrap">
+  <h2 style="font-size:32px" data-i="ad_h"></h2>
+  <label for="adUser" data-i="ad_user"></label><input id="adUser" autocomplete="off">
+  <label for="adArg" data-i="ad_arg"></label><input id="adArg" autocomplete="off">
+  <div class="adm-grid" id="adBtns"></div>
+  <div class="adm-out" id="adOut">—</div>
+ </div></div></section>
+ <section id="ideas" data-v="ideas" class="full"><div class="wrap">
+  <span class="kicker" data-i="i_k"></span><h2 data-i="i_h"></h2>
+  <div class="frame"><iframe data-src="app/ideas.html" title="Ideas" loading="lazy"></iframe></div>
+ </div></section>
+
+ <section id="roadmap" data-v="home"><div class="wrap">
+  <span class="kicker" data-i="r_k"></span><h2 data-i="r_h"></h2>
+  <p class="lead"><b style="font-size:28px;color:var(--blue2)">56%</b> <span data-i="r_p"></span></p>
+  <div class="bar"><i></i></div>
+  <div class="road" id="road"></div>
+ </div></section>
+
+ <section id="game" data-v="home"><div class="wrap">
+  <span class="kicker" data-i="f_k"></span><h2 data-i="f_h"></h2>
+  <div class="feats" id="feats"></div>
+ </div></section>
+
+ <section id="watcher" data-v="home"><div class="wrap">
+  <div class="watch"><img src="assets/img/watcher.jpg" alt="" loading="lazy"><div><span class="pill">THE WATCHER</span><h2 data-i="w_h"></h2><p data-i="w_p"></p></div></div>
+ </div></section>
+
+ <section id="helper" data-v="helper" class="full"><div class="wrap">
+  <span class="kicker" data-i="hp_k"></span><h2 data-i="hp_h"></h2>
+  <div class="frame"><iframe data-src="app/helper.html" title="ASER Helper" loading="lazy"></iframe></div>
+ </div></section>
+
+ <section id="community" data-v="home"><div class="wrap">
+  <span class="kicker" data-i="cm_k"></span><h2 data-i="cm_h"></h2>
+  <div class="cards">
+   <div class="card"><div class="ic" style="background:#eceeff"><svg viewBox="0 0 24 24" fill="#5865f2"><path d="M20 5.3A17 17 0 0 0 15.8 4l-.5 1a15 15 0 0 0-6.6 0l-.5-1A17 17 0 0 0 4 5.3C1.4 9.2.7 13 1 16.8A17 17 0 0 0 6.2 19.4l1.1-1.7a11 11 0 0 1-1.7-.8l.4-.3a12 12 0 0 0 12 0l.4.3-1.7.8 1.1 1.7a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.2-3-11.5zM8.7 14.5c-1 0-1.9-.9-1.9-2s.8-2 1.9-2 1.9.9 1.9 2-.8 2-1.9 2zm6.6 0c-1 0-1.9-.9-1.9-2s.8-2 1.9-2 1.9.9 1.9 2-.8 2-1.9 2z"/></svg></div><h3 data-i="cm_d"></h3><p data-i="cm_dp"></p><a class="btn" style="background:#5865f2" href="https://discord.gg/zyqsh6mMw" target="_blank" rel="noopener" data-i="cm_db"></a></div>
+   <div class="card"><div class="ic" style="background:#ffecec"><svg viewBox="0 0 24 24" fill="#ff0000"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.7 3-5.7 3z"/></svg></div><h3 data-i="cm_y"></h3><p data-i="cm_yp"></p><a class="btn" style="background:#e11d1d" href="https://www.youtube.com/@aserahmed2345" target="_blank" rel="noopener" data-i="cm_yb"></a></div>
+  </div>
+ </div></section>
+</div>
+</main>
+
+<div class="sheet" id="sheet" hidden><div class="box" role="dialog" aria-modal="true">
+ <h3 data-i="st_h"></h3>
+ <div class="opt"><b data-i="st_theme"></b><div class="seg" id="segTheme"><button type="button" data-v="day" data-i="st_day"></button><button type="button" data-v="night" data-i="st_night"></button><button type="button" data-v="auto" data-i="st_auto"></button></div></div>
+ <div class="opt"><b data-i="st_lang"></b><div class="seg" id="segLang"><button type="button" data-v="ar">عربي</button><button type="button" data-v="en">English</button></div></div>
+ <div class="opt"><b data-i="st_motion"></b><div class="seg" id="segMotion"><button type="button" data-v="on" data-i="st_on"></button><button type="button" data-v="off" data-i="st_off"></button></div></div>
+ <div class="opt"><b data-i="st_acc"></b><span id="stWho" style="direction:ltr"></span></div>
+ <div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" type="button" id="stOut" data-i="signout" style="flex:1"></button><button class="btn" type="button" id="stClose" data-i="close" style="flex:1"></button></div>
+</div></div>
+<footer><div class="wrap"><span data-i="foot"></span></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="key.js"></script>
+<script src="assets/js/rotate.js?v=V39" data-noask></script>
+<script src="assets/js/ds_auth.js?v=V39"></script>
+<script src="assets/js/home.js?v=V39"></script><script src="assets/js/events.js?v=V39" defer></script><script src="assets/js/changes.js?v=V39" defer></script><script src="assets/js/translate.js?v=V39" defer></script>
+<div class="sheet" id="offSheet" hidden><div class="box" style="text-align:center">
+<h3 id="offH">مفيش نت</h3><p id="offP" style="line-height:1.8;color:var(--muted)">تحب تدخل الوضع الأوفلاين؟ فيه الألعاب اللي بتشتغل من غير نت والمقال عن اللعبة.</p>
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px"><a class="btn" id="offGo" href="offline.html">أيوه، ادخل الأوفلاين</a><button class="btn ghost" id="offNo" type="button">لأ، استنى النت</button></div></div></div>
+<script>/* V04: no internet = ask before showing the sign-in */(function(){var ar=(document.documentElement.lang||'ar').indexOf('en')!==0;function T(a,e){return ar?a:e}
+function ask(){var sh=document.getElementById('offSheet');if(!sh||!sh.hidden)return;document.getElementById('offH').textContent=T('مفيش نت','No internet');document.getElementById('offP').textContent=T('تحب تدخل الوضع الأوفلاين؟ فيه الألعاب اللي بتشتغل من غير نت والمقال عن اللعبة.','Do you want the offline mode? It has the games that work without internet and the article about the game.');document.getElementById('offGo').textContent=T('أيوه، ادخل الأوفلاين','Yes, go offline');document.getElementById('offNo').textContent=T('لأ، استنى النت','No, wait for internet');sh.hidden=false}
+document.getElementById('offNo').onclick=function(){document.getElementById('offSheet').hidden=true};
+if(!navigator.onLine)ask();addEventListener('offline',ask);addEventListener('online',function(){document.getElementById('offSheet').hidden=true});
+setTimeout(function(){if(!window.supabase&&!navigator.onLine)ask()},2500)})();</script>
+</body>
+</html>
