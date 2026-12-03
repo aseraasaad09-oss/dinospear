@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1020">
 <title>ZOMBIE LAB — DINOSPEAR V01</title>
 <link rel="stylesheet" href="ui.css">
-<script src="../assets/js/rotate.js?v=V63" defer></script>
+<script src="../assets/js/rotate.js?v=V64" defer></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -327,7 +327,7 @@ function start(n) {
   $('hVials').textContent = '0/3'; $('hAlert').style.width = '0';
   toast(T('Find the 3 green vials', 'دوّر على الـ 3 أنابيب الخضرا'), 2200);
 }
-function win() {
+function win() { if (window.DSNet) DSNet.status('win');
   if (state !== 'play') return; state = 'end'; beep(523, 0.15, 'triangle'); setTimeout(() => beep(784, 0.3, 'triangle'), 150);
   const secs = Math.round(world.t), best = store.get('zl_best', {});
   if (!best[level] || secs < best[level]) { best[level] = secs; store.set('zl_best', best); }
@@ -340,7 +340,7 @@ function win() {
   $('eNext').onclick = () => start(last ? 0 : level + 1);
   $('hud').hidden = true; $('end').hidden = false;
 }
-function lose(msg) {
+function lose(msg) { if (window.DSNet) DSNet.status('dead');
   if (state !== 'play') return; state = 'end'; beep(160, 0.4, 'sawtooth');
   $('eTitle').textContent = T('Caught!', 'اتمسكت!'); $('eText').textContent = msg + ' ' + T('Stay out of the light and hide early.', 'ابعد عن النور واستخبى بدري.');
   $('eNext').textContent = T('Try again', 'جرّب تاني'); $('eNext').onclick = () => start(level);

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1020">
 <title>HIDE & SEEK — DINOSPEAR V01</title>
 <link rel="stylesheet" href="ui.css">
-<script src="../assets/js/rotate.js?v=V63" defer></script>
+<script src="../assets/js/rotate.js?v=V64" defer></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -340,7 +340,7 @@ const SIZE_N = { s: [T('Small', 'صغيرة'), 1], m: [T('Medium (4 houses)', '�
 // --- lobby UI (in the menu) ---
 (function lobby() {
   const card = $('menu').querySelector('.card'); if (!card || NET) return;
-  const box = document.createElement('div'); box.className = 'hsl';
+  const box = document.createElement('div'); box.className = 'hsl'; box.setAttribute('data-online', '1');   // hidden in offline mode (ds_mode.js)
   box.innerHTML = `<style>.hsl{margin-top:14px;display:grid;gap:10px;text-align:start}.hsl h3{margin:0}.hsl .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hsl select,.hsl input{border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;padding:8px;font:700 14px system-ui}.hsl input{min-width:0;flex:1}.hsl .pub{display:grid;gap:6px;max-height:200px;overflow:auto}.hsl .pr{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:12px;padding:8px}.hsl small{opacity:.8}</style>
   <h3>🌐 ${T('Play online with people', 'العب أونلاين مع ناس')}</h3>
   <div class="r"><label>${T('Time', 'الوقت')} <select id="nTime"><option value="120">2 ${T('min', 'دقيقة')}</option><option value="240" selected>4 ${T('min', 'دقايق')}</option><option value="360">6 ${T('min', 'دقايق')}</option><option value="600">10 ${T('min', 'دقايق')}</option></select></label>
@@ -483,6 +483,6 @@ requestAnimationFrame(frame);
 </script>
 <script src="../assets/vendor/supabase-2.45.4.js"></script>
 <script src="../key.js"></script>
-<script src="../assets/js/game_admin.js?v=V63" defer></script>
+<script src="../assets/js/game_admin.js?v=V64" defer></script>
 </body>
 </html>

@@ -4,7 +4,9 @@
 // Desktop: a small ⚙ button (top middle) + F2 open the settings. Typing in text boxes is never changed.
 (function () {
   if (window.DS_KEYS) return;
-  var PAGE = (location.pathname.split('/').pop() || 'index').replace(/\W+/g, '_');
+  // V02: folder + file (demo/index.html ≠ town/index.html ≠ boards/index.html), so a key you change in one game never shows up in another
+  var PAGE = location.pathname.split('/').slice(-2).join('/').replace(/\/$/, '/index.html').replace(/\W+/g, '_');
+  try { ['ds_keys_index_html', 'ds_keys_seen_index_html', 'ds_keys_index'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}   // the old shared key of every index.html page
   var KP = 'ds_keys_' + PAGE, KA = 'ds_keys__all', KS = 'ds_keys_seen_' + PAGE;
   var en = false; try { en = (localStorage.getItem('aser_lang') || 'ar') === 'en'; } catch (e) {}
   var T = function (a, e) { return en ? e : a; };

@@ -1,8 +1,8 @@
 // DINOSPEAR ARCADE V01 — one small engine for the 10 new games (canvas 960×540, side view, phone + keyboard, AR/EN)
 // game({ id, title:[en,ar], help:[en,ar], sky:[top,bottom], pads:'lr'|'none', btns:[{k,label:[en,ar],col}], init(G), update(G,dt), draw(G,cx) })
 // V03: move phone controls (touch_layout.js) + change any keyboard key, ⚙ / F2 on computers (ds_keys.js)
-try { if (!window.DS_TL) { const tl = document.createElement('script'); tl.src = new URL('../../assets/js/touch_layout.js?v=V63', import.meta.url).href; document.head.appendChild(tl); } } catch (e) {}
-try { if (!window.DS_KEYS) { window.DS_KEYS_SRC = [import.meta.url]; const dk = document.createElement('script'); dk.src = new URL('../../assets/js/ds_keys.js?v=V63', import.meta.url).href; document.head.appendChild(dk); } } catch (e) {}
+try { if (!window.DS_TL) { const tl = document.createElement('script'); tl.src = new URL('../../assets/js/touch_layout.js?v=V64', import.meta.url).href; document.head.appendChild(tl); } } catch (e) {}
+try { if (!window.DS_KEYS) { window.DS_KEYS_SRC = [import.meta.url]; const dk = document.createElement('script'); dk.src = new URL('../../assets/js/ds_keys.js?v=V64', import.meta.url).href; document.head.appendChild(dk); } } catch (e) {}
 let lang = 'ar'; try { lang = localStorage.getItem('aser_lang') || 'ar'; } catch (e) {} if (lang !== 'en') lang = 'ar';
 export const T = (en, ar) => (lang === 'en' ? en : ar);
 export const INK = '#0b0b12';
@@ -86,25 +86,28 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
     best: () => store.get('arc_best_' + cfg.id, 0),
     burst(x, y, col, n, sp) { for (let k = 0; k < (n || 10); k++) { const a = Math.random() * 6.28, s = (sp || 240) * (0.3 + Math.random()); this.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80, t: 0.4 + Math.random() * 0.4, col, r: 2 + Math.random() * 4 }); } },
     over(msg) {
-      if (this.state !== 'play') return; this.state = 'over'; this.shake = 0.5; beep(150, 0.4, 'sawtooth', 0.06);
+      if (this.state !== 'play') return; this.state = 'over'; this.shake = 0.5; beep(150, 0.4, 'sawtooth', 0.06); if (window.DSNet) { DSNet.score(this.score); DSNet.status('dead'); }
       const best = Math.max(this.best(), Math.floor(this.score)), nb = Math.floor(this.score) >= best && this.score > 0; store.set('arc_best_' + cfg.id, best);
       setTimeout(() => card(msg || T('Game over!', 'خسرت!'), T('Score: ', 'النقط: ') + Math.floor(this.score) + ' · ' + T('Best: ', 'الأحسن: ') + best + (nb ? ' 🏆 ' + T('NEW!', 'جديد!') : ''), T('Play again', 'العب تاني')), 700);
     },
-    win(msg) { if (this.state !== 'play') return; this.state = 'over'; beep(880, 0.3, 'triangle', 0.06); const best = Math.max(this.best(), Math.floor(this.score)); store.set('arc_best_' + cfg.id, best); setTimeout(() => card('🏆 ' + (msg || T('You won!', 'كسبت!')), T('Score: ', 'النقط: ') + Math.floor(this.score) + ' · ' + T('Best: ', 'الأحسن: ') + best, T('Play again', 'العب تاني')), 600); }
+    win(msg) { if (this.state !== 'play') return; this.state = 'over'; if (window.DSNet) { DSNet.score(this.score); DSNet.status('win'); } beep(880, 0.3, 'triangle', 0.06); const best = Math.max(this.best(), Math.floor(this.score)); store.set('arc_best_' + cfg.id, best); setTimeout(() => card('🏆 ' + (msg || T('You won!', 'كسبت!')), T('Score: ', 'النقط: ') + Math.floor(this.score) + ' · ' + T('Best: ', 'الأحسن: ') + best, T('Play again', 'العب تاني')), 600); }
   };
   function card(title, body, btn) {
     ov.hidden = false; ov.innerHTML = '<div class="card"><h1></h1><p></p><div class="row"><button type="button" class="b" data-go></button><button type="button" class="b s" data-home></button></div></div>';
     ov.querySelector('h1').textContent = title; ov.querySelector('p').textContent = body; ov.querySelector('[data-go]').textContent = btn; ov.querySelector('[data-home]').textContent = T('All games', 'كل الألعاب');
     ov.querySelector('[data-go]').onclick = start; ov.querySelector('[data-home]').onclick = () => { location.href = 'index.html'; };
   }
-  function start() { ov.hidden = true; G.t = 0; G.score = 0; G.parts = []; G.shake = 0; G.state = 'play'; for (const k in pressed) delete pressed[k]; cfg.init(G); beep(520, 0.08, 'triangle'); beep(780, 0.12, 'triangle'); }
+  function start() { ov.hidden = true; G.t = 0; G.score = 0; G.parts = []; G.shake = 0; G.state = 'play'; for (const k in pressed) delete pressed[k]; cfg.init(G); beep(520, 0.08, 'triangle'); beep(780, 0.12, 'triangle'); if (window.DSNet) DSNet.status('play'); }
   card(T(cfg.title[0], cfg.title[1]), T(cfg.help[0], cfg.help[1]) + (G.best() ? '\n' + T('Best: ', 'الأحسن: ') + G.best() : ''), T('Play', 'العب'));
   cfg.init(G); G.state = 'menu';
+  // ONLINE V01: race your friends in the same arcade game (room code, live score board) — ../../assets/js/ds_net.js
+  const netReady = (n) => { if (window.DSNet) DSNet.race({ game: 'arc-' + cfg.id, title: T(cfg.title[0], cfg.title[1]), onGo: () => start() }); else if ((n || 0) < 40) setTimeout(() => netReady((n || 0) + 1), 300); };
+  try { if (!window.DSNet) { const s = document.createElement('script'); s.src = new URL('../../assets/js/ds_net.js?v=V01', import.meta.url).href; document.head.appendChild(s); } netReady(0); } catch (e) {}
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   let last = performance.now();
   (function frame(now) {
     const dt = Math.min(0.033, (now - last) / 1000); last = now;
-    if (G.state === 'play') { G.t += dt; cfg.update(G, dt); }
+    if (G.state === 'play') { G.t += dt; cfg.update(G, dt); if (window.DSNet && DSNet.racing()) DSNet.score(G.score); }
     G.parts.forEach(p => { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 700 * dt; }); G.parts = G.parts.filter(p => p.t > 0);
     G.shake = Math.max(0, G.shake - dt);
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#05070f'; cx.fillRect(0, 0, cv.width, cv.height);

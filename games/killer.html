@@ -38,6 +38,7 @@ h1{margin:0 0 8px;font-size:clamp(26px,5vw,40px);letter-spacing:1px;background:l
 .lang button,#pauseB{border:1px solid rgba(255,255,255,.25);background:rgba(10,14,30,.7);color:#fff;border-radius:10px;padding:6px 10px;font-weight:800;font-size:13px}
 #pauseB{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 40px);left:12px;z-index:6;display:none;pointer-events:auto}
 #touch{position:fixed;inset:0;z-index:6;pointer-events:none;display:none}
+body.cineplay #touch{z-index:40}
 #joyZ{position:absolute;left:0;bottom:0;width:45%;height:60%;pointer-events:auto;touch-action:none}
 #joyB{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);display:none;margin:-60px 0 0 -60px}
 #joyK{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.45)}
@@ -48,8 +49,8 @@ ul.ends{list-style:none;padding:0;margin:10px 0;text-align:start}
 ul.ends li{padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin:5px 0;font-weight:800}
 .muted{opacity:.75;font-size:14px;line-height:1.7}
 </style>
-<script src="../assets/js/ds_keys.js?v=V63"></script>
-<script src="../assets/js/touch_layout.js?v=V63" defer></script>
+<script src="../assets/js/ds_keys.js?v=V64"></script>
+<script src="../assets/js/touch_layout.js?v=V64" defer></script>
 </head>
 <body>
 <canvas id="g"></canvas>
@@ -169,7 +170,8 @@ function inputVec() { let x = 0, y = 0; if (K.has('left')) x -= 1; if (K.has('ri
 const cv = $('g'), ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 const dark = document.createElement('canvas'), dctx = dark.getContext('2d');
-function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); dark.width = Math.ceil(W / 2); dark.height = Math.ceil(H / 2); }
+function resize() { DPR = Math.min(matchMedia('(pointer:coarse)').matches ? 1.5 : 2, devicePixelRatio || 1);   // less lag on phones (⭐ #15)
+  W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); dark.width = Math.ceil(W / 2); dark.height = Math.ceil(H / 2); }
 addEventListener('resize', resize); resize();
 
 // ================= world data =================
@@ -416,7 +418,7 @@ function attack() {
 
 // ================= phases =================
 function setHUD(on) { $('hud').hidden = !on; $('pauseB').style.display = on ? 'block' : 'none'; syncTouch(); }
-function syncTouch() { $('touch').style.display = (touchUI && G && !storyOn && !paused && ['mars', 'rocket', 'earth', 'dream'].includes(G.phase)) ? 'block' : 'none'; }
+function syncTouch() { $('touch').style.display = (touchUI && ((G && !storyOn && !paused && ['mars', 'rocket', 'earth', 'dream'].includes(G.phase)) || (storyOn && SST && SST.play))) ? 'block' : 'none'; }
 function startMars(fresh) {
   G.phase = 'mars'; buildMars(); const b = ROOMS[0]; P = newPlayer(b.c.x, b.c.y); PICK = []; M = null; nextMT = 0.8; spawnHumans(); setHUD(true); save();
   if (fresh) { const tips = [T('WASD/الأسهم حركة • Shift جري • E استخدم', 'WASD/Arrows move • Shift run • E use'), T('عقلك بيقل كل ثانية! الجرعات على الأرفف (E) • Q تشرب', 'Your mind drains! Doses are on shelves (E) • Q to drink'), T('F تتنكّر 10 ثواني وتستخبى من البشر', 'F disguises you for 10 seconds'), T('Space تضرب… بس القتل بيضرب الإنذار!', 'Space attacks… but killing triggers the alarm!')]; tips.forEach((t, i) => setTimeout(() => G && G.phase === 'mars' && toast(t, 3.2), 600 + i * 3700)); }
@@ -459,13 +461,13 @@ function updDream(dt) {
   if (Math.hypot(p.x - d.goal.x, (p.y - 0.5) - d.goal.y) < 0.9) { ding(); toast(T('✔ مهمة خلصت', '✔ Mission complete')); if (d.n + 1 < 6) { startDream(d.n + 1); } else { G.mind = 100; G.protect = 300; save(); playStory('wake', () => startRocket()); } }
   d.camX = lerp(d.camX, p.x - 4, Math.min(1, dt * 4));
 }
-function die(kind) { if (!G || G.dead) return; G.dead = true; setHUD(false); playStory(kind === 'stab' ? 'stab' : 'alarm', () => { const s = loadSave(); G = s || freshG(); resumePhase(); }); }
+function die(kind) { if (!G || G.dead) return; G.dead = true; window.DSNet && DSNet.status('dead'); setHUD(false); playStory(kind === 'stab' ? 'stab' : 'alarm', () => { const s = loadSave(); G = s || freshG(); resumePhase(); }); }
 function resumePhase() {
   G.dead = false; childEv = null;
   if (G.phase === 'dream') startDream(G.dreamStage); else if (G.phase === 'rocket') startRocket(); else if (G.phase === 'earth') { if (G.escape) startEscape(); else startEarth(false); } else startMars(false);
   if (G.mind < 30) G.mind = 60;
 }
-function ending(n) { const got = store.get('kw2_endings', []); if (!got.includes(n)) got.push(n); store.set('kw2_endings', got); setHUD(false); G.phase = 'end'; if (n !== 1) store.set('kw2_save', null);
+function ending(n) { window.DSNet && DSNet.status(n === 1 ? 'dead' : 'win'); const got = store.get('kw2_endings', []); if (!got.includes(n)) got.push(n); store.set('kw2_endings', got); setHUD(false); G.phase = 'end'; if (n !== 1) store.set('kw2_save', null);
   $('eTitle').textContent = T(ENDS[n][0], ENDS[n][1]); $('eText').textContent = T(ENDS[n][2], ENDS[n][3]); fillEnds($('eList')); show('endc'); }
 const ENDS = { 1: ['النهاية 1 — الإعدام', 'Ending 1 — Execution', 'اخترت الإعدام… وماحدش عرف إنك بريء.', 'You chose execution… and nobody ever knew you were innocent.'], 2: ['النهاية 2 — الكُره', 'Ending 2 — Hatred', 'عشت… بس الطفل مات، والناس كلها كرهتك لحد ما جم لك.', 'You lived… but the child died, and everyone hated you until they came for you.'], 3: ['النهاية 3 — الضِل', 'Ending 3 — The Shadow', 'استخبيت والطفل مات. اتشفيت… بس فضلت عايش في الضِل.', 'You hid and the child died. You were cured… but you live in the shadows.'], 4: ['النهاية الحقيقية — البراءة', 'True ending — Innocence', 'ضحّيت بنفسك علشان الطفل… وطلعت عايش. براءتك ثبتت، والفاسدين اتحاكموا.', 'You gave yourself for the child… and survived. Your innocence was proven and the corrupt were put on trial.'] };
 function fillEnds(ul) { const got = store.get('kw2_endings', []); ul.innerHTML = ''; [1, 2, 3, 4].forEach(n => { const li = document.createElement('li'); li.textContent = got.includes(n) ? '✔ ' + T(ENDS[n][0], ENDS[n][1]) : '🔒 ' + T('نهاية مقفولة', 'Locked ending'); ul.appendChild(li); }); }
@@ -503,7 +505,7 @@ const STORIES = {
   alarm: [{ k: 'mob', flash: 1, ar: 'الإنذار ضرب! كل البشر هجموا عليك… علّقوك، وطعنوك في بطنك.', en: 'The alarm! Every human attacked you… they strung you up and stabbed you in the stomach.' }, { k: 'black', ar: 'مُت. (هترجع لآخر حفظ)', en: 'You died. (Back to your last save)' }]
 };
 let SST = null; const sc = $('sc'), sx = sc.getContext('2d');
-function playStory(key, done) { storyOn = true; SST = { key, list: STORIES[key], i: 0, done, t: 0, mash: 0 }; $('story').hidden = false; syncTouch(); stepStory(); }
+function playStory(key, done) { storyOn = true; SST = { key, list: STORIES[key], i: 0, done, t: 0, mash: 0 }; $('story').hidden = false; syncTouch(); if (CINE_PLAY[key]) cinePick(); else stepStory(); }
 function stepStory() {
   const s = SST.list[SST.i]; SST.t = 0; SST.mash = 0; $('cap').textContent = T(s.ar, s.en); const box = $('sBtns'); box.innerHTML = '';
   if (s.flash) { beep(60, 0.9, 'sawtooth', 0.1); } else beep(420, 0.06, 'sine', 0.02);
@@ -514,8 +516,141 @@ function stepStory() {
 }
 function mashHit(b) { if (!SST) return; const s = SST.list[SST.i]; SST.mash++; beep(150 + SST.mash * 40, 0.08, 'square', 0.05); const left = s.mash - SST.mash; b.textContent = T('اخلعها! (' + left + ')', 'Tear it! (' + left + ')'); if (left <= 0) nextStory(); }
 function nextStory() { if (!SST) return; if (SST.i < SST.list.length - 1) { SST.i++; stepStory(); } else endStory(); }
-function endStory(choice) { if (!SST) return; const f = SST.done; storyOn = false; $('story').hidden = true; $('sBtns').innerHTML = ''; SST = null; syncTouch(); f && f(choice); }
-function storyKeys() { if (!SST) return; const s = SST.list[SST.i]; if (s.ch) return; if (s.mash) { if (pressed('use') || pressed('act')) mashHit(SST.mashBtn); return; } if (SST.t > 0.35 && (pressed('use') || pressed('act'))) nextStory(); }
+function endStory(choice) { if (!SST) return; const f = SST.done; storyOn = false; CP = null; document.body.classList.remove('cineplay'); $('story').hidden = true; $('sBtns').innerHTML = ''; SST = null; syncTouch(); f && f(choice); }
+function storyKeys() { if (!SST) return; if (SST.pick) { if (SST.t > 0.35) { if (pressed('use')) cineWatch(); else if (pressed('act')) cineStart(); } return; } const s = SST.list[SST.i]; if (s.ch) return; if (s.mash) { if (pressed('use') || pressed('act')) mashHit(SST.mashBtn); return; } if (SST.t > 0.35 && (pressed('use') || pressed('act'))) nextStory(); }
+// ================= playable cutscenes: Watch / Play =================
+// mode: survive (last until time ends) • exit (reach the exit before time ends) • catch (catch the falling child)
+const CINE_PLAY = {
+  intro: { mode: 'survive', time: 12, resume: 3, bg: ['#f7e6cc', '#c9a57a'], siren: 1, me: { coat: '#3b82f6' }, foe: 'cop', chasers: 2, max: 4, spawn: 3.2, sp: 112,
+    ti: ['الشرطة كسرت الباب! اهرب منهم 12 ثانية', 'The police broke in! Evade them for 12 seconds'], won: ['هربت منهم شوية… بس حاصروك في الآخر ومسكوك.', 'You outran them for a while… but they cornered you and caught you.'], lost: ['مسكوك وحطّوا الكلبشات في إيدك.', 'They caught you and cuffed you.'] },
+  exec: { mode: 'survive', time: 10, resume: 1, bg: ['#1f1f1f', '#000'], me: { coat: '#f97316', pants: '#c2410c' }, foe: 'guard', chasers: 2, max: 3, spawn: 3, sp: 120,
+    ti: ['آخر فرصة… اجري من حرّاس الإعدام 10 ثواني', 'Last chance… run from the execution guards for 10 seconds'], won: ['جريت… بس مفيش باب تطلع منه.', 'You ran… but there was no way out.'], lost: ['الحرّاس مسكوك.', 'The guards grabbed you.'] },
+  mars: { mode: 'exit', time: 22, resume: 4, bg: ['#dbeafe', '#94a3b8'], me: { coat: '#e2e8f0' }, blast: 0.55, start: [80, 300], exit: { x: 580, y: 70, w: 46, h: 80 },
+    ti: ['المركّب بينفجر! اهرب لباب المعمل قبل ما كل حاجة تولّع', 'The compound is blowing up! Reach the lab door before it all goes up'], won: ['وصلت الباب… وبعدين: بووووم! أُغمى عليك.', 'You reach the door… then: BOOOOM! You black out.'], lost: ['الانفجار لحقك… وأُغمى عليك.', 'The blast caught you… you black out.'] },
+  dream: { mode: 'survive', time: 10, resume: 1, bg: ['#4c1d95', '#db2777'], me: { mut: 2 }, fall: 0.32, fsp: 210,
+    ti: ['كل حاجة بتلف! اتفادى النجوم اللي بتقع 10 ثواني', 'Everything spins! Dodge the falling stars for 10 seconds'], won: ['صمدت… وبعدين غِبت عن الوعي.', 'You held on… then you passed out.'], lost: ['نجمة خبطتك… وغِبت عن الوعي.', 'A star hit you… and you passed out.'] },
+  wake: { mode: 'exit', time: 25, resume: 1, bg: ['#e2e8f0', '#94a3b8'], me: { mut: 2 }, foe: 'sci', chasers: 1, max: 2, spawn: 6, sp: 80, items: 3, art: 'part', start: [80, 300], exit: { x: 575, y: 140, w: 50, h: 90 }, lockTxt: ['اجمع القطع الأول', 'Collect the parts first'],
+    ti: ['اجمع 3 قطع صاروخ ووصل لدولابك (البنزين)', 'Grab 3 rocket parts and reach your locker (the fuel)'], won: ['القطع والبنزين معاك!', 'You have the parts and the fuel!'], lost: ['الوقت خلص… هتكمّل تجميع جوّه اللعبة.', 'Out of time… you will keep collecting in the game.'] },
+  launch: { mode: 'survive', time: 12, resume: 1, bg: ['#020617', '#1e1b4b'], ship: 1, fall: 0.28, fsp: 240, art: 'rock',
+    ti: ['الصاروخ طار! اتفادى النيازك 12 ثانية', 'Lift-off! Dodge the meteors for 12 seconds'], won: ['عدّيت حزام النيازك… والأرض قدّامك.', 'You cleared the meteor belt… Earth is ahead.'], lost: ['الصاروخ اتخبط… بس لسه بيطير.', 'The rocket got hit… but it is still flying.'] },
+  lab: { mode: 'exit', time: 30, resume: 1, bg: ['#ecfdf5', '#6ee7b7'], me: { mut: 2 }, patrol: 3, items: 2, art: 'serum', start: [60, 300], exit: { x: 580, y: 40, w: 46, h: 80 }, lockTxt: ['خد المصل الأول', 'Take the serum first'],
+    ti: ['خد جرعتين المصل واطلع من غير ما الحرّاس يشوفوك', 'Take both serum doses and leave without the guards seeing you'], won: ['المصل معاك… ومحدش شافك.', 'You have the serum… and nobody saw you.'], lost: ['اتأخرت… بس المصل لسه في إيدك.', 'You took too long… but the serum is still in your hand.'] },
+  hide: { mode: 'survive', time: 10, resume: 1, bg: ['#020617', '#1e293b'], me: { mut: 2 }, patrol: 3, cover: 1, start: [120, 290],
+    ti: ['استخبى! اقعد في الشجر بعيد عن الكشّافات 10 ثواني', 'Hide! Stay in the bushes, out of the searchlights, for 10 seconds'], won: ['محدش شافك… وبعدين سمعت الصوت.', 'Nobody saw you… then you heard the sound.'], lost: ['شافوك… بس جريت واستخبيت تاني. وبعدين سمعت الصوت.', 'They spotted you… you ran and hid again. Then you heard the sound.'] },
+  save: { mode: 'catch', time: 0, resume: 1, bg: ['#1e293b', '#0f172a'], me: { mut: 2 }, start: [320, 300],
+    ti: ['الطفل بيقع من فوق! اجري واقف تحته علشان تلحقه', 'The child is falling! Run and stand under him to catch him'], won: ['لحقته!', 'You caught him!'], lost: ['', ''] },
+  no: { mode: 'survive', time: 12, resume: 1, bg: ['#450a0a', '#1c0303'], me: { mut: 2 }, foe: 'mob', chasers: 3, max: 6, spawn: 2.2, sp: 118,
+    ti: ['الناس بتطاردك! اهرب 12 ثانية', 'The crowd is hunting you! Run for 12 seconds'], won: ['هربت النهارده… بس مش كل يوم.', 'You escaped today… but not every day.'], lost: ['الناس لحقوك.', 'The crowd caught you.'] },
+  yes: { mode: 'exit', time: 20, resume: 1, bg: ['#f0f9ff', '#bae6fd'], me: { mut: 2 }, slow: 0.72, foe: 'doc', chasers: 2, max: 3, spawn: 4, sp: 70, start: [60, 300], exit: { x: 560, y: 70, w: 60, h: 60 }, art: 'bed',
+    ti: ['انت تعبان… وصّل الجرعة لسرير الطفل', 'You are weak… carry the dose to the child\'s bed'], won: ['وصلت… وإدّيته الجرعة.', 'You made it… and gave him the dose.'], lost: ['وقعت قبل السرير… بس الدكاترة وصّلوا الجرعة.', 'You collapsed before the bed… but the doctors delivered the dose.'] },
+  stab: { mode: 'survive', time: 12, resume: 1, bg: ['#450a0a', '#000'], me: { mut: 2, coat: '#3f3f46' }, foe: 'claw', chasers: 3, max: 5, spawn: 1.6, sp: 125, hit: 1,
+    ti: ['إيدك بتهاجمك! ادفعها بعيد (Space) 12 ثانية', 'Your own hands attack you! Push them away (Space) for 12 seconds'], won: ['قاومت… بس عقلك كان راح خلاص.', 'You fought back… but your mind was already gone.'], lost: ['ما قدرتش توقّفها…', 'You could not stop them…'] },
+  alarm: { mode: 'survive', time: 12, resume: 1, bg: ['#450a0a', '#1c0303'], siren: 1, me: { mut: 2 }, foe: 'mob', chasers: 4, max: 7, spawn: 1.8, sp: 115, hit: 1,
+    ti: ['الإنذار ضرب! ادفع البشر بعيد عنك (Space) 12 ثانية', 'The alarm! Push the humans back (Space) for 12 seconds'], won: ['صدّيتهم… بس كانوا كتير أوي.', 'You held them off… but there were too many.'], lost: ['كانوا أكتر منك.', 'There were too many of them.'] }
+};
+const CP_FOE = { cop: { coat: '#1e3a8a', cap: '#1e3a8a', pants: '#172554' }, guard: { coat: '#1e3a8a', cap: '#0f172a', pants: '#172554' }, sci: { coat: '#e2e8f0' }, mob: { coat: '#3f3f46' }, doc: { coat: '#fff' } };
+let CP = null;
+function cineBtn(label, cls, fn) { const b = document.createElement('button'); b.type = 'button'; b.className = 'big ' + (cls || ''); b.textContent = label; b.onclick = fn; $('sBtns').appendChild(b); return b; }
+function cinePick() { SST.pick = true; SST.play = false; SST.t = 0; $('cap').textContent = T('المشهد ده: تتفرّج عليه… ولا تلعبه بنفسك؟', 'This scene: watch it… or play it yourself?') + (touchUI ? '' : T('   (E اتفرّج • Space العب)', '   (E watch • Space play)')); $('sBtns').innerHTML = ''; cineBtn('🎬 ' + T('اتفرّج', 'Watch'), 'sec', cineWatch); cineBtn('🎮 ' + T('العب', 'Play'), '', cineStart); beep(520, 0.08, 'sine', 0.03); }
+function cineWatch() { if (!SST || !SST.pick) return; SST.pick = false; stepStory(); }
+function cineRand(a, b) { return a + Math.random() * (b - a); }
+function cineStart() {
+  if (!SST || !SST.pick) return; const f = CINE_PLAY[SST.key]; SST.pick = false; SST.play = true; SST.t = 0;
+  const st = f.start || [320, 250];
+  CP = { f, t: 0, left: f.time, x: st[0], y: st[1], sx: st[0], sy: st[1], face: 1, hp: 3, inv: 0, stun: 0, foes: [], hz: [], items: [], got: 0, ko: 0, spawnT: 0.9, hzT: 0.8, end: null, endT: 0, swing: 0, shake: 0, kid: null, msg: '', msgT: 0, cover: [] };
+  if (f.cover) CP.cover = [{ x: 60, y: 240, w: 120, h: 90 }, { x: 270, y: 120, w: 110, h: 80 }, { x: 470, y: 250, w: 130, h: 80 }];
+  for (let i = 0; i < (f.items || 0); i++) { let x, y, k = 0; do { x = cineRand(170, 520); y = cineRand(90, 320); k++; } while (k < 30 && (Math.hypot(x - CP.x, y - CP.y) < 120 || CP.items.some(o => Math.hypot(o.x - x, o.y - y) < 90))); CP.items.push({ x, y, on: 1 }); }
+  for (let i = 0; i < (f.patrol || 0); i++) { const y = f.cover ? [110, 220, 330][i] : 100 + i * 95; CP.foes.push({ kind: 'patrol', x: 150 + i * 150, y, ax: (f.cover ? 120 : 190) + i * 40, bx: 520 - i * 30, ay: y, by: y + (i % 2 ? -40 : 40), p: Math.random(), dir: 1, sp: 0.18 + i * 0.04, a: 0, see: 0 }); }
+  if (f.mode === 'catch') cineKid();
+  $('sBtns').innerHTML = ''; cineBtn(T('تخطّي', 'Skip'), 'sec', () => cineFinish());
+  $('cap').textContent = T(f.ti[0], f.ti[1]) + (touchUI ? '' : T('  •  WASD/الأسهم حركة • Shift جري', '  •  WASD/Arrows move • Shift run') + (f.hit ? T(' • Space ادفع', ' • Space push') : ''));
+  document.body.classList.add('cineplay'); syncTouch(); beep(660, 0.12, 'triangle', 0.05);
+}
+function cineKid() { CP.kid = { x: cineRand(90, 550), y: -30, vy: 30, w: Math.random() * TAU }; }
+function cineHurt() { const c = CP; if (c.inv > 0 || c.end) return; c.hp--; c.inv = 1.2; c.stun = 0.35; c.shake = 0.35; beep(90, 0.3, 'sawtooth', 0.08); if (c.hp <= 0) cineEnd(false); }
+function cineEnd(win) { const c = CP; if (c.end) return; c.end = win ? 'win' : 'lose'; c.endT = 2.4; const txt = win ? c.f.won : c.f.lost; if (txt[0]) $('cap').textContent = T(txt[0], txt[1]); if (win) ding(); else beep(110, 0.5, 'square', 0.06); }
+function cineFinish() { if (!SST || !SST.play) return; const r = CP ? CP.f.resume : 0; CP = null; SST.play = false; document.body.classList.remove('cineplay'); syncTouch(); if (r >= SST.list.length) endStory(); else { SST.i = r; stepStory(); } }
+function cineSpawnFoe() { const c = CP, f = c.f; const left = c.x > 320; const x = left ? cineRand(20, 60) : cineRand(580, 620), y = cineRand(90, 340); c.foes.push({ kind: 'chase', x, y, vx: 0, vy: 0, daze: 0, wob: Math.random() * TAU }); }
+function cineUpdate(dt) {
+  const c = CP, f = c.f; c.t += dt; c.shake = Math.max(0, c.shake - dt); c.msgT = Math.max(0, c.msgT - dt);
+  if (c.end) { c.endT -= dt; if (c.endT <= 0 || (c.endT < 1.6 && (pressed('use') || pressed('act')))) cineFinish(); return; }
+  c.inv = Math.max(0, c.inv - dt); c.stun = Math.max(0, c.stun - dt); c.swing = Math.max(0, c.swing - dt);
+  const v = inputVec(), run = K.has('run') || Math.hypot(joy.x, joy.y) > 0.93; const sp = (run ? 250 : 180) * (f.slow || 1) * (c.stun > 0 ? 0.35 : 1);
+  c.x = clamp(c.x + v.x * sp * dt, 26, 614); c.y = clamp(c.y + v.y * sp * dt, f.ship ? 120 : 78, 345); if (Math.abs(v.x) > 0.1) c.face = Math.sign(v.x); c.walk = (c.walk || 0) + Math.hypot(v.x, v.y) * dt * 10;
+  if (f.time) { c.left -= dt; if (c.left <= 0) { c.left = 0; cineEnd(f.mode === 'survive'); return; } }
+  // push attack
+  if (f.hit && pressed('act') && c.swing <= 0) { c.swing = 0.32; beep(240, 0.08, 'square', 0.05); for (const o of c.foes) { const d = Math.hypot(o.x - c.x, o.y - c.y); if (o.kind === 'chase' && d < 78) { const k = 520 / (d || 1); o.vx = (o.x - c.x) * k; o.vy = (o.y - c.y) * k; o.daze = 0.9; c.ko++; } } }
+  // spawn chasers
+  if (f.chasers) { c.spawnT -= dt; const n = c.foes.filter(o => o.kind === 'chase').length; if (c.spawnT <= 0 && n < Math.min(f.max || f.chasers, f.chasers + Math.floor(c.t / 4))) { c.spawnT = f.spawn; cineSpawnFoe(); } }
+  for (const o of c.foes) {
+    if (o.kind === 'chase') {
+      if (o.daze > 0) { o.daze -= dt; o.x += o.vx * dt; o.y += o.vy * dt; o.vx *= 1 - Math.min(1, dt * 5); o.vy *= 1 - Math.min(1, dt * 5); }
+      else { const dx = c.x - o.x, dy = c.y - o.y, d = Math.hypot(dx, dy) || 1; o.wob += dt * 3; const s = f.sp * (1 + Math.min(0.35, c.t * 0.02)); o.x += (dx / d * s + Math.cos(o.wob) * 18) * dt; o.y += (dy / d * s + Math.sin(o.wob) * 18) * dt; if (d < 24) cineHurt(); }
+      o.x = clamp(o.x, 14, 626); o.y = clamp(o.y, 70, 350);
+    } else if (o.kind === 'patrol') {
+      o.p += o.dir * o.sp * dt; if (o.p > 1 || o.p < 0) { o.dir *= -1; o.p = clamp(o.p, 0, 1); }
+      const nx = lerp(o.ax, o.bx, o.p), ny = lerp(o.ay, o.by, o.p); const base = Math.atan2(ny - o.y, nx - o.x); if (Math.hypot(nx - o.x, ny - o.y) > 0.01) o.a = base; o.x = nx; o.y = ny; o.look = o.a + Math.sin(c.t * 1.6 + o.ax) * 0.55;
+      const dx = c.x - o.x, dy = c.y - 20 - o.y, d = Math.hypot(dx, dy); const hidden = c.cover.some(r => c.x > r.x && c.x < r.x + r.w && c.y > r.y && c.y < r.y + r.h);
+      let da = Math.atan2(dy, dx) - o.look; da = Math.atan2(Math.sin(da), Math.cos(da));
+      o.see = !hidden && d < 150 && Math.abs(da) < 0.5;
+      if (o.see && c.inv <= 0) { cineHurt(); if (f.mode === 'exit' && !c.end) { c.x = c.sx; c.y = c.sy; c.inv = 2.2; c.msg = T('شافك! رجعت للبداية', 'Spotted! Back to the start'); c.msgT = 1.6; } }
+    }
+  }
+  // hazards
+  if (f.blast || f.fall) { c.hzT -= dt; if (c.hzT <= 0) { if (f.blast) { c.hzT = f.blast * (0.75 + Math.random() * 0.5); const near = Math.random() < 0.6; c.hz.push({ k: 'blast', x: near ? c.x + cineRand(-60, 60) : cineRand(40, 600), y: near ? c.y + cineRand(-50, 40) : cineRand(90, 340), t: 0 }); } else { c.hzT = f.fall * (0.7 + Math.random() * 0.6); c.hz.push({ k: 'fall', x: Math.random() < 0.45 ? c.x + cineRand(-40, 40) : cineRand(20, 620), y: 40, vy: f.fsp * (0.8 + Math.random() * 0.5), r: cineRand(9, 15), rot: 0 }); } } }
+  for (const h of c.hz) {
+    if (h.k === 'blast') { h.t += dt; if (h.t > 1 && !h.hit) { h.hit = 1; c.shake = Math.max(c.shake, 0.2); beep(70, 0.25, 'sawtooth', 0.05); if (Math.hypot(c.x - h.x, c.y - 15 - h.y) < 50) cineHurt(); } }
+    else { h.y += h.vy * dt; h.rot += dt * 4; if (!h.hit && Math.hypot(c.x - h.x, c.y - 22 - h.y) < h.r + 14) { h.hit = 1; cineHurt(); } }
+  }
+  c.hz = c.hz.filter(h => h.k === 'blast' ? h.t < 1.3 : h.y < 380 && !h.hit);
+  // items + exit
+  for (const it of c.items) if (it.on && Math.hypot(c.x - it.x, c.y - 15 - it.y) < 28) { it.on = 0; c.got++; ding(); }
+  if (f.exit) { const e = f.exit, inside = c.x > e.x - 10 && c.x < e.x + e.w + 10 && c.y - 20 > e.y - 10 && c.y - 20 < e.y + e.h + 10; if (inside) { if (c.got >= (f.items || 0)) { cineEnd(true); return; } else if (c.msgT <= 0) { c.msg = T(f.lockTxt[0], f.lockTxt[1]) + ' (' + c.got + '/' + f.items + ')'; c.msgT = 1.2; } } }
+  // catch the child
+  if (c.kid) { const k = c.kid; k.vy += 120 * dt; k.y += k.vy * dt; k.w += dt * 2; k.x = clamp(k.x + Math.sin(k.w) * 40 * dt, 40, 600);
+    if (k.y >= c.y - 40) { if (Math.abs(c.x - k.x) < 36) { c.kid = null; cineEnd(true); return; } if (k.y > 340) { c.msg = T('فاتك! بيقع تاني… الحقه', 'Missed! He is falling again… catch him'); c.msgT = 1.6; beep(140, 0.2, 'square', 0.04); cineKid(); } } }
+}
+function cineHearts(c2, n) { for (let i = 0; i < 3; i++) { c2.fillStyle = i < n ? '#ef4444' : 'rgba(255,255,255,.25)'; c2.font = '900 22px system-ui'; c2.fillText('♥', 16 + i * 24, 30); } }
+function cineDraw(c2, t) {
+  const c = CP, f = c.f; c2.save(); c2.clearRect(0, 0, 640, 360);
+  if (c.shake > 0) c2.translate((Math.random() - 0.5) * 12 * c.shake / 0.35, (Math.random() - 0.5) * 12 * c.shake / 0.35);
+  bgV(c2, f.bg[0], f.bg[1]);
+  if (f.ship) { for (let i = 0; i < 60; i++) C_(c2, (i * 97) % 640, (i * 53 + t * 160 * (1 + i % 3)) % 360, 1 + (i % 3) * 0.6, 'rgba(255,255,255,.7)'); }
+  else { c2.strokeStyle = 'rgba(0,0,0,.08)'; c2.lineWidth = 1; for (let x = 0; x <= 640; x += 40) { c2.beginPath(); c2.moveTo(x, 60); c2.lineTo(x, 360); c2.stroke(); } for (let y = 60; y <= 360; y += 40) { c2.beginPath(); c2.moveTo(0, y); c2.lineTo(640, y); c2.stroke(); } }
+  if (f.siren) { const on = Math.floor(t * 6) % 2; c2.fillStyle = on ? 'rgba(239,68,68,.18)' : 'rgba(59,130,246,.18)'; c2.fillRect(0, 0, 640, 360); }
+  if (SST && SST.key === 'dream') { c2.save(); c2.globalAlpha = 0.25; c2.translate(320, 200); c2.rotate(t * 0.6); for (let i = 0; i < 8; i++) { c2.rotate(TAU / 8); R_(c2, 40, -6, 260, 12, 6, '#f0abfc'); } c2.restore(); }
+  for (const r of c.cover) { for (let i = 0; i < 6; i++) C_(c2, r.x + 18 + (i % 3) * (r.w - 36) / 2, r.y + 22 + Math.floor(i / 3) * (r.h - 40), 30, '#15803d'); }
+  if (f.exit) { const e = f.exit, open = c.got >= (f.items || 0);
+    if (f.art === 'bed') { R_(c2, e.x - 10, e.y + 10, e.w + 20, e.h - 10, 10, '#94a3b8'); R_(c2, e.x - 6, e.y, e.w + 12, 26, 10, '#fff'); guy(c2, e.x + e.w / 2, e.y + 44, 0.22, { coat: '#f472b6', rot: 1.5, t }); }
+    else { c2.shadowColor = open ? '#22c55e' : '#ef4444'; c2.shadowBlur = 18 + Math.sin(t * 5) * 8; R_(c2, e.x, e.y, e.w, e.h, 8, open ? '#16a34a' : '#7f1d1d'); c2.shadowBlur = 0; R_(c2, e.x + 6, e.y + 6, e.w - 12, e.h - 12, 6, open ? '#4ade80' : '#b91c1c'); }
+    c2.fillStyle = '#fff'; c2.font = '900 14px system-ui'; c2.textAlign = 'center'; c2.fillText(open ? T('اطلع ⬅', 'EXIT ➜') : '🔒', e.x + e.w / 2, e.y + e.h + 18); c2.textAlign = 'left'; }
+  for (const it of c.items) if (it.on) { const bob = Math.sin(t * 4 + it.x) * 4; c2.shadowColor = '#fde047'; c2.shadowBlur = 16; if (f.art === 'serum') drawVial(c2, it.x, it.y + 12 + bob, 1.4, t); else { R_(c2, it.x - 12, it.y - 10 + bob, 24, 20, 5, '#64748b'); c2.fillStyle = '#ef4444'; c2.beginPath(); c2.moveTo(it.x + 12, it.y - 10 + bob); c2.lineTo(it.x + 24, it.y + 10 + bob); c2.lineTo(it.x + 12, it.y + 10 + bob); c2.fill(); } c2.shadowBlur = 0; }
+  for (const h of c.hz) {
+    if (h.k === 'blast') { if (h.t < 1) { c2.strokeStyle = `rgba(239,68,68,${0.4 + h.t * 0.5})`; c2.lineWidth = 3; c2.beginPath(); c2.arc(h.x, h.y, 50 * h.t, 0, TAU); c2.stroke(); c2.setLineDash([6, 6]); c2.beginPath(); c2.arc(h.x, h.y, 50, 0, TAU); c2.stroke(); c2.setLineDash([]); C_(c2, h.x, h.y, 8, `hsl(${(t * 300) % 360},90%,55%)`); }
+      else { const k = (h.t - 1) / 0.3; c2.globalAlpha = 1 - k; C_(c2, h.x, h.y, 50 + k * 20, '#a855f7'); C_(c2, h.x, h.y, 28 + k * 10, '#fde047'); c2.globalAlpha = 1; } }
+    else { c2.save(); c2.translate(h.x, h.y); c2.rotate(h.rot); if (f.art === 'rock') { C_(c2, 0, 0, h.r, '#78716c'); C_(c2, -h.r * 0.3, -h.r * 0.3, h.r * 0.35, '#a8a29e'); } else { c2.fillStyle = '#fde047'; c2.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, r = i % 2 ? h.r * 0.45 : h.r; c2.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c2.fill(); } c2.restore(); }
+  }
+  for (const o of c.foes) if (o.kind === 'patrol') { c2.fillStyle = o.see ? 'rgba(239,68,68,.32)' : 'rgba(253,224,71,.22)'; c2.beginPath(); c2.moveTo(o.x, o.y); c2.arc(o.x, o.y, 150, o.look - 0.5, o.look + 0.5); c2.closePath(); c2.fill(); }
+  if (c.kid) { const k = c.kid; E_(c2, k.x, c.y + 2, 18 + Math.min(1, k.y / 300) * 14, 6, 'rgba(0,0,0,.35)'); c2.setLineDash([4, 6]); c2.strokeStyle = 'rgba(255,255,255,.3)'; c2.beginPath(); c2.moveTo(k.x, k.y); c2.lineTo(k.x, c.y); c2.stroke(); c2.setLineDash([]); }
+  const ents = c.foes.map(o => ({ y: o.y, o })).concat([{ y: c.y, me: 1 }]); ents.sort((a, b) => a.y - b.y);
+  for (const e of ents) {
+    if (e.me) { if (c.inv > 0 && Math.floor(t * 14) % 2) continue; if (f.ship) { drawRocket(c2, c.x, c.y, 0.32, 5); for (let i = 0; i < 4; i++) C_(c2, c.x + (Math.random() - 0.5) * 8, c.y + 4 + Math.random() * 16, 4 + Math.random() * 4, i % 2 ? '#f97316' : '#fde047'); }
+      else { const o = Object.assign({ t, scared: c.stun > 0 ? 1 : 0, armsUp: c.swing > 0 || (c.kid && c.kid.y > 60) ? 1 : 0 }, f.me || {}); c2.save(); c2.translate(c.x, c.y); c2.scale(c.face, 1); guy(c2, 0, Math.abs(Math.sin(c.walk || 0)) * -3, 0.34, o); c2.restore(); } }
+    else { const o = e.o; if (f.foe === 'claw' && o.kind === 'chase') { c2.save(); c2.translate(o.x, o.y - 14); c2.scale(1.6, 1.6); c2.rotate(Math.sin(t * 8 + o.wob) * 0.4); hand(c2, 0, 0, true, t); c2.restore(); }
+      else guy(c2, o.x, o.y, 0.32, Object.assign({ t, armsUp: o.kind === 'chase' && !o.daze ? Math.floor(t * 3 + o.wob) % 2 : 0, scared: o.daze > 0 ? 1 : 0 }, o.kind === 'patrol' ? CP_FOE.guard : CP_FOE[f.foe] || {})); }
+  }
+  if (c.kid) guy(c2, c.kid.x, c.kid.y + 12, 0.22, { coat: '#f472b6', scared: 1, armsUp: 1, rot: Math.sin(t * 6) * 0.5, t });
+  if (c.swing > 0) { c2.strokeStyle = `rgba(255,255,255,${c.swing * 2.5})`; c2.lineWidth = 5; c2.beginPath(); c2.arc(c.x, c.y - 18, 78 * (1 - c.swing), 0, TAU); c2.stroke(); }
+  // HUD
+  c2.fillStyle = 'rgba(0,0,0,.45)'; c2.fillRect(0, 0, 640, 44);
+  if (f.mode !== 'catch') cineHearts(c2, c.hp);
+  c2.fillStyle = '#fff'; c2.font = '800 16px system-ui'; c2.textAlign = 'center';
+  const info = f.items ? (f.art === 'serum' ? '💉 ' : '🔧 ') + c.got + '/' + f.items : f.hit ? T('دفعت: ', 'Pushed: ') + c.ko : f.mode === 'catch' ? T('الحق الطفل!', 'Catch the child!') : T('اصمد!', 'Hold on!');
+  c2.fillText(info, 320, 28); c2.textAlign = 'right'; if (f.time) { c2.fillStyle = c.left < 4 ? '#fca5a5' : '#fff'; c2.font = '900 20px system-ui'; c2.fillText('⏱ ' + Math.ceil(c.left), 624, 30); } c2.textAlign = 'left';
+  if (c.msgT > 0 && c.msg) { c2.fillStyle = 'rgba(0,0,0,.6)'; R_(c2, 140, 60, 360, 34, 12, 'rgba(0,0,0,.6)'); c2.fillStyle = '#fde68a'; c2.font = '800 16px system-ui'; c2.textAlign = 'center'; c2.fillText(c.msg, 320, 83); c2.textAlign = 'left'; }
+  if (c.end) { c2.fillStyle = 'rgba(0,0,0,.55)'; c2.fillRect(0, 0, 640, 360); c2.textAlign = 'center'; c2.font = '900 44px system-ui'; c2.fillStyle = c.end === 'win' ? '#4ade80' : '#f87171'; c2.fillText(c.end === 'win' ? T('نجحت!', 'You did it!') : T('خسرت…', 'Not this time…'), 320, 175); c2.font = '700 16px system-ui'; c2.fillStyle = '#e2e8f0'; c2.fillText(T('الحكاية بتكمّل…', 'The story continues…'), 320, 210); c2.textAlign = 'left'; }
+  c2.restore();
+}
 
 // ---- scene drawing (640x360) ----
 function R_(c, x, y, w, h, r, f) { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); }
@@ -787,7 +922,7 @@ const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000; pollJoy();
-  if (storyOn && SST) { SST.t += dt; storyKeys(); const s = SST && SST.list[SST.i]; if (s) sceneDraw(s.k, sx, SST.t); }
+  if (storyOn && SST) { SST.t += dt; if (SST.play && CP) { cineUpdate(dt); if (CP) cineDraw(sx, SST.t); } else { storyKeys(); const s = SST && SST.list[SST.i]; if (s && !SST.play) sceneDraw(s.k, sx, SST.t); } }
   else if (G && !paused && !G.dead && G.phase === 'dream') { if (pressed('pause')) setPause(true); else { updDream(dt); if (G.phase === 'dream') renderDream(t); updHUD(dt); } }
   else if (G && !paused && !G.dead && ['mars', 'rocket', 'earth'].includes(G.phase) && P) { update(dt); if (!storyOn && G.phase !== 'end' && P) { render(t); updHUD(dt); } }
   PR.clear(); NEXT(frame);
@@ -809,5 +944,7 @@ function applyLang() { document.documentElement.lang = LANG; document.documentEl
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { LANG = b.dataset.l; store.set('kw2_lang', LANG); applyLang(); });
 applyLang(); openMenu();
 </script>
+<script src="../assets/js/ds_net.js?v=V01" onload="if(window.DSNet)DSNet.race({game:'g-killer',title:'THE KILLER WINNER',autoTime:true})"></script>
+<script src="../assets/js/ds_fx2d.js?v=V02" defer></script><!-- graphics V02 (no rotate.js here) -->
 </body>
 </html>

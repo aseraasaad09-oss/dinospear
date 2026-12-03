@@ -1,12 +1,20 @@
 {
- "v": "V63",
- "date": "2026-12-03",
+ "v": "V64",
+ "date": "2026-12-04",
  "ar": [
-  "التحديث بقى على إيدك: البرنامج مش بيحدّث نفسه لوحده خالص، بيحدّث بس لما تدوس «حدّث»",
-  "لو قلت «لأ» يفضل زرار صغير 🔄 حدّث في الركن، تدوس عليه وقت ما تحب"
+  "كل الألعاب بقت في الموقع الأصلي: SHADOW DASH 3D، BOSS DUEL 3D، VERSUS 29 3D، DINOSPEAR ARCADE 3D، الألعاب المنسية 3D، ألعاب الترابيزة، BOSS DUEL و DUO و VERSUS",
+  "أونلاين وأوفلاين: كل لعبة فيها زرار 🌐 تلعب مع صحابك في أوضة، وكل الألعاب بتتحفظ على الموبايل وتشتغل من غير نت",
+  "SHADOW DASH الجديدة: باركور بين الزعما، 20 زعيم، تشارمز، وصعوبة على مزاجك",
+  "MOTOR BIKE: لو البنزين خلص بترجع لآخر جركن ⛽ بدل ما تبدأ من الأول، وفي أسبوع البنزين الجركن بيدّي 80",
+  "تحدي كل أسبوع وويك إند كبير أول كل شهر بيظهر لوحده في الصفحة الرئيسية",
+  "اللعب أخف على الموبايلات الضعيفة: الجرافيك بيقلّ لوحده لو اللعبة بتهنّج"
  ],
  "en": [
-  "Updates are in your hands: the app never updates by itself, only when you tap Update",
-  "If you tap No, a small 🔄 Update button stays in the corner — tap it whenever you like"
+  "Every game is now on the main site: SHADOW DASH 3D, BOSS DUEL 3D, VERSUS 29 3D, DINOSPEAR ARCADE 3D, Forgotten Games 3D, board games, BOSS DUEL, DUO and VERSUS",
+  "Online and offline: every game has a 🌐 button to play with friends in a room, and all games are saved on your phone and work with no internet",
+  "New SHADOW DASH: parkour between bosses, 20 bosses, charms, pick your difficulty",
+  "MOTOR BIKE: out of fuel puts you back at your last ⛽ can instead of the start; in fuel week a can gives 80",
+  "A weekly challenge and a big weekend at the start of each month show up by themselves on the home page",
+  "Smoother on slow phones: graphics step down by themselves when a game lags"
  ]
 }

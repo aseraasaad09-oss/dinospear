@@ -121,6 +121,9 @@
     var onA = document.querySelector('nav.main a.on'); if (onA && onA.scrollIntoView) try { onA.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}   // V05: the open place is always visible in the menu
     var sec = document.getElementById(v);
     if (sec) sec.querySelectorAll('iframe[data-src]').forEach(function (f) { if (!f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src')); });
+    // V56: the 3D town / city stop when you leave them (unless "keep the city running" is on in settings), so they never sit behind your game
+    var keep = false; try { keep = localStorage.getItem('ds_keep_city') === '1'; } catch (e) {}
+    if (!keep) document.querySelectorAll('section iframe[data-src]').forEach(function (f) { var s2 = f.closest('section'); if (s2 && s2.id !== v && /^(town\/|app\/city\.html$)/.test(f.getAttribute('data-src')) && f.getAttribute('src')) { f.removeAttribute('src'); f.style.removeProperty('height'); f.dataset.fitN = 0; } });
     setHH();
     if (anchor && document.getElementById(anchor)) setTimeout(function () { document.getElementById(anchor).scrollIntoView(); }, 30); else scrollTo(0, 0);
   }
@@ -135,6 +138,9 @@
         var d = f.contentDocument; if (!d || !d.body) return;
         if (!d.getElementById('ds-fit')) { var st = d.createElement('style'); st.id = 'ds-fit'; st.textContent = FIT_CSS; d.head.appendChild(st); }
         var h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight, 480);
+        // V56: a page that is always "as tall as its frame" made the frame grow forever (the city/army filled the screen) → stop after 3 growths in a row, and never past 8 screens
+        var n = +(f.dataset.fitN || 0); if (h > f.offsetHeight + 4) n++; else n = 0; f.dataset.fitN = n;
+        if (n > 3) return; h = Math.min(h, innerHeight * 8);
         if (Math.abs(f.offsetHeight - h) > 4) f.style.setProperty('height', h + 'px', 'important');
       } catch (e) {}
     });
@@ -175,6 +181,23 @@
     fullLand(f).then(function (ok) { if (!ok && window.DS_softLand) { window.DS_softLand(true); ok = true; } try { e.source.postMessage({ ds: 'rotDone', ok: ok }, '*'); } catch (er) {} });
   });
   document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) try { screen.orientation.unlock(); } catch (e) {} });
+  // V09 (rotate.js side bar 🎯): "only the game" — the open game fills the whole window, the home bar and lists are hidden until 🎯 again
+  var focF = null;
+  function focusOff() { if (!focF) return; var f = focF; focF = null; f.style.cssText = f.dataset.fcss || ''; document.documentElement.style.overflow = ''; try { f.contentWindow.postMessage({ ds: 'focusOff' }, '*'); } catch (e) {} }
+  addEventListener('message', function (e) {
+    if (!e.data || e.data.ds !== 'focus') return;
+    var f = [].slice.call(document.querySelectorAll('iframe')).filter(function (x) { return x.contentWindow === e.source; })[0];
+    if (!f) return;
+    if (e.data.on) {
+      if (focF && focF !== f) focusOff();
+      if (!focF) { focF = f; f.dataset.fcss = f.style.cssText; }
+      if (landF === f) window.DS_frameLand(false);
+      f.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;min-height:0;margin:0;z-index:9500;border:0;border-radius:0;background:#000'.replace(/;/g, '!important;') + '!important';
+      document.documentElement.style.overflow = 'hidden';
+    } else focusOff();
+    try { e.source.postMessage({ ds: 'focusDone', ok: true }, '*'); } catch (er) {}
+  });
+  addEventListener('hashchange', focusOff);
 
   // ---------- day / night + settings ----------
   function themeNow() { var m = 'day'; try { m = localStorage.getItem('ds_theme') || 'day'; } catch (e) {} if (m === 'auto') { var h = new Date().getHours(); return (h >= 19 || h < 6) ? 'night' : 'day'; } return m; }
@@ -308,7 +331,7 @@
     setTimeout(function () { t && t.remove(); }, 12000);
   }, 600000);
   // V10: in-app updates — the app checks by itself, shows "new update" with what changed, one tap updates
-  var APP_V = 'V63';
+  var APP_V = 'V55';
   var UPD = { box: null, shown: '' };
   function wipeAndReload() {
     var p = [];
@@ -350,6 +373,8 @@
         n.onclick = function () { window.focus(); n.close(); };
       } catch (e) {}
     }
+    var nOff = false; try { nOff = localStorage.getItem('ds_notif') === 'off'; } catch (e) {}   // V09: ⚙ settings → 🔔 off
+    if (nOff) return;
     if (Notification.permission === 'granted') { if (document.hidden) fire(); }
     else if (Notification.permission === 'default' && UPD.box && !UPD.askedPerm) {
       UPD.askedPerm = true;

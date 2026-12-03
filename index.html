@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>/* V56: the site must never open INSIDE itself (that drew the city twice, again and again) */try{if(window.top!==window&&top.location.host===location.host&&/(^|\/)(index\.html)?$/.test(top.location.pathname))top.location.replace(location.href)}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DINOSPEAR</title>
 <meta name="description" content="DINOSPEAR — موقع ASER WORLD: المدينة 3D، الشات، الشطرنج، الأفكار، والديمو.">
@@ -174,7 +175,8 @@ body.v-app #app,body.v-wa #wa,body.v-ideas #ideas,body.v-helper #helper,body.v-p
  nav.main a{white-space:nowrap;padding:8px 12px;font-size:14.5px}
 }
 @media (min-width:1500px){.wrap{max-width:1400px}}
-</style><script src="assets/js/icons.js?v=V63" defer></script><style id="navfix">@media(max-width:760px){nav.main{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);padding-inline:10px}nav.main a{scroll-snap-align:center}}</style><style id="pcv2">.pc .msg .pcbar{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.pc .pca{border:0;background:rgba(100,116,139,.12);color:inherit;border-radius:999px;padding:3px 10px;font:700 12.5px inherit;cursor:pointer}.pc .pca.on{background:rgba(239,68,68,.15)}.pc .pca.more{background:none;opacity:.75;padding:4px 2px}.pc .pckids{margin-top:6px;padding-inline-start:12px;border-inline-start:2px solid rgba(100,116,139,.25);display:grid;gap:6px}.pc .msg.rep{font-size:.95em}.pc .pce{opacity:.6;font-size:12px}#pcCtx{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:rgba(37,99,235,.1);border-radius:12px;margin:4px 0;font-weight:700;font-size:13px}#pcCtx[hidden]{display:none}</style></head>
+</style><script src="assets/js/icons.js?v=V64" defer></script><style id="navfix">@media(max-width:760px){nav.main{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);padding-inline:10px}nav.main a{scroll-snap-align:center}}</style><style id="pcv2">.pc .msg .pcbar{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.pc .pca{border:0;background:rgba(100,116,139,.12);color:inherit;border-radius:999px;padding:3px 10px;font:700 12.5px inherit;cursor:pointer}.pc .pca.on{background:rgba(239,68,68,.15)}.pc .pca.more{background:none;opacity:.75;padding:4px 2px}.pc .pckids{margin-top:6px;padding-inline-start:12px;border-inline-start:2px solid rgba(100,116,139,.25);display:grid;gap:6px}.pc .msg.rep{font-size:.95em}.pc .pce{opacity:.6;font-size:12px}#pcCtx{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:rgba(37,99,235,.1);border-radius:12px;margin:4px 0;font-weight:700;font-size:13px}#pcCtx[hidden]{display:none}</style><script>try { if (navigator.onLine) sessionStorage.removeItem("ds_offline"); } catch (e) {}</script>
+</head>
 <body>
 <header>
  <div class="wrap">
@@ -238,7 +240,27 @@ body.v-app #app,body.v-wa #wa,body.v-ideas #ideas,body.v-helper #helper,body.v-p
  </div></section>
  <section id="video" data-v="home"><div class="wrap">
   <span class="kicker" data-i="v_k"></span><h2 data-i="v_h"></h2>
-  <div class="frame"><video src="assets/video/DINOSPEAR_Video_V01.mp4" poster="assets/video/poster.jpg" controls preload="none" playsinline style="display:block;width:100%;aspect-ratio:16/9;background:#000"></video></div>
+  <!-- FULL VIDEO V01 (17 min, every part in detail). 774 MB is too big for the site: upload it to YouTube, then put its video ID in data-yt. Empty data-yt = the old 5-min video stays. -->
+  <div class="frame" id="fullVid" data-yt="" style="position:relative;aspect-ratio:16/9;background:#000"></div>
+  <div id="fullChaps" style="display:none;flex-wrap:wrap;gap:6px;margin-top:10px"></div>
+  <script>
+  (function () {
+    var f = document.getElementById('fullVid'), id = f.dataset.yt;
+    var chaps = [['0:00','البداية'],['0:15','إيه هو DINOSPEAR؟'],['1:07','اعمل حسابك'],['2:00','المنيو والإعدادات'],['2:51','المدينة 3D'],['3:42','الكافيه والشطرنج'],['4:32','الشات'],['5:24','10 ألعاب'],['6:18','SILENT SLIPPER'],['7:13','ASER WORLD الديمو'],['8:05','THE KILLER WINNER'],['8:55','الاستغماية'],['9:45','KILLER KILLER WARS'],['10:30','THE TEXT'],['11:19','MOTOR BIKE'],['12:04','SHADOW DASH'],['12:54','ARCADE'],['13:37','ASER WORLD ويب'],['14:27','ASER WORLD كاملة'],['15:21','أفكاركم'],['16:06','الطريق للنزول']];
+    if (!id) { f.innerHTML = '<video src="assets/video/DINOSPEAR_Video_V01.mp4" poster="assets/video/poster.jpg" controls preload="none" playsinline style="display:block;width:100%;height:100%;background:#000"></video>'; return; }
+    function play(sec) { f.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0&start=' + (sec || 0) + '" title="DINOSPEAR" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>'; }
+    f.style.cursor = 'pointer';
+    f.innerHTML = '<img src="assets/video/poster_full_V01.jpg" alt="DINOSPEAR" style="display:block;width:100%;height:100%;object-fit:cover"><svg viewBox="0 0 68 48" style="position:absolute;left:50%;top:50%;width:84px;transform:translate(-50%,-50%)"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3S12.7.3 7.4 1.7a8.5 8.5 0 0 0-6 6C0 13 0 24 0 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.6-1.4a8.5 8.5 0 0 0 6-6C68 35 68 24 68 24s0-11-1.5-16.3z" fill="#e11d1d"/><path d="M45 24 27 14v20z" fill="#fff"/></svg>';
+    f.onclick = function () { f.onclick = null; f.style.cursor = ''; play(0); };
+    var c = document.getElementById('fullChaps'); c.style.display = 'flex';
+    chaps.forEach(function (ch) {
+      var p = ch[0].split(':'), s = (+p[0]) * 60 + (+p[1]), b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn'; b.style.cssText = 'padding:6px 12px;font-size:13px';
+      b.textContent = ch[0] + ' ' + ch[1]; b.onclick = function () { f.onclick = null; f.style.cursor = ''; play(s); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+      c.appendChild(b);
+    });
+  })();
+  </script>
  </div></section>
  <section id="app" data-v="app" class="full"><div class="wrap">
   <span class="kicker" data-i="a_k"></span><h2 data-i="a_h"></h2><p class="lead" data-i="a_p"></p>
@@ -313,9 +335,9 @@ body.v-app #app,body.v-wa #wa,body.v-ideas #ideas,body.v-helper #helper,body.v-p
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="key.js"></script>
-<script src="assets/js/rotate.js?v=V63" data-noask></script>
-<script src="assets/js/ds_auth.js?v=V63"></script>
-<script src="assets/js/home.js?v=V63"></script><script src="assets/js/events.js?v=V63" defer></script><script src="assets/js/changes.js?v=V63" defer></script><script src="assets/js/translate.js?v=V63" defer></script>
+<script src="assets/js/rotate.js?v=V64" data-noask></script>
+<script src="assets/js/ds_auth.js?v=V64"></script>
+<script src="assets/js/home.js?v=V64"></script><script src="assets/js/events.js?v=V64" defer></script><script src="assets/js/changes.js?v=V64" defer></script><script src="assets/js/translate.js?v=V64" defer></script>
 <div class="sheet" id="offSheet" hidden><div class="box" style="text-align:center">
 <h3 id="offH">مفيش نت</h3><p id="offP" style="line-height:1.8;color:var(--muted)">تحب تدخل الوضع الأوفلاين؟ فيه الألعاب اللي بتشتغل من غير نت والمقال عن اللعبة.</p>
 <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px"><a class="btn" id="offGo" href="offline.html">أيوه، ادخل الأوفلاين</a><button class="btn ghost" id="offNo" type="button">لأ، استنى النت</button></div></div></div>

@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STICK STUDIO</title>
+<meta name="description" content="STICK STUDIO V01 — write one sentence and get a short animated stickman film you can watch and save as a video.">
+<link rel="icon" href="../favicon.svg">
+<style>
+:root{--bg:#120c26;--card:#1d1640;--ink:#fff;--mute:#c4b5fd;--line:rgba(255,255,255,.14);--gold:#facc15;--go:#22c55e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;gap:10px;justify-content:space-between;max-width:1100px;margin:0 auto;padding:14px 16px}
+header h1{margin:0;font-size:clamp(20px,5vw,30px)}
+header small{display:block;color:var(--mute);font-weight:600;font-size:13px}
+.btn{font:inherit;font-weight:800;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);border-radius:12px;padding:9px 14px;cursor:pointer}
+.btn.go{background:var(--go);border-color:var(--go);color:#052e12}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#2a1d00}
+.btn.on{outline:2px solid var(--gold)}
+.btn:disabled{opacity:.45;cursor:default}
+main{max-width:1100px;margin:0 auto;padding:0 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:820px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+textarea{width:100%;font:inherit;font-size:17px;background:#0b0820;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;resize:vertical;min-height:80px}
+textarea:focus{outline:none;border-color:var(--gold)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.row b{color:var(--mute);font-size:14px}
+#ideas{display:none;gap:6px;flex-direction:column;margin-top:8px}
+#ideas.open{display:flex}
+#ideas button{text-align:start}
+#scenes{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.sc{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px}
+.sc i{font-style:normal;font-weight:900;color:var(--gold);min-width:34px}
+.sc textarea{min-height:44px;font-size:15px;padding:6px 8px}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
+canvas{width:100%;max-height:72vh;object-fit:contain;background:#000;border-radius:16px;display:block}
+#bar{width:100%;height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
+#bar span{display:block;height:100%;width:0;background:var(--gold)}
+#rec{display:none;color:#fca5a5;font-weight:900}
+#rec.on{display:block}
+#out a{color:var(--gold);font-weight:900}
+.note{color:var(--mute);font-size:13px;line-height:1.6}
+</style>
+<script src="../assets/js/ds_moments.js?v=V01"></script>
+</head>
+<body>
+<header>
+  <div><h1>🎬 STICK STUDIO</h1><small id="sub"></small></div>
+  <div class="row" style="margin:0"><button class="btn" type="button" id="lang"></button><button class="btn" type="button" id="back"></button></div>
+</header>
+<main>
+  <section class="panel">
+    <label for="idea" id="ideaL" style="font-weight:900"></label>
+    <textarea id="idea"></textarea>
+    <div class="row"><button class="btn gold" type="button" id="ideasB"></button><button class="btn" type="button" id="randB"></button></div>
+    <div id="ideas"></div>
+    <div class="row"><b id="lenL"></b><button class="btn" type="button" data-len="30">30s</button><button class="btn" type="button" data-len="45">45s</button><button class="btn" type="button" data-len="60">60s</button></div>
+    <div class="row"><b id="fmtL"></b><button class="btn" type="button" data-fmt="v">📱 9:16</button><button class="btn" type="button" data-fmt="h">🖥 16:9</button></div>
+    <div class="row"><button class="btn go" type="button" id="make"></button></div>
+    <div id="scenes"></div>
+    <p class="note" id="how"></p>
+  </section>
+  <section class="panel stage">
+    <canvas id="cv" width="720" height="1280"></canvas>
+    <div id="bar"><span></span></div>
+    <div class="row"><button class="btn go" type="button" id="play"></button><button class="btn" type="button" id="saveV"></button></div>
+    <div id="rec"></div>
+    <div id="out"></div>
+  </section>
+</main>
+<script>
+/* STICK STUDIO V01 — idea from the "stickman film from one sentence" TikTok videos, built our own way:
+   no AI service and no key: the sentence is read for a place, things, characters and an action,
+   then a 6–8 scene script is made from story templates, animated with a jointed stickman rig,
+   music + sound effects are made live with Web Audio, and the film can be saved as a WebM video. */
+'use strict';
+const $ = id => document.getElementById(id), TAU = Math.PI * 2;
+let LANG = 'ar'; try { LANG = localStorage.getItem('aser_lang') === 'en' ? 'en' : 'ar'; } catch (e) {}
+const T = (ar, en) => LANG === 'en' ? en : ar;
+const OPT = { len: 30, fmt: 'v' }; try { Object.assign(OPT, JSON.parse(localStorage.getItem('stick_opt') || '{}')); } catch (e) {}
+const saveOpt = () => { try { localStorage.setItem('stick_opt', JSON.stringify(OPT)); } catch (e) {} };
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+const lerp = (a, b, k) => a + (b - a) * k;
+
+/* ---------------- words → story ---------------- */
+const norm = s => String(s || '').toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+const has = (s, list) => list.some(w => s.indexOf(norm(w)) >= 0);
+const PLACES = {
+  desert: { kw: ['فراعنه', 'فرعون', 'هرم', 'صحرا', 'pharaoh', 'pyramid', 'desert', 'egypt'], ar: 'الصحرا', en: 'the desert' },
+  space: { kw: ['فضا', 'مريخ', 'القمر', 'نجوم', 'كوكب', 'space', 'mars', 'moon', 'planet', 'stars'], ar: 'الفضا', en: 'space' },
+  sea: { kw: ['بحر', 'شط', 'شاطي', 'سمك', 'مركب', 'sea', 'beach', 'ocean', 'boat', 'fish'], ar: 'البحر', en: 'the sea' },
+  school: { kw: ['مدرسه', 'فصل', 'امتحان', 'مدرس', 'school', 'exam', 'teacher', 'class'], ar: 'المدرسة', en: 'school' },
+  forest: { kw: ['غابه', 'شجر', 'جنينه', 'غابات', 'forest', 'park', 'garden', 'jungle'], ar: 'الغابة', en: 'the forest' },
+  home: { kw: ['بيت', 'اوضه', 'شقه', 'مطبخ', 'home', 'room', 'house', 'kitchen'], ar: 'البيت', en: 'home' },
+  city: { kw: ['مدينه', 'شارع', 'القاهره', 'city', 'street', 'town'], ar: 'المدينة', en: 'the city' }
+};
+const PROPS = {
+  phone: { kw: ['موبايل', 'تليفون', 'فون', 'phone', 'mobile'], ar: 'موبايل', en: 'a phone', v: 'play' },
+  ball: { kw: ['كوره', 'بالون', 'ball', 'football', 'soccer'], ar: 'كورة', en: 'a ball', v: 'play' },
+  rocket: { kw: ['صاروخ', 'rocket'], ar: 'صاروخ', en: 'a rocket', v: 'fly' },
+  dino: { kw: ['ديناصور', 'dino', 'dinosaur'], ar: 'ديناصور', en: 'a dinosaur', v: 'chase', bad: 1 },
+  butterfly: { kw: ['فراشه', 'butterfly'], ar: 'فراشة', en: 'a butterfly', v: 'chase' },
+  sword: { kw: ['سيف', 'sword'], ar: 'سيف', en: 'a sword', v: 'fight' },
+  dog: { kw: ['كلب', 'dog', 'puppy'], ar: 'كلب', en: 'a dog', v: 'chase' },
+  cat: { kw: ['قطه', 'بسه', 'cat', 'kitten'], ar: 'قطة', en: 'a cat', v: 'chase' },
+  car: { kw: ['عربيه', 'سياره', 'car'], ar: 'عربية', en: 'a car', v: 'chase' },
+  cake: { kw: ['تورته', 'كيكه', 'عيد ميلاد', 'cake', 'birthday'], ar: 'تورتة', en: 'a cake', v: 'dance' },
+  robot: { kw: ['روبوت', 'رجل الي', 'robot'], ar: 'روبوت', en: 'a robot', v: 'fight', bad: 1 },
+  ghost: { kw: ['عفريت', 'شبح', 'ghost'], ar: 'عفريت', en: 'a ghost', v: 'chase', bad: 1 }
+};
+const VERBS = {
+  chase: ['يجري', 'بيجري', 'جري', 'يلاحق', 'يطارد', 'هرب', 'run', 'chase', 'escape'],
+  fly: ['يطير', 'بيطير', 'طار', 'طيران', 'fly', 'flies', 'flying'],
+  fight: ['يتخانق', 'خناقه', 'يضرب', 'معركه', 'حرب', 'fight', 'battle', 'war'],
+  dance: ['يرقص', 'رقص', 'حفله', 'dance', 'party'],
+  build: ['يبني', 'بني', 'ابنولي', 'يبنو', 'هيبني', 'بناء', 'تبني', 'build', 'builds', 'built'],
+  sleep: ['ينام', 'نام', 'حلم', 'sleep', 'dream'],
+  play: ['يلعب', 'لعب', 'play', 'plays']
+};
+const IDEAS = [
+  ['لو الموبايل اتخلق في زمن الفراعنة، والفرعون طلب يبنوله هرم يوصل السما', 'If the phone was invented in the time of the pharaohs, and the pharaoh asked for a pyramid that reaches the sky'],
+  ['ديناصور صغير تايه في شوارع القاهرة بيدوّر على أمه', 'A little dinosaur lost in the streets of the city, looking for its mom'],
+  ['ولد بيطير بصاروخ معمول من كراتين لحد القمر', 'A kid flies to the moon on a rocket made of cardboard boxes'],
+  ['قطة بتجري ورا فراشة في الغابة ومش عايزة تستسلم', 'A cat chases a butterfly through the forest and never gives up'],
+  ['روبوت دخل المدرسة وقرر يتخانق مع الامتحان', 'A robot walks into school and decides to fight the exam'],
+  ['عفريت ساكن في البيت بس هو اللي خايف من صاحب البيت', 'A ghost lives in the house, but it is the one scared of the owner'],
+  ['كورة سحرية على البحر كل ما حد يشوطها تطير أبعد', 'A magic ball on the beach that flies further every time someone kicks it'],
+  ['كلب بيحاول يبني بيت لنفسه في الجنينة', 'A dog tries to build its own house in the garden'],
+  ['حفلة عيد ميلاد في الفضا والتورتة بتطير', 'A birthday party in space where the cake floats away'],
+  ['فارس معاه سيف خشب بيتخانق مع ديناصور عملاق', 'A knight with a wooden sword fights a giant dinosaur']
+];
+function readSentence(raw) {
+  const s = norm(raw), ar = /[؀-ۿ]/.test(raw) || (!/[a-z]/i.test(raw) && LANG === 'ar');
+  let place = 'city'; for (const k in PLACES) if (has(s, PLACES[k].kw)) { place = k; break; }
+  const props = Object.keys(PROPS).filter(k => has(s, PROPS[k].kw));
+  let verb = null; for (const k in VERBS) if (has(s, VERBS[k])) { verb = k; break; }
+  if (!verb) verb = props.length ? PROPS[props[0]].v : pick(['chase', 'dance', 'play', 'fly']);
+  const pharaoh = has(s, ['فرعون', 'فراعنه', 'pharaoh']);
+  const bad = props.find(k => PROPS[k].bad) || (has(s, ['حرامي', 'شرير', 'وحش', 'thief', 'villain', 'monster']) ? 'villain' : null);
+  return { raw: raw.trim(), ar, place, props, prop: props[0] || null, prop2: props[1] || null, verb, pharaoh, bad };
+}
+const Lx = (S, ar, en) => S.ar ? ar : en;
+const propName = (S, k) => k === 'villain' ? Lx(S, 'الشرير', 'the villain') : k ? Lx(S, PROPS[k].ar, PROPS[k].en) : Lx(S, 'حاجة غريبة', 'something strange');
+function buildScript(S, total) {
+  const pn = propName(S, S.prop), who = S.pharaoh ? Lx(S, 'الفرعون', 'The pharaoh') : Lx(S, 'بطلنا', 'Our hero');
+  const act = {
+    chase: S.bad ? [Lx(S, 'وفجأة… ' + propName(S, S.bad) + ' بدأ يجري وراه!', 'Then… ' + propName(S, S.bad) + ' starts chasing him!'), Lx(S, 'جري… جري… ولا بيقف!', 'Run… run… it does not stop!')]
+      : [Lx(S, who + ' قرر يجري ورا ال' + pn.replace(/^(ال)/, ''), who + ' decides to chase ' + pn + '!'), Lx(S, 'كل ما يقرّب… تهرب أبعد!', 'Every time he gets close… it gets away!')],
+    fly: [Lx(S, who + ' طار! أعلى… وأعلى…', who + ' takes off! Higher… and higher…'), Lx(S, 'لحد ما الأرض بقت صغيرة خالص.', 'Until the ground looks tiny.')],
+    fight: [Lx(S, 'المعركة بدأت! ' + who + ' ضد ' + propName(S, S.bad || S.prop), 'The fight begins! ' + who + ' versus ' + propName(S, S.bad || S.prop)), Lx(S, 'ضربة… وضربة… والأرض بتترج!', 'Hit… after hit… the ground shakes!')],
+    dance: [Lx(S, 'المزيكا اشتغلت… والكل بيرقص!', 'The music starts… and everyone dances!'), Lx(S, 'حتى ' + pn + ' دخل في الرقصة!', 'Even ' + pn + ' joins the dance!')],
+    build: [Lx(S, 'الشغل بدأ: طوبة… فوق طوبة…', 'Work begins: brick… on brick…'), Lx(S, 'وفضل يعلى… لحد ما وصل للسما!', 'It keeps growing… until it reaches the sky!')],
+    sleep: [Lx(S, who + ' نام… ودخل في حلم غريب.', who + ' falls asleep… into a strange dream.'), Lx(S, 'وفي الحلم… ' + pn + ' بقى عملاق!', 'In the dream… ' + pn + ' is giant!')],
+    play: [Lx(S, who + ' مسك ال' + pn.replace(/^(ال)/, '') + ' وبدأ يلعب.', who + ' grabs ' + pn + ' and starts to play.'), Lx(S, 'والكل اتلم يتفرّج!', 'And everyone gathers to watch!')]
+  }[S.verb];
+  const twist = pick(S.ar ? ['بس محدّش كان متوقّع اللي حصل بعدها…', 'استنى… هو ده كان المفروض يحصل؟!', 'وفجأة… كل حاجة اتقلبت!'] : ['But nobody expected what happened next…', 'Wait… was that supposed to happen?!', 'Suddenly… everything flipped!']);
+  const climax = { chase: Lx(S, 'قفزة أخيرة… ومسكها!', 'One last jump… got it!'), fly: Lx(S, 'ونزل بالبراشوت قدّام الناس كلها!', 'And he lands right in front of everyone!'), fight: Lx(S, 'ضربة واحدة كبيرة… بووم!', 'One giant hit… BOOM!'), dance: Lx(S, 'وآخر حركة… الكل وقع من الضحك!', 'Final move… everyone falls laughing!'), build: Lx(S, 'وخلص! أطول حاجة في التاريخ!', 'Done! The tallest thing in history!'), sleep: Lx(S, 'وصحي… وال' + pn.replace(/^(ال)/, '') + ' قدّامه بجد!', 'He wakes up… and ' + pn + ' is really there!'), play: Lx(S, 'الشوطة الأخيرة… جوووون!', 'Last kick… GOOOAL!') }[S.verb];
+  const end = Lx(S, pick(['ومن يومها بقوا أعز أصحاب.', 'والحكاية دي لسه الناس بتحكيها لحد النهارده.', 'ومحدّش نسي اليوم ده أبدًا.']), pick(['And from that day, they were best friends.', 'People still tell this story today.', 'Nobody ever forgot that day.']));
+  const list = [
+    { k: 'title', cap: S.raw, w: 1.1 },
+    { k: 'meet', cap: S.prop ? Lx(S, 'فجأة… ظهر ' + pn + '!', 'Suddenly… ' + pn + ' appears!') : Lx(S, 'فجأة… حصلت حاجة غريبة!', 'Suddenly… something strange happens!'), w: 1 },
+    { k: 'act', cap: act[0], w: 1.3 },
+    { k: 'act2', cap: act[1], w: 1.2 }
+  ];
+  if (total >= 45) list.push({ k: 'act3', cap: Lx(S, 'ولسه… ولسه…', 'And still… and still…'), w: 1.1 });
+  if (total >= 60) list.push({ k: 'act', cap: Lx(S, 'محدّش كان قادر يوقّفه!', 'Nobody could stop him!'), w: 1.1 });
+  list.push({ k: 'twist', cap: twist, w: .8 }, { k: 'climax', cap: climax, w: 1.1 }, { k: 'end', cap: end, w: 1.2 });
+  const W = list.reduce((a, s) => a + s.w, 0); let t = 0;
+  list.forEach(s => { s.d = total * s.w / W; s.t0 = t; t += s.d; });
+  return list;
+}
+
+/* ---------------- stickman rig ---------------- */
+// angles: 0 = pointing down, + = toward the facing side. arms [shoulder, elbow], legs [hip, knee]
+const POSE = {
+  idle: t => ({ lean: 0, la: [0.18 + Math.sin(t * 2) * .03, .15], ra: [-0.18 - Math.sin(t * 2) * .03, .15], ll: [0.08, 0], rl: [-0.08, 0] }),
+  walk: t => { const w = Math.sin(t * 7); return { lean: .05, la: [w * .55, .35], ra: [-w * .55, .35], ll: [-w * .5, Math.max(0, w) * .7], rl: [w * .5, Math.max(0, -w) * .7] }; },
+  run: t => { const w = Math.sin(t * 12); return { lean: .3, la: [w * 1.1, 1.4], ra: [-w * 1.1, 1.4], ll: [-w * .9, .4 + Math.max(0, w) * 1.1], rl: [w * .9, .4 + Math.max(0, -w) * 1.1] }; },
+  jump: t => ({ lean: 0, la: [2.6, .2], ra: [-2.6, -.2], ll: [.5, 1.1], rl: [-.2, .9] }),
+  scared: t => ({ lean: -.15, la: [2.4 + Math.sin(t * 40) * .15, .6], ra: [-2.4 - Math.sin(t * 40) * .15, -.6], ll: [.25, 0], rl: [-.25, 0] }),
+  cheer: t => { const w = Math.sin(t * 9); return { lean: 0, la: [2.7 + w * .2, .2], ra: [-2.7 + w * .2, -.2], ll: [.15, 0], rl: [-.15, 0] }; },
+  wave: t => ({ lean: 0, la: [.15, .1], ra: [-2.5, -.6 + Math.sin(t * 10) * .5], ll: [.1, 0], rl: [-.1, 0] }),
+  punch: t => { const p = Math.sin(t * 10) > 0; return { lean: .15, la: p ? [1.57, 0] : [.7, 1.9], ra: p ? [.7, 1.9] : [1.57, 0], ll: [.45, .1], rl: [-.4, .2] }; },
+  hammer: t => { const a = 2.6 - Math.abs(Math.sin(t * 6)) * 1.6; return { lean: .2, la: [a, .3], ra: [a - .2, .3], ll: [.4, .3], rl: [-.3, .2] }; },
+  dance: t => { const w = Math.sin(t * 8), v = Math.cos(t * 8); return { lean: w * .15, la: [2.2 + w * .6, .8 * v], ra: [-1.2 + v * .8, -.9], ll: [.3 + w * .3, Math.max(0, w) * .9], rl: [-.3 + w * .3, Math.max(0, -w) * .9] }; },
+  fly: t => ({ lean: 1.35, la: [2.9, 0], ra: [2.75, 0], ll: [-.05 + Math.sin(t * 6) * .06, .1], rl: [.05 - Math.sin(t * 6) * .06, .15] }),
+  sleep: t => ({ lean: -1.57, la: [.4, .3], ra: [-.3, .5], ll: [.15, .2], rl: [-.1, .3] }),
+  kick: t => { const k = Math.max(0, Math.sin(t * 5)); return { lean: -.1, la: [-.6, .4], ra: [.8, .4], ll: [-.2, 0], rl: [k * 1.6 - .2, (1 - k) * 1.2] }; },
+  sit: t => ({ lean: 0, la: [.4, .9], ra: [.3, .9], ll: [1.57, 1.57], rl: [1.5, 1.57] })
+};
+const LEG = 24, ARM = 19, TORSO = 36, HEAD = 12;
+const seg = (x, y, a, l) => [x + Math.sin(a) * l, y + Math.cos(a) * l];
+function stick(c, x, y, o) {
+  const P = POSE[o.pose || 'idle'](o.t || 0), s = o.s || 1, f = o.f || 1, col = o.col || '#111';
+  const drop = l => Math.cos(l[0]) * LEG + Math.cos(l[0] - l[1]) * LEG;
+  const hipY = -Math.max(drop(P.ll), drop(P.rl), 8);
+  c.save(); c.translate(x, y); c.scale(s * f, s);
+  c.translate(0, hipY); c.rotate(P.lean); if (o.spin) c.rotate(o.spin);
+  c.strokeStyle = col; c.fillStyle = col; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 6;
+  const limb = (x0, y0, a) => { const k = seg(x0, y0, a[0], a === P.ll || a === P.rl ? LEG : ARM), e = seg(k[0], k[1], a === P.ll || a === P.rl ? a[0] - a[1] : a[0] + a[1], a === P.ll || a === P.rl ? LEG : ARM); c.beginPath(); c.moveTo(x0, y0); c.lineTo(k[0], k[1]); c.lineTo(e[0], e[1]); c.stroke(); return e; };
+  limb(0, 0, P.rl); limb(0, -TORSO, P.ra);
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -TORSO); c.stroke();
+  limb(0, 0, P.ll); const hand = limb(0, -TORSO, P.la);
+  const hy = -TORSO - HEAD - 4; c.beginPath(); c.arc(0, hy, HEAD, 0, TAU); c.fill();
+  // face (eyes look to the facing side)
+  c.fillStyle = '#fff'; const eo = o.emo === 'shock' ? 3.2 : 2.2; c.beginPath(); c.arc(5, hy - 2, eo, 0, TAU); c.arc(-1, hy - 2, eo, 0, TAU); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath();
+  if (o.emo === 'shock') { c.arc(3, hy + 5, 3, 0, TAU); } else if (o.emo === 'sad') { c.arc(3, hy + 8, 4, Math.PI + .3, -.3); } else { c.arc(3, hy + 3, 4.5, .25, Math.PI - .25); } c.stroke();
+  // hats
+  if (o.hat === 'nemes') { c.fillStyle = '#facc15'; c.beginPath(); c.moveTo(-HEAD - 4, hy + 10); c.lineTo(-HEAD + 2, hy - 13); c.lineTo(HEAD - 2, hy - 13); c.lineTo(HEAD + 4, hy + 10); c.lineTo(HEAD - 1, hy + 2); c.lineTo(-HEAD + 1, hy + 2); c.fill(); c.fillStyle = '#1d4ed8'; for (let i = -1; i <= 1; i++) c.fillRect(-HEAD + 4 + (i + 1) * 6, hy - 11, 2.5, 12); }
+  if (o.hat === 'cap') { c.fillStyle = o.hatCol || '#ef4444'; c.beginPath(); c.arc(0, hy - 3, HEAD + 1, Math.PI, 0); c.fill(); c.fillRect(0, hy - 5, HEAD + 10, 4); }
+  if (o.hat === 'helmet') { c.strokeStyle = '#93c5fd'; c.lineWidth = 3; c.beginPath(); c.arc(0, hy, HEAD + 7, 0, TAU); c.stroke(); }
+  if (o.hold) { c.save(); c.translate(hand[0], hand[1]); c.scale(.55, .55); drawProp(c, o.hold, 0, 0, o.t || 0, 1); c.restore(); }
+  c.restore();
+}
+
+/* ---------------- props ---------------- */
+function drawProp(c, k, x, y, t, s) {
+  c.save(); c.translate(x, y); c.scale(s || 1, s || 1); c.lineCap = 'round'; c.lineJoin = 'round';
+  switch (k) {
+    case 'phone': c.fillStyle = '#111827'; c.beginPath(); c.roundRect(-14, -50, 28, 50, 5); c.fill(); { const g = c.createLinearGradient(0, -46, 0, -6); g.addColorStop(0, `hsl(${(t * 80) % 360},85%,62%)`); g.addColorStop(1, '#22d3ee'); c.fillStyle = g; c.fillRect(-11, -46, 22, 40); } c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.arc(0, -25, 18 + Math.sin(t * 6) * 3, 0, TAU); c.fill(); break;
+    case 'ball': c.rotate(t * 4); c.fillStyle = '#fff'; c.strokeStyle = '#111'; c.lineWidth = 3; c.beginPath(); c.arc(0, -16, 16, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#111'; c.beginPath(); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; c.lineTo(Math.cos(a) * 6, -16 + Math.sin(a) * 6); } c.fill(); break;
+    case 'rocket': c.fillStyle = '#e5e7eb'; c.beginPath(); c.moveTo(0, -110); c.quadraticCurveTo(26, -70, 20, 0); c.lineTo(-20, 0); c.quadraticCurveTo(-26, -70, 0, -110); c.fill(); c.fillStyle = '#ef4444'; c.beginPath(); c.moveTo(-20, -20); c.lineTo(-36, 6); c.lineTo(-18, 0); c.moveTo(20, -20); c.lineTo(36, 6); c.lineTo(18, 0); c.fill(); c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(0, -66, 9, 0, TAU); c.fill(); break;
+    case 'flame': for (let i = 0; i < 3; i++) { c.fillStyle = ['#fde047', '#fb923c', '#ef4444'][i]; c.beginPath(); c.ellipse(0, 18 + i * 6, 10 - i * 2 + Math.sin(t * 30 + i) * 2, 22 + i * 8 + Math.sin(t * 25) * 5, 0, 0, TAU); c.fill(); } break;
+    case 'dino': { const b = Math.sin(t * 8) * 4; c.fillStyle = '#16a34a'; c.beginPath(); c.ellipse(0, -55 + b, 48, 30, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(-40, -55 + b); c.quadraticCurveTo(-95, -40, -110, -20 + b); c.quadraticCurveTo(-70, -45, -40, -40 + b); c.fill(); c.beginPath(); c.ellipse(45, -95 + b, 30, 22, -.3, 0, TAU); c.fill(); c.fillRect(-25, -35 + b, 14, 35 - b); c.fillRect(15, -35 + b, 14, 35 - b); c.fillStyle = '#fff'; c.beginPath(); c.arc(55, -102 + b, 6, 0, TAU); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(57, -102 + b, 3, 0, TAU); c.fill(); c.fillStyle = '#bbf7d0'; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(-30 + i * 15, -82 + b); c.lineTo(-23 + i * 15, -96 + b); c.lineTo(-16 + i * 15, -82 + b); c.fill(); } break; }
+    case 'butterfly': { const w = Math.abs(Math.sin(t * 14)); c.fillStyle = '#f472b6'; c.beginPath(); c.ellipse(-10 * w, -10, 12 * w + 2, 9, -.4, 0, TAU); c.ellipse(10 * w, -10, 12 * w + 2, 9, .4, 0, TAU); c.fill(); c.fillStyle = '#a855f7'; c.beginPath(); c.ellipse(-8 * w, 2, 8 * w + 1, 6, .3, 0, TAU); c.ellipse(8 * w, 2, 8 * w + 1, 6, -.3, 0, TAU); c.fill(); c.strokeStyle = '#111'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -16); c.lineTo(0, 8); c.stroke(); break; }
+    case 'sword': c.strokeStyle = '#cbd5e1'; c.lineWidth = 7; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -70); c.stroke(); c.strokeStyle = '#a16207'; c.lineWidth = 6; c.beginPath(); c.moveTo(-14, -6); c.lineTo(14, -6); c.stroke(); break;
+    case 'dog': case 'cat': { const run = Math.sin(t * 12) * 6, cat = k === 'cat'; c.fillStyle = cat ? '#f59e0b' : '#a16207'; c.beginPath(); c.ellipse(0, -24, 30, 14, 0, 0, TAU); c.fill(); c.beginPath(); c.arc(30, -38, 13, 0, TAU); c.fill();
+      c.strokeStyle = c.fillStyle; c.lineWidth = 6; c.beginPath(); c.moveTo(-18, -14); c.lineTo(-18 + run, 0); c.moveTo(18, -14); c.lineTo(18 - run, 0); c.moveTo(-28, -28); c.quadraticCurveTo(-48, -44 + run, -44, cat ? -60 : -36); c.stroke();
+      c.beginPath(); if (cat) { c.moveTo(22, -46); c.lineTo(25, -60); c.lineTo(32, -49); c.moveTo(32, -49); c.lineTo(38, -60); c.lineTo(41, -46); } else { c.ellipse(24, -38, 5, 11, .3, 0, TAU); } c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(35, -40, 2.5, 0, TAU); c.fill(); break; }
+    case 'car': c.fillStyle = '#ef4444'; c.beginPath(); c.roundRect(-60, -42, 120, 28, 10); c.fill(); c.beginPath(); c.roundRect(-32, -64, 60, 26, 10); c.fill(); c.fillStyle = '#bae6fd'; c.fillRect(-24, -60, 22, 18); c.fillRect(4, -60, 18, 18); c.fillStyle = '#111'; [-35, 35].forEach(wx => { c.beginPath(); c.arc(wx, -12, 12, 0, TAU); c.fill(); }); break;
+    case 'cake': c.fillStyle = '#f9a8d4'; c.fillRect(-36, -40, 72, 40); c.fillStyle = '#fff'; c.fillRect(-36, -44, 72, 8); for (let i = -1; i <= 1; i++) { c.fillStyle = '#60a5fa'; c.fillRect(i * 18 - 2, -60, 4, 16); c.fillStyle = '#fde047'; c.beginPath(); c.ellipse(i * 18, -64, 3, 6 + Math.sin(t * 20 + i) * 1.5, 0, 0, TAU); c.fill(); } break;
+    case 'robot': { const b = Math.sin(t * 6) * 3; c.fillStyle = '#94a3b8'; c.fillRect(-26, -90 + b, 52, 56); c.fillRect(-18, -126 + b, 36, 30); c.fillStyle = '#ef4444'; c.fillRect(-12, -116 + b, 8, 8); c.fillRect(4, -116 + b, 8, 8); c.fillStyle = '#64748b'; c.fillRect(-20, -34, 14, 34); c.fillRect(6, -34, 14, 34); c.fillRect(-40, -86 + b, 12, 40); c.fillRect(28, -86 + b, 12, 40); c.strokeStyle = '#64748b'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -126 + b); c.lineTo(0, -140 + b); c.stroke(); c.fillStyle = '#facc15'; c.beginPath(); c.arc(0, -142 + b, 4, 0, TAU); c.fill(); break; }
+    case 'ghost': case 'villain': if (k === 'villain') { stick(c, 0, 0, { pose: 'punch', t: t + .5, col: '#b91c1c', hat: 'cap', hatCol: '#111', s: 1.6 }); break; }
+      { const b = Math.sin(t * 4) * 8; c.globalAlpha = .9; c.fillStyle = '#f8fafc'; c.beginPath(); c.arc(0, -80 + b, 34, Math.PI, 0); c.lineTo(34, -30 + b); for (let i = 0; i < 4; i++) c.lineTo(34 - (i + .5) * 17, -40 + b + (i % 2 ? 0 : 10)), c.lineTo(34 - (i + 1) * 17, -30 + b); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.ellipse(-12, -84 + b, 5, 8, 0, 0, TAU); c.ellipse(12, -84 + b, 5, 8, 0, 0, TAU); c.fill(); c.globalAlpha = 1; break; }
+  }
+  c.restore();
+}
+
+/* ---------------- backgrounds ---------------- */
+const SKY = { city: ['#7dd3fc', '#e0f2fe', '#94a3b8'], desert: ['#fb923c', '#fde68a', '#e9b872'], space: ['#020617', '#1e1b4b', '#475569'], sea: ['#38bdf8', '#e0f2fe', '#fcd34d'], school: ['#fef3c7', '#fde68a', '#a16207'], forest: ['#86efac', '#dcfce7', '#3f6212'], home: ['#fde4cf', '#fbcfa5', '#c08a4f'] };
+function bg(c, place, W, H, cam, t, gy) {
+  const sk = SKY[place], g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, sk[0]); g.addColorStop(1, sk[1]); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const par = (f) => -cam.x * f;
+  if (place === 'space') { for (let i = 0; i < 120; i++) { const x = ((i * 97.3 + par(.1)) % W + W) % W, y = (i * 53.7) % (gy - 20); c.fillStyle = `rgba(255,255,255,${.4 + .6 * Math.abs(Math.sin(t * 2 + i))})`; c.fillRect(x, y, 2, 2); } c.fillStyle = '#f97316'; c.beginPath(); c.arc(W * .78 + par(.05), H * .2, Math.min(W, H) * .1, 0, TAU); c.fill(); c.fillStyle = '#e2e8f0'; c.beginPath(); c.arc(W * .2 + par(.08), H * .14, Math.min(W, H) * .05, 0, TAU); c.fill(); }
+  else if (place !== 'home' && place !== 'school') { c.fillStyle = place === 'desert' ? '#fef08a' : '#fde047'; c.beginPath(); c.arc(W * .8, H * .14, Math.min(W, H) * .07, 0, TAU); c.fill(); for (let i = 0; i < 4; i++) { const x = ((i * 300 + par(.15) + t * 10) % (W + 300) + W + 300) % (W + 300) - 150, y = H * (.12 + i * .06); c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.ellipse(x, y, 60, 18, 0, 0, TAU); c.ellipse(x + 40, y - 10, 40, 18, 0, 0, TAU); c.fill(); } }
+  c.save(); c.translate(par(.4) % 2000, 0);
+  for (let rep = -1; rep <= 1; rep++) { const ox = rep * 1400;
+    if (place === 'city') for (let i = 0; i < 10; i++) { const bw = 90 + (i * 37) % 60, bh = 140 + (i * 71) % 220; c.fillStyle = ['#64748b', '#475569', '#94a3b8'][i % 3]; c.fillRect(ox + i * 140, gy - bh, bw, bh); c.fillStyle = 'rgba(254,240,138,.7)'; for (let r = 0; r < bh / 34 - 1; r++) for (let q = 0; q < 2; q++) c.fillRect(ox + i * 140 + 16 + q * 36, gy - bh + 16 + r * 34, 16, 18); }
+    if (place === 'desert') for (let i = 0; i < 3; i++) { const px = ox + 200 + i * 450, ph = 200 + i * 60; c.fillStyle = i % 2 ? '#d97706' : '#f59e0b'; c.beginPath(); c.moveTo(px - ph, gy); c.lineTo(px, gy - ph); c.lineTo(px + ph, gy); c.fill(); c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.moveTo(px, gy - ph); c.lineTo(px + ph, gy); c.lineTo(px + 20, gy); c.fill(); }
+    if (place === 'forest') for (let i = 0; i < 9; i++) { const tx = ox + i * 160 + 40; c.fillStyle = '#78350f'; c.fillRect(tx - 10, gy - 120, 20, 120); c.fillStyle = ['#15803d', '#16a34a', '#166534'][i % 3]; c.beginPath(); c.arc(tx, gy - 150, 60, 0, TAU); c.arc(tx - 40, gy - 115, 40, 0, TAU); c.arc(tx + 40, gy - 115, 40, 0, TAU); c.fill(); }
+    if (place === 'sea') { c.fillStyle = '#0284c7'; c.fillRect(ox, gy - 140, 1400, 140); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 4; for (let r = 0; r < 4; r++) { c.beginPath(); for (let x = 0; x <= 1400; x += 20) c.lineTo(ox + x, gy - 120 + r * 30 + Math.sin(x * .02 + t * 2 + r) * 6); c.stroke(); } }
+    if (place === 'school') { c.fillStyle = '#14532d'; c.fillRect(ox + 200, gy - 330, 500, 220); c.strokeStyle = '#a16207'; c.lineWidth = 12; c.strokeRect(ox + 200, gy - 330, 500, 220); c.fillStyle = 'rgba(255,255,255,.8)'; c.font = '700 40px system-ui'; c.fillText('2 + 2 = ?', ox + 300, gy - 210); c.fillStyle = '#fde68a'; c.fillRect(ox + 900, gy - 300, 160, 200); }
+    if (place === 'home') { c.fillStyle = '#1e293b'; c.fillRect(ox + 300, gy - 330, 180, 150); c.fillStyle = '#7dd3fc'; c.fillRect(ox + 310, gy - 320, 160, 130); c.fillStyle = '#92400e'; c.fillRect(ox + 800, gy - 120, 300, 30); c.fillRect(ox + 820, gy - 90, 20, 90); c.fillRect(ox + 1060, gy - 90, 20, 90); }
+    if (place === 'space') { c.fillStyle = 'rgba(148,163,184,.4)'; for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(ox + i * 240 + 60, gy - 6, 50, 14, 0, 0, TAU); c.fill(); } }
+  }
+  c.restore();
+  c.fillStyle = sk[2]; c.fillRect(0, gy, W, H - gy);
+  c.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 30; i++) c.fillRect(((i * 77 + par(1)) % W + W) % W, gy + 10 + (i * 31) % Math.max(10, H - gy - 20), 22, 4);
+}
+
+/* ---------------- film player ---------------- */
+const cv = $('cv'), cx = cv.getContext('2d');
+let FILM = null, playing = false, T0 = 0, lastScene = -1, raf = 0;
+function sizeCanvas() { if (OPT.fmt === 'h') { cv.width = 1280; cv.height = 720; } else { cv.width = 720; cv.height = 1280; } }
+function makeFilm() {
+  const raw = $('idea').value.trim() || T(IDEAS[0][0], IDEAS[0][1]); $('idea').value = raw;
+  const S = readSentence(raw); FILM = { S, sc: buildScript(S, OPT.len), total: OPT.len, fx: [] };
+  sizeCanvas(); listScenes(); stop(); drawAt(0.4); $('play').disabled = false; $('saveV').disabled = false; $('out').innerHTML = '';
+}
+function listScenes() {
+  const box = $('scenes'); box.innerHTML = '';
+  FILM.sc.forEach((s, i) => { const d = document.createElement('div'); d.className = 'sc'; const n = document.createElement('i'); n.textContent = (i + 1) + ' · ' + s.d.toFixed(1) + 's'; const ta = document.createElement('textarea'); ta.value = s.cap; ta.oninput = () => { s.cap = ta.value; if (!playing) drawAt(s.t0 + Math.min(1.2, s.d / 2)); }; ta.onfocus = () => { if (!playing) drawAt(s.t0 + Math.min(1.2, s.d / 2)); }; d.append(n, ta); box.appendChild(d); });
+}
+function sceneAt(t) { const L = FILM.sc; for (let i = L.length - 1; i >= 0; i--) if (t >= L[i].t0) return i; return 0; }
+// what happens inside each scene: actors (x positions in world units), camera, props
+function stage(S, sc, u, lt, gT) {
+  const A = [], hero = { col: '#111', hat: S.place === 'space' ? 'helmet' : null }, friend = S.pharaoh ? { col: '#1e3a8a', hat: 'nemes' } : { col: '#7c3aed', hat: 'cap', hatCol: '#22c55e' };
+  const P = S.prop || 'ball', bad = S.bad;
+  let cam = { x: 0, y: -80, z: 1 }, shake = 0, flash = 0, confetti = 0, bubble = null;
+  const k = sc.k;
+  if (k === 'title') { A.push({ ...hero, x: lerp(-420, -60, ease(u * 1.3)), pose: u < .75 ? 'walk' : 'wave', f: 1 }); if (S.pharaoh) A.push({ ...friend, x: 220, pose: 'idle', f: -1 }); cam = { x: lerp(-200, 0, ease(u)), y: -90, z: lerp(.9, 1.05, u) }; }
+  else if (k === 'meet') { const pop = Math.min(1, lt * 2.5); A.push({ ...hero, x: -120, pose: lt < .9 ? 'scared' : 'jump', y: lt > .9 && lt < 1.4 ? -Math.sin((lt - .9) / .5 * Math.PI) * 60 : 0, f: 1, emo: 'shock' }); A.push({ prop: P, x: 170, s: pop * (P === 'dino' || P === 'robot' ? 1.3 : 1.6), y: P === 'butterfly' ? -120 : 0 }); if (S.pharaoh) A.push({ ...friend, x: -300, pose: 'scared', f: 1, emo: 'shock' }); cam = { x: lerp(-40, 30, u), y: -100, z: lerp(1.1, 1.3, ease(u)) }; }
+  else if (k === 'twist') { A.push({ ...hero, x: 0, pose: 'scared', f: 1, emo: 'shock' }); cam = { x: 8, y: -150, z: lerp(1.6, 2.8, ease(u)) }; }
+  else if (k === 'end') { A.push({ ...hero, x: -90, pose: u < .5 ? 'cheer' : 'wave', y: u < .5 ? -Math.abs(Math.sin(lt * 6)) * 40 : 0, f: 1 }); A.push({ ...friend, x: 90, pose: 'cheer', y: -Math.abs(Math.sin(lt * 6 + 1)) * 40, f: -1 }); if (S.prop && !PROPS[S.prop].bad) A.push({ prop: P, x: 250, s: 1.2, y: P === 'butterfly' ? -150 : 0 }); confetti = 1; cam = { x: 0, y: -100, z: lerp(1.2, .95, ease(u)) }; }
+  else { // action scenes, by verb
+    const v = S.verb, big = k === 'climax', step = k === 'act2' ? 1 : k === 'act3' ? 2 : 0;
+    if (v === 'chase') {
+      const X = (step * 900) + lerp(-300, 600, u), chaser = !!bad;
+      if (chaser) { A.push({ ...hero, x: X + 160, pose: big ? 'jump' : 'run', y: big ? -Math.sin(u * Math.PI) * 120 : 0, f: 1, emo: 'shock' }); A.push({ prop: bad, x: X - 120, s: bad === 'dino' || bad === 'robot' ? 1.4 : 1.6, f: 1 }); }
+      else { A.push({ ...hero, x: X - 140, pose: big ? 'jump' : 'run', y: big ? -Math.sin(u * Math.PI) * 140 : 0, f: 1, hold: big && u > .55 ? P : null }); if (!(big && u > .55)) A.push({ prop: P, x: X + 120 + Math.sin(gT * 3) * 30, s: 1.4, y: P === 'butterfly' ? -110 + Math.sin(gT * 4) * 40 : 0 }); }
+      cam = { x: X, y: -110, z: big ? lerp(1.3, 1.6, u) : 1.05 }; if (big && u > .55 && u < .6) flash = 1;
+    } else if (v === 'fly') {
+      const X = step * 700 + lerp(-200, 500, u), Y = big ? lerp(-900, 0, ease(u)) : -(step * 300 + lerp(0, 300, ease(u)));
+      if (P === 'rocket') { A.push({ prop: 'rocket', x: X, y: Y + 40, s: 1.6, rot: big ? 0 : .35 }); A.push({ prop: 'flame', x: X, y: Y + 40, s: 1.6 }); A.push({ ...hero, x: X, y: Y - 60, pose: 'cheer', f: 1, s: .6 }); }
+      else A.push({ ...hero, x: X, y: Y, pose: big && u > .8 ? 'cheer' : 'fly', f: 1 });
+      cam = { x: X, y: Y - 120, z: 1 };
+    } else if (v === 'fight') {
+      const foe = bad || (S.prop === 'sword' ? 'villain' : S.prop) || 'villain'; A.push({ ...hero, x: -110, pose: 'punch', f: 1, hold: S.prop === 'sword' ? 'sword' : null }); A.push({ prop: foe, x: 130, s: foe === 'dino' || foe === 'robot' ? 1.3 : 1, f: -1, knock: big && u > .5 ? (u - .5) * 2 : 0 });
+      shake = (Math.sin(gT * 10) > .95 ? .6 : 0) + (big && u > .5 && u < .62 ? 1.4 : 0); if (big && u > .5 && u < .55) flash = 1; cam = { x: 0, y: -100, z: big ? lerp(1.2, 1.5, u) : 1.15 };
+    } else if (v === 'dance') {
+      A.push({ ...hero, x: -110, pose: 'dance', f: 1 }); A.push({ ...friend, x: 110, pose: 'dance', t: gT + .4, f: -1 }); if (S.prop) A.push({ prop: P, x: 0, y: -Math.abs(Math.sin(gT * 4)) * 50, s: 1.2 });
+      confetti = big ? 1 : .35; cam = { x: Math.sin(gT) * 40, y: -100, z: big ? lerp(1, 1.4, u) : 1.1 };
+    } else if (v === 'build') {
+      const hgt = (step + u) / 3, H0 = big ? 1 : Math.min(.95, hgt); A.push({ build: H0, x: 160 }); A.push({ ...hero, x: -140, pose: 'hammer', f: 1 }); if (S.pharaoh) A.push({ ...friend, x: -330, pose: big ? 'cheer' : 'idle', f: 1, hold: S.prop === 'phone' ? 'phone' : null });
+      cam = { x: 40, y: big ? lerp(-200, -900, ease(u)) : -150 - H0 * 300, z: big ? lerp(1, .45, ease(u)) : lerp(1, .8, H0) };
+    } else if (v === 'sleep') {
+      A.push({ ...hero, x: 0, pose: big && u > .5 ? 'jump' : 'sleep', y: big && u > .5 ? -Math.sin((u - .5) * 2 * Math.PI) * 80 : 0, f: 1, emo: big && u > .5 ? 'shock' : null }); if (!big) bubble = { x: 60, y: -300, p: P, s: .6 + u * .9 }; else if (u > .5) A.push({ prop: P, x: 230, s: 1.6 });
+      cam = { x: 30, y: -130, z: 1.2 };
+    } else { // play
+      const bx = lerp(-130, 130, (Math.sin(gT * 2.2) + 1) / 2); A.push({ ...hero, x: -170, pose: 'kick', f: 1 }); A.push({ ...friend, x: 170, pose: 'kick', t: gT + 1.4, f: -1 }); A.push({ prop: P, x: big ? lerp(0, 900, u) : bx, y: big ? -Math.sin(u * Math.PI) * 400 : -Math.abs(Math.sin(gT * 4.4)) * 90, s: 1.2 });
+      if (big && u > .8) flash = (u - .8) * 5; cam = { x: big ? lerp(0, 600, u) : 0, y: big ? -160 : -100, z: 1.05 };
+    }
+  }
+  return { A, cam, shake, flash, confetti, bubble };
+}
+function drawAt(gT) {
+  if (!FILM) return; const W = cv.width, H = cv.height, c = cx, S = FILM.S, i = sceneAt(gT), sc = FILM.sc[i], lt = gT - sc.t0, u = Math.min(1, lt / sc.d);
+  const st = stage(S, sc, u, lt, gT), base = H > W ? W / 470 : H / 520, z = base * st.cam.z, gy = H * (H > W ? .7 : .76);
+  const sh = st.shake ? [rnd(-1, 1) * 14 * st.shake, rnd(-1, 1) * 14 * st.shake] : [0, 0];
+  // background uses a screen-space ground; world ground y=0 maps to gy when cam.y=-100
+  const camScr = { x: st.cam.x * z };
+  c.save(); c.translate(sh[0], sh[1]);
+  const groundScr = gy - (st.cam.y + 100) * z;
+  bg(c, S.place, W, H, camScr, gT, Math.max(-50, Math.min(H + 50, groundScr)));
+  c.save(); c.translate(W / 2, gy); c.scale(z, z); c.translate(-st.cam.x, -(st.cam.y + 100));
+  st.A.forEach(a => {
+    if (a.build != null) { const h = 60 + a.build * 1400; if (S.pharaoh || S.place === 'desert') { c.fillStyle = '#f59e0b'; c.beginPath(); c.moveTo(a.x - h * .55, 0); c.lineTo(a.x, -h); c.lineTo(a.x + h * .55, 0); c.fill(); c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 3; for (let r = 30; r < h; r += 30) { const w = (h - r) * .55; c.beginPath(); c.moveTo(a.x - w, -r); c.lineTo(a.x + w, -r); c.stroke(); } }
+      else { c.fillStyle = '#ef4444'; for (let r = 0; r < h; r += 28) { c.fillRect(a.x - 70, -r - 26, 66, 24); c.fillRect(a.x + 4, -r - 26, 66, 24); } } return; }
+    if (a.prop) { c.save(); c.translate(a.x, a.y || 0); if (a.knock) { c.translate(a.knock * 260, -Math.sin(a.knock * Math.PI) * 160); c.rotate(a.knock * 5); } if (a.rot) c.rotate(a.rot); if (a.f === -1) c.scale(-1, 1); drawProp(c, a.prop, 0, 0, gT, a.s || 1); c.restore(); return; }
+    stick(c, a.x, a.y || 0, { pose: a.pose, t: a.t != null ? a.t : gT, f: a.f, col: a.col, hat: a.hat, hatCol: a.hatCol, emo: a.emo, hold: a.hold, s: (a.s || 1) * 1.6 });
+    if (a.pose === 'sleep') { c.fillStyle = '#334155'; c.font = '900 34px system-ui'; for (let q = 0; q < 3; q++) { const zt = (gT * .8 + q / 3) % 1; c.globalAlpha = 1 - zt; c.fillText('Z', a.x + 40 + zt * 60, -60 - zt * 120); } c.globalAlpha = 1; }
+  });
+  if (st.bubble) { const b = st.bubble; c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.ellipse(b.x, b.y, 150 * b.s, 110 * b.s, 0, 0, TAU); c.fill(); for (let q = 0; q < 3; q++) { c.beginPath(); c.arc(b.x - 60 + q * 25, b.y + 130 * b.s + 20 - q * 28, 10 - q * 2, 0, TAU); c.fill(); } drawProp(c, b.p, b.x, b.y + 50 * b.s, gT, b.s * 1.3); }
+  c.restore();
+  if (st.confetti) for (let q = 0; q < 70 * st.confetti; q++) { const x = (q * 137.5 + gT * 60 * (1 + q % 3)) % W, y = (q * 91.3 + gT * 160 * (1 + q % 4) * .5) % H; c.fillStyle = `hsl(${q * 47 % 360},90%,60%)`; c.save(); c.translate(x, y); c.rotate(gT * 3 + q); c.fillRect(-5, -3, 10, 6); c.restore(); }
+  c.restore();
+  if (st.flash) { c.fillStyle = `rgba(255,255,255,${Math.min(1, st.flash) * .85})`; c.fillRect(0, 0, W, H); }
+  // cut transition: dip to black over the first/last 0.18s of every scene
+  const edge = Math.min(lt, sc.d - lt); if (edge < .18 && !(i === 0 && lt < .18)) { c.fillStyle = `rgba(0,0,0,${1 - edge / .18})`; c.fillRect(0, 0, W, H); }
+  caption(sc, lt, W, H, i === FILM.sc.length - 1, u);
+  // vignette
+  const vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+  $('bar').firstElementChild.style.width = (gT / FILM.total * 100).toFixed(1) + '%';
+}
+function wrap(c, text, maxW) { const words = String(text).split(/\s+/), lines = []; let ln = ''; words.forEach(w => { const tst = ln ? ln + ' ' + w : w; if (c.measureText(tst).width > maxW && ln) { lines.push(ln); ln = w; } else ln = tst; }); if (ln) lines.push(ln); return lines; }
+function caption(sc, lt, W, H, last, u) {
+  const c = cx, title = sc.k === 'title', size = Math.round(Math.min(W, H) * (title ? .062 : .052)), pop = Math.min(1, lt * 3.5), sc2 = .85 + .15 * ease(pop);
+  c.save(); c.direction = FILM.S.ar ? 'rtl' : 'ltr'; c.textAlign = 'center'; c.font = `900 ${size}px system-ui, "Segoe UI", Tahoma, sans-serif`;
+  const lines = wrap(c, sc.cap, W * .84), lh = size * 1.3, y0 = title ? H * .16 : H * .82 - (lines.length - 1) * lh / 2;
+  c.translate(W / 2, y0); c.scale(sc2, sc2); c.globalAlpha = pop;
+  lines.forEach((l, i) => { c.lineWidth = size * .22; c.strokeStyle = 'rgba(0,0,0,.85)'; c.lineJoin = 'round'; c.strokeText(l, 0, i * lh); c.fillStyle = title ? '#facc15' : '#fff'; c.fillText(l, 0, i * lh); });
+  c.restore();
+  if (last && u > .62) { const a = Math.min(1, (u - .62) * 4); c.save(); c.globalAlpha = a; c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(0, H * .38, W, H * .16); c.textAlign = 'center'; c.font = `900 ${Math.round(Math.min(W, H) * .09)}px system-ui`; c.fillStyle = '#facc15'; c.fillText(FILM.S.ar ? 'النهاية' : 'THE END', W / 2, H * .47); c.font = `700 ${Math.round(Math.min(W, H) * .03)}px system-ui`; c.fillStyle = '#fff'; c.fillText('STICK STUDIO · DINOSPEAR', W / 2, H * .515); c.restore(); }
+}
+
+/* ---------------- sound: music + effects (Web Audio) ---------------- */
+let AC = null, MASTER = null, REC_DEST = null, musicTimer = 0, nextBeat = 0, beatN = 0, NB = null;
+function audio() { if (AC) return AC; try { AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); MASTER.gain.value = .8; MASTER.connect(AC.destination); NB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } catch (e) { AC = null; } return AC; }
+function tone(f, t, len, type, vol) { const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol || .1, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g); g.connect(MASTER); o.start(t); o.stop(t + len + .02); return o; }
+function noise(t, len, freq, vol, sweep) { const s = AC.createBufferSource(); s.buffer = NB; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(freq, t); if (sweep) f.frequency.exponentialRampToValueAtTime(sweep, t + len); const g = AC.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + len * .3); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(f); f.connect(g); g.connect(MASTER); s.start(t, Math.random() * .5); s.stop(t + len + .02); }
+const SFX = {
+  whoosh: t => noise(t, .35, 300, .35, 5000),
+  pop: t => { const o = tone(700, t, .12, 'sine', .25); o.frequency.exponentialRampToValueAtTime(240, t + .1); },
+  boom: t => { const o = tone(120, t, .8, 'sine', .7); o.frequency.exponentialRampToValueAtTime(32, t + .7); noise(t, .45, 500, .5, 120); },
+  ding: t => [0, 4, 7, 12].forEach((s, i) => tone(523 * Math.pow(2, s / 12), t + i * .07, .7, 'triangle', .14)),
+  hit: t => { noise(t, .12, 1200, .4, 300); tone(160, t, .15, 'square', .12); },
+  riser: t => noise(t, 1.2, 300, .22, 6000)
+};
+const CHORDS = [[0, 4, 7], [-3, 0, 4], [5, 9, 12], [7, 11, 14]];
+function music(on) {
+  clearInterval(musicTimer); if (!on || !AC) return;
+  const tempo = FILM.S.verb === 'fight' || FILM.S.verb === 'chase' ? 132 : FILM.S.verb === 'sleep' ? 84 : 112, sp = 60 / tempo / 2;
+  nextBeat = AC.currentTime + .05; beatN = 0;
+  musicTimer = setInterval(() => { while (nextBeat < AC.currentTime + .2) { const ch = CHORDS[Math.floor(beatN / 8) % 4], root = FILM.S.place === 'space' ? 196 : 220;
+      tone(root * Math.pow(2, ch[beatN % 3] / 12) * (beatN % 4 === 3 ? 2 : 1), nextBeat, sp * .9, 'triangle', .045);
+      if (beatN % 2 === 0) { const k = tone(110, nextBeat, .18, 'sine', .22); k.frequency.exponentialRampToValueAtTime(45, nextBeat + .15); }
+      if (beatN % 4 === 2) noise(nextBeat, .08, 6000, .05);
+      if (beatN % 8 === 0) tone(root / 2 * Math.pow(2, ch[0] / 12), nextBeat, sp * 7, 'sawtooth', .02);
+      nextBeat += sp; beatN++; } }, 60);
+}
+function sceneSound(i) { if (!AC) return; const t = AC.currentTime + .01, k = FILM.sc[i].k, v = FILM.S.verb;
+  if (i > 0) SFX.whoosh(t); if (k === 'meet') SFX.pop(t + .15); if (k === 'twist') SFX.riser(t); if (k === 'climax') { if (v === 'fight' || v === 'chase' || v === 'play') SFX.boom(t + FILM.sc[i].d * .55); else SFX.ding(t + .3); } if (k === 'end') SFX.ding(t + .2); }
+let lastHit = 0;
+function tick() {
+  const gT = (performance.now() - T0) / 1000; if (gT >= FILM.total) { drawAt(FILM.total - .001); finish(); return; }
+  const i = sceneAt(gT); if (i !== lastScene) { lastScene = i; sceneSound(i); }
+  if (FILM.S.verb === 'fight' && AC && /act|climax/.test(FILM.sc[i].k) && Math.sin(gT * 10) > .95 && gT - lastHit > .4) { lastHit = gT; SFX.hit(AC.currentTime); }
+  drawAt(gT); raf = requestAnimationFrame(tick);
+}
+function start(rec) { if (!FILM) makeFilm(); audio(); if (AC && AC.state === 'suspended') AC.resume(); stop(); playing = true; lastScene = -1; T0 = performance.now(); music(true); $('play').textContent = '⏹ ' + T('وقّف', 'Stop'); raf = requestAnimationFrame(tick); }
+function stop() { playing = false; cancelAnimationFrame(raf); music(false); $('play').textContent = '▶ ' + T('شغّل الفيلم', 'Play film'); if (REC && REC.state === 'recording') REC.stop(); }
+function finish() { stop(); }
+
+/* ---------------- save as video (MediaRecorder → WebM) ---------------- */
+let REC = null;
+function saveVideo() {
+  if (!window.MediaRecorder || !cv.captureStream) { $('out').textContent = T('المتصفح ده ما بيقدرش يسجّل فيديو — جرّب Chrome أو Edge.', 'This browser cannot record video — try Chrome or Edge.'); return; }
+  if (!FILM) makeFilm(); audio(); if (!AC) return;
+  if (!REC_DEST) { REC_DEST = AC.createMediaStreamDestination(); MASTER.connect(REC_DEST); }
+  const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...REC_DEST.stream.getAudioTracks()]);
+  const type = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const chunks = []; REC = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 6e6 } : undefined);
+  REC.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  REC.onstop = () => { $('rec').className = ''; $('saveV').disabled = false; const blob = new Blob(chunks, { type: 'video/webm' }); if (!blob.size) return; const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'stick_film_' + new Date().toISOString().slice(0, 10) + '_V01.webm'; a.textContent = '⬇ ' + T('نزّل الفيلم', 'Download the film') + ' (' + (blob.size / 1048576).toFixed(1) + ' MB)'; $('out').innerHTML = ''; $('out').appendChild(a); window.STICK_LAST = blob; };
+  $('saveV').disabled = true; $('rec').className = 'on'; $('rec').textContent = '⏺ ' + T('بيسجّل… سيب الصفحة مفتوحة لحد ما الفيلم يخلص', 'Recording… keep this page open until the film ends');
+  start(true); REC.start(500);
+}
+
+/* ---------------- UI ---------------- */
+function ui() {
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  $('sub').textContent = T('اكتب جملة واحدة… وخد فيلم ستيك مان كامل بالمزيكا والمؤثرات', 'Write one sentence… get a full stickman film with music and sound');
+  $('lang').textContent = LANG === 'ar' ? 'English' : 'عربي'; $('back').textContent = T('→ رجوع', '← Back');
+  $('ideaL').textContent = T('✍️ فكرة الفيلم في جملة', '✍️ Your film in one sentence'); $('idea').placeholder = T('مثلًا: ديناصور بيجري ورا فراشة في الغابة', 'e.g. a dinosaur chases a butterfly in the forest');
+  $('ideasB').textContent = '💡 ' + T('10 أفكار جاهزة', '10 ready ideas'); $('randB').textContent = '🎲 ' + T('فكرة عشوائية', 'Random idea');
+  $('lenL').textContent = T('المدة:', 'Length:'); $('fmtL').textContent = T('الشكل:', 'Shape:'); $('make').textContent = '🎬 ' + T('اعمل الفيلم', 'Make the film');
+  $('saveV').textContent = '💾 ' + T('احفظه فيديو', 'Save as video'); if (!playing) $('play').textContent = '▶ ' + T('شغّل الفيلم', 'Play film');
+  $('how').textContent = T('الفيلم بيتعمل على جهازك من غير نت ومن غير أي ذكاء اصطناعي مدفوع: البرنامج بيقرا الجملة (المكان، الحاجات، الشخصيات، الفعل) ويطلّع سيناريو تقدر تعدّل كل جملة فيه، وبعدين يحرّكه ويحط مزيكا ومؤثرات. «احفظه فيديو» بيسجّل الفيلم وهو شغّال (ملف WebM تقدر ترفعه على التيك توك أو تفتحه في CapCut).', 'The film is made on your device with no internet and no paid AI: it reads the sentence (place, things, characters, action), writes a script you can edit line by line, then animates it with music and sound. “Save as video” records it while it plays (a WebM file you can upload or open in CapCut).');
+  document.querySelectorAll('[data-len]').forEach(b => { b.classList.toggle('on', +b.dataset.len === OPT.len); });
+  document.querySelectorAll('[data-fmt]').forEach(b => { b.classList.toggle('on', b.dataset.fmt === OPT.fmt); });
+  const box = $('ideas'); box.innerHTML = ''; IDEAS.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = (i + 1) + '. ' + T(p[0], p[1]); b.onclick = () => { $('idea').value = T(p[0], p[1]); box.classList.remove('open'); makeFilm(); start(); }; box.appendChild(b); });
+}
+$('lang').onclick = () => { LANG = LANG === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('aser_lang', LANG); } catch (e) {} ui(); };
+$('back').onclick = () => { if (history.length > 1 && document.referrer) history.back(); else location.href = '../demo/index.html#stick'; };
+$('ideasB').onclick = () => $('ideas').classList.toggle('open');
+$('randB').onclick = () => { const p = pick(IDEAS); $('idea').value = T(p[0], p[1]); makeFilm(); start(); };
+document.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { OPT.len = +b.dataset.len; saveOpt(); ui(); if (FILM) makeFilm(); });
+document.querySelectorAll('[data-fmt]').forEach(b => b.onclick = () => { OPT.fmt = b.dataset.fmt; saveOpt(); ui(); if (FILM) makeFilm(); else { sizeCanvas(); } });
+$('make').onclick = () => { makeFilm(); start(); };
+$('play').onclick = () => { if (playing) stop(); else start(); };
+$('saveV').onclick = saveVideo;
+$('idea').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { makeFilm(); start(); } });
+ui(); sizeCanvas();
+{ const q = new URLSearchParams(location.search).get('s'); if (q) $('idea').value = q.slice(0, 300); }
+makeFilm();
+window.STICK_QA = { read: readSentence, script: buildScript, drawAt: t => drawAt(t), film: () => FILM };
+</script>
+</body>
+</html>

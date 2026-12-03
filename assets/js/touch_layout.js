@@ -116,7 +116,7 @@
   // keep the saved layout on (games rebuild / unhide their controls) and only show ⚙ while controls are on screen
   var last = 0;
   function tick(t) {
-    if (t - last > 500) { last = t; if (!editing) { apply(); var any = items().some(visible); btn.style.display = any ? 'flex' : 'none'; } }
+    if (t - last > 500) { last = t; if (!editing) { apply(); var any = items().some(visible); btn.style.display = any && !document.getElementById('dsDock') ? 'flex' : 'none'; } }   // V09: hidden when the side bar (#dsDock) is there — its ⚙ replaces this button
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);

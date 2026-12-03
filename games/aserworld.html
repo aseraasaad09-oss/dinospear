@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#3b82f6">
 <title>ASER WORLD — WEB V07</title>
 <link rel="stylesheet" href="ui.css">
-<script src="../assets/js/rotate.js?v=V63" defer></script>
+<script src="../assets/js/rotate.js?v=V64" defer></script>
+<script src="../assets/js/boards_btn.js?v=V01"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 <style>
 /* ASER WORLD web V01 — same HUD layout as Unity: HP/XP bottom-centre, level + money beside them, PHONE/MENU/MAP/PVP top-right, compass + area name */
@@ -136,12 +137,12 @@
 
 <script type="module">
 import { THREE, makeWorld, mat, walls, makeChar, moveCircle, readInput, hit, endFrame, setupJoystick, bindButton, beep, follow, T, setLang, L, store, view, preload } from './engine.js';
-import { setupEco, xpFor, egp } from './aw_eco.js?v=V63';
-import { setupFight } from './aw_fight.js?v=V63';
-import { setupDungeon } from './aw_dungeon.js?v=V63';
-import { setupRide } from './aw_ride.js?v=V63';
-import { setupBank } from './aw_bank.js?v=V63';
-import { setupHome } from './aw_home.js?v=V63';
+import { setupEco, xpFor, egp } from './aw_eco.js?v=V64';
+import { setupFight } from './aw_fight.js?v=V64';
+import { setupDungeon } from './aw_dungeon.js?v=V64';
+import { setupRide } from './aw_ride.js?v=V64';
+import { setupBank } from './aw_bank.js?v=V64';
+import { setupHome } from './aw_home.js?v=V64';
 const $ = id => document.getElementById(id);
 await preload(['person', 'car', 'bike', 'boat']);
 
@@ -186,7 +187,7 @@ const PLACES = {
 
 // ================= SCENE =================
 const { renderer, scene, camera, sun } = makeWorld({ sky: 0x8ec5ff, fog: 0x9fd0ff, fogNear: 120, fogFar: 520, ambient: 0.75, sun: 1.6 });
-camera.far = 1400; camera.updateProjectionMatrix();
+camera.far = 700; camera.updateProjectionMatrix();   // less lag (⭐ #15): the fog hides everything past 520 anyway
 sun.shadow.camera.far = 160; sun.shadow.camera.updateProjectionMatrix();
 // blue ground far below (Unity VoidY)
 const voidM = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), mat(0x3a7aeb)); voidM.rotation.x = -Math.PI / 2; voidM.position.y = -260 * K * 3; scene.add(voidM);
@@ -194,7 +195,8 @@ const voidM = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), mat(0x3a7aeb))
 // instanced helpers — thousands of boxes in a few draw calls (phone friendly)
 const inst = {};
 function put(kind, geo, color, x, y, z, sx, sy, sz, ry, opt) {
-  const key = kind + color; let b = inst[key];
+  // less lag (⭐ #15): one batch per 160 m tile, so islands you can't see are skipped (and left out of the shadow pass)
+  const key = kind + color + '|' + Math.floor(x / 160) + ',' + Math.floor(z / 160); let b = inst[key];
   if (!b) b = inst[key] = { geo, m: mat(color, opt), list: [] };
   b.list.push([x, y, z, sx, sy, sz, ry || 0]);
 }
@@ -204,7 +206,7 @@ function flush() {
   for (const k in inst) {
     const b = inst[k]; const im = new THREE.InstancedMesh(b.geo, b.m, b.list.length);
     b.list.forEach((p, i) => { o.position.set(p[0], p[1], p[2]); o.scale.set(p[3], p[4], p[5]); o.rotation.set(0, p[6], 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
-    im.castShadow = im.receiveShadow = true; scene.add(im);
+    im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im);
   }
   for (const k in inst) delete inst[k];   // flush() can run again for buildings added later
 }
@@ -261,6 +263,8 @@ for (const l of links) {
 
 // ---------- ASER TOWN (middle) ----------
 const GARDEN = { x0: 27, z0: 30, x1: 47, z1: 46 };
+const BOARDS_AT = { x: 42, z: -36 };   // V08: BOARD GAMES hall
+const AW_OFF = (() => { try { return /[?&]offline=1/.test(location.search) || sessionStorage.getItem('ds_offline') === '1' || !navigator.onLine; } catch (e) { return !navigator.onLine; } })();
 {
   const s = main; put('c', CYL, 0xd1d5db, 0, 0.5, 0, 10, 1, 10); put('c', CYL, 0x60a5fa, 0, 1.05, 0, 8.6, 0.2, 8.6); put('c', CYL, 0xd1d5db, 0, 2, 0, 0.8, 3, 0.8); put('c', CYL, 0x93c5fd, 0, 3.6, 0, 2.4, 0.3, 2.4); solid(0, 0, 9, 9);
   label('ASER TOWN', '#ffd24a', 3, 0, 9, 0);
@@ -272,6 +276,7 @@ const GARDEN = { x0: 27, z0: 30, x1: 47, z1: 46 };
   for (const [en, ar, col, x, z] of shops) { block(x, z, 12, 9, 6, 0xf3e8d2); deco(x, z, 13, 10, 1, col, 6); label(T(en, ar), '#ffffff', 2.2, x, 9, z); }
   // houses + trees + farm plots
   for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = 70 + (i % 2) * 12, x = Math.sin(a) * r, z = Math.cos(a) * r; if (Math.abs(x) < 9 || Math.abs(z) < 9) continue; block(x, z, 8, 8, 4.5, [0xfde68a, 0xfecaca, 0xbfdbfe, 0xbbf7d0][i % 4]); put('k', CONE, 0xb91c1c, x, 6.5, z, 9, 4, 9, Math.PI / 4); }
+  block(BOARDS_AT.x, BOARDS_AT.z, 14, 10, 6, 0xede9fe); deco(BOARDS_AT.x, BOARDS_AT.z, 15, 11, 1, 0x7c3aed, 6); label(T('🎲 BOARD GAMES', '🎲 ألعاب الطاولة'), '#fde68a', 2.4, BOARDS_AT.x, 9.5, BOARDS_AT.z);
   label(T('MY GARDEN', 'جنينتي'), '#bbf7d0', 2.2, (GARDEN.x0 + GARDEN.x1) / 2, 5, GARDEN.z0 - 1);
   seed = 11; for (let i = 0; i < 90; i++) { const p = inIsl(s, 24); if (Math.hypot(p.x, p.z) < 55 || Math.abs(p.x) < 8 || Math.abs(p.z) < 8) continue; if (p.x > GARDEN.x0 - 3 && p.x < GARDEN.x1 + 3 && p.z > GARDEN.z0 - 3 && p.z < GARDEN.z1 + 3) continue; tree(p.x, p.z); }
 }
@@ -350,7 +355,7 @@ const TABS = [['GO PLACES', 'روح أماكن'], ['RIDE', 'اركب'], ['SHOPS'
 let tab = 0;
 function phone(open) {
   $('phone').hidden = !open; if (!open) return;
-  $('pTabs').innerHTML = ''; TABS.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = T(t[0], t[1]); b.className = i === tab ? 'on' : ''; b.onclick = () => { tab = i; phone(true); }; $('pTabs').appendChild(b); });
+  $('pTabs').innerHTML = ''; TABS.forEach((t, i) => { if (AW_OFF && i === 4) return; const b = document.createElement('button'); b.type = 'button'; b.textContent = T(t[0], t[1]); b.className = i === tab ? 'on' : ''; b.onclick = () => { tab = i; phone(true); }; $('pTabs').appendChild(b); });
   const apps = $('pApps'); apps.innerHTML = '';
   const app = (icon, en, ar, fn) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i>' + icon + '</i>'; b.append(T(en, ar)); if (fn) b.onclick = fn; else { b.disabled = true; b.title = T('Coming in a next version', 'جاي في نسخة جاية'); } apps.appendChild(b); };
   if (tab === 0) {
@@ -359,9 +364,9 @@ function phone(open) {
     app('📍', 'WHERE AM I', 'أنا فين', () => { const s = islandAt(pos); toast(s ? nameOf(s) : T('On a bridge', 'على كوبري')); });
   } else if (tab === 1) { app('🚗', 'CALL CAR', 'هات العربية', () => { phone(false); ride.callCar(); }); app('🏪', 'CAR + GARAGE', 'العربية + الجراج', () => goShop({ x: -42, z: 28 })); app('✈️', 'CALL PLANE', 'هات الطيارة', () => { phone(false); ride.callPlane(); }); app('⛵', 'GO TO SEA', 'روح البحر', () => { phone(false); ride.goSea(); toast('⚓ ASER HARBOR'); }); app('🏁', 'RACE', 'السباق', () => goShop({ x: -42, z: -30 })); }
   else if (tab === 2) { app('🌱', 'SEEDS', 'البذور', () => goShop(SHOP.seedShop)); app('💰', 'SELL', 'البيع', () => goShop(SHOP.sell)); app('⚒️', 'WORKSHOP', 'الورشة', () => goShop(SHOP.forge)); app('🌻', 'MY GARDEN', 'جنينتي', () => { pos.set((GARDEN.x0 + GARDEN.x1) / 2, 0, GARDEN.z0 - 3); phone(false); }); app('⛏️', 'MINES', 'المناجم', () => { pos.set(cave.x, 0, cave.z + 22); phone(false); }); app('🍉', 'FRUIT', 'الفاكهة', () => goShop(SHOP.fruit)); app('🥋', 'FIGHTING STYLES', 'أساليب القتال', () => { phone(false); fight.styleShop(); }); app('💎', 'RARE SHOP', 'المحل النادر'); app('🧍', 'AVATAR', 'الأفاتار'); app('🏦', 'BANK', 'البنك', () => { phone(false); bank.bankPanel(false); }); app('🏠', 'MY HOUSES', 'بيوتي', () => { phone(false); home.myHouses(); }); app('🚩', 'MY LAND', 'أرضي', () => { phone(false); home.landPanel(); }); }
-  else if (tab === 3) { app('🌀', 'DUNGEONS + GATE', 'الدانجن + البوابة', () => { phone(false); dng.open(); }); app('🏁', 'RACES', 'السباقات'); app('🕹️', 'ARCADE', 'الأركيد'); }
-  else if (tab === 4) { app('👥', 'FRIENDS', 'الأصحاب'); app('💬', 'CHAT', 'الشات'); }
-  else { app('🎒', 'BACKPACK', 'الشنطة', () => { phone(false); eco.bag(); }); app('🌐', 'LANGUAGE', 'اللغة', () => { setLang(L() === 'ar' ? 'en' : 'ar'); rebuildLabelsNote(); phone(true); }); app('📊', 'CHARTS', 'الترتيب'); app('🎁', 'CODES + REDEEM', 'الأكواد'); app('🛟', 'HELP + SUPPORT', 'المساعدة', () => toast(T('Support is on Discord only', 'الدعم على Discord بس'))); }
+  else if (tab === 3) { app('🌀', 'DUNGEONS + GATE', 'الدانجن + البوابة', () => { phone(false); dng.open(); }); app('🎲', 'BOARD GAMES', 'ألعاب الطاولة', () => { phone(false); openBoards(); }); app('🏛️', 'BOARD GAMES HALL', 'صالة الطاولة', () => { pos.set(BOARDS_AT.x, 0, BOARDS_AT.z + 9); phone(false); }); app('🏁', 'RACES', 'السباقات'); app('🕹️', 'ARCADE', 'الأركيد'); }
+  else if (tab === 4) { if (!AW_OFF) { app('👥', 'FRIENDS', 'الأصحاب'); app('💬', 'CHAT', 'الشات'); } }
+  else { app('🎒', 'BACKPACK', 'الشنطة', () => { phone(false); eco.bag(); }); app('🌐', 'LANGUAGE', 'اللغة', () => { setLang(L() === 'ar' ? 'en' : 'ar'); rebuildLabelsNote(); phone(true); }); if (!AW_OFF) { app('📊', 'CHARTS', 'الترتيب'); app('🎁', 'CODES + REDEEM', 'الأكواد'); } app('🛟', 'HELP + SUPPORT', 'المساعدة', () => toast(T('Support is on Discord only', 'الدعم على Discord بس'))); }
 }
 function rebuildLabelsNote() { toast(T('Reload to change the 3D signs language', 'اعمل ريفريش عشان لغة اليفط تتغير')); }
 
@@ -391,7 +396,11 @@ const bank = setupBank({ scene, me, pos, toast: m => toast(m), save, panel, extr
 // ================= PHASE 7: ASER CITY 150 houses + your own land (aw_home.js) =================
 const home = setupHome({ scene, me, pos, toast: m => toast(m), save, panel, label, extraFloors: EXTRA_FLOORS, ground: () => { vy = 0; onGround = true; }, goTo: (x, z) => { pos.set(x, 0, z); vy = 0; onGround = true; },
   city: { x: city.x, z: city.z }, avoid: [PLACES.police, { x: JAIL_AT.x, z: JAIL_AT.z - 6 }], wild: { x: 1800, z: 0, size: 900 }, room: { x: -2000, z: 400 } });
-eco.link({ fruit: fight.fruitName, style: fight.styleName, fruitShop: fight.fruitShop, prompt: () => bank.prompt() || home.prompt() || ride.prompt() || dng.prompt() });
+eco.link({ fruit: fight.fruitName, style: fight.styleName, fruitShop: fight.fruitShop, prompt: () => boardsPrompt() || bank.prompt() || home.prompt() || ride.prompt() || dng.prompt() });
+// V08: board games hall — E opens the 24 board games on top of the world (you stay where you are)
+function openBoards() { if (window.DS_BOARDS) DS_BOARDS.open(); else location.href = 'boards/index.html?back=../aserworld.html'; }
+function boardsPrompt() { return Math.hypot(pos.x - BOARDS_AT.x, pos.z - (BOARDS_AT.z + 7)) < 6 ? [T('E · Play board games (24)', 'E · العب ألعاب الطاولة (24)'), openBoards] : null; }
+if (window.DS_BOARDS) DS_BOARDS.onClose = () => { save(); };
 // phone buttons for moves (Z X C V) + attack, shown when you hold the fruit (2) or a style (3) / sword (1)
 function moveButtons() { const h = me.held; $('mv').hidden = !(h === 1 || h === 2 || h === 3); ['mZ', 'mX', 'mC', 'mV'].forEach((id, i) => { $(id).hidden = !(h === 2 || (h === 3 && i < 2)); }); }
 
@@ -406,7 +415,7 @@ document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang
 setLang(L());
 let state = 'menu';
 $('mPlay').onclick = () => { state = 'play'; $('menu').hidden = true; $('hud').hidden = false; hud(); toast(T('Welcome to ASER TOWN', 'أهلًا بيك في ASER TOWN')); };
-$('mBack').onclick = () => { location.href = '../index.html'; };
+$('mBack').onclick = () => { location.href = window.DS_BACK ? window.DS_BACK() : (AW_OFF ? '../offline.html' : '../demo/index.html#aserworld'); };
 
 // ================= LOOP =================
 const clock = new THREE.Clock(); let lastIsl = null, hudT = 0;
@@ -458,6 +467,6 @@ requestAnimationFrame(frame);
 </script>
 <script src="../assets/vendor/supabase-2.45.4.js"></script>
 <script src="../key.js"></script>
-<script src="../assets/js/game_admin.js?v=V63" defer></script>
+<script src="../assets/js/game_admin.js?v=V64" defer></script>
 </body>
 </html>

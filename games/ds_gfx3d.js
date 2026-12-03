@@ -27,9 +27,18 @@ void main(){
   gl_FragColor = vec4(c, 1.);
 }`;
 const FINAL = `uniform sampler2D tMain; uniform sampler2D tB1; uniform sampler2D tB2; uniform float bloom; uniform float b2;
-uniform float sat; uniform float contrast; uniform float vig; uniform vec2 res; uniform float time; varying vec2 vUv;
+uniform float sat; uniform float contrast; uniform float vig; uniform vec2 res; uniform float time; uniform float sharp; uniform float fringe; varying vec2 vUv;
 void main(){
+  vec2 px = 1. / res, q0 = vUv - .5;
   vec3 c = texture2D(tMain, vUv).rgb;
+  // V02: crisp edges (unsharp mask from 4 neighbours, limited so it never rings)
+  vec3 nb = (texture2D(tMain, vUv + vec2(px.x, 0.)).rgb + texture2D(tMain, vUv - vec2(px.x, 0.)).rgb
+           + texture2D(tMain, vUv + vec2(0., px.y)).rgb + texture2D(tMain, vUv - vec2(0., px.y)).rgb) * .25;
+  c += clamp((c - nb) * sharp, vec3(-.08), vec3(.08));
+  // V02: a hair of lens colour fringe at the very edges only (centre stays sharp)
+  float e = dot(q0, q0) * fringe;
+  c.r = mix(c.r, texture2D(tMain, vUv - q0 * e).r, step(.0001, e));
+  c.b = mix(c.b, texture2D(tMain, vUv + q0 * e).b, step(.0001, e));
   vec3 b = texture2D(tB1, vUv).rgb + texture2D(tB2, vUv).rgb * b2;
   c += b * bloom;
   gl_FragColor = vec4(c, 1.);
@@ -67,8 +76,10 @@ export function install(renderer, scene, sun, quality) {
   // no quality object given → follow the lag-fix level other engines keep in localStorage (ds_q / ds_gfx_lvl)
   const lsQ = () => { try { const v = localStorage.getItem('ds_q') ?? localStorage.getItem('ds_gfx_lvl'); return v == null ? (PHONE ? 1 : 0) : Math.max(0, Math.min(3, +v | 0)); } catch (e) { return PHONE ? 1 : 0; } };
   const Q = quality || { level: lsQ(), auto: true };
-  const G = { on: !OFF, frames: 0, calls: 0, bloom: 0.42, sat: 1.12, contrast: 0.22, vig: 0.28, sky: true };
+  const G = { on: !OFF, frames: 0, calls: 0, bloom: 0.42, sat: 1.12, contrast: 0.22, vig: 0.28, sky: true, sharp: 0.55, fringe: 0.012, env: true, ver: 'V02' };
   renderer.dsGfx = G;
+  // sky light is OFF by default: tested in hide.html it turned the warm walls greenish (worse than engine.js's neutral room). Try it with ?env=1
+  G.env = /[?&]env=1/.test(location.search);
 
   // ---- inner (raw) render: engine.js hands it over; any other game gets its render wrapped here ----
   let inner, busy = false;
@@ -96,7 +107,7 @@ export function install(renderer, scene, sun, quality) {
   const mBright = mk(BRIGHT, { tMain: { value: null }, texel: { value: new THREE.Vector2() }, threshold: { value: 0.92 } });
   const mBlur = mk(BLUR, { tSrc: { value: null }, dir: { value: new THREE.Vector2() } });
   const mFinal = mk(FINAL, { tMain: { value: null }, tB1: { value: null }, tB2: { value: null }, bloom: { value: 0 }, b2: { value: 0 },
-    sat: { value: 1 }, contrast: { value: 0 }, vig: { value: 0 }, res: { value: new THREE.Vector2(1, 1) }, time: { value: 0 } });
+    sat: { value: 1 }, contrast: { value: 0 }, vig: { value: 0 }, res: { value: new THREE.Vector2(1, 1) }, time: { value: 0 }, sharp: { value: 0 }, fringe: { value: 0 } });
   const draw = (m, target) => { quad.material = m; renderer.setRenderTarget(target); inner(quadScene, ortho); };
 
   // ---- render targets (rebuilt on resize / quality change) ----
@@ -128,7 +139,34 @@ export function install(renderer, scene, sun, quality) {
     skyU.stars.value = night ? 0.9 : 0;
     if (sun && sun.isDirectionalLight) { skyU.sunDir.value.subVectors(sun.position, sun.target.position).normalize(); skyU.sunCol.value.copy(sun.color).multiplyScalar(night ? 0.25 : Math.min(1.2, sun.intensity * 0.8)); }
     sky.position.copy(c.position); sky.scale.setScalar(c.far * 0.9); sky.updateMatrixWorld();
+    skyLight(s);
     return true;
+  }
+
+  // ---- V02: light from the sky itself — shiny/standard materials pick up the sky colour (blue day, orange dusk, dark night)
+  // built once from the sky dome (tiny PMREM), rebuilt only when the sky colour really changes (day ↔ night)
+  let envKey = '', envRT = null, pmrem = null, envBusy = false;
+  const envScene = new THREE.Scene(), envSky = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), sky.material);
+  envSky.frustumCulled = false; envScene.add(envSky);
+  function skyLight(s) {
+    if (!G.env || envBusy || (Q.level | 0) >= 2) return;
+    const k = skyU.top.value.getHexString() + skyU.mid.value.getHexString() + skyU.low.value.getHexString();
+    const mine = envRT && s.environment === envRT.texture;
+    if (mine && k === envKey) return;
+    if (s.environment && !mine && !s.environment.dsRoom) return;   // the game chose its own lighting → leave it (engine.js's neutral room is tagged dsRoom)
+    envBusy = true;
+    try {
+      pmrem = pmrem || new THREE.PMREMGenerator(renderer);
+      // only a hint of the sky colour: half way to neutral grey, so warm walls stay warm (full sky blue turned them green)
+      const keep = [skyU.top.value.clone(), skyU.mid.value.clone(), skyU.low.value.clone()];
+      [skyU.top.value, skyU.mid.value, skyU.low.value].forEach(c => { const l = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722; c.lerp(tmp.setRGB(l, l, l), 0.55); });
+      const old = envRT;
+      try { envRT = pmrem.fromScene(envScene, 0, 0.1, 100); } finally { skyU.top.value.copy(keep[0]); skyU.mid.value.copy(keep[1]); skyU.low.value.copy(keep[2]); }
+      envKey = k;
+      s.environment = envRT.texture; s.environmentIntensity = s.environmentIntensity || 0.35;
+      if (old) old.dispose();
+    } catch (e) { G.env = false; }
+    envBusy = false;
   }
 
   function post(s, c) {
@@ -157,6 +195,7 @@ export function install(renderer, scene, sun, quality) {
       const u = mFinal.uniforms;
       u.tMain.value = rt.main.texture; u.tB1.value = rt.a.texture; u.tB2.value = rt.c.texture; u.b2.value = deep ? 0.8 : 0;
       u.bloom.value = G.bloom; u.sat.value = G.sat; u.contrast.value = G.contrast; u.vig.value = G.vig;
+      u.sharp.value = deep ? G.sharp : G.sharp * 0.6; u.fringe.value = deep && !PHONE ? G.fringe : 0;
       u.res.value.set(size.x, size.y); u.time.value = (G.frames++ % 64) * 7.13;
       draw(mFinal, null);
     } finally {

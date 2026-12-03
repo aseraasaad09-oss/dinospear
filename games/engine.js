@@ -2,7 +2,6 @@
 // three.js scene, blocky characters, wall collision, line of sight, phone joystick + keyboard, AR/EN text
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { install as dsGfx } from './ds_gfx3d.js?v=V63';   // graphics V01: sky, bloom, colour grade, vignette
 export { THREE };
 
 // ---------- models made in Blender (games/models/*.glb) ----------
@@ -44,12 +43,67 @@ export const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 
+// ---------- less lag (admin ⭐ comment #15) ----------
+// phones draw fewer pixels and cheaper shadows; every game then watches its own FPS and steps quality down if it lags.
+// levels: 0 full · 1 fewer pixels + shadows every 2nd frame · 2 no shadows · 3 lowest pixels. ?q=0..3 forces a level.
+export const IS_PHONE = matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 600;
+const PR_CAP = [1.5, 1.25, 1, 0.85];   // was 2 — a 3× phone screen then drew 4× the pixels of a 1× one
+export const quality = { level: 0, forced: false };
+{
+  const q = new URLSearchParams(location.search).get('q');
+  if (q !== null && /^[0-3]$/.test(q)) { quality.level = +q; quality.forced = true; }
+  else quality.level = Math.min(2, store.get('ds_q', IS_PHONE ? 1 : 0));   // remember what this device could handle last time
+}
+export function autoQuality(renderer, scene, sun) {
+  const apply = () => {
+    const L = quality.level;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, PR_CAP[L]));
+    const sh = L < 2;
+    if (renderer.shadowMap.enabled !== sh) { renderer.shadowMap.enabled = sh; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
+    renderer.shadowMap.autoUpdate = false;
+    if (sun && sun.shadow && IS_PHONE && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    const c = renderer.domElement; renderer.setSize(c.clientWidth || innerWidth, c.clientHeight || innerHeight, false);
+  };
+  apply();
+  let n = 0, acc = 0, last = 0, ups = 0, warm = performance.now() + 3000, f = 0;
+  const render = renderer.render.bind(renderer);
+  const off = new THREE.Vector3(), dir = new THREE.Vector3();
+  const tiny = new THREE.Vector3();
+  renderer.render = (s, c) => {
+    // shadows are redrawn every 2nd frame (the shadow pass drew 3–10× more objects than the screen itself)
+    if (quality.level < 2 && (f++ & 1) === 0) renderer.shadowMap.needsUpdate = true;
+    // every ~2 s: tiny parts (eyes, knobs, coins, hair) stop casting shadows — nobody sees them, the GPU pays for them
+    if (f % 120 === 1) s.traverse(o => { if (!o.isMesh || !o.castShadow || o.userData.dsTiny !== undefined) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); o.getWorldScale(tiny); o.userData.dsTiny = o.geometry.boundingSphere.radius * Math.max(tiny.x, tiny.y, tiny.z) < 0.3; if (o.userData.dsTiny) o.castShadow = false; });
+    // the shadow box follows what the camera looks at (same sun angle the game chose), so far furniture/rocks
+    // are skipped in the shadow pass — it was drawing 4× more objects than the screen itself
+    if (sun && sun.castShadow && renderer.shadowMap.enabled && c && c.isCamera) {
+      off.subVectors(sun.position, sun.target.position);
+      c.getWorldDirection(dir); dir.y = 0; if (dir.lengthSq() > 1e-6) dir.normalize();
+      const x = Math.round((c.position.x + dir.x * 10) * 2) / 2, z = Math.round((c.position.z + dir.z * 10) * 2) / 2;   // snap = less shimmer
+      sun.target.position.set(x, 0, z); sun.position.set(x + off.x, off.y, z + off.z); sun.target.updateMatrixWorld();
+    }
+    (renderer.dsPost || render)(s, c);   // graphics V01: sky + bloom + colour grade (ds_gfx3d.js)
+    const now = performance.now(), dt = now - last; last = now;
+    if (quality.forced || now < warm || dt > 150 || document.hidden) return;   // ignore loading hitches and throttled/background tabs
+    acc += dt; n++;
+    if (acc < 2500) return;
+    const fps = 1000 * n / acc; acc = 0; n = 0;
+    if (fps < 42 && quality.level < 3) { quality.level++; apply(); warm = now + 1500; store.set('ds_q', Math.min(2, quality.level)); }
+    else if (fps > 58 && quality.level > 0 && ups < 1 && now > 15000) { ups++; quality.level--; apply(); warm = now + 1500; store.set('ds_q', quality.level); }
+  };
+  quality.set = l => { quality.level = Math.max(0, Math.min(3, l)); quality.forced = true; apply(); };
+  quality.scene = scene; quality.renderer = renderer; window.DS_QUALITY = quality;
+  renderer.dsInner = render;
+  import('./ds_gfx3d.js?v=V02').then(m => m.install(renderer, scene, sun, quality)).catch(e => console.warn('ds_gfx3d', e));
+  return quality;
+}
+
 // ---------- scene ----------
 export function makeWorld(opts) {
   const o = Object.assign({ sky: 0x0b1020, fog: 0x0b1020, fogNear: 18, fogFar: 60, ambient: 0.55, sun: 1.1 }, opts || {});
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const renderer = new THREE.WebGLRenderer({ antialias: !IS_PHONE, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, PR_CAP[quality.level]));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;   // PCF soft = 4× the shadow cost, barely visible on blocky worlds
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.domElement.className = 'gl';
@@ -57,62 +111,23 @@ export function makeWorld(opts) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(o.sky);
   // soft studio reflections: materials look rounder and richer (cheap, built once)
-  import('three/addons/environments/RoomEnvironment.js').then(m => { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new m.RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35; }).catch(() => {});
+  import('three/addons/environments/RoomEnvironment.js').then(m => { const pm = new THREE.PMREMGenerator(renderer); if (scene.environment && !scene.environment.dsRoom) return; const tx = pm.fromScene(new m.RoomEnvironment(), 0.04).texture; tx.dsRoom = true; scene.environment = tx; scene.environmentIntensity = 0.35; }).catch(() => {});
   scene.fog = new THREE.Fog(o.fog, o.fogNear, o.fogFar);
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
   scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, o.ambient));
   const sun = new THREE.DirectionalLight(0xffffff, o.sun);
   sun.position.set(18, 30, 12); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  const s = sun.shadow.camera; s.left = -40; s.right = 40; s.top = 40; s.bottom = -40; s.far = 90;
+  const s = sun.shadow.camera; s.left = -26; s.right = 26; s.top = 26; s.bottom = -26; s.far = 90;   // was ±40 (follows the camera now)
   scene.add(sun); scene.add(sun.target);
-  dsGfx(renderer, scene, sun);   // graphics V01 (ds_gfx3d.js) — before any lag-fix wrapper so that wrapper still sees one render per frame
+  autoQuality(renderer, scene, sun);
   function resize() {
     const w = innerWidth, h = innerHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h;
     camera.fov = w < h ? 68 : 55; camera.updateProjectionMatrix();
   }
   addEventListener('resize', resize); resize();
-  autoQuality(renderer, sun);
   return { renderer, scene, camera, sun };
-}
-
-// ---------- auto quality (player idea: "less lag") ----------
-// Watches real frame time; if the game is slow it lowers resolution, then shadows, step by step.
-// The level is remembered per device (ds_gfx_lvl), so the next game starts already light.
-// Levels: 0 full • 1 lighter pixels • 2 small soft shadows • 3 no shadows, low pixels.
-function autoQuality(renderer, sun) {
-  const touch = matchMedia('(pointer:coarse)').matches;
-  let lvl = 0; try { lvl = +localStorage.getItem('ds_gfx_lvl') || 0; } catch (e) {}
-  if (touch && lvl < 1) lvl = 1;               // phones start one step lighter
-  const apply = () => {
-    const dpr = devicePixelRatio || 1;
-    renderer.setPixelRatio([Math.min(dpr, 2), Math.min(dpr, 1.5), Math.min(dpr, 1), Math.min(dpr, 0.8)][lvl]);
-    const ms = [2048, 1536, 1024, 512][lvl];
-    if (sun.shadow.mapSize.x !== ms) { sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
-    renderer.shadowMap.type = lvl >= 2 ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
-    renderer.shadowMap.enabled = lvl < 3; renderer.shadowMap.needsUpdate = true;
-    renderer.setSize(innerWidth, innerHeight, false);
-    try { localStorage.setItem('ds_gfx_lvl', String(lvl)); } catch (e) {}
-  };
-  apply();
-  const orig = renderer.render.bind(renderer);
-  let last = 0, sum = 0, n = 0, good = 0;
-  renderer.render = function (s, c) {
-    const now = performance.now();
-    if (last && !document.hidden) {
-      const d = now - last;
-      if (d < 250) { sum += d; n++; }            // ignore pauses / tab switches
-      if (n >= 90) {
-        const avg = sum / n; sum = 0; n = 0;
-        if (avg > 30 && lvl < 3) { lvl++; good = 0; apply(); }
-        else if (avg < 17 && lvl > (touch ? 1 : 0)) { if (++good >= 6) { lvl--; good = 0; apply(); } }
-        else good = 0;
-      }
-    }
-    last = now;
-    return orig(s, c);
-  };
 }
 
 // ---------- materials & boxes ----------
@@ -229,7 +244,8 @@ export function readInput() {
   if (k.has('KeyA') || k.has('ArrowLeft')) x -= 1; if (k.has('KeyD') || k.has('ArrowRight')) x += 1;
   if (joy.active) { x = joy.x; z = joy.z; }
   const m = Math.hypot(x, z); if (m > 1) { x /= m; z /= m; }
-  if (typeof view !== 'undefined' && view.yaw) { const d = camDir(x, z); x = d.x; z = d.z; }
+  // ownCam = the game turns the input with its own camera (killer) — never turn it twice
+  if (typeof view !== 'undefined' && view.yaw && !view.ownCam) { const d = camDir(x, z); x = d.x; z = d.z; }
   input.x = x; input.z = z; input.run = k.has('ShiftLeft') || k.has('ShiftRight') || k.has('Run');
   return input;
 }
@@ -262,17 +278,19 @@ addEventListener('wheel', e => { view.zoom = clampZoom(view.zoom * (e.deltaY > 0
 
 // ---------- camera V03: never from the top — third person behind you, close over the shoulder, or first person ----------
 // drag on the screen (finger or mouse) to turn the camera; walking is always "forward = where the camera looks"
-view.mode = Math.min(2, store.get('ds_cam3', 0)); view.yaw = 0;
-const CAM_NAMES = [['3rd person', 'شخص تالت'], ['Shoulder', 'ورا الكتف'], ['1st person', 'من عينيك']];
+// V04: ?view=2d (picked on the games hub) = flat top-down 2D view; the 🎥 button can still switch back to 3D
+const VIEW2D = /[?&]view=2d/.test(location.search);
+view.mode = VIEW2D ? 3 : Math.min(2, store.get('ds_cam3', 0)); view.yaw = 0;
+const CAM_NAMES = [['3rd person', 'شخص تالت'], ['Shoulder', 'ورا الكتف'], ['1st person', 'من عينيك'], ['2D', '2D من فوق']];
 let camBtn = null;
 export function cycleView() {
-  view.mode = (view.mode + 1) % 3; store.set('ds_cam3', view.mode);
+  view.mode = (view.mode + 1) % (VIEW2D ? 4 : 3); if (view.mode < 3) store.set('ds_cam3', view.mode);
   if (camBtn) camBtn.textContent = '🎥 ' + T(CAM_NAMES[view.mode][0], CAM_NAMES[view.mode][1]);
 }
 {
   let drag = null, nPts = 0;
   addEventListener('pointerdown', e => { if (e.target.tagName !== 'CANVAS') return; nPts++; drag = nPts === 1 ? { id: e.pointerId, x: e.clientX } : null; });
-  addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; view.yaw -= (e.clientX - drag.x) * 0.008; drag.x = e.clientX; });
+  addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id || view.mode === 3) return; view.yaw -= (e.clientX - drag.x) * 0.008; drag.x = e.clientX; });
   const up = e => { if (e.target.tagName === 'CANVAS' || drag) { nPts = Math.max(0, nPts - 1); if (drag && e.pointerId === drag.id) drag = null; } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   addEventListener('keydown', e => { if (e.code === 'KeyQ') view.yaw += 0.12; if (e.code === 'KeyR') view.yaw -= 0.12; });
@@ -296,6 +314,12 @@ export function follow(camera, target, dt, height, back, mesh) {
   camButton();
   const z = view.zoom, m = view.mode || 0, s = Math.sin(view.yaw), c = Math.cos(view.yaw);
   if (mesh) mesh.visible = m !== 2;
+  if (m === 3) {   // 2D: straight down from high up through a narrow lens = flat map look; up on the screen = forward
+    view.yaw = 0; if (camera.fov !== 26) { camera.fov = 26; camera.updateProjectionMatrix(); }
+    _cw.set(target.x, 30 * z, target.z + 0.01); camera.position.lerp(_cw, 1 - Math.pow(0.0005, dt));
+    camera.lookAt(target.x, 0, target.z); return;
+  }
+  if (camera.fov === 26) { camera.fov = 55; camera.updateProjectionMatrix(); }
   if (m === 2) {   // first person: eyes at head height, look where the camera faces
     camera.position.set(target.x, 1.65, target.z);
     camera.lookAt(target.x - s * 10, 1.45, target.z - c * 10); return;

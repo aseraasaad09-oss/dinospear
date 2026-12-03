@@ -2,7 +2,7 @@
 // Turns a story + the player's choices into a real 3D game you play in 3rd or 1st person (never from the top).
 // The story decides the places, the things in the world, the enemies, the friends and the quests of every chapter;
 // the choices decide the map shape, time of day, weather, enemies, attack, difficulty and controls.
-import { THREE, preload, model, hasModel, makeChar, beep as beep0, T, store, view, cycleView, camDir } from './engine.js';
+import { THREE, preload, model, hasModel, makeChar, beep as beep0, T, store, view, cycleView, camDir, IS_PHONE, autoQuality } from './engine.js';
 let SND = 1; const beep = (f, d, t, v) => { if (SND > 0) beep0(f, d, t, (v || 0.05) * SND); };
 const COLORS = { red: '#ef4444', 'أحمر': '#ef4444', 'احمر': '#ef4444', blue: '#3b82f6', 'أزرق': '#3b82f6', 'ازرق': '#3b82f6', green: '#22c55e', 'أخضر': '#22c55e', 'اخضر': '#22c55e', yellow: '#facc15', 'أصفر': '#facc15', 'اصفر': '#facc15', black: '#111827', 'أسود': '#111827', 'اسود': '#111827', white: '#f8fafc', 'أبيض': '#f8fafc', 'ابيض': '#f8fafc', purple: '#a855f7', 'بنفسجي': '#a855f7', 'موف': '#a855f7', orange: '#f97316', 'برتقالي': '#f97316', pink: '#ec4899', 'بمبي': '#ec4899', 'وردي': '#ec4899', gold: '#eab308', 'دهبي': '#eab308', 'ذهبي': '#eab308', grey: '#9ca3af', gray: '#9ca3af', 'رمادي': '#9ca3af', brown: '#92400e', 'بني': '#92400e' };
 const colorWord = w => { w = String(w || '').toLowerCase(); const k = Object.keys(COLORS).find(c => w.indexOf(c) >= 0); return k ? COLORS[k] : null; };
@@ -15,7 +15,7 @@ const THEMES = {
   ice: { re: /(تلج|ثلج|جليد|شتا|snow|ice|frozen|winter|arctic)/i, ground: 0xeaf4ff, sky: 0xcfe6ff, props: ['snowman', 'rock', 'crystal', 'tree'] },
   space: { re: /(فضاء|صاروخ|كوكب|مريخ|قمر|نجم|space|rocket|planet|mars|moon|alien|galaxy)/i, ground: 0x6b5b95, sky: 0x0b0f2a, props: ['crystal', 'rock', 'rocket', 'crystal'] },
   city: { re: /(مدين[ةه]|شارع|مبنى|عربي[ةه]|city|street|building|car|town)/i, ground: 0x6b7280, sky: 0xa9d6ff, props: ['house', 'car', 'tree', 'house'] },
-  sea: { re: /(بحر|جزير[ةه]|شاطئ|سفين[ةه]|مركب|قرصان|sea|island|beach|ship|boat|pirate|ocean)/i, ground: 0xf1d79a, sky: 0x8fd3ff, props: ['palm', 'rock', 'boat', 'chest'] },
+  sea: { re: /(بحر|نهر|بحير[ةه]|جزير[ةه]|شاطئ|river|lake|سفين[ةه]|مركب|قرصان|sea|island|beach|ship|boat|pirate|ocean)/i, ground: 0xf1d79a, sky: 0x8fd3ff, props: ['palm', 'rock', 'boat', 'chest'] },
   volcano: { re: /(بركان|حمم|نار|لهب|volcano|lava|fire|flame)/i, ground: 0x3f2a22, sky: 0x4a1d12, props: ['rock', 'crystal', 'rock'] },
   castle: { re: /(قلع[ةه]|قصر|ملك|أمير|اميرة|أميرة|مملك[ةه]|castle|king|queen|prince|princess|kingdom|knight)/i, ground: 0x7aa35a, sky: 0xb7dcff, props: ['tower', 'tree', 'house', 'rock'] },
   haunted: { re: /(شبح|أشباح|اشباح|مسكون|رعب|مقبر[ةه]|ghost|haunted|scary|grave|spooky)/i, ground: 0x2f3b2f, sky: 0x1b1530, props: ['tree', 'rock', 'house', 'mushroom'] },
@@ -55,15 +55,61 @@ function names(story) {
   Object.keys(cntA).sort((a, b) => cntA[b] - cntA[a]).forEach(w => { if (out.indexOf(w) < 0) out.push(w); });
   const cnt = {}; (story.match(/\b[A-Z][a-z]{2,14}\b/g) || []).forEach(w => { if (!/^(The|And|But|When|Then|One|They|She|He|It|In|On|At|After|Before|There|This|That|His|Her|Once|Suddenly|Finally|Inside|Outside|With|Every|Chapter)$/.test(w)) cnt[w] = (cnt[w] || 0) + 1; });
   Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).forEach(w => { if (out.indexOf(w) < 0) out.push(w); });
-  return out.slice(0, 6);
+  // V07: "ريكس،" and "ريكس" are the same person — strip Arabic punctuation, drop verbs like "بتكتب", no doubles
+  const clean = [];
+  out.forEach(w => { w = String(w).replace(/[،؛؟٫٬.!:«»"]/g, ''); if (w.length >= 2 && !STOP_AR.test(w) && !/^(بت|بي|هت|هي|بن)[؀-ۿ]{3,}$/.test(w) && clean.indexOf(w) < 0) clean.push(w); });
+  return clean.slice(0, 6);
 }
 const WORD_KEYS = ['w_ground', 'w_sky', 'w_tree', 'w_build', 'w_water', 'w_wx', 'w_item', 'w_treasure', 'w_weapon', 'w_power', 'w_food', 'w_animal', 'w_vehicle', 'w_enemy1', 'w_enemy2', 'w_bossk', 'w_friendk', 'w_mood', 'w_time', 'w_extra1', 'w_extra2', 'w_extra3', 'w_goal'];
+// ---------- V07: split ANY length of story into chapters (headings first, else ~350 words each) ----------
+export function splitStory(story) {
+  story = String(story || '');
+  const head = /\n(?=\s*(?:الفصل|فصل|الجزء|chapter|part)\s*[\d٠-٩a-zA-Zأ-ي]*\s*[:\-–—.\n])/i;
+  let parts = story.split(head).map(p => p.trim()).filter(p => p.length > 3);
+  if (parts.length >= 2) return parts;
+  const paras = story.split(/\n\s*\n/).map(p => p.trim()).filter(p => p.length > 3);
+  const words = (story.match(/\S+/g) || []).length;
+  if (paras.length < 2) { const sent = story.split(/(?<=[.!?؟])\s+|\n+/).filter(s => s.trim()); const n = Math.max(1, Math.min(Math.ceil(sent.length / 3), Math.max(6, Math.ceil(words / 350)))); const out = []; for (let c = 0; c < n; c++) out.push(sent.slice(Math.floor(c * sent.length / n), Math.floor((c + 1) * sent.length / n)).join(' ')); return out.filter(Boolean); }
+  if (words < 1800) return paras;   // short story: every paragraph is a chapter (as before)
+  const out = []; let cur = [], cw = 0;
+  paras.forEach(p => { cur.push(p); cw += (p.match(/\S+/g) || []).length; if (cw >= 350) { out.push(cur.join('\n\n')); cur = []; cw = 0; } });
+  if (cur.length) { if (cw < 120 && out.length) out[out.length - 1] += '\n\n' + cur.join('\n\n'); else out.push(cur.join('\n\n')); }
+  return out;
+}
+// ---------- V07: every chapter gets its OWN kind of game, from what happens in it ----------
+export const MODE_RE = {
+  chase: /(يجري|بيجري|جري|جريت|هرب|يهرب|بيهرب|طارد|بيطارد|مطارد|سباق|عربي[ةه]|موتوسيكل|قطر|run|ran|chase|race|flee|car\b|train)/i,
+  fly: /(طار|يطير|بيطير|طيار[ةه]|جناح|أجنح|اجنح|السما|السماء|صاروخ|fly|flew|flying|wings|sky|rocket)/i,
+  stealth: /(تسلل|يتسلل|اتسلل|استخبى|يستخبى|اتخبى|بهدوء|من غير ما حد|حراس|حارس|يسرق|سرق|sneak|hide|hid|quietly|guards?\b|steal|stole)/i,
+  talk: /(قال|قالت|سأل|سألت|حكى|حكت|اتكلم|كلّم|كلم|سر\b|لغز|يحقق|said|asked|told|secret|mystery|clue|whisper)/i,
+  puzzle: /(مفتاح|قفل|مقفول|باب|بوابة|صندوق|صناديق|يحرك|زق|ألغاز|key|lock|locked|door|gate|puzzle|riddle|push|boxes)/i,
+  defend: /(يحمي|بيحمي|حمى|حماية|دافع|يدافع|القرية|القلعة|هجوم|هجموا|بيهجموا|protect|defend|village|castle|attack|siege)/i,
+  boss: /(هزم|يهزم|زعيم|تنين|معركة|حارب|يحارب|الشرير|boss|defeat|dragon|battle|fight|villain)/i,
+  explore: /(استكشف|يستكشف|دوّر|يدوّر|بيدوّر|غابة|كهف|جزيرة|لقى|لقت|explore|search|forest|cave|island|found)/i
+};
+export const MODE_NAMES = { explore: ['Explore (3D world)', 'استكشاف (عالم 3D)'], chase: ['Run from the villain', 'جري وهروب'], fly: ['Flying', 'طيران'], stealth: ['Sneaking past guards', 'تسلل من الحراس'], talk: ['Story scene + questions', 'مشهد وأسئلة من القصة'], puzzle: ['Box puzzle', 'لغز الصناديق'], defend: ['Protect the place', 'احمي المكان'], boss: ['Boss fight', 'معركة الزعيم'], duo: ['2 players — two worlds', 'لاعبين — عالمين'] };
+const DUO_OF = { chase: 'run', fly: 'run', stealth: 'dark', puzzle: 'plates', talk: 'lever', defend: 'lever', boss: 'boss', explore: 'plates' };
+function pickModes(chapters, ans) {
+  const order = ['explore', 'chase', 'talk', 'puzzle', 'stealth', 'fly', 'defend'];
+  let prev = '';
+  return chapters.map((p, i) => {
+    const own = ans['m_ch' + (i + 1)], last = i === chapters.length - 1;
+    let m;
+    if (own && own !== 'auto') m = own;
+    else if (ans.play === 'explore') m = 'explore';
+    else {
+      const sc = Object.keys(MODE_RE).map(k => [k, (p.match(new RegExp(MODE_RE[k].source, 'gi')) || []).length]).filter(x => x[1] > 0 && x[0] !== prev).sort((a, b) => b[1] - a[1]);
+      m = last && /boss|fight|dragon|villain|هزم|زعيم|تنين|الشرير|حارب/i.test(p) ? 'boss' : sc.length ? sc[0][0] : order.filter(x => x !== prev)[i % (order.length - 1)];
+      if (m === 'boss' && !last && prev === 'boss') m = 'chase';
+    }
+    prev = m;
+    return ans.players === '2' ? { mode: 'duo', variant: DUO_OF[m] || 'plates', base: m } : { mode: m };
+  });
+}
 export function analyse(story, title, ans) {
   story = String(story || ''); ans = ans || {};
   const W = WORD_KEYS.map(k => ans[k] || '').filter(Boolean).join(' . ');   // V03: the player's own words change every chapter's world
-  let paras = story.split(/\n\s*\n|\n(?=\s*(?:الفصل|فصل|chapter|part)\b)/i).map(p => p.trim()).filter(p => p.length > 3);
-  if (paras.length < 2) { const sent = story.split(/(?<=[.!?؟])\s+/).filter(Boolean); const n = Math.min(6, Math.max(1, Math.ceil(sent.length / 3))); paras = []; for (let c = 0; c < n; c++) paras.push(sent.slice(Math.floor(c * sent.length / n), Math.floor((c + 1) * sent.length / n)).join(' ')); }
-  if (paras.length > 12) { const m = []; for (let k = 0; k < 12; k++) m.push(paras.slice(Math.floor(k * paras.length / 12), Math.floor((k + 1) * paras.length / 12)).join('\n\n')); paras = m; }   // V06: long stories (6000+ words) → up to 12 chapters
+  let paras = splitStory(story);   // V07: no limit — a story of any length becomes as many chapters as it needs
   const nm = names(story), hero = ans.n_hero || nm[0] || title || T('Hero', 'البطل'), friends = [ans.n_friend1, ans.n_friend2, ans.n_friend3].filter(Boolean).concat(nm.slice(1, 4)).slice(0, 3);
   const score = t => Object.keys(THEMES).map(k => [k, (t.match(new RegExp(THEMES[k].re.source, 'gi')) || []).length]).sort((a, b) => b[1] - a[1]);
   const whole = score(story + ' ' + W), mainTheme = whole[0][1] ? whole[0][0] : ['forest', 'city', 'castle', 'sea', 'space'][hash(story) % 5];
@@ -88,6 +134,7 @@ export function analyse(story, title, ans) {
     const night = /(ليل|ظلام|مظلم|نجوم|قمر|night|dark|moon|midnight)/i.test(p), rain = /(مطر|عاصف[ةه]|rain|storm)/i.test(p), snow = /(تلج|ثلج|snow)/i.test(p);
     return { text: p0, title: ans['l_ch' + (i + 1)] || '', seed: hash(p + i + (ans.map || '')), theme, things, quests, night, rain, snow, line: quotes[i] || '' };
   });
+  pickModes(chapters.map(c => c.text), ans).forEach((m, i) => Object.assign(chapters[i], m));
   return { v: 2, hero, friends, foe, chapters, theme: mainTheme };
 }
 
@@ -150,6 +197,43 @@ export function storyQuestions(story, title, ans) {
   ];
   for (const q of need.concat(extra)) if (out.length < b.ask) out.push(q);
   return out;
+}
+// ---------- V07: the interview — like a person who read your story ----------
+// found = what the story already says (no question)  ·  main = MUST answer (story did not say it)  ·  sub = optional, makes it more exact
+export function interview(story, title, ans) {
+  ans = ans || {}; const b = brain(story, title), a = analyse(story, title, ans), opt = (v, en, ar) => [v, en, ar || en];
+  const found = [], main = [], sub = [], F = (k, en, ar, v) => found.push({ k, en, ar, v });
+  // 1) the hero
+  if (b.hero) F('n_hero', 'Hero', 'البطل', b.hero.name);
+  else main.push({ k: 'n_hero', en: 'Your story has no name for the hero. What is the hero called?', ar: 'قصتك ما قالتش اسم البطل. البطل اسمه إيه؟', o: [opt(title || 'Hero', title || 'Hero'), opt('Dino', 'Dino', 'داينو'), opt('Aser', 'Aser', 'أسر')] });
+  // 2) the bad guys
+  if (b.villain) F('n_boss', 'Villain', 'الشرير', b.villain.name);
+  else if (b.foe) F('w_enemy1', 'Bad guys', 'الأشرار', T(FOE_NAMES[b.foe][0], FOE_NAMES[b.foe][1]));
+  else main.push({ k: 'w_enemy1', en: 'Who is against the hero? (the story does not say)', ar: 'مين ضد البطل؟ (القصة ما قالتش)', o: Object.keys(FOE_NAMES).map(f => opt(FOE_NAMES[f][1] + ' ' + f, FOE_NAMES[f][0], FOE_NAMES[f][1])) });
+  // 3) how it ends
+  const GOALS = { boss: ['Beat the boss', 'يهزم الزعيم'], rescue: ['Save a friend', 'ينقذ صاحبه'], escape: ['Escape', 'يهرب'], treasure: ['Find the treasure', 'يلاقي الكنز'] };
+  if (b.goal) F('w_goal', 'Ending', 'النهاية', T(GOALS[b.goal][0], GOALS[b.goal][1]));
+  else main.push({ k: 'w_goal', en: 'How should the story end?', ar: 'القصة تخلص إزاي؟', o: Object.keys(GOALS).map(k => opt(k + ' ' + T(GOALS[k][0], GOALS[k][1]), GOALS[k][0], GOALS[k][1])) });
+  // what the story already decided (shown, not asked)
+  if (b.friends.length) F('n_friend1', 'Friends', 'صحابه', b.friends.map(f => f.name).join('، '));
+  if (b.item) F('n_item', 'Looks for', 'بيدوّر على', T(b.item[0], b.item[1]));
+  if (b.mood) F('w_mood', 'Feeling', 'الإحساس', b.mood === 'funny' ? T('Funny', 'مضحكة') : T('Scary', 'مرعبة'));
+  if (b.weapon) F('attack', 'Fights with', 'بيحارب بـ', b.weapon === 'sword' ? T('Sword', 'سيف') : T('Shooting', 'ضرب نار'));
+  const modes = a.chapters.map(c => c.mode), kinds = [...new Set(modes)];
+  F('modes', 'Games inside', 'ألعاب جوه القصة', a.chapters.length + T(' chapters · ', ' فصل · ') + kinds.map(m => T(MODE_NAMES[m][0], MODE_NAMES[m][1])).join(' / '));
+  // optional — every one makes the game closer to what you imagine
+  sub.push({ k: 'players', en: 'One player, or two players together (split screen, two worlds)?', ar: 'لاعب واحد، ولا اتنين مع بعض (الشاشة متقسمة، عالمين)؟', o: [opt('1', 'One player', 'لاعب واحد'), opt('2', 'Two players together', 'لاعبين مع بعض')] });
+  sub.push({ k: 'play', en: 'Mix different games in every chapter, or only the 3D world?', ar: 'كل فصل لعبة مختلفة، ولا عالم 3D بس؟', o: [opt('mix', 'Different game each chapter', 'كل فصل لعبة مختلفة'), opt('explore', 'Only the 3D world (classic)', 'عالم 3D بس (القديم)')] });
+  if (!b.slots.friends) sub.push({ k: 'n_friend1', en: 'Give the hero a funny friend (name)', ar: 'البطل محتاج صاحب يضحّك (اسمه)', o: [opt('Bondo', 'Bondo', 'بندق'), opt('Fluffy', 'Fluffy', 'فلفل'), opt('Zizo', 'Zizo', 'زيزو')] });
+  b.friends.filter(f => f.guessed).slice(0, 2).forEach((f, k) => sub.push({ k: 'f_trait' + (k + 1), en: 'What is ' + f.name + ' like?', ar: f.name + ' شخصيته عاملة إزاي؟', o: TRAIT_KEYS.slice(0, 6).map(t => opt(t, TRAITS[t].en, TRAITS[t].ar)) }));
+  if (!b.item) sub.push({ k: 'n_item', en: 'What does the hero look for?', ar: 'البطل بيدوّر على إيه؟', o: [opt('Treasure', 'Treasure', 'الكنز'), opt('Magic stone', 'Magic stone', 'الحجر السحري'), opt('Lost sandwich', 'The lost sandwich', 'السندوتش الضايع')] });
+  if (!b.mood) sub.push({ k: 'w_mood', en: 'What should it feel like?', ar: 'عايزها تبقى إزاي؟', o: [opt('funny', 'Funny', 'مضحكة'), opt('scary', 'A bit scary', 'مرعبة شوية'), opt('epic', 'Big adventure', 'مغامرة كبيرة')] });
+  if (!b.weapon) sub.push({ k: 'attack', en: 'How does the hero fight?', ar: 'البطل بيحارب بإيه؟', o: [opt('sword', 'Sword', 'سيف'), opt('shoot', 'Shoots', 'بيضرب نار'), opt('stomp', 'Jumps on them', 'بينط عليهم')] });
+  sub.push({ k: 'level', en: 'How hard?', ar: 'صعوبتها قد إيه؟', o: [opt('1', 'Easy', 'سهلة'), opt('2', 'Normal', 'عادية'), opt('3', 'Hard', 'صعبة')] });
+  // the chapters whose place the story did not say (first 6) and the game of each chapter (first 8)
+  a.chapters.slice(0, 6).forEach((c, i) => { if (!Object.keys(THEMES).some(k => THEMES[k].re.test(c.text))) sub.push({ k: 'w_place' + (i + 1), en: 'Chapter ' + (i + 1) + ' — the story does not say where: (“' + c.text.slice(0, 50) + '…”)', ar: 'الفصل ' + (i + 1) + ' — القصة ما قالتش فين: («' + c.text.slice(0, 50) + '…»)', o: [c.theme].concat(Object.keys(PLACE_NAMES).filter(t => t !== c.theme).slice(i, i + 3)).map(t => opt(PLACE_NAMES[t][1] + ' ' + t, PLACE_NAMES[t][0], PLACE_NAMES[t][1])) }); });
+  a.chapters.slice(0, 8).forEach((c, i) => sub.push({ k: 'm_ch' + (i + 1), en: 'Chapter ' + (i + 1) + ' game (I chose: ' + MODE_NAMES[c.base || c.mode][0] + ')', ar: 'لعبة الفصل ' + (i + 1) + ' (أنا اخترت: ' + MODE_NAMES[c.base || c.mode][1] + ')', o: [opt('auto', 'Keep my choice', 'سيب اختياري')].concat(['explore', 'chase', 'fly', 'stealth', 'talk', 'puzzle', 'defend', 'boss'].map(m => opt(m, MODE_NAMES[m][0], MODE_NAMES[m][1]))) }));
+  return { found, main, sub, brain: b, chapters: a.chapters.length };
 }
 function storyQuestionsOld(story, title, ans) {
   const a = analyse(story, title, Object.assign({}, ans, { n_hero: '', n_friend1: '', n_friend2: '', n_friend3: '' })), out = [], nm = names(String(story || ''));
@@ -237,13 +321,15 @@ export async function playWorld(g, opts) {
   $('cam').onclick = () => { cycleView(); camLbl(); }; camLbl();
 
   await preload(ALL_MODELS);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // less lag (⭐ #15): no MSAA on phones, cheaper shadows, and the shared auto-quality (fewer pixels / no shadows when it lags)
+  const renderer = new THREE.WebGLRenderer({ antialias: !IS_PHONE, powerPreference: 'high-performance' });
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   root.insertBefore(renderer.domElement, root.firstChild);
   const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 400);
   const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = (innerWidth < innerHeight ? 72 : 60) + X.fov; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
+  autoQuality(renderer, { traverse: f => { try { if (scene) scene.traverse(f); } catch (e) {} } });   // scene changes every chapter
 
   // ----- input (own, so the game works the same on phone and PC) -----
   const keys = new Set(), pressed = new Set(); const joy = { x: 0, z: 0, on: false };
@@ -279,6 +365,15 @@ export async function playWorld(g, opts) {
   }
   function clearWorld() { if (scene) scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); solids = []; foes = []; pickups = []; npcs = []; shots = []; }
 
+  // V08: hero species from the words around the hero's name ("داينو صغير اسمه ريكس")
+  const heroDino = (() => { const s = String(g.story || ''), hn = String(spec.hero || ''); const i = hn ? s.indexOf(hn) : -1;
+    const near = i >= 0 ? s.slice(Math.max(0, i - 40), i + hn.length + 25) : s.slice(0, 120); return /(داينو|ديناصور|dino)/i.test(near); })();
+  function makeDinoHero() {
+    const m = model('dinopet'); if (!m) return null; const grp = new THREE.Group(); m.scale.setScalar(2.2); m.rotation.y = Math.PI; grp.add(m);   // the pet model faces the other way
+    const sh = new THREE.Mesh(new THREE.CircleGeometry(0.6, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.25, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.02; grp.add(sh);
+    let t = 0; grp.userData.anim = (dt, speed) => { t += dt * (3 + speed * 2.2); const k = Math.min(1, speed); m.position.y = Math.abs(Math.sin(t)) * 0.1 * k; m.rotation.z = Math.sin(t) * 0.07 * k; };
+    grp.userData.head = grp; grp.userData.body = m; return grp;
+  }
   // V03: hat, pet that follows you, sparkle trail (from the questions)
   let pet = null, trailT = 0;
   function addLook() {
@@ -302,7 +397,7 @@ export async function playWorld(g, opts) {
     if (X.sky) sky.set(X.sky); scene.background = sky; scene.fog = new THREE.Fog(sky, (ch.theme === 'cave' ? 14 : 40) * X.fog, (ch.theme === 'cave' ? 55 : 140) * X.fog);
     scene.add(new THREE.HemisphereLight(night ? 0x6877b8 : 0xffffff, th.ground, (night ? 0.85 : 0.95) * X.light));
     const sun = new THREE.DirectionalLight(night ? 0xaab8ff : sunset ? 0xffc08a : 0xffffff, (night ? 0.9 : 1.6) * X.light);
-    sun.position.set(30, 50, 20); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    sun.position.set(30, 50, 20); sun.castShadow = true; sun.shadow.mapSize.setScalar(IS_PHONE ? 1024 : 2048);
     Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, far: 140 }); scene.add(sun, sun.target); H = { sun };
     if (night) for (let k = 0; k < 4; k++) { const p = new THREE.PointLight(0xffd27a, 30, 22); p.position.set((R() - 0.5) * 60, 4, (R() - 0.5) * 60); scene.add(p); }
     // map shape: from the choice, or from the story
@@ -386,7 +481,8 @@ export async function playWorld(g, opts) {
     if (night) { const sg = new THREE.BufferGeometry(), sp = new Float32Array(900); for (let k = 0; k < 300; k++) { const a = R() * 6.28, b = R() * 1.4; sp[k * 3] = Math.cos(a) * Math.cos(b) * 250; sp[k * 3 + 1] = Math.sin(b) * 250 + 20; sp[k * 3 + 2] = Math.sin(a) * Math.cos(b) * 250; } sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 1.2, sizeAttenuation: false }))); }
 
     // hero
-    hero.mesh = makeChar({ shirt: col, pants: 0x1e293b, hair: 0x3b2314 });
+    // V08: if the story's hero is a dino, the player IS a dino (not a person)
+    hero.mesh = (heroDino && makeDinoHero()) || makeChar({ shirt: col, pants: 0x1e293b, hair: 0x3b2314 });
     if (ans.attack === 'sword') { const sw = model('sword'); if (sw) { sw.scale.setScalar(0.7); sw.rotation.x = Math.PI / 2; const hand = hero.mesh.getObjectByName('HandR') || hero.mesh; sw.position.set(0, -0.05, 0.25); hand.add(sw); hero.sword = sw; } }
     hero.mesh.scale.multiplyScalar(X.size); bigHead(hero.mesh, 1.25); addLook(); scene.add(hero.mesh); hero.pos.copy(start); hero.pos.y = groundAt(start.x, start.z); hero.vy = 0; hero.inv = 1.5; hero.hidden = false; hero.carry = null; hero.parts = 0;
     view.yaw = Math.atan2(start.x - goal.x, start.z - goal.z);
@@ -535,14 +631,25 @@ export async function playWorld(g, opts) {
     const c = $('card'); c.hidden = false; c.querySelector('h3').textContent = title; c.querySelector('p').textContent = text;
     const sp = c.querySelector('span'); sp.innerHTML = ''; btns.forEach(([t, fn, gr]) => { const b = document.createElement('button'); b.textContent = t; if (gr) b.className = 'g'; b.onclick = () => { c.hidden = true; fn(); }; sp.appendChild(b); });
   }
+  // V07: a chapter that is NOT the 3D world plays its own game on top, then comes back here
+  let modeOn = false;
+  function runChapterMode(i) {
+    const ch = spec.chapters[i]; modeOn = true; state = 'card'; root.style.visibility = 'hidden';
+    import('./tt_modes.js').then(M => M.runMode(ch.mode, { lang: T('en', 'ar'), title: ch.title || g.title, text: ch.text, story: g.story, names: [spec.hero].concat(spec.friends || []), hero: spec.hero, friend: (spec.friends || [])[0], villain: ans.n_boss || ans.w_bossk || (spec.villain && spec.villain.name) || '', item: ans.n_item || '', theme: ch.theme, level: ans.level, attack: ans.attack, color: ans.color, seed: ch.seed, variant: ch.variant })).then(r => {
+      modeOn = false; root.style.visibility = ''; if (!alive) return; if (r === 'win') chapterWin(); else exit();
+    }).catch(e => { modeOn = false; root.style.visibility = ''; console.error(e); state = 'play'; });
+  }
   function startChapter(i) {
     chIdx = i; state = 'card'; const ch = spec.chapters[i];
     buildChapter(i); objective();
     // V06: long chapters show the start (button for the full text) + the comic talk + the goal
     const long = ch.text.length > 700, txt = long ? ch.text.slice(0, 700).replace(/\s+\S*$/, '') + ' …' : ch.text;
-    const body = (i === 0 && ans.l_intro ? ans.l_intro + '\n\n' : '') + (ans.genre === 'action' || X.cards === 'short' ? '' : txt + '\n\n') + chapterTalk(ch) + '\n\n🎯 ' + quests.map(qText).join(' · ');
-    const btns = [[T('Play', 'العب'), () => { state = 'play'; setTimeout(() => buddySay(null), 1500); }]];
-    if (long) btns.push([T('Read the whole chapter', 'اقرا الفصل كله'), () => card(T('Chapter ', 'الفصل ') + (i + 1), ch.text, [[T('Play', 'العب'), () => { state = 'play'; }]]), true]);
+    const mode = ch.mode || 'explore', MN = MODE_NAMES[mode] || MODE_NAMES.explore;
+    const body = (i === 0 && ans.l_intro ? ans.l_intro + '\n\n' : '') + (ans.genre === 'action' || X.cards === 'short' ? '' : txt + '\n\n') + chapterTalk(ch) + '\n\n🎮 ' + T(MN[0], MN[1]) + (mode === 'explore' ? '\n🎯 ' + quests.map(qText).join(' · ') : '');
+    const go = mode === 'explore' ? () => { state = 'play'; setTimeout(() => buddySay(null), 1500); } : () => runChapterMode(i);
+    const btns = [[T('Play', 'العب'), go]];
+    if (long) btns.push([T('Read the whole chapter', 'اقرا الفصل كله'), () => card(T('Chapter ', 'الفصل ') + (i + 1), ch.text, [[T('Play', 'العب'), go]]), true]);
+    if (spec.chapters.length > 3) btns.push([T('Choose chapter', 'اختار فصل') + ' (' + (i + 1) + '/' + spec.chapters.length + ')', () => { const n = parseInt(prompt(T('Chapter number (1 - ', 'رقم الفصل (1 - ') + spec.chapters.length + ')', String(i + 1)), 10); startChapter(isNaN(n) ? i : Math.max(0, Math.min(spec.chapters.length - 1, n - 1))); }, true]);
     card(T('Chapter ', 'الفصل ') + (i + 1) + ' — ' + (ch.title || ans.n_world || g.title), body, btns);
   }
   function chapterWin() {
@@ -657,6 +764,7 @@ export async function playWorld(g, opts) {
 
   function frame(now) {
     if (!alive) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (modeOn) { raf = requestAnimationFrame(frame); return; }
     if (state === 'play') { step(dt); lookTick(dt); }
     // camera: 3rd person / shoulder / 1st person, never from the top
     const m = view.mode || 0, s = Math.sin(view.yaw), c = Math.cos(view.yaw), z = (view.zoom || 1) * X.camd;

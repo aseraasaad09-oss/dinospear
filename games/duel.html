@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>BOSS DUEL — DINOSPEAR V01</title>
+<style>
+/* BOSS DUEL V01 — two friends, one phone held upright. The screen is split in two: one of you is the BOSS, the other is the HERO.
+   The top half is turned around so the friend sitting across the table sees it the right way. Roles swap every round. Best of 3. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#070a14;color:#fff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ctl{position:fixed;z-index:6;touch-action:none}
+.joy{width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.25)}
+.joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.ab{width:70px;height:70px;border-radius:50%;border:3px solid #0b0b12;color:#fff;font:900 12px system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 6px 14px rgba(0,0,0,.4);overflow:hidden}
+.ab b{font-size:20px;line-height:1}
+.ab .cd{position:absolute;inset:0;background:rgba(0,0,0,.55);transform-origin:bottom;transform:scaleY(0);pointer-events:none}
+.ab.on{filter:brightness(1.35)}
+.top .flip,.top.flip{rotate:180deg}
+.screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 35%,rgba(244,114,182,.25),rgba(5,8,20,.96));overflow:auto}
+.screen[hidden],.ctl[hidden]{display:none}
+.card{width:min(520px,100%);background:rgba(15,23,42,.94);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+h1{margin:4px 0;font-size:clamp(30px,8vw,46px);background:linear-gradient(90deg,#f472b6,#facc15,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card p{opacity:.88;line-height:1.7;margin:6px 0}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.big{border:0;border-radius:14px;padding:12px 18px;font:900 15px system-ui;background:rgba(255,255,255,.12);color:#fff}
+.big.on{background:#facc15;color:#2a1d00}
+.big.go{background:#22c55e;color:#052e16;font-size:18px;padding:14px 30px}
+a.big{text-decoration:none;display:inline-block}
+.lang{position:fixed;z-index:30;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.lang button{border:0;border-radius:10px;padding:6px 10px;background:rgba(255,255,255,.12);color:#fff;font:800 12px system-ui}
+body.playing .lang{display:none}
+#bQuit{position:fixed;z-index:8;left:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(15,23,42,.7);color:#fff;font:900 16px system-ui}
+</style>
+<script src="../assets/js/ds_keys.js?v=V02"></script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<!-- player 1 = bottom · player 2 = top (turned around) -->
+<div class="ctl joy" id="j0" data-tl="j0" hidden><i></i></div>
+<button class="ctl ab" id="a0" data-tl="a0" type="button" hidden></button>
+<button class="ctl ab" id="b0" data-tl="b0" type="button" hidden></button>
+<button class="ctl ab" id="c0" data-tl="c0" type="button" hidden></button>
+<div class="ctl joy top flip" id="j1" data-tl="j1" hidden><i></i></div>
+<button class="ctl ab top flip" id="a1" data-tl="a1" type="button" hidden></button>
+<button class="ctl ab top flip" id="b1" data-tl="b1" type="button" hidden></button>
+<button class="ctl ab top flip" id="c1" data-tl="c1" type="button" hidden></button>
+<button id="bQuit" type="button" hidden>✕</button>
+
+<div class="screen" id="menu">
+ <div class="card">
+  <div style="opacity:.8;font-weight:800">DINOSPEAR · <span data-en="2 players · 1 phone" data-ar="لاعبين اتنين · موبايل واحد"></span></div>
+  <h1>BOSS DUEL</h1>
+  <p data-en="Hold the phone upright between you. One of you is the BOSS (big, slow, hits hard), the other is the HERO (small, fast, shoots and dashes). Beat your friend! Roles swap every round — best of 3." data-ar="حطوا الموبايل واقف بينكم. واحد فيكم الزعيم (كبير وبطيء وضربته جامدة)، والتاني البطل (صغير وسريع وبيضرب ويندفع). اهزم صاحبك! الأدوار بتتبدل كل جولة — اللي يكسب جولتين يكسب."></p>
+  <p style="font-weight:900" data-en="Who is the BOSS first?" data-ar="مين الزعيم الأول؟"></p>
+  <div class="row" id="who">
+   <button class="big" type="button" data-w="0" data-en="Bottom player" data-ar="اللي تحت"></button>
+   <button class="big" type="button" data-w="1" data-en="Top player" data-ar="اللي فوق"></button>
+   <button class="big on" type="button" data-w="r" data-en="Random" data-ar="عشوائي"></button>
+  </div>
+  <div class="row"><button class="big go" type="button" id="go" data-en="Start ▶" data-ar="ابدأ ▶"></button><button class="big" type="button" id="goNet" data-online="1" style="background:#2563eb;color:#fff" data-en="🌐 Online (2 devices)" data-ar="🌐 أونلاين (جهازين)"></button></div>
+  <p style="font-size:13px;opacity:.7" id="keys"></p>
+  <p style="font-size:13px;opacity:.7" data-en="Tip: tap ⚙ during the fight to move or resize your buttons." data-ar="نصيحة: دوس ⚙ وانت بتلعب عشان تحرّك أو تكبّر الأزرار بتاعتك."></p>
+  <div class="row"><a class="big" href="../demo/index.html" data-en="All games" data-ar="كل الألعاب"></a></div>
+ </div>
+</div>
+<div class="screen" id="end" hidden><div class="card"><h1 id="eT" style="font-size:34px"></h1><p id="eX"></p><div class="row"><button class="big go" type="button" id="eNext"></button><button class="big" type="button" id="eMenu" data-en="Menu" data-ar="القايمة"></button></div></div></div>
+<div class="lang"><button type="button" data-l="ar">عربي</button><button type="button" data-l="en">English</button></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var lang = 'ar'; try { lang = localStorage.getItem('aser_lang') || 'ar'; } catch (e) {} if (lang !== 'en') lang = 'ar';
+  var T = function (en, ar) { return lang === 'en' ? en : ar; };
+  var INK = '#0b0b12', AW = 600, AH = 600;
+  var cv = $('cv'), cx = cv.getContext('2d'), dpr = 1, VW = 0, VH = 0, stacked = true;
+  var ac = null; function beep(f, d, type, vol) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'square'; o.frequency.value = f; g.gain.value = vol || 0.04; o.connect(g); g.connect(ac.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.1)); o.stop(ac.currentTime + (d || 0.1)); } catch (e) {} }
+
+  // ---------- layout: phone upright → top / bottom halves (top one turned around) · wide screen → left / right ----------
+  function size() {
+    dpr = Math.min(2, devicePixelRatio || 1); VW = innerWidth; VH = innerHeight; cv.width = VW * dpr; cv.height = VH * dpr; stacked = VH >= VW;
+    placeDefaults();
+  }
+  function views() {
+    if (NET) return [{ x: 0, y: 0, w: VW, h: VH, rot: 0, flip: NET.mi === 1, i: NET.mi }];   // online: the guest's arena is turned so their fighter is at the bottom
+    if (stacked) return [{ x: 0, y: VH / 2, w: VW, h: VH / 2, rot: 0 }, { x: 0, y: 0, w: VW, h: VH / 2, rot: Math.PI }];
+    return [{ x: 0, y: 0, w: VW / 2, h: VH, rot: 0 }, { x: VW / 2, y: 0, w: VW / 2, h: VH, rot: 0 }];
+  }
+  function place(el, x, y) { if (el.dataset.tlOn) return; el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px'; }
+  function placeDefaults() {
+    var v = views(), m = 14; if (NET) v = [{ x: 0, y: 0, w: VW, h: VH }];
+    for (var i = 0; i < v.length; i++) {
+      var r = v[i], flip = stacked && i === 1 && !NET;
+      var J = $('j' + i), A = $('a' + i), B = $('b' + i), C = $('c' + i);
+      if (!flip) { place(J, r.x + m, r.y + r.h - 128 - m); place(A, r.x + r.w - 70 - m, r.y + r.h - 70 - m); place(B, r.x + r.w - 70 - m - 80, r.y + r.h - 70 - m - 20); place(C, r.x + r.w - 70 - m - 10, r.y + r.h - 70 - m - 84); }
+      else { place(J, r.x + r.w - 128 - m, r.y + m); place(A, r.x + m, r.y + m); place(B, r.x + m + 80, r.y + m + 20); place(C, r.x + m + 10, r.y + m + 84); }
+    }
+  }
+  addEventListener('resize', size);
+
+  // ---------- input ----------
+  var keys = {}, pressed = {};
+  addEventListener('keydown', function (e) { if (!keys[e.code]) pressed[e.code] = true; keys[e.code] = true; if (/Arrow|Space/.test(e.code)) e.preventDefault(); });
+  addEventListener('keyup', function (e) { keys[e.code] = false; });
+  var pad = [{ x: 0, y: 0, a: false, b: false, c: false, ap: false, bp: false, cp: false }, { x: 0, y: 0, a: false, b: false, c: false, ap: false, bp: false, cp: false }];
+  [0, 1].forEach(function (i) {
+    var J = $('j' + i), knob = J.firstChild, id = null;
+    function set(e) {
+      var r = J.getBoundingClientRect(), R = r.width / 2 - 10, dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      var d = Math.hypot(dx, dy); if (d > R) { dx = dx / d * R; dy = dy / d * R; }
+      var sc = (parseFloat(J.style.scale) || 1), flip = stacked && i === 1;
+      knob.style.transform = 'translate(' + (flip ? -dx : dx) / sc + 'px,' + (flip ? -dy : dy) / sc + 'px)';
+      pad[i].x = (flip ? -dx : dx) / R; pad[i].y = (flip ? -dy : dy) / R;   // the top player's stick is turned around, so we turn the numbers back
+    }
+    J.addEventListener('pointerdown', function (e) { id = e.pointerId; try { J.setPointerCapture(id); } catch (er) {} set(e); });
+    J.addEventListener('pointermove', function (e) { if (e.pointerId === id) set(e); });
+    var end = function (e) { if (e.pointerId !== id) return; id = null; pad[i].x = pad[i].y = 0; knob.style.transform = ''; };
+    J.addEventListener('pointerup', end); J.addEventListener('pointercancel', end);
+    ['a', 'b', 'c'].forEach(function (k) {
+      var el = $(k + i);
+      el.addEventListener('pointerdown', function (e) { e.preventDefault(); pad[i][k] = true; pad[i][k + 'p'] = true; el.classList.add('on'); });
+      var up = function () { pad[i][k] = false; el.classList.remove('on'); };
+      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
+    });
+  });
+  function ctl(i) {
+    if (NET && NET.host && i === 1) { var ri = NET.rin; NET.rin = { x: ri.x, y: ri.y, a: ri.a }; return ri; }
+    var c = { x: pad[i].x, y: pad[i].y, a: pad[i].a, ap: pad[i].ap, bp: pad[i].bp, cp: pad[i].cp };
+    var K = i === 0 ? { u: 'KeyW', d: 'KeyS', l: 'KeyA', r: 'KeyD', a: 'KeyF', b: 'KeyG', c: 'KeyH' } : { u: 'ArrowUp', d: 'ArrowDown', l: 'ArrowLeft', r: 'ArrowRight', a: 'KeyK', b: 'KeyL', c: 'Semicolon' };
+    var kx = (keys[K.r] ? 1 : 0) - (keys[K.l] ? 1 : 0), ky = (keys[K.d] ? 1 : 0) - (keys[K.u] ? 1 : 0);
+    if (kx || ky) { var n = Math.hypot(kx, ky); c.x = kx / n; c.y = ky / n; }
+    c.a = c.a || keys[K.a]; c.ap = c.ap || pressed[K.a]; c.bp = c.bp || pressed[K.b]; c.cp = c.cp || pressed[K.c];
+    // the top player sees the arena turned around, so "up" on their stick means "down" in the arena
+    if (stacked && i === 1 && !NET) { c.x = -c.x; c.y = -c.y; }
+    var gp = (navigator.getGamepads && navigator.getGamepads()) || [], g = gp[i];
+    if (g) { var ax = g.axes[0] || 0, ay = g.axes[1] || 0; if (Math.hypot(ax, ay) > 0.25) { c.x = ax; c.y = ay; } var pv = gpPrev[i] || {}; var bA = g.buttons[0] && g.buttons[0].pressed, bB = g.buttons[1] && g.buttons[1].pressed, bC = g.buttons[2] && g.buttons[2].pressed; c.a = c.a || bA; c.ap = c.ap || (bA && !pv.a); c.bp = c.bp || (bB && !pv.b); c.cp = c.cp || (bC && !pv.c); gpPrev[i] = { a: bA, b: bB, c: bC }; }
+    return c;
+  }
+  var gpPrev = [];
+
+  // ---------- the duel ----------
+  var PILLARS = [[170, 175], [430, 175], [170, 425], [430, 425]], PR = 34;
+  var F = [], shots = [], parts = [], fx = [], state = 'menu', bossFirst = 'r', round = 0, score = [0, 0], timeLeft = 0, shake = 0, banner = null;
+  var ROLE = {
+    hero: { r: 18, speed: 255, hp: 5 },
+    boss: { r: 40, speed: 150, hp: 90 }
+  };
+  function makeFighter(i, role) {
+    var R = ROLE[role]; return { i: i, role: role, x: 300, y: i === 0 ? 520 : 80, r: R.r, hp: R.hp, max: R.hp, vx: 0, vy: 0, fx: 0, fy: i === 0 ? -1 : 1, inv: 0, dash: 0, cdA: 0, cdB: 0, cdC: 0, sup: 0, act: null, col: role === 'boss' ? '#7c3aed' : (i === 0 ? '#f472b6' : '#38bdf8'), stun: 0 };
+  }
+  var CD = { heroB: 0.8, bossA: 2.0, bossB: 3.2, bossC: 4.5 };
+  function startRound() {
+    if (NET && NET.host) NET.room.send('go', {});
+    var b0 = bossFirst === 'r' ? (Math.random() < 0.5 ? 0 : 1) : +bossFirst;
+    if (round === 0) startRound.firstBoss = b0;
+    var bossI = (startRound.firstBoss + round) % 2;
+    F = [makeFighter(0, bossI === 0 ? 'boss' : 'hero'), makeFighter(1, bossI === 1 ? 'boss' : 'hero')];
+    shots = []; parts = []; fx = []; timeLeft = 75; state = 'count'; countT = 2.2;
+    $('menu').hidden = true; $('end').hidden = true; document.body.classList.add('playing'); $('bQuit').hidden = false;
+    for (var i = 0; i < 2; i++) { ['j', 'a', 'b', 'c'].forEach(function (k) { $(k + i).hidden = !!NET && i === 1; }); labels(i); }
+    if (NET) labels(0, NET.mi); placeDefaults();
+    for (var k in pressed) delete pressed[k];
+  }
+  var countT = 0;
+  function labels(i, fi) {
+    var boss = F[fi == null ? i : fi].role === 'boss', L = boss ? [['⬤', T('Slam', 'هبدة'), '#ef4444'], ['➤', T('Charge', 'هجمة'), '#f97316'], ['✺', T('Ring', 'حلقة'), '#a855f7']] : [['✦', T('Shoot', 'اضرب'), '#ec4899'], ['➤', T('Dash', 'اندفع'), '#0ea5e9'], ['★', T('Super', 'سوبر'), '#eab308']];
+    ['a', 'b', 'c'].forEach(function (k, n) { var el = $(k + i); el.innerHTML = '<b>' + L[n][0] + '</b>' + L[n][1] + '<span class="cd"></span>'; el.style.background = L[n][2]; });
+  }
+  function hideCtl() { for (var i = 0; i < 2; i++) ['j', 'a', 'b', 'c'].forEach(function (k) { $(k + i).hidden = true; }); $('bQuit').hidden = true; document.body.classList.remove('playing'); }
+  function other(f) { return F[1 - f.i]; }
+  function hurt(f, n, from) {
+    if (f.inv > 0 || f.dash > 0 || f.hp <= 0) return false;
+    f.hp -= n; f.inv = f.role === 'hero' ? 1.1 : 0.06; shake = Math.max(shake, f.role === 'hero' ? 0.35 : 0.08);
+    burst(f.x, f.y, f.role === 'hero' ? f.col : '#c4b5fd', f.role === 'hero' ? 16 : 3);
+    if (from && f.role === 'hero') { var a = Math.atan2(f.y - from.y, f.x - from.x); f.vx += Math.cos(a) * 520; f.vy += Math.sin(a) * 520; }
+    beep(f.role === 'hero' ? 150 : 420, 0.08, 'sawtooth', 0.04);
+    if (f.role === 'boss') { var h = other(f); h.sup = Math.min(100, h.sup + n * 2.2); }
+    if (f.hp <= 0) endRound(1 - f.i, false);
+    return true;
+  }
+  function burst(x, y, col, n) { for (var k = 0; k < n; k++) { var a = Math.random() * 6.28, s = 60 + Math.random() * 220; parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0.4 + Math.random() * 0.4, col: col, r: 2 + Math.random() * 3 }); } }
+  function blocked(x, y, r) { return PILLARS.some(function (p) { return Math.hypot(x - p[0], y - p[1]) < PR + r; }); }
+  function moveF(f, dx, dy) {
+    f.x = Math.max(f.r, Math.min(AW - f.r, f.x + dx)); f.y = Math.max(f.r, Math.min(AH - f.r, f.y + dy));
+    PILLARS.forEach(function (p) { var d = Math.hypot(f.x - p[0], f.y - p[1]), m = PR + f.r; if (d < m && d > 0.01) { f.x = p[0] + (f.x - p[0]) / d * m; f.y = p[1] + (f.y - p[1]) / d * m; } });
+  }
+
+  function stepFighter(f, dt) {
+    var c = ctl(f.i), o = other(f);
+    f.inv = Math.max(0, f.inv - dt); f.cdA = Math.max(0, f.cdA - dt); f.cdB = Math.max(0, f.cdB - dt); f.cdC = Math.max(0, f.cdC - dt); f.stun = Math.max(0, f.stun - dt);
+    var mag = Math.hypot(c.x, c.y); if (mag > 1) { c.x /= mag; c.y /= mag; mag = 1; }
+    if (mag > 0.2) { f.fx = c.x / mag; f.fy = c.y / mag; }
+    // knockback fades out
+    var kx = f.vx * dt, ky = f.vy * dt; f.vx *= Math.pow(0.004, dt); f.vy *= Math.pow(0.004, dt);
+    if (f.role === 'hero') {
+      if (f.dash > 0) { f.dash -= dt; moveF(f, f.dfx * 760 * dt, f.dfy * 760 * dt); if (Math.random() < 0.7) fx.push({ k: 'ghost', x: f.x, y: f.y, r: f.r, col: f.col, t: 0.2 }); }
+      else moveF(f, c.x * ROLE.hero.speed * dt + kx, c.y * ROLE.hero.speed * dt + ky);
+      // shoot: hold ✦ — the shots aim at the boss by themselves (with a little spread)
+      if (c.a && f.cdA <= 0) { f.cdA = 0.17; var a = Math.atan2(o.y - f.y, o.x - f.x) + (Math.random() - 0.5) * 0.12; shots.push({ x: f.x + Math.cos(a) * 22, y: f.y + Math.sin(a) * 22, vx: Math.cos(a) * 640, vy: Math.sin(a) * 640, r: 6, dmg: 1, owner: f.i, col: f.col, life: 1.2 }); beep(900, 0.02, 'square', 0.012); }
+      if (c.bp && f.cdB <= 0) { f.cdB = CD.heroB; f.dash = 0.22; var dl = mag > 0.2 ? 1 : 0; f.dfx = dl ? f.fx : Math.cos(Math.atan2(f.y - o.y, f.x - o.x)); f.dfy = dl ? f.fy : Math.sin(Math.atan2(f.y - o.y, f.x - o.x)); beep(300, 0.06, 'triangle', 0.04); }
+      if (c.cp && f.sup >= 100) { f.sup = 0; var a2 = Math.atan2(o.y - f.y, o.x - f.x); fx.push({ k: 'beam', x: f.x, y: f.y, a: a2, t: 0.5, owner: f.i, hit: false }); shake = 0.4; beep(180, 0.4, 'sawtooth', 0.06); }
+    } else {
+      // the BOSS: every attack shows a red warning first, so the hero can always get out
+      if (f.act) {
+        f.act.t += dt;
+        if (f.act.k === 'slam') { if (f.act.t >= 0.65 && !f.act.done) { f.act.done = 1; shake = 0.5; burst(f.x, f.y, '#fca5a5', 24); beep(90, 0.3, 'sawtooth', 0.07); if (Math.hypot(o.x - f.x, o.y - f.y) < 118 + o.r) hurt(o, 1, f); } if (f.act.t > 0.9) f.act = null; }
+        else if (f.act.k === 'charge') {
+          if (f.act.t >= 0.55) { var sp = 640; moveF(f, f.act.dx * sp * dt, f.act.dy * sp * dt); if (Math.hypot(o.x - f.x, o.y - f.y) < f.r + o.r) hurt(o, 1, f); if (f.act.t > 1.2 || f.x <= f.r + 1 || f.x >= AW - f.r - 1 || f.y <= f.r + 1 || f.y >= AH - f.r - 1 || blocked(f.x + f.act.dx * 6, f.y + f.act.dy * 6, f.r)) { if (blocked(f.x + f.act.dx * 6, f.y + f.act.dy * 6, f.r)) { f.stun = 0.9; burst(f.x, f.y, '#fde68a', 14); } shake = 0.25; f.act = null; } }
+        }
+        else if (f.act.k === 'ring') { if (f.act.t >= 0.6 && !f.act.done) { f.act.done = 1; var n = 14, off = Math.random() * 6.28; for (var k = 0; k < n; k++) { if (k % 7 === 3) continue; var aa = off + k / n * 6.28; shots.push({ x: f.x, y: f.y, vx: Math.cos(aa) * 230, vy: Math.sin(aa) * 230, r: 10, dmg: 1, owner: f.i, col: '#c084fc', life: 3 }); } beep(500, 0.15, 'triangle', 0.05); } if (f.act.t > 0.8) f.act = null; }
+      } else if (f.stun <= 0) {
+        moveF(f, c.x * ROLE.boss.speed * dt + kx, c.y * ROLE.boss.speed * dt + ky);
+        if (c.ap && f.cdA <= 0) { f.cdA = CD.bossA; f.act = { k: 'slam', t: 0 }; beep(200, 0.1, 'triangle'); }
+        else if (c.bp && f.cdB <= 0) { f.cdB = CD.bossB; var dx = mag > 0.2 ? f.fx : (o.x - f.x), dy = mag > 0.2 ? f.fy : (o.y - f.y), dd = Math.hypot(dx, dy) || 1; f.act = { k: 'charge', t: 0, dx: dx / dd, dy: dy / dd }; beep(200, 0.1, 'triangle'); }
+        else if (c.cp && f.cdC <= 0) { f.cdC = CD.bossC; f.act = { k: 'ring', t: 0 }; beep(200, 0.1, 'triangle'); }
+      }
+      // just touching the boss (when it is not attacking) pushes the hero away, no damage — no unfair "stuck inside" hits
+      var d = Math.hypot(o.x - f.x, o.y - f.y); if (d < f.r + o.r && d > 0.01 && o.dash <= 0) { moveF(o, (o.x - f.x) / d * (f.r + o.r - d), (o.y - f.y) / d * (f.r + o.r - d)); }
+    }
+    pad[f.i].ap = pad[f.i].bp = pad[f.i].cp = false;
+    // cooldown shading on the buttons
+    var cds = f.role === 'hero' ? [0, f.cdB / CD.heroB, f.sup >= 100 ? 0 : 1 - f.sup / 100] : [f.cdA / CD.bossA, f.cdB / CD.bossB, f.cdC / CD.bossC];
+    ['a', 'b', 'c'].forEach(function (k, n) { var s = $(k + f.i).lastChild; if (s && s.style) s.style.transform = 'scaleY(' + Math.max(0, Math.min(1, cds[n])) + ')'; });
+  }
+  function step(dt) {
+    shake = Math.max(0, shake - dt);
+    if (state === 'count') { countT -= dt; if (countT <= 0) { state = 'play'; banner = { t: T('FIGHT!', 'يلا!'), life: 0.9 }; beep(660, 0.15, 'triangle'); } return; }
+    if (state !== 'play') return;
+    timeLeft -= dt; if (timeLeft <= 0) { var hb = F.find(function (f) { return f.role === 'boss'; }), hh = F.find(function (f) { return f.role === 'hero'; }); endRound(hb.hp / hb.max <= hh.hp / hh.max ? hh.i : hb.i, true); return; }
+    F.forEach(function (f) { stepFighter(f, dt); });
+    shots.forEach(function (s) {
+      s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+      if (s.x < -20 || s.x > AW + 20 || s.y < -20 || s.y > AH + 20 || blocked(s.x, s.y, s.r * 0.5)) { s.life = 0; if (blocked(s.x, s.y, s.r * 0.5)) burst(s.x, s.y, s.col, 3); return; }
+      var t = F[1 - s.owner]; if (t && Math.hypot(t.x - s.x, t.y - s.y) < t.r + s.r) { if (hurt(t, s.dmg, s)) s.life = 0; else if (t.role === 'boss') s.life = 0; }
+    });
+    shots = shots.filter(function (s) { return s.life > 0; });
+    fx.forEach(function (e) {
+      e.t -= dt;
+      if (e.k === 'beam' && !e.hit && state === 'play') { var t = F[1 - e.owner], ax = Math.cos(e.a), ay = Math.sin(e.a), px = t.x - e.x, py = t.y - e.y, along = px * ax + py * ay, side = Math.abs(px * ay - py * ax); if (along > 0 && side < t.r + 22) { e.hit = true; hurt(t, 14, null); burst(t.x, t.y, '#fde047', 30); } }
+    });
+    fx = fx.filter(function (e) { return e.t > 0; });
+    parts.forEach(function (q) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.94; q.vy *= 0.94; }); parts = parts.filter(function (q) { return q.t > 0; });
+    if (banner) { banner.life -= dt; if (banner.life <= 0) banner = null; }
+  }
+  function endRound(winner, timeout) {
+    if (state !== 'play') return; state = 'over'; score[winner]++; if (NET && NET.host) NET.room.send('end', { w: winner, timeout: !!timeout, score: score }); beep(523, 0.2, 'triangle'); setTimeout(function () { beep(784, 0.3, 'triangle'); }, 160);
+    var wf = F[winner], who = NET ? (winner === NET.mi ? T('You', 'إنت') : NET.opp()) : winner === 0 ? T('Bottom player', 'اللي تحت') : T('Top player', 'اللي فوق'), as = wf.role === 'boss' ? T('the BOSS', 'الزعيم') : T('the HERO', 'البطل');
+    var matchOver = score[winner] >= 2;
+    setTimeout(function () {
+      hideCtl(); $('end').hidden = false;
+      $('eT').textContent = matchOver ? T('🏆 ' + who + ' wins the match!', '🏆 ' + who + ' كسب الماتش!') : T(who + ' wins round ' + (round + 1), who + ' كسب الجولة ' + (round + 1));
+      $('eX').textContent = (timeout ? T('Time is up — the one with more health left wins. ', 'الوقت خلص — اللي صحته أكتر كسب. ') : '') + T('Won as ' + as + '. Score ', 'كسب وهو ' + as + '. النتيجة ') + score[0] + ' – ' + score[1] + T(' (bottom – top)', ' (تحت – فوق)');
+      $('eNext').textContent = matchOver ? T('New match', 'ماتش جديد') : T('Next round (roles swap) ▶', 'الجولة الجاية (الأدوار بتتبدل) ▶');
+      $('eNext').onclick = function () { if (matchOver) { score = [0, 0]; round = 0; } else round++; startRound(); };
+      $('eNext').disabled = false; if (NET && !NET.host) { $('eNext').disabled = true; $('eNext').textContent = T('Waiting for the host…', 'مستني صاحب الأوضة…'); }
+    }, 1100);
+  }
+  function menu() { if (NET) { try { NET.room.leave(); } catch (e) {} NET = null; size(); } state = 'menu'; hideCtl(); $('end').hidden = true; $('menu').hidden = false; score = [0, 0]; round = 0; F = []; }
+  [].forEach.call(document.querySelectorAll('#who button'), function (b) { b.onclick = function () { bossFirst = b.dataset.w; [].forEach.call(document.querySelectorAll('#who button'), function (x) { x.className = 'big' + (x === b ? ' on' : ''); }); }; });
+  $('go').onclick = function () { score = [0, 0]; round = 0; startRound(); };
+  $('eMenu').onclick = menu; $('bQuit').onclick = menu;
+
+  // ---------- drawing (ink cartoon, same look as SHADOW DASH) ----------
+  function ink(w) { cx.lineWidth = w || 4; cx.strokeStyle = INK; cx.lineJoin = 'round'; cx.lineCap = 'round'; cx.stroke(); }
+  function circ(x, y, r, fill, lw) { cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.fillStyle = fill; cx.fill(); if (lw !== 0) ink(lw); }
+  function arena(t) {
+    cx.fillStyle = '#1e293b'; cx.fillRect(-20, -20, AW + 40, AH + 40);
+    var g = cx.createRadialGradient(AW / 2, AH / 2, 60, AW / 2, AH / 2, 420); g.addColorStop(0, '#fde68a'); g.addColorStop(1, '#d97706'); cx.fillStyle = g; cx.fillRect(0, 0, AW, AH);
+    cx.strokeStyle = 'rgba(120,53,15,.25)'; cx.lineWidth = 2; for (var k = 60; k < AW; k += 60) { cx.beginPath(); cx.moveTo(k, 0); cx.lineTo(k, AH); cx.stroke(); cx.beginPath(); cx.moveTo(0, k); cx.lineTo(AW, k); cx.stroke(); }
+    cx.beginPath(); cx.rect(0, 0, AW, AH); ink(8);
+    cx.beginPath(); cx.arc(AW / 2, AH / 2, 70, 0, 6.28); cx.strokeStyle = 'rgba(120,53,15,.4)'; cx.lineWidth = 4; cx.stroke();
+    PILLARS.forEach(function (p) { circ(p[0] + 5, p[1] + 7, PR, 'rgba(0,0,0,.25)', 0); circ(p[0], p[1], PR, '#78716c', 4); circ(p[0] - 8, p[1] - 9, PR * 0.35, 'rgba(255,255,255,.25)', 0); });
+  }
+  function warnings() {
+    F.forEach(function (f) {
+      if (f.role !== 'boss' || !f.act) return; var pulse = 0.3 + 0.25 * Math.sin(Date.now() / 50);
+      if (f.act.k === 'slam' && !f.act.done) { var pr = Math.min(1, f.act.t / 0.65); cx.fillStyle = 'rgba(239,68,68,' + pulse + ')'; cx.beginPath(); cx.arc(f.x, f.y, 118, 0, 6.28); cx.fill(); cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.setLineDash([10, 8]); cx.stroke(); cx.setLineDash([]); cx.strokeStyle = '#ef4444'; cx.lineWidth = 6; cx.beginPath(); cx.arc(f.x, f.y, 118 * pr, 0, 6.28); cx.stroke(); }
+      if (f.act.k === 'charge' && f.act.t < 0.55) { cx.save(); cx.translate(f.x, f.y); cx.rotate(Math.atan2(f.act.dy, f.act.dx)); cx.fillStyle = 'rgba(239,68,68,' + pulse + ')'; cx.fillRect(0, -f.r, 420, f.r * 2); cx.fillStyle = '#fff'; cx.font = '900 30px system-ui'; for (var k = 1; k <= 3; k++) cx.fillText('▶', 40 + k * 80, 10); cx.restore(); }
+      if (f.act.k === 'ring' && !f.act.done) { cx.strokeStyle = 'rgba(192,132,252,' + (pulse + 0.3) + ')'; cx.lineWidth = 5; cx.beginPath(); cx.arc(f.x, f.y, f.r + 14 + f.act.t * 40, 0, 6.28); cx.stroke(); }
+    });
+  }
+  function fighter(f, viewRot) {
+    var t = Date.now() / 1000, blink = f.inv > 0 && f.role === 'hero' && Math.floor(t * 16) % 2;
+    circ(f.x + 4, f.y + 8, f.r, 'rgba(0,0,0,.28)', 0);
+    if (blink) cx.globalAlpha = 0.45;
+    if (f.role === 'boss') {
+      var sq = f.act && f.act.k === 'slam' && !f.act.done ? 1 + Math.sin(f.act.t * 30) * 0.05 : 1;
+      cx.save(); cx.translate(f.x, f.y); cx.scale(sq, sq);
+      for (var k = 0; k < 6; k++) { var a = k / 6 * 6.28 + t * 0.6; cx.beginPath(); cx.moveTo(Math.cos(a) * 30, Math.sin(a) * 30); cx.lineTo(Math.cos(a + 0.25) * 52, Math.sin(a + 0.25) * 52); cx.lineTo(Math.cos(a + 0.5) * 30, Math.sin(a + 0.5) * 30); cx.closePath(); cx.fillStyle = '#4c1d95'; cx.fill(); ink(3); }
+      circ(0, 0, f.r, f.stun > 0 ? '#a78bfa' : f.col, 5);
+      cx.rotate(-viewRot);   // the face always looks the right way up for the player watching this half
+      [-14, 14].forEach(function (ex) { circ(ex, -6, 9, '#fff', 3); circ(ex + f.fx * 3, -6 + f.fy * 3, 4.5, INK, 0); cx.beginPath(); cx.moveTo(ex - 11, -20); cx.lineTo(ex + 9, -13 * (ex < 0 ? 1 : 1)); ink(4); });
+      cx.beginPath(); cx.arc(0, 14, 13, 0.1, 3.04); cx.fillStyle = '#7f1d1d'; cx.fill(); ink(3);
+      if (f.stun > 0) { cx.fillStyle = '#fde047'; cx.font = '900 18px system-ui'; cx.textAlign = 'center'; cx.fillText('✦ ✦', 0, -f.r - 8); cx.textAlign = 'start'; }
+      cx.restore();
+    } else {
+      cx.save(); cx.translate(f.x, f.y);
+      cx.save(); cx.rotate(Math.atan2(f.fy, f.fx)); cx.beginPath(); cx.moveTo(10, 0); cx.lineTo(38, 0); ink(4); cx.beginPath(); cx.moveTo(38, -6); cx.lineTo(48, 0); cx.lineTo(38, 6); cx.closePath(); cx.fillStyle = '#e5e7eb'; cx.fill(); ink(2); cx.restore();
+      circ(0, 0, f.r, '#4ade80', 4); circ(0, 0, f.r * 0.55, f.col, 0);
+      cx.rotate(-viewRot); circ(-6, -4, 4.5, '#fff', 2); circ(6, -4, 4.5, '#fff', 2); circ(-6 + f.fx * 1.5, -4 + f.fy * 1.5, 2.2, INK, 0); circ(6 + f.fx * 1.5, -4 + f.fy * 1.5, 2.2, INK, 0);
+      cx.restore();
+    }
+    cx.globalAlpha = 1;
+  }
+  function hudFor(i, v) {
+    // drawn in the half's own screen space (not the arena), so it is always the right way up for that player
+    var f = F[i], o = F[1 - i]; if (!f) return; var pad = 12, w = Math.min(v.w - 120, 300);
+    cx.font = '900 13px system-ui'; cx.fillStyle = '#fff'; cx.textAlign = 'center';
+    var me = f.role === 'boss' ? T('YOU ARE THE BOSS', 'انت الزعيم') : T('YOU ARE THE HERO', 'انت البطل');
+    cx.fillText(me + '  ·  ' + score[i] + ' – ' + score[1 - i] + '  ·  ⏱ ' + Math.max(0, Math.ceil(timeLeft)), v.w / 2, pad + 12);
+    var boss = f.role === 'boss' ? f : o, hero = f.role === 'hero' ? f : o;
+    cx.fillStyle = 'rgba(0,0,0,.5)'; cx.fillRect(v.w / 2 - w / 2, pad + 20, w, 12); cx.fillStyle = '#a855f7'; cx.fillRect(v.w / 2 - w / 2, pad + 20, w * Math.max(0, boss.hp) / boss.max, 12); cx.strokeStyle = INK; cx.lineWidth = 2; cx.strokeRect(v.w / 2 - w / 2, pad + 20, w, 12);
+    var hs = ''; for (var k = 0; k < hero.max; k++) hs += k < hero.hp ? '❤' : '♡'; cx.font = '16px system-ui'; cx.fillStyle = '#fb7185'; cx.fillText(hs, v.w / 2, pad + 52);
+    if (f.role === 'hero') { cx.fillStyle = 'rgba(0,0,0,.5)'; cx.fillRect(v.w / 2 - 50, pad + 58, 100, 7); cx.fillStyle = f.sup >= 100 ? '#fde047' : '#eab308'; cx.fillRect(v.w / 2 - 50, pad + 58, f.sup, 7); }
+    if (state === 'count') { cx.font = '900 56px system-ui'; cx.lineWidth = 9; cx.strokeStyle = INK; var n = String(Math.ceil(countT)); cx.strokeText(n, v.w / 2, v.h / 2 + 20); cx.fillStyle = '#fde047'; cx.fillText(n, v.w / 2, v.h / 2 + 20); cx.font = '900 18px system-ui'; cx.lineWidth = 6; cx.strokeText(me, v.w / 2, v.h / 2 + 56); cx.fillStyle = '#fff'; cx.fillText(me, v.w / 2, v.h / 2 + 56); }
+    if (banner) { cx.globalAlpha = Math.min(1, banner.life * 2); cx.font = '900 46px system-ui'; cx.lineWidth = 9; cx.strokeStyle = INK; cx.strokeText(banner.t, v.w / 2, v.h / 2 + 16); cx.fillStyle = '#fde047'; cx.fillText(banner.t, v.w / 2, v.h / 2 + 16); cx.globalAlpha = 1; }
+    cx.textAlign = 'start';
+  }
+  function draw() {
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#070a14'; cx.fillRect(0, 0, cv.width, cv.height);
+    var vs = views();
+    vs.forEach(function (v, i) { if (v.i != null) i = v.i;
+      cx.save(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.beginPath(); cx.rect(v.x, v.y, v.w, v.h); cx.clip();
+      var s = Math.min(v.w / (AW + 30), (v.h - 76) / (AH + 30)), sx = shake > 0 ? (Math.random() - 0.5) * 10 * shake : 0, sy = shake > 0 ? (Math.random() - 0.5) * 10 * shake : 0;
+      // like a board game on a table: both halves show the SAME arena (the top player looks at it from the other side,
+      // so their own fighter is close to them); only faces, text and the HUD are turned around for the top player
+      cx.translate(v.x + v.w / 2 + sx, v.y + v.h / 2 + sy + (stacked ? (v.rot ? -36 : 36) : 36)); if (v.flip) cx.rotate(Math.PI); cx.scale(s, s); cx.translate(-AW / 2, -AH / 2); var fr = v.flip ? Math.PI : v.rot;
+      arena(); warnings();
+      fx.forEach(function (e) { if (e.k === 'ghost') { cx.globalAlpha = e.t * 3; circ(e.x, e.y, e.r, e.col, 0); cx.globalAlpha = 1; } else if (e.k === 'beam') { cx.save(); cx.translate(e.x, e.y); cx.rotate(e.a); cx.globalAlpha = Math.min(1, e.t * 2.5); cx.fillStyle = '#fde047'; cx.fillRect(0, -22, 900, 44); cx.fillStyle = '#fff'; cx.fillRect(0, -7, 900, 14); cx.restore(); cx.globalAlpha = 1; } });
+      shots.forEach(function (sh) { cx.shadowColor = sh.col; cx.shadowBlur = 10; circ(sh.x, sh.y, sh.r, sh.col, sh.r > 8 ? 3 : 2); cx.shadowBlur = 0; });
+      F.forEach(function (f) { fighter(f, fr); });
+      parts.forEach(function (q) { cx.globalAlpha = Math.max(0, q.t * 1.8); circ(q.x, q.y, q.r, q.col, 0); }); cx.globalAlpha = 1;
+      // little "YOU" marker over your own fighter
+      var me = F[i]; if (me && state !== 'menu') { cx.save(); cx.translate(me.x, me.y); cx.rotate(-fr); cx.fillStyle = '#fff'; cx.font = '900 13px system-ui'; cx.textAlign = 'center'; cx.lineWidth = 4; cx.strokeStyle = INK; cx.strokeText(T('YOU', 'انت'), 0, -me.r - 12); cx.fillText(T('YOU', 'انت'), 0, -me.r - 12); cx.restore(); }
+      cx.restore();
+      // HUD for this half, turned with it
+      cx.save(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.translate(v.x + v.w / 2, v.y + v.h / 2); cx.rotate(v.rot); cx.translate(-v.w / 2, -v.h / 2); hudFor(i, v); cx.restore();
+    });
+    if (NET) {} else if (stacked) { cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = INK; cx.fillRect(0, VH / 2 - 3, VW, 6); cx.fillStyle = '#facc15'; cx.fillRect(0, VH / 2 - 1, VW, 2); }
+    else { cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = INK; cx.fillRect(VW / 2 - 3, 0, 6, VH); }
+  }
+
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.033, (now - last) / 1000); last = now;
+    if (!window.TL_EDITING) { if (NET && !NET.host) guestStep(dt); else step(dt); if (NET && NET.host) hostSend(); }
+    for (var k in pressed) delete pressed[k];
+    draw(); requestAnimationFrame(frame);
+  }
+  function applyLang() {
+    document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    [].forEach.call(document.querySelectorAll('[data-en]'), function (el) { el.textContent = lang === 'en' ? el.dataset.en : el.dataset.ar; });
+    $('keys').textContent = T('Keyboard: bottom player WASD + F G H · top player arrows + K L ; · or two game controllers', 'الكيبورد: اللي تحت WASD + F G H · اللي فوق الأسهم + K L ; · أو دراعين تحكم');
+    if (F.length) { labels(0); labels(1); }
+  }
+  [].forEach.call(document.querySelectorAll('.lang button'), function (b) { b.onclick = function () { lang = b.dataset.l; try { localStorage.setItem('aser_lang', lang); } catch (e) {} applyLang(); }; });
+  window.DS_GAME = { name: 'BOSS DUEL', cmds: [], run: function () {} };
+
+  // ---------- ONLINE V01: two devices. The host's device runs the fight; the guest sends its buttons and draws what the host sends ----------
+  var NET = null;
+  function netLoad(cb) { if (window.DSNet) return cb(); var s = document.createElement('script'); s.src = '../assets/js/ds_net.js?v=V01'; s.onload = cb; document.head.appendChild(s); }
+  $('goNet').onclick = function () {
+    netLoad(function () {
+      DSNet.lobby({ game: 'duel', title: 'BOSS DUEL', max: 2, onJoin: function (room) {
+        function begin(host) {
+          NET = { room: room, host: host, mi: host ? 0 : 1, rin: { x: 0, y: 0, a: false }, last: 0, lastS: 0, acc: {},
+            opp: function () { var p = room.people.find(function (x) { return x.id !== room.me; }); return p ? p.n : T('Friend', 'صاحبك'); } };
+          size(); score = [0, 0]; round = 0; if (host) startRound();
+        }
+        var w = DSNet.waiting(room, { title: 'BOSS DUEL', onStart: function () { w.close(); room.send('start', {}); begin(true); } });
+        room.on('start', function () { w.close(); begin(false); });
+        room.on('go', function () { if (NET && !NET.host) startRound(); });
+        room.on('in', function (d) { if (NET && NET.host) { var r = NET.rin; NET.rin = { x: d.x, y: d.y, a: d.a, ap: r.ap || d.ap, bp: r.bp || d.bp, cp: r.cp || d.cp }; } });
+        room.on('s', function (d) { if (NET && !NET.host) applySnap(d); });
+        room.on('end', function (d) { if (NET && !NET.host) { state = 'play'; score = d.score.slice(); score[d.w]--; endRound(d.w, d.timeout); } });
+        room.onPeople(function (ppl) { if (NET && NET.room === room && ppl.length < 2) { DSNet.toast(T('Your friend left the room', 'صاحبك خرج من الأوضة'), 2500); menu(); } });
+      } });
+    });
+  };
+  function hostSend() {
+    var now = performance.now(); if (now - NET.lastS < 66 || state === 'menu') return; NET.lastS = now;   // ~15 times a second
+    var r = function (v) { return Math.round(v * 10) / 10; };
+    NET.room.send('s', { F: F, sh: shots.map(function (s) { return [r(s.x), r(s.y), r(s.vx), r(s.vy), s.r, s.col]; }), fx: fx.filter(function (e) { return e.k !== 'ghost'; }),
+      st: state, tl: timeLeft, ct: countT, sc: score, rd: round, bn: banner, sk: shake });
+  }
+  function applySnap(d) {
+    var old = F;
+    F = d.F.map(function (f, i) { var o = old[i]; f.tx = f.x; f.ty = f.y; if (o && o.role === f.role && d.st === 'play' && Math.hypot(o.x - f.x, o.y - f.y) < 120) { f.x = o.x; f.y = o.y; } return f; });
+    shots = d.sh.map(function (a) { return { x: a[0], y: a[1], vx: a[2], vy: a[3], r: a[4], col: a[5] }; });
+    fx = d.fx.concat(fx.filter(function (e) { return e.k === 'ghost'; })); state = d.st; timeLeft = d.tl; countT = d.ct; score = d.sc; round = d.rd; banner = d.bn; shake = Math.max(shake, d.sk || 0);
+    var me = F[NET.mi]; if (me && me.role !== NET.role) { NET.role = me.role; labels(0, NET.mi); }
+  }
+  function guestStep(dt) {
+    var c = ctl(0); c.x = -c.x; c.y = -c.y;   // the guest looks at the arena from the other side
+    if (c.ap) NET.acc.ap = 1; if (c.bp) NET.acc.bp = 1; if (c.cp) NET.acc.cp = 1;
+    var now = performance.now(), L = NET.lastIn, edge = NET.acc.ap || NET.acc.bp || NET.acc.cp;
+    var changed = !L || Math.abs(c.x - L.x) > 0.12 || Math.abs(c.y - L.y) > 0.12 || !!c.a !== L.a || edge;
+    if ((changed && now - NET.last > 50) || now - NET.last > 400) {
+      NET.last = now; var m = { x: +c.x.toFixed(2), y: +c.y.toFixed(2), a: !!c.a, ap: !!NET.acc.ap, bp: !!NET.acc.bp, cp: !!NET.acc.cp };
+      NET.room.send('in', m); NET.lastIn = m; NET.acc = {};
+    }
+    shake = Math.max(0, shake - dt); if (state === 'count') countT -= dt;
+    var k = Math.min(1, dt * 14);
+    F.forEach(function (f) { if (f.tx != null) { f.x += (f.tx - f.x) * k; f.y += (f.ty - f.y) * k; } if (f.dash > 0 && Math.random() < 0.7) fx.push({ k: 'ghost', x: f.x, y: f.y, r: f.r, col: f.col, t: 0.2 }); });
+    shots.forEach(function (s) { s.x += s.vx * dt; s.y += s.vy * dt; });
+    fx.forEach(function (e) { e.t -= dt; }); fx = fx.filter(function (e) { return e.t > 0; });
+    parts.forEach(function (q) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.94; q.vy *= 0.94; }); parts = parts.filter(function (q) { return q.t > 0; });
+    if (banner) { banner.life -= dt; if (banner.life <= 0) banner = null; }
+  }
+  size(); applyLang(); menu(); requestAnimationFrame(frame);
+})();
+</script>
+<script src="../assets/js/touch_layout.js?v=V01" defer></script>
+<script src="../assets/js/ds_fx2d.js?v=V02" defer></script><!-- graphics V02 (no rotate.js here) -->
+</body>
+</html>
