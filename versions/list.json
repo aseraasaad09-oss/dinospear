@@ -1,26 +1,26 @@
 {
- "latest": "V66",
+ "latest": "V67",
  "versions": [
   {
-   "v": "V66",
+   "v": "V67",
    "date": "2026-12-04",
-   "title": "SHADOW DASH V09 — 52 beatable bosses, a new ability per boss, 24 charms incl. Soul Dot (tap heal = stand & heal, any move stops it)",
+   "title": "forgot password, my account, public/private profiles, auto edit, THE TEXT from your words",
    "ar": [
-    "⚔️ SHADOW DASH بقت 52 زعيم بدل 20 — وكلهم ينفع تهزمهم",
-    "⚡ كل زعيم تهزمه بيديك قدرة جديدة: كورة الروح (Q)، نطة تالتة، ضرب متفرّق، طيران هادي، خبطة الأرض، وأكتر — شوفهم من زرار «⚡ القدرات»",
-    "✧ 24 تشارم بدل 11، ومنهم ◎ السول دوت: دوسة واحدة على الهيل بتوقفك مكانك وتفضل تتهيّل، وأول ما تتحرك الهيل يقف"
+    "🔑 نسيت الباسورد؟ — لينك على الإيميل أو كود على التليفون، وتختار باسورد جديد",
+    "✉️📱 اربط إيميل أو رقم تليفون بحسابك من «⚙️ حسابي»، وادخل بالاسم أو الإيميل أو الرقم",
+    "⚙️ حسابي: غيّر اسمك أو الباسورد في أي وقت"
    ],
    "en": [
-    "⚔️ SHADOW DASH now has 52 bosses instead of 20 — and every one can be beaten",
-    "⚡ Every boss you beat gives you a new ability: Soul Blast (Q), Triple Jump, Spread Shot, Glide, Ground Slam and more — see them under “⚡ Abilities”",
-    "✧ 24 charms instead of 11, including ◎ Soul Dot: tap Heal once and you stand still and keep healing; move and it stops"
+    "🔑 Forgot your password? — a link by email or a code by SMS, then pick a new one",
+    "✉️📱 Link an email or phone in “⚙️ My account”, and sign in with your name, email or phone",
+    "⚙️ My account: change your name or password any time"
    ],
-   "files": 221
+   "files": 239
   },
   {
    "v": "V65",
    "date": "2026-12-04",
-   "title": "📜 all versions — go back to any older update (V07…V64) or back to the newest; old updates stay playable online",
+   "title": "prep 11: old-version file store (part 11)",
    "ar": [
     "📜 كل النسخ: من ⚙ الإعدادات تقدر ترجع لأي تحديث قديم (من أول نسخة V07 لحد V64) لو آخر تحديث فيه مشكلة، والبرنامج يفضل يفتح عليه لحد ما تدوس «⬆ آخر تحديث»",
     "النسخ القديمة شغّالة أونلاين زي ما كانت بالظبط — ممكن يكون فيها شوية مشاكل، وحسابك وفلوسك ما بيتمسحوش",
@@ -31,7 +31,7 @@
     "Old versions stay playable online exactly as they were — some things may be a bit broken; your account and coins are kept",
     "The “new update” box no longer shows when you already have the newest version"
    ],
-   "files": 221
+   "files": 219
   },
   {
    "v": "V64",

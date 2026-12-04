@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TUK-TUK RUSH</title></head><body>
+<script type="module">
+// 12) TUK-TUK RUSH — 3 lanes, the road gets faster. Change lane up/down, dodge cars, grab coins.
+import { game, T, beep, blob, rr, text } from './arcade.js';
+const LN = [215, 325, 435];
+function em(cx, s, x, y, z) { cx.font = z + 'px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(s, x, y); cx.textBaseline = 'alphabetic'; cx.textAlign = 'start'; }
+function car(cx, x, y, c, w) { rr(cx, x - w / 2, y - 26, w, 44, 12, c, 4); rr(cx, x - w / 2 + 14, y - 40, w - 46, 22, 8, '#bae6fd', 3); blob(cx, x - w / 2 + 22, y + 20, 12, 12, '#111827', 3); blob(cx, x + w / 2 - 22, y + 20, 12, 12, '#111827', 3); }
+game({
+  id: 'tuktuk', title: ['TUK-TUK RUSH', 'توك توك راش'], sky: ['#38bdf8', '#e0f2fe'],
+  help: ['Your tuk-tuk drives by itself. ▲ ▼ (or tap above / below it) to change lane. Dodge the cars, grab the 🪙 coins. It gets faster!', 'التوك توك ماشي لوحده. ▲ ▼ (أو دوس فوقه / تحته) تغيّر الحارة. اتفادى العربيات ولمّ 🪙 الفلوس. السرعة بتزيد!'],
+  btns: [{ k: 'up', label: ['▲', '▲'], col: '#0ea5e9' }, { k: 'down', label: ['▼', '▼'], col: '#0ea5e9' }],
+  init(G) { G.l = 1; G.y = LN[1]; G.obs = []; G.next = 1; G.sp = 360; G.road = 0; G.coins = 0; },
+  update(G, dt) {
+    G.sp = 360 + G.t * 8; G.road += G.sp * dt; G.score = Math.floor(G.road / 120) + G.coins * 5;
+    if (G.hit('up') && G.l > 0) { G.l--; beep(620, 0.04, 'triangle'); }
+    if (G.hit('down') && G.l < 2) { G.l++; beep(520, 0.04, 'triangle'); }
+    if (G.hit('tap')) { if (G.mouse.y < G.y - 20 && G.l > 0) G.l--; else if (G.mouse.y > G.y + 20 && G.l < 2) G.l++; }
+    G.y += (LN[G.l] - G.y) * Math.min(1, dt * 14);
+    G.next -= dt;
+    if (G.next <= 0) {
+      G.next = Math.max(0.5, 1.25 - G.t * 0.01);
+      const l = Math.floor(Math.random() * 3), coin = Math.random() < 0.3;
+      G.obs.push({ x: 1020, l, coin, c: ['#ef4444', '#3b82f6', '#a855f7', '#16a34a'][Math.floor(Math.random() * 4)] });
+      if (!coin && Math.random() < Math.min(0.5, G.t / 60)) G.obs.push({ x: 1020 + Math.random() * 60, l: (l + 1 + Math.floor(Math.random() * 2)) % 3, c: '#f59e0b' });
+    }
+    for (const o of G.obs) {
+      o.x -= G.sp * dt * (o.coin ? 1 : 1.25);
+      if (!o.hit && Math.abs(o.x - 180) < (o.coin ? 44 : 74) && Math.abs(LN[o.l] - G.y) < 42) {
+        o.hit = 1;
+        if (o.coin) { G.coins++; beep(1000, 0.05, 'sine'); G.burst(o.x, LN[o.l], '#fde047', 10); }
+        else { G.burst(180, G.y, '#f97316', 26); G.over(T('Crash!', 'خبطت!')); }
+      }
+    }
+    G.obs = G.obs.filter(o => o.x > -140 && !(o.coin && o.hit));
+  },
+  draw(G, cx) {
+    rr(cx, 0, 150, 960, 350, 0, '#334155', 0); rr(cx, 0, 140, 960, 14, 0, '#facc15', 0); rr(cx, 0, 496, 960, 14, 0, '#facc15', 0);
+    cx.fillStyle = '#e2e8f0'; for (let r = 0; r < 2; r++) for (let x = -(G.road % 120); x < 960; x += 120) cx.fillRect(x, 268 + r * 110, 60, 6);
+    rr(cx, 0, 0, 960, 140, 0, '#16a34a', 0); for (let k = 0; k < 8; k++) { const x = ((k * 160 - G.road * 0.4) % 1280 + 1280) % 1280 - 160; rr(cx, x, 40, 70, 100, 6, ['#f59e0b', '#fb7185', '#a78bfa'][k % 3], 3); rr(cx, x + 14, 62, 16, 16, 3, '#fef3c7', 2); rr(cx, x + 40, 62, 16, 16, 3, '#fef3c7', 2); }
+    for (const o of G.obs) { if (o.coin) em(cx, '🪙', o.x, LN[o.l], 40); else car(cx, o.x, LN[o.l], o.c, 120); }
+    // the tuk-tuk
+    const y = G.y, b = Math.sin(G.t * 30) * 2;
+    rr(cx, 120, y - 50 + b, 110, 64, 18, '#16a34a', 4); rr(cx, 180, y - 42 + b, 38, 28, 8, '#bae6fd', 3); rr(cx, 112, y - 58 + b, 126, 12, 6, '#fde047', 3);
+    blob(cx, 140, y + 18, 13, 13, '#111827', 3); blob(cx, 212, y + 18, 13, 13, '#111827', 3); blob(cx, 236, y - 10 + b, 6, 6, '#fef08a', 2);
+    text(cx, '🪙 ' + G.coins, 930, 50, 26, '#fde047', 'right');
+  }
+});
+</script></body></html>

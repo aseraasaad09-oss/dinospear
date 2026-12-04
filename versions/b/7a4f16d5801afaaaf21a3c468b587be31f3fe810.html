@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>KOSHARY CATCH</title></head><body>
+<script type="module">
+// 11) KOSHARY CATCH — catch the koshary ingredients in the bowl, never the stones. Combo = more points.
+import { game, T, beep, blob, rr, ink, text } from './arcade.js';
+const ING = ['🍝', '🍚', '🧅', '🫘', '🍅', '🌶️'];
+function em(cx, s, x, y, z) { cx.font = z + 'px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(s, x, y); cx.textBaseline = 'alphabetic'; cx.textAlign = 'start'; }
+game({
+  id: 'koshary', title: ['KOSHARY CATCH', 'كشري كاتش'], sky: ['#fde68a', '#f97316'], pads: 'lr',
+  help: ['Move the bowl (◀ ▶ / drag) and catch pasta, rice, onions and lentils. A stone in the bowl costs a heart. 5 in a row = combo!', 'حرّك الطبق (◀ ▶ / اسحب) ولمّ المكرونة والرز والبصل والعدس. الحجر في الطبق بيضيّع قلب. 5 ورا بعض = كومبو!'],
+  init(G) { G.x = 480; G.items = []; G.next = 0.5; G.lives = 3; G.combo = 0; },
+  update(G, dt) {
+    let mv = (G.key('right') ? 1 : 0) - (G.key('left') ? 1 : 0);
+    if (G.key('tap')) mv = Math.max(-1, Math.min(1, (G.mouse.x - G.x) / 40));
+    G.x = Math.max(70, Math.min(890, G.x + mv * 640 * dt));
+    G.next -= dt;
+    if (G.next <= 0) {
+      G.next = Math.max(0.28, 0.9 - G.t * 0.012);
+      const bad = Math.random() < Math.min(0.35, 0.12 + G.t * 0.004);
+      G.items.push({ x: 60 + Math.random() * 840, y: -30, v: 170 + Math.random() * 90 + G.t * 3, bad, g: bad ? '🪨' : ING[Math.floor(Math.random() * ING.length)], r: Math.random() * 6 });
+    }
+    for (const it of G.items) {
+      it.y += it.v * dt; it.r += dt * 3;
+      if (!it.done && it.y > 430 && it.y < 480 && Math.abs(it.x - G.x) < 72) {
+        it.done = 1;
+        if (it.bad) { G.lives--; G.shake = 0.3; G.combo = 0; beep(120, 0.2, 'sawtooth'); G.burst(it.x, it.y, '#78716c', 14); if (G.lives <= 0) G.over(T('Stone in the koshary!', 'حجر في الكشري!')); }
+        else { G.combo++; G.score += 1 + Math.floor(G.combo / 5); beep(500 + Math.min(G.combo, 20) * 20, 0.05, 'triangle'); G.burst(it.x, it.y, '#fde047', 8); }
+      }
+      if (!it.done && it.y > 560) { it.done = 1; if (!it.bad) G.combo = 0; }
+    }
+    G.items = G.items.filter(i => !i.done);
+  },
+  draw(G, cx) {
+    rr(cx, 0, 480, 960, 60, 0, '#92400e', 0); cx.fillStyle = '#b45309'; for (let k = 0; k < 12; k++) cx.fillRect(k * 80, 480, 40, 8);
+    for (const it of G.items) { cx.save(); cx.translate(it.x, it.y); cx.rotate(Math.sin(it.r) * 0.3); em(cx, it.g, 0, 0, 44); cx.restore(); }
+    cx.beginPath(); cx.moveTo(G.x - 76, 440); cx.quadraticCurveTo(G.x, 535, G.x + 76, 440); cx.closePath(); cx.fillStyle = '#e2e8f0'; cx.fill(); ink(cx, 4);
+    blob(cx, G.x, 440, 74, 13, '#c2410c', 3); blob(cx, G.x - 20, 436, 14, 6, '#fde68a', 0); blob(cx, G.x + 22, 438, 12, 5, '#a16207', 0);
+    text(cx, '❤'.repeat(Math.max(0, G.lives)), 30, 50, 28, '#ef4444', 'left');
+    if (G.combo >= 5) text(cx, 'x' + (1 + Math.floor(G.combo / 5)), 930, 50, 30, '#fff', 'right');
+  }
+});
+</script></body></html>
