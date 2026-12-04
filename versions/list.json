@@ -1,6 +1,22 @@
 {
- "latest": "V70",
+ "latest": "V71",
  "versions": [
+  {
+   "v": "V71",
+   "date": "2026-12-04",
+   "title": "one corner arrow bar in every game - online + clips inside it, scrolls with the page",
+   "ar": [
+    "🔼 زرار واحد بسهم في ركن الشاشة في كل لعبة: «‹» تدوس عليه يبقى «›» وتطلع الأيقونات (قلب الشاشة، الإعدادات، التحكمات، اللعبة بس، الأونلاين) — ومفيش حاجة واقفة في نص الشاشة",
+    "🌐 زرار الأونلاين و🎬 الكليبات بقوا جوه الشريط مش فوق الشاشات، والزراير بتمشي مع الصفحة لما تنزل",
+    "🎨 أيقونات الزراير اترسمت من جديد: ألوان متدرجة ولمعة وبتدوس لتحت لما تضغط"
+   ],
+   "en": [
+    "🔼 One arrow button in the corner of every game: «‹», tap it → «›» and the icons come out (turn screen, settings, controls, only the game, online) — nothing sits in the middle of the screen",
+    "🌐 The online button and 🎬 clips are inside the bar, not over the screens, and the buttons scroll with the page",
+    "🎨 Button icons redrawn: gradient colours, shine, and they press down when tapped"
+   ],
+   "files": 243
+  },
   {
    "v": "V70",
    "date": "2026-12-04",

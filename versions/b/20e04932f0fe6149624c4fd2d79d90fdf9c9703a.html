@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#060818">
+<title>MOTOR BIKE 3D — DINOSPEAR V01</title>
+<script src="../assets/js/ds_howto.js?v=V68" defer></script>
+<link rel="stylesheet" href="fg.css">
+<script src="../assets/js/rotate.js?v=V71b" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import { THREE, createWorld, ui, game, T, mat, glow, box, makeChar, burst, beep, noise, axis, held, store } from './f3d.js';
+
+// MOTOR BIKE 3D — the first MOTOR BIKE (V01, endless road with fuel) rebuilt in 3D. Weave through traffic,
+// grab fuel cans and coins, don't run out of fuel. Two maps: the night city and the desert road.
+const MAPS = [
+  { en: 'Night city', ar: 'المدينة بالليل', sky: 0x060818, fog: 0x0b1026, ground: 0x0b1020, road: 0x1f2937, sun: 0.5, hemi: 0.35, lamps: true, build: true },
+  { en: 'Desert road', ar: 'طريق الصحرا', sky: 0xf2b880, fog: 0xe8a970, ground: 0xd6a160, road: 0x3f3f46, sun: 2.4, hemi: 0.9, lamps: false, build: false }
+];
+const W = createWorld({ sky: 0x060818, fogNear: 40, fogFar: 150, far: 300, shadowSize: 30, bloom: { strength: 0.75, radius: 0.5, threshold: 0.9 } });
+const { scene, camera } = W;
+const LANES = [-4.5, -1.5, 1.5, 4.5], HALF_ROAD = 6.2;
+let MAP, env = null;
+// ---------- the bike ----------
+const bike = new THREE.Group(); scene.add(bike);
+const lean = new THREE.Group(); bike.add(lean);
+const wheelGeo = new THREE.TorusGeometry(0.42, 0.14, 10, 24), wheelM = mat(0x111111, { roughness: 0.8 });
+const w1 = new THREE.Mesh(wheelGeo, wheelM), w2 = new THREE.Mesh(wheelGeo, wheelM);
+w1.rotation.y = w2.rotation.y = Math.PI / 2; w1.position.set(0, 0.55, -0.85); w2.position.set(0, 0.55, 0.85); w1.castShadow = w2.castShadow = true; lean.add(w1, w2);
+lean.add(box(0.4, 0.4, 1.6, mat(0xf97316, { metalness: 0.6, roughness: 0.3 }), 0, 0.95, 0));
+lean.add(box(0.35, 0.2, 0.7, mat(0x111827), 0, 1.2, 0.3));
+lean.add(box(0.9, 0.08, 0.08, mat(0x94a3b8, { metalness: 0.9 }), 0, 1.35, -0.7));
+lean.add(box(0.3, 0.2, 0.08, glow(0xfff7d6, 4), 0, 1.05, -0.88, false));
+lean.add(box(0.25, 0.12, 0.05, glow(0xff2d2d, 4), 0, 1.05, 0.86, false));
+const rider = makeChar({ shirt: 0x1d4ed8, pants: 0x111827 }); rider.scale.setScalar(0.85); rider.position.set(0, 0.35, 0.25); lean.add(rider);
+rider.userData.lL.rotation.x = rider.userData.lR.rotation.x = -1.3; rider.userData.aL.rotation.x = rider.userData.aR.rotation.x = -1.2;
+const helm = box(0.62, 0.62, 0.62, mat(0xf8fafc, { metalness: 0.3, roughness: 0.2 }), 0, 1.92, 0); rider.add(helm);
+const headL = new THREE.SpotLight(0xfff3c4, 0, 60, 0.45, 0.5, 1); headL.position.set(0, 1.2, -1); headL.target.position.set(0, 0, -25); bike.add(headL, headL.target);
+
+const B = { x: 0, z: 0, sp: 14, fuel: 100, lives: 3, inv: 0, coins: 0, steer: 0 };
+let cars = [], items = [], props = [], dashes = [], spawnZ = 0, itemZ = 0;
+const CAR_COLS = [0xef4444, 0x3b82f6, 0xfacc15, 0x22c55e, 0xe5e7eb, 0xa855f7, 0x0ea5e9];
+function makeCar() {
+  const g = new THREE.Group(), c = CAR_COLS[Math.random() * CAR_COLS.length | 0];
+  const truck = Math.random() < 0.2;
+  g.add(box(1.9, truck ? 1.6 : 0.8, truck ? 6 : 4, mat(c, { metalness: 0.5, roughness: 0.3 }), 0, truck ? 1.2 : 0.7, 0));
+  if (!truck) g.add(box(1.6, 0.6, 2, mat(0x111827, { metalness: 0.8, roughness: 0.1 }), 0, 1.35, 0.2));
+  g.add(box(0.4, 0.15, 0.05, glow(0xff2d2d, 4), -0.65, 0.8, truck ? 3.01 : 2.01, false), box(0.4, 0.15, 0.05, glow(0xff2d2d, 4), 0.65, 0.8, truck ? 3.01 : 2.01, false));
+  [[-0.95, -1.3], [0.95, -1.3], [-0.95, 1.3], [0.95, 1.3]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.3, 14), wheelM); w.rotation.z = Math.PI / 2; w.position.set(x, 0.38, z * (truck ? 1.6 : 1)); g.add(w); });
+  g.userData.len = truck ? 6 : 4; return g;
+}
+function buildEnv(n) {
+  MAP = MAPS[n]; if (env) scene.remove(env); env = new THREE.Group(); scene.add(env);
+  scene.background = new THREE.Color(MAP.sky); scene.fog.color.set(MAP.fog); W.sun.intensity = MAP.sun; W.hemi.intensity = MAP.hemi;
+  headL.intensity = MAP.lamps ? 120 : 0;
+  const gr = box(300, 0.2, 600, mat(MAP.ground, { roughness: 1 }), 0, -0.15, 0); gr.castShadow = false; env.add(gr); env.userData.ground = gr;
+  const rd = box(HALF_ROAD * 2, 0.1, 600, mat(MAP.road, { roughness: 0.55, metalness: 0.2 }), 0, 0, 0); rd.castShadow = false; env.add(rd); env.userData.road = rd;
+  [-HALF_ROAD, HALF_ROAD].forEach(x => { const e = box(0.18, 0.06, 600, MAP.lamps ? glow(0xf97316, 2) : mat(0xf8fafc), x, 0.07, 0, false); env.add(e); (env.userData.edges = env.userData.edges || []).push(e); });
+  dashes = [];
+  for (let i = 0; i < 40; i++) for (const x of [-3, 0, 3]) { const d = box(0.15, 0.03, 2, mat(0xf8fafc, { emissive: 0xffffff, emissiveIntensity: MAP.lamps ? 0.3 : 0 }), x, 0.06, -i * 6, false); env.add(d); dashes.push(d); }
+  props = [];
+  for (let i = 0; i < 30; i++) for (const side of [-1, 1]) {
+    const g = new THREE.Group(); g.position.set(side * (HALF_ROAD + 4 + Math.random() * 10), 0, -i * 12);
+    if (MAP.build) { const h = 8 + Math.random() * 26, w = 5 + Math.random() * 4; g.add(box(w, h, 6, mat(0x111827, { roughness: 0.8 }), 0, h / 2, 0));
+      for (let k = 0; k < 6; k++) g.add(box(0.8, 0.6, 0.05, glow([0xfacc15, 0x38bdf8, 0xf472b6][k % 3], 1.6), (Math.random() - 0.5) * (w - 1), 2 + Math.random() * (h - 3), side > 0 ? -3.02 : 3.02, false)); }
+    else { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, 3 + Math.random() * 2, 8), mat(0x65a30d, { roughness: 0.9 })); t.position.y = 1.8; t.castShadow = true; g.add(t);
+      const arm = box(1.4, 0.4, 0.4, mat(0x65a30d), side * 0.5, 2.4, 0); g.add(arm);
+      if (Math.random() < 0.5) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(1 + Math.random()), mat(0xb45309, { roughness: 1 })); r.position.set(side * 3, 0.5, 2); r.castShadow = true; g.add(r); } }
+    env.add(g); props.push(g);
+  }
+  if (MAP.lamps) for (let i = 0; i < 16; i++) for (const side of [-1, 1]) {
+    const g = new THREE.Group(); g.position.set(side * (HALF_ROAD + 1), 0, -i * 22);
+    g.add(box(0.15, 6, 0.15, mat(0x64748b, { metalness: 0.8 }), 0, 3, 0)); g.add(box(1.5, 0.12, 0.12, mat(0x64748b), -side * 0.7, 6, 0)); g.add(box(0.6, 0.15, 0.4, glow(0xfde68a, 4), -side * 1.3, 5.9, 0, false));
+    env.add(g); props.push(g);
+  }
+}
+function reset(n) {
+  buildEnv(n);
+  cars.forEach(c => scene.remove(c.m)); items.forEach(c => scene.remove(c.m)); cars = []; items = [];
+  Object.assign(B, { x: 0, z: 0, sp: 14, fuel: 100, lives: 3, inv: 0, coins: 0, steer: 0 }); spawnZ = -40; itemZ = -30; W.time = 0;
+  U.toast(T('GO! Keep the fuel up ⛽', 'يلا! خلّي البنزين مليان ⛽'), 1600);
+}
+function spawnAhead() {
+  while (spawnZ > B.z - 160) {
+    spawnZ -= 10 + Math.random() * Math.max(6, 22 - W.time * 0.1);
+    const lane = Math.random() * 4 | 0, m = makeCar(); m.position.set(LANES[lane], 0, spawnZ); scene.add(m);
+    m.position.x += (Math.random() - 0.5) * 1.2; cars.push({ m, sp: 4 + Math.random() * 8, lane, tx: m.position.x, swap: 2 + Math.random() * 6 });
+  }
+  while (itemZ > B.z - 160) {
+    itemZ -= 14 + Math.random() * 18;
+    const fuel = Math.random() < 0.35, m = new THREE.Group(); m.position.set(LANES[Math.random() * 4 | 0], 1, itemZ);
+    if (fuel) { m.add(box(0.7, 0.9, 0.4, mat(0xdc2626, { metalness: 0.4, roughness: 0.3 }))); m.add(box(0.2, 0.25, 0.2, mat(0x111827), 0.15, 0.55, 0)); m.add(box(0.72, 0.15, 0.42, glow(0xfacc15, 2), 0, 0, 0, false)); }
+    else { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.1, 24), glow(0xfacc15, 2.2)); c.rotation.x = Math.PI / 2; m.add(c); }
+    scene.add(m); items.push({ m, fuel });
+  }
+}
+const U = ui({ title: 'MOTOR BIKE 3D', buttons: [{ id: 'gas', label: '⛽', keys: ['ShiftLeft', 'ShiftRight'] }, { id: 'brake', label: '🛑', keys: ['KeyB'] }] });
+W.update = dt => {
+  const a = axis();
+  const want = held('gas') || a.y > 0.2 ? 34 : held('brake') || a.y < -0.2 ? 8 : 20;
+  B.sp += (want - B.sp) * Math.min(1, dt * (want > B.sp ? 0.8 : 2.2));
+  B.steer += (a.x - B.steer) * Math.min(1, dt * 8);
+  B.x = Math.max(-HALF_ROAD + 0.7, Math.min(HALF_ROAD - 0.7, B.x + B.steer * dt * (6 + B.sp * 0.18)));
+  B.z -= B.sp * dt;
+  bike.position.set(B.x, 0, B.z); lean.rotation.z = -B.steer * 0.35; bike.rotation.y = -B.steer * 0.12;
+  w1.rotation.x -= B.sp * dt * 2.4; w2.rotation.x -= B.sp * dt * 2.4;
+  B.fuel -= dt * (1.6 + B.sp * 0.07);
+  if (B.inv > 0) { B.inv -= dt; bike.visible = (B.inv * 16 | 0) % 2 === 0; } else bike.visible = true;
+  // recycle scenery so the road never ends
+  const step = Math.floor(B.z / 6) * 6;
+  env.userData.ground.position.z = env.userData.road.position.z = B.z; env.userData.edges.forEach(e => e.position.z = B.z);
+  dashes.forEach((d, i) => { const idx = Math.floor(i / 3); d.position.z = step - idx * 6 + 30; });
+  props.forEach(p => { if (p.position.z > B.z + 30) p.position.z -= MAP.lamps && p.children.length === 3 ? 16 * 22 : 30 * 12; });
+  spawnAhead();
+  for (let i = cars.length - 1; i >= 0; i--) {
+    const c = cars[i]; c.m.position.z -= c.sp * dt;
+    c.swap -= dt; if (c.swap <= 0) { c.swap = 3 + Math.random() * 6; c.lane = Math.max(0, Math.min(3, c.lane + (Math.random() < 0.5 ? -1 : 1))); c.tx = LANES[c.lane] + (Math.random() - 0.5) * 1.2; }
+    c.m.position.x += (c.tx - c.m.position.x) * Math.min(1, dt * 0.9); c.m.rotation.y = (c.tx - c.m.position.x) * 0.08;
+    if (c.m.position.z > B.z + 25) { scene.remove(c.m); cars.splice(i, 1); continue; }
+    if (B.inv <= 0 && Math.abs(c.m.position.x - B.x) < 1.25 && Math.abs(c.m.position.z - B.z) < c.m.userData.len / 2 + 0.9) {
+      B.lives--; B.inv = 1.6; B.sp = 6; W.shake(1); noise(0.45, 0.2); burst(bike.position.clone().setY(1), 0xf97316, 40, 9, 0.2, 0.9);
+      U.toast(T('CRASH! 💥', 'خبطة! 💥'));
+      if (B.lives <= 0) { done(T('WRECKED 💥', 'الموتوسيكل اتكسر 💥')); return; }
+    }
+  }
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i]; it.m.rotation.y += dt * 3;
+    if (it.m.position.z > B.z + 10) { scene.remove(it.m); items.splice(i, 1); continue; }
+    if (Math.abs(it.m.position.x - B.x) < 1.2 && Math.abs(it.m.position.z - B.z) < 1.4) {
+      if (it.fuel) { B.fuel = Math.min(100, B.fuel + 30); beep(520, 0.15, 'triangle', 0.07, 300); U.toast('⛽ +30%'); }
+      else { B.coins++; beep(1320, 0.07, 'square', 0.05); }
+      burst(it.m.position.clone(), it.fuel ? 0xef4444 : 0xfacc15, 14, 4); scene.remove(it.m); items.splice(i, 1);
+    }
+  }
+  if (B.fuel <= 0) { B.fuel = 0; done(T('OUT OF FUEL ⛽', 'البنزين خلص ⛽')); return; }
+  // chase camera
+  camera.position.set(B.x * 0.6, 3.6 + B.sp * 0.02, B.z + 7.5 + B.sp * 0.05); camera.lookAt(B.x * 0.8, 1.3, B.z - 10);
+  camera.fov = 60 + B.sp * 0.35; camera.updateProjectionMatrix();
+  W.follow(new THREE.Vector3(B.x, 0, B.z - 10));
+  U.stats(`<span>${Math.round(-B.z)} m</span><span>${Math.round(B.sp * 3.6)} km/h</span><span>🪙 ${B.coins}</span><span>${'❤'.repeat(B.lives)}</span>`);
+  U.bar(B.fuel / 100, T('FUEL', 'البنزين'));
+};
+function done(why) {
+  const dist = Math.round(-B.z), score = dist + B.coins * 25, best = Math.max(store.get('fg_mb_best', 0), score); store.set('fg_mb_best', best);
+  U.bar(null); W.end(false, `${why}<br><small>${dist} m · 🪙 ${B.coins} · ${T('score', 'النقط')} ${score} · ${T('best', 'أحسن')} ${best}</small>`);
+}
+W.always = () => { if (W.paused && env) { const t = performance.now() / 3000; camera.position.set(B.x + Math.sin(t) * 6, 2.5, B.z + Math.cos(t) * 6); camera.lookAt(B.x, 1, B.z); } };
+window.FG_DEBUG = { B, get cars() { return cars; } };
+buildEnv(0);
+game(W, U, {
+  id: 'fg_mb', title: 'MOTOR BIKE 3D', levels: MAPS.map(m => T(m.en, m.ar)), allOpen: true,
+  story: () => T('An endless road. Weave through the traffic, grab the red fuel cans before the tank is empty, and collect coins. 3 crashes and the bike is done.', 'طريق مالوش آخر. اتلوّى بين العربيات، خد جراكن البنزين الحمرا قبل ما التنك يخلص، ولم العملات. 3 خبطات والموتوسيكل يخلص.'),
+  controls: () => [T('A/D or ←/→ or joystick: steer', 'A/D أو ←/→ أو الجويستيك: لف'), T('W / SHIFT / ⛽: faster • S / B / 🛑: brake', 'W أو SHIFT أو ⛽: أسرع • S أو B أو 🛑: فرامل'), T('Fuel cans +30% • coins +25 points', 'جركن البنزين +30% • العملة +25 نقطة')],
+  best: () => store.get('fg_mb_best', 0) ? T('Best score: ', 'أحسن نتيجة: ') + store.get('fg_mb_best', 0) : '',
+  reset
+});
+</script>
+</body>
+</html>

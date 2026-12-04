@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>THE TEXT — DINOSPEAR V08</title>
+<script src="../assets/js/ds_howto.js?v=V68" defer></script>
+<link rel="stylesheet" href="ui.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script src="../assets/js/rotate.js?v=V71b" data-noask defer></script>
+<script src="tt_wizard.js?v=V01" defer></script>
+<script src="tt_design.js?v=V01" defer></script>
+<style>
+/* THE TEXT V01 — write a story, answer a few questions, get your own game */
+body{touch-action:manipulation;overflow:auto}
+html,body{height:auto;min-height:100%}
+html{overflow:auto}
+input,textarea{user-select:text;-webkit-user-select:text}
+.page{max-width:980px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(4vw,14px) 60px}
+.page[hidden]{display:none}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top h1{margin:0;font-size:clamp(26px,5vw,40px);letter-spacing:1px}
+.top .sp{flex:1}
+.tbtn{border:0;border-radius:12px;padding:10px 14px;font-weight:800;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;min-height:44px}
+.lead{color:#cbd5e1;font-size:16px;line-height:1.7;margin:0 0 14px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center;margin-bottom:18px}
+.hero svg{width:100%;height:auto;border-radius:22px}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.hero svg{order:-1}}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.big{cursor:pointer}
+h2{font-size:19px;margin:22px 0 10px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.gc{background:#121a33;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.gc b{font-size:17px}.gc small{color:#94a3b8}
+.gc .acts2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.gc .acts2 button{border:0;border-radius:10px;padding:8px 10px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.1);color:#fff}
+.gc .acts2 button.p{background:#22c55e;color:#052e16}
+.search{display:flex;gap:8px}.search input{flex:1}
+input[type=text],textarea{width:100%;background:#0f172a;color:#fff;border:2px solid #334155;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.6;font-family:inherit}
+textarea{min-height:240px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:#22c55e}
+.cnt{color:#94a3b8;font-size:13px;text-align:end}
+.q{background:#121a33;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:16px;margin-bottom:12px}
+.q h3{margin:0 0 10px;font-size:17px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts button{border:2px solid #334155;background:#0f172a;color:#fff;border-radius:14px;padding:10px 14px;font-weight:800;cursor:pointer;min-height:46px;display:flex;align-items:center;gap:8px}
+.opts button.on{border-color:#22c55e;background:#14532d}
+.opts .sw{width:22px;height:22px;border-radius:50%;display:inline-block}
+.note{background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.4);color:#fde68a;border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.6}
+.chap{background:#0f172a;border-radius:14px;padding:10px 14px;margin:6px 0;font-size:14px;line-height:1.6}
+.chap b{color:#86efac}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.chips span{background:rgba(255,255,255,.08);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}
+#play{position:fixed;inset:0;background:#000;z-index:30}
+#play[hidden]{display:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cut{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,.92);z-index:3;padding:20px}
+#cut[hidden]{display:none}
+#cut .box{max-width:620px;text-align:center}
+#cut .ch{color:#86efac;font-weight:900;letter-spacing:1px}
+#cut p{font-size:clamp(17px,2.6vw,22px);line-height:1.8;font-weight:700}
+#phud{position:absolute;top:max(10px,env(safe-area-inset-top));inset-inline:10px;display:flex;gap:8px;flex-wrap:wrap;z-index:2}
+.pad2{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));z-index:2;display:flex;gap:12px;align-items:flex-end}
+.pad2.l{left:max(16px,env(safe-area-inset-left))}.pad2.r{right:max(16px,env(safe-area-inset-right))}
+#joy2{width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.22);position:relative;touch-action:none}
+#knob2{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.55)}
+.ab{width:78px;height:78px;border-radius:50%;border:0;color:#fff;font-weight:900;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.35);touch-action:none}
+.ab.a{background:rgba(239,68,68,.9)}.ab.j{background:rgba(59,130,246,.9)}
+@media (pointer:fine){.pad2{display:none}}
+.qsec{border:1px solid rgba(148,163,184,.3);border-radius:16px;padding:6px 12px;margin:10px 0}.qsec summary{font-weight:900;cursor:pointer;padding:8px 0;font-size:17px}.qin{width:100%;box-sizing:border-box;border-radius:12px;border:2px solid rgba(148,163,184,.35);background:rgba(15,23,42,.6);color:#fff;padding:10px;font:600 15px system-ui}.qin.bad{border-color:#ef4444;text-decoration:underline wavy #ef4444}.brain{background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(14,165,233,.18));border:2px solid rgba(167,139,250,.55);border-radius:18px;padding:12px 16px;margin:6px 0 12px;line-height:1.7}.brain h3{margin:0 0 6px;font-size:18px}.brain b{color:#fde047}.brain .bar{height:10px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0 4px}.brain .bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#facc15)}.brain p{margin:4px 0 0;font-weight:800}.qsec.adv{opacity:.85}</style>
+</head>
+<body>
+<div class="lang"><button type="button" data-l="ar">عربي</button><button type="button" data-l="en">English</button></div>
+
+<!-- HOME -->
+<section class="page" id="pHome">
+ <div class="top"><h1>THE TEXT</h1><span class="sp"></span><a class="tbtn" href="../demo/index.html" style="text-decoration:none" data-en="All games" data-ar="كل الألعاب"></a></div>
+ <div class="hero">
+  <div>
+   <p class="lead" data-en="Write a story in Arabic or English. Answer a few questions: how your hero looks, how they attack, the controls, the world. Then THE TEXT turns your story into a game you can play, update and share." data-ar="اكتب قصة بالعربي أو بالإنجليزي، وجاوب على كام سؤال: شكل البطل، بيضرب إزاي، التحكم، والعالم. وبعدها THE TEXT بيحوّل قصتك للعبة تلعبها وتحدّثها وتنشرها."></p>
+   <div class="cta"><button class="big" id="bNew" type="button" data-en="✨ Make a new game (step by step)" data-ar="✨ اعمل لعبة جديدة (خطوة بخطوة)"></button><button class="big sec" id="bOwn" type="button" data-en="✍️ Write the story myself" data-ar="✍️ هكتب القصة بنفسي"></button><button class="big sec" id="bSample" type="button" data-en="👥 Try the example: Two Pages (2 players)" data-ar="👥 جرّب المثال: صفحتين (لاعبين)"></button><button class="big sec" id="bSample2" type="button" data-en="🦖 Example: The Dino Key (1 player)" data-ar="🦖 مثال: مفتاح الداينو (لاعب واحد)"></button><a class="big sec" href="duo.html" style="text-decoration:none;text-align:center" data-en="🎮 TWO PAGES — the full 2-player game" data-ar="🎮 صفحتين — لعبة اللاعبين الكاملة"></a></div>
+  </div>
+  <svg viewBox="0 0 320 190" aria-hidden="true"><rect width="320" height="190" fill="#1e1b4b"/>
+   <rect x="20" y="24" width="120" height="142" rx="10" fill="#f8fafc"/><g fill="#94a3b8"><rect x="34" y="42" width="90" height="6" rx="3"/><rect x="34" y="58" width="76" height="6" rx="3"/><rect x="34" y="74" width="86" height="6" rx="3"/><rect x="34" y="90" width="60" height="6" rx="3"/></g>
+   <path d="M150 96 h28" stroke="#22c55e" stroke-width="6" stroke-linecap="round"/><path d="M172 84 l12 12 -12 12" fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+   <rect x="196" y="24" width="106" height="142" rx="12" fill="#0f172a" stroke="#334155" stroke-width="3"/>
+   <rect x="196" y="120" width="106" height="46" rx="0" fill="#166534"/><circle cx="228" cy="108" r="12" fill="#22c55e"/><rect x="258" y="98" width="20" height="20" fill="#ef4444"/><polygon points="290,118 280,100 300,100" fill="#facc15" transform="rotate(180 290 109)"/><circle cx="276" cy="50" r="10" fill="#fde68a"/>
+  </svg>
+ </div>
+ <h2 data-en="My games" data-ar="ألعابي"></h2>
+ <div class="list" id="mine"></div>
+ <h2 data-en="Search players' games" data-ar="دوّر على ألعاب اللاعيبة"></h2>
+ <div class="search"><input type="text" id="sQ" maxlength="40"><button class="tbtn" id="sGo" type="button" data-en="Search" data-ar="دوّر"></button></div>
+ <div class="list" id="found" style="margin-top:10px"></div>
+</section>
+
+<!-- WRITE -->
+<section class="page" id="pWrite" hidden>
+ <div class="top"><button class="tbtn" id="wBack" type="button" data-en="Back" data-ar="رجوع"></button><h1 data-en="Your story" data-ar="قصتك"></h1></div>
+ <p class="lead" data-en="Give your game a name, then write the story. No length limit: short stories = one chapter per paragraph, long ones are split by "Chapter" headings or every ~350 words, and each chapter becomes a different kind of game. Words like fire, water, key, monster, treasure, night, forest or space change the levels." data-ar="سمّي لعبتك واكتب القصة. مفيش حد لطول القصة: القصة القصيرة كل فقرة فيها فصل، والطويلة بتتقسم على كلمة «الفصل» أو كل ~350 كلمة، وكل فصل بيبقى لعبة مختلفة. كلمات زي نار، مية، مفتاح، وحش، كنز، ليل، غابة أو فضاء بتغيّر المراحل."></p>
+ <input type="text" id="wTitle" maxlength="40">
+ <div style="height:10px"></div>
+ <input type="text" id="wAbout" maxlength="90">
+ <div style="height:10px"></div>
+ <textarea id="wStory"></textarea>
+ <div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px"><button class="tbtn" id="wFile" type="button" data-en="📄 Load a long story from a file (.txt)" data-ar="📄 حمّل قصة طويلة من ملف (.txt)"></button><input type="file" id="wFileIn" accept=".txt,.md,text/plain" hidden></div>
+ <div class="cnt" id="wCnt"></div>
+ <div id="wBad" hidden style="margin-top:10px;background:rgba(239,68,68,.12);border:2px solid #ef4444;border-radius:14px;padding:12px 14px"><div id="wBadTxt" style="line-height:1.8;white-space:pre-wrap;max-height:180px;overflow:auto"></div><p style="color:#f87171;font-weight:900;margin:8px 0 0">الكلام اللي تحته خط أحمر مش مسموح — لو كتبته ممكن تتبند.</p><p style="color:#f87171;font-weight:900;margin:2px 0 0" dir="ltr">This is not allowed — you could be banned.</p></div>
+ <div class="row" style="justify-content:flex-start"><button class="big" id="wNext" type="button" data-en="Next: questions" data-ar="التالي: الأسئلة"></button></div>
+</section>
+
+<!-- QUESTIONS -->
+<section class="page" id="pAsk" hidden>
+ <div class="top"><button class="tbtn" id="aBack" type="button" data-en="Back" data-ar="رجوع"></button><h1 data-en="A few questions" data-ar="كام سؤال"></h1></div>
+ <div id="qs"></div>
+ <h2 data-en="How THE TEXT read your story" data-ar="THE TEXT فهم قصتك كده"></h2>
+ <div id="preview"></div>
+ <div class="note" data-en="The story reader runs on your phone and reads names, places and key words. A full AI writer can be switched on later by the admin." data-ar="قارئ القصة بيشتغل على جهازك وبيفهم الأسماء والأماكن والكلمات المهمة. كاتب AI كامل ممكن الأدمن يشغّله بعدين."></div>
+ <div class="row" style="justify-content:flex-start"><button class="big" id="aMake" type="button" data-en="Make my game" data-ar="اعمل لعبتي"></button></div>
+</section>
+
+<!-- PLAY -->
+<div id="play" hidden>
+ <canvas id="cv"></canvas>
+ <div id="phud"><button class="chip btn" id="pExit" type="button" data-en="Exit" data-ar="خروج"></button><div class="chip" id="pCh"></div><div class="chip" id="pHp"></div><div class="chip" id="pGoal"></div><button class="chip btn" id="pCam" type="button" aria-label="Camera"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/></svg></button></div>
+ <div class="toast" id="toast" style="position:absolute;z-index:4"></div>
+ <div class="pad2 l" id="padL2"><div id="joy2"><div id="knob2"></div></div></div>
+ <div class="pad2 r" id="padR2"><button class="ab d" id="bDash" type="button" style="background:rgba(168,85,247,.9);width:64px;height:64px"></button><button class="ab j" id="bJump" type="button"></button><button class="ab a" id="bAct" type="button"></button></div>
+ <div id="cut" hidden><div class="box"><div class="ch" id="cutCh"></div><p id="cutTx"></p><button class="big" id="cutGo" type="button"></button></div></div>
+</div>
+
+<script src="../assets/vendor/supabase-2.45.4.js"></script>
+<script src="../key.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var lang = 'ar'; try { lang = localStorage.getItem('aser_lang') === 'en' ? 'en' : 'ar'; } catch (e) {}
+  var T = function (en, ar) { return lang === 'en' ? en : ar; };
+  var store = { get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  var sb = null; try { if (window.supabase && window.ASER_KEY) sb = window.supabase.createClient('https://djpgranztcqxyfehynux.supabase.co', window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } }); } catch (e) {}
+
+  // ---------- reading the story (runs on the device, no AI service) ----------
+  var WORDS = {
+    fire: /(نار|حريق|بركان|لهب|fire|lava|volcano|flame)/i, water: /(مي[هة]|مياه|بحر|نهر|مطر|water|sea|river|rain|ocean)/i,
+    key: /(مفتاح|باب|key|door|lock)/i, boss: /(وحش|تنين|شرير|عملاق|زعيم|monster|dragon|villain|giant|boss)/i,
+    treasure: /(كنز|دهب|ذهب|جواهر|عملات|treasure|gold|coin|jewel)/i, night: /(ليل|ظلام|نجوم|night|dark|moon)/i,
+    forest: /(غاب[ةه]|شجر|forest|tree|jungle)/i, space: /(فضاء|صاروخ|كوكب|مريخ|space|rocket|planet|mars)/i,
+    ice: /(تلج|ثلج|جليد|snow|ice|frozen)/i, city: /(مدين[ةه]|شارع|مبنى|city|street|building)/i
+  };
+  var LBL = { fire: ['Lava', 'حمم'], water: ['Water', 'مية'], key: ['Key & door', 'مفتاح وباب'], boss: ['Boss', 'زعيم'], treasure: ['Treasure', 'كنز'], night: ['Night', 'ليل'], forest: ['Forest', 'غابة'], space: ['Space', 'فضاء'], ice: ['Ice', 'تلج'], city: ['City', 'مدينة'] };
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function readStory(story, title) {
+    var paras = story.split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean);
+    if (paras.length < 2) { var sent = story.split(/(?<=[.!?؟。])\s+/).map(function (s) { return s.trim(); }).filter(Boolean); var n = Math.min(6, Math.max(1, Math.ceil(sent.length / 2))); paras = []; for (var c = 0; c < n; c++) paras.push(sent.slice(Math.floor(c * sent.length / n), Math.floor((c + 1) * sent.length / n)).join(' ')); }
+    if (paras.length > 6) { var m = []; for (var k = 0; k < 6; k++) m.push(paras.slice(Math.floor(k * paras.length / 6), Math.floor((k + 1) * paras.length / 6)).join(' ')); paras = m; }
+    var chapters = paras.map(function (p, i) { var f = Object.keys(WORDS).filter(function (w) { return WORDS[w].test(p) && (w !== 'boss' || i === paras.length - 1); }); if (i === paras.length - 1 && f.indexOf('boss') < 0 && WORDS.boss.test(story)) f.push('boss'); return { text: p, seed: hash(p + i), feats: f }; });
+    var hero = '', villain = '';
+    var ar = story.match(/(?:اسمه|اسمها|البطل|بطل اسمه)\s+([؀-ۿ]{2,14})/); if (ar) hero = ar[1];
+    if (!hero) { var cnt = {}; (story.match(/(?:^|[^.!?]\s)([A-Z][a-z]{2,12})/g) || []).forEach(function (w) { w = w.trim().replace(/^[^A-Z]*/, ''); if (!/^(The|And|But|When|Then|One|They|She|He|It|In|On|At|A)$/.test(w)) cnt[w] = (cnt[w] || 0) + 1; }); var best = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }); hero = best[0] || ''; villain = best[1] || ''; }
+    var vm = story.match(/(?:الوحش|التنين|الشرير|العملاق)\s*([؀-ۿ]{2,14})?/); if (vm) villain = vm[0].trim();
+    if (!hero) hero = title || T('Hero', 'البطل'); if (!villain) villain = T('The shadow', 'الضل');
+    return { chapters: chapters, hero: hero, villain: villain };
+  }
+
+  // ---------- questions ----------
+  var Q = [
+    { k: 'genre', en: 'The main kind of your game', ar: 'النوع الأساسي للعبتك', o: [['story', 'Story game (your story shows before every chapter)', 'لعبة قصصية (قصتك بتظهر قبل كل فصل)'], ['action', 'Action game (just play, short text)', 'لعبة أكشن (لعب على طول، كلام قليل)']] },
+    { k: 'view', en: '2D or 3D?', ar: '2D ولا 3D؟', o: [['3d', '3D (you can turn the camera)', '3D (تقدر تغيّر الكاميرا)'], ['2d', '2D (flat and simple)', '2D (مسطحة وبسيطة)']] },
+    { k: 'type', en: 'How is it played?', ar: 'بتتلعب إزاي؟', o: [['adv', 'Adventure (explore and do quests)', 'مغامرة (استكشف واعمل مهمات)'], ['plat', 'Platforms (jump from place to place)', 'منصات (نط من مكان لمكان)'], ['sneak', 'Sneak & hide', 'تسلل واستخباء'], ['arena', 'Survive waves of enemies', 'اصمد قدام موجات الأعداء'], ['rush', 'Race the clock', 'سباق مع الوقت']] },
+    { k: 'map', en: 'Map shape (3D)', ar: 'شكل الخريطة (3D)', o: [['auto', 'From my story', 'من قصتي'], ['island', 'Island', 'جزيرة'], ['path', 'Long road', 'طريق طويل'], ['city', 'City streets', 'شوارع مدينة'], ['maze', 'Maze', 'متاهة'], ['levels', 'Floating platforms', 'منصات في الهوا'], ['arena', 'Arena', 'ساحة']] },
+    { k: 'time', en: 'Time of day', ar: 'الوقت', o: [['auto', 'From my story', 'من قصتي'], ['day', 'Day', 'نهار'], ['sunset', 'Sunset', 'غروب'], ['night', 'Night', 'ليل']] },
+    { k: 'weather', en: 'Weather', ar: 'الجو', o: [['auto', 'From my story', 'من قصتي'], ['clear', 'Clear', 'صافي'], ['rain', 'Rain', 'مطر'], ['snow', 'Snow', 'تلج']] },
+    { k: 'cam', en: 'Camera (3D)', ar: 'الكاميرا (3D)', o: [['3rd', 'Third person (behind the hero)', 'شخص تالت (ورا البطل)'], ['1st', 'First person (your eyes)', 'من عينيك']] },
+    { k: 'shape', en: 'Your hero is a…', ar: 'البطل بتاعك شكله…', o: [['circle', 'Circle', 'دايرة'], ['square', 'Square', 'مربع'], ['triangle', 'Triangle', 'مثلث']] },
+    { k: 'color', en: 'Hero colour', ar: 'لون البطل', c: ['#22c55e', '#3b82f6', '#f97316', '#ec4899', '#facc15', '#a855f7', '#f8fafc'] },
+    { k: 'attack', en: 'How does your hero attack?', ar: 'البطل بيضرب إزاي؟', o: [['sword', 'Sword swing', 'ضربة سيف'], ['shoot', 'Shoots', 'بيضرب نار'], ['stomp', 'Jumps on enemies', 'بينط على الأعداء'], ['none', 'No attack, only hide', 'من غير ضرب، بيستخبى بس']] },
+    { k: 'enemy', en: 'Enemies', ar: 'الأعداء', o: [['auto', 'From my story', 'من قصتي'], ['creature', 'Monsters', 'وحوش'], ['robot', 'Robots', 'روبوتات'], ['ghost', 'Ghosts', 'أشباح'], ['soldier', 'Guards', 'حراس'], ['dragon', 'Dragon boss', 'تنين زعيم']] },
+    { k: 'level', en: 'How hard?', ar: 'صعوبتها قد إيه؟', o: [['1', 'Easy', 'سهلة'], ['2', 'Normal', 'عادية'], ['3', 'Hard', 'صعبة']] },
+    { k: 'goal', en: 'To finish a chapter you…', ar: 'علشان تخلّص الفصل…', o: [['stars', 'Collect all stars', 'تلمّ كل النجوم'], ['exit', 'Reach the exit door', 'توصل لباب الخروج'], ['clear', 'Beat all enemies', 'تهزم كل الأعداء']] },
+    { k: 'hand', en: 'Controls on the phone', ar: 'التحكم على الموبايل', o: [['r', 'Joystick left, buttons right', 'الجويستيك شمال والزراير يمين'], ['l', 'Joystick right, buttons left', 'الجويستيك يمين والزراير شمال']] },
+    { k: 'joy', en: 'Joystick size', ar: 'حجم الجويستيك', o: [['s', 'Small', 'صغير'], ['m', 'Normal', 'عادي'], ['l', 'Big', 'كبير']] },
+    { k: 'keys', en: 'Keyboard keys', ar: 'زراير الكيبورد', o: [['both', 'WASD and arrows', 'WASD والأسهم'], ['wasd', 'WASD only', 'WASD بس'], ['arrows', 'Arrows only', 'الأسهم بس']] },
+    { k: 'dash', en: 'Dash move (fast burst)', ar: 'حركة اندفاع (سرعة لحظية)', o: [['yes', 'Yes (Shift)', 'أيوه (Shift)'], ['no', 'No', 'لأ']] },
+    { k: 'djump', en: 'Double jump (platform games)', ar: 'نطة مزدوجة (في المنصات)', o: [['no', 'No', 'لأ'], ['yes', 'Yes', 'أيوه']] }
+    ,
+    // ===== V04: 82 more questions (100 in all). Options shape the rules; the 50 boxes are YOUR words and change the world =====
+    { sec: ['Hero', 'البطل'] },
+    { k: 'x_size', en: 'Hero size', ar: 'حجم البطل', o: [['m', 'Normal', 'عادي'], ['s', 'Small', 'صغير'], ['l', 'Big', 'كبير']] },
+    { k: 'x_speed', en: 'Walking speed', ar: 'سرعة المشي', o: [['n', 'Normal', 'عادية'], ['slow', 'Slow', 'بطيئة'], ['fast', 'Fast', 'سريعة'], ['super', 'Super fast', 'سريعة جدًا']] },
+    { k: 'x_jump', en: 'Jump height', ar: 'علو النطة', o: [['n', 'Normal', 'عادي'], ['low', 'Low', 'واطي'], ['high', 'High', 'عالي'], ['moon', 'Moon jump', 'نطة قمر']] },
+    { k: 'x_hp', en: 'Hearts', ar: 'عدد القلوب', o: [['5', '5', '5'], ['3', '3', '3'], ['8', '8', '8'], ['12', '12', '12']] },
+    { k: 'x_inv', en: 'Safe time after a hit', ar: 'وقت الأمان بعد الضربة', o: [['n', 'Normal', 'عادي'], ['short', 'Short', 'قصير'], ['long', 'Long', 'طويل']] },
+    { k: 'x_hat', en: 'Hat', ar: 'على راسه', o: [['none', 'Nothing', 'ولا حاجة'], ['crown', 'Crown', 'تاج'], ['cap', 'Cap', 'كاب'], ['helmet', 'Helmet', 'خوذة']] },
+    { k: 'x_pet', en: 'A pet that follows you', ar: 'حيوان بيمشي وراك', o: [['none', 'None', 'مفيش'], ['dog', 'Dog', 'كلب'], ['cat', 'Cat', 'قطة'], ['dinopet', 'Baby dino', 'داينو صغير']] },
+    { k: 'x_trail', en: 'Sparkle trail', ar: 'لمعة وراه وهو ماشي', o: [['no', 'No', 'لأ'], ['yes', 'Yes', 'أيوه']] },
+    { sec: ['Fighting', 'الضرب'] },
+    { k: 'x_range', en: 'Attack reach', ar: 'مدى الضربة', o: [['n', 'Normal', 'عادي'], ['short', 'Short', 'قريب'], ['long', 'Long', 'بعيد']] },
+    { k: 'x_rate', en: 'Attack speed', ar: 'سرعة الضرب', o: [['n', 'Normal', 'عادية'], ['slow', 'Slow', 'بطيئة'], ['fast', 'Fast', 'سريعة']] },
+    { k: 'x_shot', en: 'Shot speed', ar: 'سرعة الطلقة', o: [['n', 'Normal', 'عادية'], ['slow', 'Slow', 'بطيئة'], ['fast', 'Fast', 'سريعة']] },
+    { k: 'x_dashp', en: 'Dash power', ar: 'قوة الاندفاع', o: [['n', 'Normal', 'عادية'], ['weak', 'Weak', 'ضعيفة'], ['strong', 'Strong', 'قوية']] },
+    { sec: ['Enemies', 'الأعداء'] },
+    { k: 'x_foes', en: 'How many enemies', ar: 'عدد الأعداء', o: [['n', 'Normal', 'عادي'], ['few', 'Few', 'قليل'], ['many', 'Many', 'كتير'], ['swarm', 'A swarm', 'جيش']] },
+    { k: 'x_fspeed', en: 'Enemy speed', ar: 'سرعة الأعداء', o: [['n', 'Normal', 'عادية'], ['slow', 'Slow', 'بطيئة'], ['fast', 'Fast', 'سريعة']] },
+    { k: 'x_fhp', en: 'Enemy strength', ar: 'قوة الأعداء', o: [['n', 'Normal', 'عادية'], ['weak', 'Weak (1 hit)', 'ضعاف (ضربة واحدة)'], ['tough', 'Tough', 'جامدين']] },
+    { k: 'x_fsize', en: 'Enemy size', ar: 'حجم الأعداء', o: [['n', 'Normal', 'عادي'], ['s', 'Small', 'صغير'], ['l', 'Big', 'كبير']] },
+    { k: 'x_fdmg', en: 'Enemy hit takes', ar: 'ضربة العدو بتاخد', o: [['1', '1 heart', 'قلب واحد'], ['2', '2 hearts', 'قلبين']] },
+    { k: 'x_bsize', en: 'Boss size', ar: 'حجم الزعيم', o: [['n', 'Big', 'كبير'], ['huge', 'Huge', 'ضخم جدًا']] },
+    { k: 'x_bhp', en: 'Boss strength', ar: 'قوة الزعيم', o: [['n', 'Normal', 'عادية'], ['weak', 'Weak', 'ضعيف'], ['tough', 'Very tough', 'جامد جدًا']] },
+    { sec: ['World', 'العالم'] },
+    { k: 'x_grav', en: 'Gravity', ar: 'الجاذبية', o: [['n', 'Normal', 'عادية'], ['light', 'Light (floaty)', 'خفيفة (بتطير شوية)'], ['heavy', 'Heavy', 'تقيلة']] },
+    { k: 'x_fog', en: 'Fog', ar: 'الضباب', o: [['n', 'Normal', 'عادي'], ['clear', 'Very clear', 'صافي خالص'], ['thick', 'Thick', 'تقيل']] },
+    { k: 'x_light', en: 'Light', ar: 'الإضاءة', o: [['n', 'Normal', 'عادية'], ['dim', 'Dim', 'خافتة'], ['bright', 'Bright', 'قوية']] },
+    { k: 'x_sky', en: 'Sky colour', ar: 'لون السما', c: ['auto', '#7dd3fc', '#f9a8d4', '#c4b5fd', '#fdba74', '#86efac', '#0f172a'] },
+    { k: 'x_wx', en: 'Rain / snow amount', ar: 'كمية المطر أو التلج', o: [['n', 'Normal', 'عادية'], ['light', 'Light', 'خفيفة'], ['heavy', 'Heavy', 'تقيلة']] },
+    { k: 'x_hearts', en: 'Hearts to pick up', ar: 'قلوب تلمّها', o: [['n', 'Some', 'شوية'], ['none', 'None', 'مفيش'], ['many', 'Many', 'كتير']] },
+    { k: 'x_time', en: 'Time for escape chapters', ar: 'وقت فصول الهروب', o: [['n', 'Normal', 'عادي'], ['short', 'Short', 'قصير'], ['long', 'Long', 'طويل']] },
+    { k: 'x_chap', en: 'How many chapters to play', ar: 'تلعب كام فصل', o: [['all', 'All of my story', 'كل قصتي'], ['1', '1', '1'], ['3', '3', '3'], ['5', '5', '5']] },
+    { sec: ['Camera & sound', 'الكاميرا والصوت'] },
+    { k: 'x_camd', en: 'Camera distance', ar: 'بعد الكاميرا', o: [['n', 'Normal', 'عادي'], ['close', 'Close', 'قريبة'], ['far', 'Far', 'بعيدة']] },
+    { k: 'x_fov', en: 'How wide you see', ar: 'زاوية الشوف', o: [['n', 'Normal', 'عادية'], ['narrow', 'Narrow', 'ضيقة'], ['wide', 'Wide', 'واسعة']] },
+    { k: 'x_shake', en: 'Screen shake on hits', ar: 'الشاشة تتهز مع الضرب', o: [['yes', 'Yes', 'أيوه'], ['no', 'No', 'لأ']] },
+    { k: 'x_sound', en: 'Sounds', ar: 'الأصوات', o: [['on', 'On', 'شغالة'], ['quiet', 'Quiet', 'واطية'], ['off', 'Off', 'مقفولة']] },
+    { k: 'x_cards', en: 'Show the story before each chapter', ar: 'اعرض القصة قبل كل فصل', o: [['yes', 'Yes', 'أيوه'], ['short', 'Only the goal', 'المطلوب بس']] },
+    { sec: ['Your words — names (10)', 'كلامك انت — أسامي (10)'] },
+    { k: 'n_hero', t: 1, en: 'Hero name', ar: 'اسم البطل' }, { k: 'n_nick', t: 1, en: 'Hero nickname', ar: 'لقب البطل' }, { k: 'n_pet', t: 1, en: 'Pet name', ar: 'اسم الحيوان' },
+    { k: 'n_friend1', t: 1, en: 'Friend 1', ar: 'صاحب 1' }, { k: 'n_friend2', t: 1, en: 'Friend 2', ar: 'صاحب 2' }, { k: 'n_friend3', t: 1, en: 'Friend 3', ar: 'صاحب 3' },
+    { k: 'n_foe', t: 1, en: 'Enemy name', ar: 'اسم العدو' }, { k: 'n_boss', t: 1, en: 'Boss name', ar: 'اسم الزعيم' }, { k: 'n_world', t: 1, en: 'World name', ar: 'اسم العالم' }, { k: 'n_item', t: 1, en: 'Name of the thing you collect', ar: 'اسم الحاجة اللي بتلمّها' },
+    { sec: ['Your words — lines (10)', 'كلامك انت — جمل (10)'] },
+    { k: 'l_intro', t: 1, en: 'First line of the game', ar: 'أول جملة في اللعبة' }, { k: 'l_win', t: 1, en: 'Line when you win', ar: 'جملة لما تكسب' }, { k: 'l_lose', t: 1, en: 'Line when you lose', ar: 'جملة لما تخسر' },
+    { k: 'l_boss', t: 1, en: 'What the boss says', ar: 'الزعيم بيقول إيه' }, { k: 'l_friend', t: 1, en: 'What a friend says', ar: 'صاحبك بيقول إيه' },
+    { k: 'l_ch1', t: 1, en: 'Chapter 1 title', ar: 'اسم الفصل 1' }, { k: 'l_ch2', t: 1, en: 'Chapter 2 title', ar: 'اسم الفصل 2' }, { k: 'l_ch3', t: 1, en: 'Chapter 3 title', ar: 'اسم الفصل 3' }, { k: 'l_ch4', t: 1, en: 'Chapter 4 title', ar: 'اسم الفصل 4' }, { k: 'l_ch5', t: 1, en: 'Chapter 5 title', ar: 'اسم الفصل 5' },
+    { sec: ['Your words — the places of each chapter (5)', 'كلامك انت — مكان كل فصل (5)'] },
+    { k: 'w_place1', t: 1, en: 'Where is chapter 1? (forest, sea, space, castle…)', ar: 'الفصل 1 فين؟ (غابة، بحر، فضاء، قلعة…)' }, { k: 'w_place2', t: 1, en: 'Where is chapter 2?', ar: 'الفصل 2 فين؟' }, { k: 'w_place3', t: 1, en: 'Where is chapter 3?', ar: 'الفصل 3 فين؟' }, { k: 'w_place4', t: 1, en: 'Where is chapter 4?', ar: 'الفصل 4 فين؟' }, { k: 'w_place5', t: 1, en: 'Where is chapter 5?', ar: 'الفصل 5 فين؟' },
+    { sec: ['Your words — what is in the world (25)', 'كلامك انت — إيه اللي في العالم (25)'] },
+    { k: 'w_ground', t: 1, en: 'The ground is…', ar: 'الأرض عبارة عن…' }, { k: 'w_sky', t: 1, en: 'The sky has…', ar: 'في السما فيه…' }, { k: 'w_tree', t: 1, en: 'Plants and trees', ar: 'زرع وشجر' },
+    { k: 'w_build', t: 1, en: 'Buildings', ar: 'مباني' }, { k: 'w_water', t: 1, en: 'Water (sea, river, lake…)', ar: 'مية (بحر، نهر، بحيرة…)' }, { k: 'w_wx', t: 1, en: 'Weather word', ar: 'كلمة عن الجو' },
+    { k: 'w_item', t: 1, en: 'Thing to find (key, gem, treasure…)', ar: 'حاجة تدوّر عليها (مفتاح، جوهرة، كنز…)' }, { k: 'w_treasure', t: 1, en: 'The big treasure', ar: 'الكنز الكبير' }, { k: 'w_weapon', t: 1, en: 'Your weapon (sword, bow, laser…)', ar: 'سلاحك (سيف، قوس، ليزر…)' },
+    { k: 'w_power', t: 1, en: 'Your special power', ar: 'قوتك الخاصة' }, { k: 'w_food', t: 1, en: 'Food in the world', ar: 'أكل في العالم' }, { k: 'w_animal', t: 1, en: 'Animals', ar: 'حيوانات' },
+    { k: 'w_vehicle', t: 1, en: 'Vehicles (car, boat, rocket…)', ar: 'مواصلات (عربية، مركب، صاروخ…)' }, { k: 'w_enemy1', t: 1, en: 'Enemy type 1 (robot, ghost, dragon…)', ar: 'نوع عدو 1 (روبوت، شبح، تنين…)' }, { k: 'w_enemy2', t: 1, en: 'Enemy type 2', ar: 'نوع عدو 2' },
+    { k: 'w_bossk', t: 1, en: 'The boss is a…', ar: 'الزعيم عبارة عن…' }, { k: 'w_friendk', t: 1, en: 'Your friends are…', ar: 'صحابك عبارة عن…' }, { k: 'w_color1', t: 1, en: 'Hero colour in words (red, blue…)', ar: 'لون البطل بالكلام (أحمر، أزرق…)' },
+    { k: 'w_color2', t: 1, en: 'Enemy colour in words', ar: 'لون العدو بالكلام' }, { k: 'w_mood', t: 1, en: 'Mood (scary, funny, calm…)', ar: 'الإحساس (مرعب، مضحك، هادي…)' }, { k: 'w_time', t: 1, en: 'Time word (night, morning…)', ar: 'كلمة عن الوقت (ليل، صبح…)' },
+    { k: 'w_extra1', t: 1, en: 'One more thing in the world', ar: 'حاجة كمان في العالم' }, { k: 'w_extra2', t: 1, en: 'Another thing', ar: 'حاجة تانية' }, { k: 'w_extra3', t: 1, en: 'Another thing', ar: 'حاجة تالتة' }, { k: 'w_goal', t: 1, en: 'What must the hero do in the end?', ar: 'البطل لازم يعمل إيه في الآخر؟' }
+  ];
+  var draft = null, qOpen = { 'Hero': false }, sqCache = null;
+  import('./tt_world.js').then(function (m) { window.TT_SQ = m.storyQuestions; window.TT_IV = m.interview; window.TT_AN = m.analyse; window.TT_MN = m.MODE_NAMES; window.TT_BRAIN = m.brain; window.TT_TRAITS = m.TRAITS; if (!$('pAsk').hidden) renderQs(); }).catch(function (e) { console.error(e); });
+  function newDraft() { return { id: 'g' + Date.now(), title: '', story: '', ans: { genre: 'story', view: '3d', type: 'adv', shape: 'circle', color: '#22c55e', attack: 'sword', enemy: 'auto', map: 'auto', time: 'auto', weather: 'auto', cam: '3rd', level: '2', goal: 'stars', hand: 'r', joy: 'm', keys: 'both', dash: 'yes', djump: 'no', about: '' }, v: 1, remote: null }; }
+  // ---------- V07: the interview — "found in your story" (no question) · basic (must) · optional (more exact) ----------
+  var ivCache = null;
+  function ivKey() { var s = draft.story; return s.length + '|' + s.slice(0, 300) + s.slice(-300) + '|' + draft.title + '|' + ['players', 'play', 'n_hero', 'w_enemy1', 'w_goal'].concat(Object.keys(draft.ans).filter(function (k) { return /^m_ch/.test(k); })).map(function (k) { return draft.ans[k] || ''; }).join(','); }
+  function mainLeft() { return ivCache ? ivCache.iv.main.filter(function (q) { return !draft.ans[q.k]; }).length : 0; }
+  function renderQs() {
+    var box = $('qs'), keepY = scrollY; box.innerHTML = '';
+    if (!window.TT_IV) { var w = document.createElement('p'); w.className = 'lead'; w.textContent = T('Reading your story…', 'بقرا قصتك…'); box.appendChild(w); return; }
+    var k0 = ivKey(); if (!ivCache || ivCache.key !== k0) { var t0 = performance.now(); ivCache = { key: k0, iv: window.TT_IV(draft.story, draft.title, draft.ans) }; ivCache.ms = performance.now() - t0; }
+    var iv = ivCache.iv, bz = iv.brain;
+    var esc2 = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var subDone = iv.sub.filter(function (q) { return draft.ans[q.k] && q.k !== 'level'; }).length, left = mainLeft();
+    var acc = Math.min(100, Math.round(40 + 45 * (iv.found.length / Math.max(1, iv.found.length + iv.main.length)) + 15 * subDone / Math.max(1, iv.sub.length)) - left * 10);
+    var sum = document.createElement('div'); sum.className = 'brain';
+    sum.innerHTML = '<h3>🧠 ' + T('I read your story', 'قريت قصتك') + '</h3><div><b>' + T('Length:', 'الطول:') + '</b> ' + bz.words.toLocaleString() + T(' words · ', ' كلمة · ') + iv.chapters + T(' chapters', iv.chapters >= 3 && iv.chapters <= 10 ? ' فصول' : ' فصل') + '</div><div class="bar"><i style="width:' + acc + '%"></i></div><p>' + T('How exact the game will be: ', 'دقة اللعبة: ') + acc + '% — ' + (left ? T('answer the basic questions to make the game', 'جاوب الأسئلة الأساسية عشان تعمل اللعبة') : T('you can make the game now. Optional questions make it more exact.', 'تقدر تعمل اللعبة دلوقتي. الأسئلة الفرعية بتخليها أدق.')) + '</p>';
+    box.appendChild(sum);
+    // found
+    var fd = document.createElement('div'); fd.className = 'q'; fd.innerHTML = '<h3>✅ ' + T('Already in your story — I won\'t ask about these', 'موجود في قصتك — مش هسألك عنه') + '</h3>';
+    var chips = document.createElement('div'); chips.className = 'opts';
+    iv.found.forEach(function (f) { var b = document.createElement('button'); b.type = 'button'; b.className = 'on'; b.innerHTML = '<b>' + esc2(T(f.en, f.ar)) + ':</b> ' + esc2(draft.ans[f.k] && f.k !== 'modes' ? draft.ans[f.k] : f.v) + (f.k !== 'modes' ? ' ✏️' : ''); b.title = T('Change', 'غيّر'); if (f.k !== 'modes') b.onclick = function () { var v = prompt(T(f.en, f.ar), draft.ans[f.k] || f.v); if (v != null) { draft.ans[f.k] = v.replace(/[<>]/g, '').slice(0, 60); renderQs(); } }; chips.appendChild(b); });
+    fd.appendChild(chips); box.appendChild(fd);
+    // one question card: options + "other"
+    function qcard(q, n, must) {
+      var d = document.createElement('div'); d.className = 'q' + (draft.ans[q.k] ? ' done' : ''); var h = document.createElement('h3'); h.textContent = (draft.ans[q.k] ? '✓ ' : (must ? '⭐ ' : '')) + n + '. ' + T(q.en, q.ar); d.appendChild(h);
+      var o = document.createElement('div'); o.className = 'opts';
+      q.o.forEach(function (op) { var b = document.createElement('button'); b.type = 'button'; b.textContent = T(op[1], op[2]); b.classList.toggle('on', draft.ans[q.k] === op[0]); b.onclick = function () { draft.ans[q.k] = draft.ans[q.k] === op[0] && !must ? '' : op[0]; renderQs(); }; o.appendChild(b); });
+      d.appendChild(o);
+      var own = document.createElement('input'); own.className = 'qin'; own.maxLength = 60; own.dir = 'auto'; own.placeholder = T('✍️ Other — write your own answer', '✍️ غير كده — اكتب إجابتك انت');
+      if (draft.ans[q.k] && !q.o.some(function (op) { return op[0] === draft.ans[q.k]; })) own.value = draft.ans[q.k];
+      own.oninput = function () { var v = own.value.replace(/[<>]/g, ''); draft.ans[q.k] = v; own.classList.toggle('bad', findLocal(v).length > 0); o.querySelectorAll('button').forEach(function (b) { b.classList.remove('on'); }); upMake(); };
+      own.onchange = function () { renderQs(); };
+      d.appendChild(own); return d;
+    }
+    var mh = document.createElement('h2'); mh.textContent = iv.main.length ? T('⭐ Basic questions — needed (' + (iv.main.length - left) + '/' + iv.main.length + ')', '⭐ أسئلة أساسية — لازم (' + (iv.main.length - left) + '/' + iv.main.length + ')') : T('⭐ Your story answered all the basic questions ✓', '⭐ قصتك جاوبت كل الأسئلة الأساسية ✓'); box.appendChild(mh);
+    iv.main.forEach(function (q, i) { box.appendChild(qcard(q, i + 1, true)); });
+    var sd = document.createElement('details'); sd.className = 'qsec'; sd.open = qOpen.sub !== false && !left; sd.ontoggle = function () { qOpen.sub = sd.open; };
+    var ss = document.createElement('summary'); ss.textContent = T('➕ Optional questions — the more you answer, the more exact (' + subDone + '/' + iv.sub.length + ')', '➕ أسئلة فرعية — مش لازم، بس كل ما تجاوب أكتر اللعبة تبقى أدق (' + subDone + '/' + iv.sub.length + ')'); sd.appendChild(ss);
+    iv.sub.forEach(function (q, i) { sd.appendChild(qcard(q, i + 1, false)); }); box.appendChild(sd);
+    var ad = document.createElement('details'); ad.className = 'qsec'; ad.open = !!qOpen.pro; ad.ontoggle = function () { qOpen.pro = ad.open; if (ad.open && !ad.dataset.done) { ad.dataset.done = 1; renderAdv(ad); } };
+    var as = document.createElement('summary'); as.textContent = T('⚙️ Extra settings for pros (controls, camera, colours…) — not questions', '⚙️ إعدادات زيادة للمحترفين (التحكم، الكاميرا، الألوان…) — مش أسئلة'); ad.appendChild(as); box.appendChild(ad); if (ad.open) { ad.dataset.done = 1; renderAdv(ad); }
+    // preview: every chapter and its game
+    var pv = $('preview'); pv.innerHTML = ''; var chs = ivCache.chs || (ivCache.chs = window.TT_AN ? window.TT_AN(draft.story, draft.title, draft.ans).chapters : []);
+    chs.slice(0, 40).forEach(function (c, i) { var d = document.createElement('div'); d.className = 'chap'; var b = document.createElement('b'); var MN = window.TT_MN[c.mode] || ['', '']; b.textContent = T('Chapter ', 'الفصل ') + (i + 1) + ' — 🎮 ' + T(MN[0], MN[1]) + ': '; d.appendChild(b); d.appendChild(document.createTextNode(c.text.slice(0, 120) + (c.text.length > 120 ? '…' : ''))); pv.appendChild(d); });
+    if (chs.length > 40) { var more = document.createElement('div'); more.className = 'chap'; more.textContent = T('…and ', '…و ') + (chs.length - 40) + T(' more chapters', ' فصل كمان'); pv.appendChild(more); }
+    upMake(); scrollTo(0, keepY);
+  }
+  function upMake() { var l = mainLeft(), b = $('aMake'); b.disabled = l > 0; b.style.opacity = l > 0 ? 0.5 : 1; b.textContent = l > 0 ? T('Answer the basic questions first (' + l + ' left)', 'جاوب الأساسي الأول (فاضل ' + l + ')') : T('Make my game', 'اعمل لعبتي'); }
+  function renderAdv(box) {
+    var keepY = scrollY; var cur = box, nq = 0;
+    if (false) {
+      var key = draft.story + '|' + draft.title; if (!sqCache || sqCache.key !== key) sqCache = { key: key, list: window.TT_SQ(draft.story, draft.title, draft.ans), brain: window.TT_BRAIN(draft.story, draft.title) };
+      // V06: what the story brain understood — and why it asks this many questions
+      var bz = sqCache.brain, TR = window.TT_TRAITS, sum = document.createElement('div'); sum.className = 'brain';
+      var li = function (k, v) { return v ? '<div><b>' + k + '</b> ' + v + '</div>' : ''; };
+      var esc2 = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      sum.innerHTML = '<h3>🧠 ' + T('What I understood from your story', 'فهمت من قصتك') + '</h3>' +
+        li(T('Hero:', 'البطل:'), bz.hero ? esc2(bz.hero.name) : '') +
+        li(T('Friends:', 'صحابه:'), bz.friends.map(function (f) { return esc2(f.name) + ' (' + T(TR[f.trait].en, TR[f.trait].ar) + (f.guessed ? '?' : '') + ')'; }).join(' · ')) +
+        li(T('Villain:', 'الشرير:'), bz.villain ? esc2(bz.villain.name) : bz.foe || '') +
+        li(T('Chapters:', 'الفصول:'), bz.chapters + ' · ' + bz.words + T(' words', ' كلمة')) +
+        '<div class="bar"><i style="width:' + Math.round(bz.detail * 100) + '%"></i></div>' +
+        '<p>' + T('Story details: ', 'تفاصيل القصة: ') + Math.round(bz.detail * 100) + '% → ' + (bz.ask <= 3 ? T('your story says almost everything, so only ', 'قصتك قايلة كل حاجة تقريباً، فهسألك ') : T('I need to know a few things, so ', 'محتاجة أعرف كام حاجة، فهسألك ')) + sqCache.list.length + T(' questions.', ' أسئلة بس.') + '</p>';
+      box.appendChild(sum);
+      var sd = document.createElement('details'); sd.className = 'qsec'; sd.open = qOpen.story !== false; sd.ontoggle = function () { qOpen.story = sd.open; };
+      var ss = document.createElement('summary'); ss.textContent = T('🔎 Questions from your story (' + sqCache.list.length + ')', '🔎 أسئلة من قصتك (' + sqCache.list.length + ')'); sd.appendChild(ss);
+      sqCache.list.forEach(function (q, qi) {
+        var d = document.createElement('div'); d.className = 'q'; var h = document.createElement('h3'); h.textContent = T(q.en, q.ar); d.appendChild(h);
+        var o = document.createElement('div'); o.className = 'opts';
+        q.o.forEach(function (op) { var b = document.createElement('button'); b.type = 'button'; b.textContent = T(op[1], op[2]); b.classList.toggle('on', draft.ans[q.k] === op[0]); b.onclick = function () { draft.ans[q.k] = op[0]; renderQs(); }; o.appendChild(b); });
+        d.appendChild(o);
+        var own = document.createElement('input'); own.className = 'qin'; own.maxLength = 60; own.dir = 'auto'; own.placeholder = T('✍️ …or write your own answer', '✍️ …أو اكتب إجابتك انت');
+        var isOwn = draft.ans[q.k] && !q.o.some(function (op) { return op[0] === draft.ans[q.k]; }); if (isOwn) own.value = draft.ans[q.k];
+        own.oninput = function () { var v = own.value.replace(/[<>]/g, ''); draft.ans[q.k] = v; own.classList.toggle('bad', findLocal(v).length > 0); o.querySelectorAll('button').forEach(function (b) { b.classList.remove('on'); }); };
+        d.appendChild(own); sd.appendChild(d);
+      });
+      box.appendChild(sd);
+    }
+    // V06: the 100 fixed questions are optional now — hidden in one "advanced" box
+    var adv = document.createElement('details'); adv.className = 'qsec adv'; adv.open = !!qOpen.adv; adv.ontoggle = function () { qOpen.adv = adv.open; };
+    var asm = document.createElement('summary'); asm.textContent = T('⚙️ Advanced settings (optional, 100 questions)', '⚙️ إعدادات متقدمة (مش لازم، 100 سؤال)'); adv.appendChild(asm); box.appendChild(adv); cur = adv;
+    var cnt = document.createElement('p'); cnt.className = 'lead'; cnt.textContent = T('You don\'t need these — the game is already made from your story. Change anything you like.', 'مش محتاجهم — اللعبة اتعملت من قصتك خلاص. غيّر أي حاجة لو حابب.'); adv.appendChild(cnt);
+    Q.forEach(function (q) {
+      if (q.sec) { var dt = document.createElement('details'); dt.className = 'qsec'; dt.open = !!qOpen[q.sec[0]]; dt.ontoggle = function () { qOpen[q.sec[0]] = dt.open; }; var sm = document.createElement('summary'); sm.textContent = T(q.sec[0], q.sec[1]); dt.appendChild(sm); adv.appendChild(dt); cur = dt; return; }
+      nq++;
+      var d = document.createElement('div'); d.className = 'q'; var h = document.createElement('h3'); h.textContent = nq + '. ' + T(q.en, q.ar); d.appendChild(h);
+      if (q.t) {
+        var inp = document.createElement('input'); inp.className = 'qin'; inp.maxLength = 60; inp.value = draft.ans[q.k] || ''; inp.dir = 'auto'; inp.placeholder = T('Type your own words (optional)', 'اكتب بكلامك (مش لازم)');
+        inp.oninput = function () { var v = inp.value.replace(/[<>]/g, ''); draft.ans[q.k] = v; inp.classList.toggle('bad', findLocal(v).length > 0); };
+        inp.classList.toggle('bad', findLocal(inp.value).length > 0);
+        d.appendChild(inp); cur.appendChild(d); return;
+      }
+      var o = document.createElement('div'); o.className = 'opts';
+      (q.c || q.o).forEach(function (op) {
+        var b = document.createElement('button'); b.type = 'button'; var val = q.c ? op : op[0];
+        if (q.c) { if (op === 'auto') b.textContent = T('Auto', 'تلقائي'); else { var s = document.createElement('span'); s.className = 'sw'; s.style.background = op; b.appendChild(s); b.setAttribute('aria-label', op); } }
+        else b.textContent = T(op[1], op[2]);
+        b.classList.toggle('on', (draft.ans[q.k] || (q.c ? q.c[0] : q.o[0][0])) === val);
+        b.onclick = function () { draft.ans[q.k] = val; renderQs(); };
+        o.appendChild(b);
+      });
+      d.appendChild(o); cur.appendChild(d);
+    });
+    scrollTo(0, keepY);
+    if (box !== $('qs')) return;
+    var r = readStory(draft.story, draft.title), pv = $('preview'); pv.innerHTML = '';
+    var who = document.createElement('div'); who.className = 'chap'; who.textContent = T('Hero: ', 'البطل: ') + r.hero + ' · ' + T('Enemy: ', 'العدو: ') + r.villain; pv.appendChild(who);
+    r.chapters.forEach(function (c, i) {
+      var d = document.createElement('div'); d.className = 'chap'; var b = document.createElement('b'); b.textContent = T('Chapter ', 'الفصل ') + (i + 1) + ': '; d.appendChild(b);
+      d.appendChild(document.createTextNode(c.text.slice(0, 140) + (c.text.length > 140 ? '…' : '')));
+      if (c.feats.length) { var ch = document.createElement('div'); ch.className = 'chips'; c.feats.forEach(function (f) { var s = document.createElement('span'); s.textContent = T(LBL[f][0], LBL[f][1]); ch.appendChild(s); }); d.appendChild(ch); }
+      pv.appendChild(d);
+    });
+  }
+
+  // ---------- pages ----------
+  function show(id) { ['pHome', 'pWrite', 'pAsk'].forEach(function (p) { $(p).hidden = p !== id; }); scrollTo(0, 0); }
+  function mine() { return store.get('tt_games', []); }
+  // V07: big stories (any length) live in IndexedDB — the list in localStorage only keeps a short start
+  var BIG = 150000;
+  function idb() { return new Promise(function (ok, no) { try { var r = indexedDB.open('the_text', 1); r.onupgradeneeded = function () { r.result.createObjectStore('stories'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; } catch (e) { no(e); } }); }
+  function idbPut(id, txt) { return idb().then(function (db) { return new Promise(function (ok) { var tx = db.transaction('stories', 'readwrite'); tx.objectStore('stories').put(txt, id); tx.oncomplete = function () { ok(true); }; tx.onerror = function () { ok(false); }; }); }).catch(function () { return false; }); }
+  function idbGet(id) { return idb().then(function (db) { return new Promise(function (ok) { var r = db.transaction('stories').objectStore('stories').get(id); r.onsuccess = function () { ok(r.result || ''); }; r.onerror = function () { ok(''); }; }); }).catch(function () { return ''; }); }
+  function full(g) { return g.big && (!g.story || g.story.length < 1000 || g.cut) ? idbGet(g.id).then(function (s) { if (s) { g.story = s; g.cut = false; } return g; }) : Promise.resolve(g); }
+  function saveMine(g) {
+    var keep = g;
+    if (g.story && g.story.length > BIG) { idbPut(g.id, g.story); keep = Object.assign({}, g, { story: g.story.slice(0, 2000), big: true, cut: true }); delete keep.spec; }
+    var a = mine().filter(function (x) { return x.id !== g.id; }); a.unshift(keep); store.set('tt_games', a.slice(0, 30));
+  }
+  function cardFor(g, own) {
+    var d = document.createElement('div'); d.className = 'gc';
+    var b = document.createElement('b'); b.textContent = g.title; d.appendChild(b);
+    if (g.ans && g.ans.about) { var ab = document.createElement('small'); ab.style.color = '#e2e8f0'; ab.textContent = g.ans.about; d.appendChild(ab); }
+    var s = document.createElement('small'); s.textContent = (g.ans && g.ans.view === '2d' ? '2D' : '3D') + ' · V' + String(g.v || g.version || 1).padStart(2, '0') + (g.author ? ' · ' + g.author : '') + (g.plays != null ? ' · ' + T('plays ', 'مرات لعب ') + g.plays : ''); d.appendChild(s);
+    var a = document.createElement('div'); a.className = 'acts2';
+    var p = document.createElement('button'); p.className = 'p'; p.type = 'button'; p.textContent = T('Play', 'العب'); p.onclick = function () { play(g); if (g.remote && sb) sb.rpc('text_game_play', { p_id: g.remote }).then(function () {}, function () {}); }; a.appendChild(p);
+    if (own && g.locked) { var lk = document.createElement('small'); lk.textContent = '🔒 ' + T('By ', 'من عمل ') + (g.author || '?') + T(' — play only', ' — للعب بس'); d.appendChild(lk); }
+    if (!own) { var sv = document.createElement('button'); sv.type = 'button'; sv.textContent = T('📥 Save for offline', '📥 احفظها للأوفلاين'); sv.onclick = function () { saveMine({ id: 'g' + Date.now().toString(36), title: g.title, story: g.story, ans: g.ans || {}, author: g.author, v: g.v || 1, locked: true, saved: true }); sv.textContent = T('Saved ✓', 'اتحفظت ✓'); sv.disabled = true; }; a.appendChild(sv); }
+    if (own && !g.locked) {
+      var e = document.createElement('button'); e.type = 'button'; e.textContent = T('Update', 'حدّث'); e.onclick = function () { full(g).then(function (g2) { draft = JSON.parse(JSON.stringify(g2)); openWrite(); }); }; a.appendChild(e);
+      var dz = document.createElement('button'); dz.type = 'button'; dz.textContent = T('🎨 Design', '🎨 الديزاين'); dz.onclick = function () { if (window.TT_DESIGN) window.TT_DESIGN.open(g, function () { g.made = Date.now(); saveMine(g); home(); play(g); }); }; a.appendChild(dz);
+      var pub = document.createElement('button'); pub.type = 'button'; pub.textContent = g.remote ? T('Published ✓', 'منشورة ✓') : T('Publish', 'انشر'); pub.onclick = function () { publish(g, pub); }; a.appendChild(pub);
+    }
+    var ln = document.createElement('button'); ln.type = 'button'; ln.textContent = T('🔗 Own site', '🔗 موقع لوحدها'); ln.title = T('Open this game as its own page (you can add it to your home screen like an app)', 'افتح اللعبة كصفحة لوحدها (تقدر تضيفها للشاشة الرئيسية زي البرنامج)'); ln.onclick = function () { var u = soloUrl(g); try { navigator.clipboard.writeText(u); } catch (e) {} open(u, '_blank'); }; a.appendChild(ln);
+    var dl = document.createElement('button'); dl.type = 'button'; dl.textContent = T('⬇ Download', '⬇ نزّلها'); dl.onclick = function () { downloadGame(g); }; a.appendChild(dl);
+    d.appendChild(a); return d;
+  }
+  // V06: when THE TEXT updates, your old stories are NOT changed by themselves — you get asked first (and a backup is kept)
+  var TT_VER = 7;
+  function askUpdate() {
+    var old = mine().filter(function (g) { return (g.tv || 0) < TT_VER && !g.classic; });
+    if (!old.length || store.get('tt_asked_v' + TT_VER, false)) return;
+    var box = document.createElement('div'); box.className = 'note'; box.style.cssText = 'position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(2,6,23,.8)';
+    box.innerHTML = '<div style="max-width:min(520px,92vw);background:#0f172a;border:2px solid #a78bfa;border-radius:20px;padding:20px;line-height:1.7"><h3 style="margin:0 0 8px;color:#fde047">🆕 ' + T('THE TEXT was updated', 'THE TEXT اتحدّثت') + '</h3><p style="margin:0 0 6px">' + T('New: the questions depend on your story (fewer when it has details), funny friends that walk and talk with you, and long stories (6000+ words).', 'الجديد: الأسئلة على حسب قصتك (أقل لو فيها تفاصيل)، صحاب كوميدي بيمشوا ويتكلموا معاك، وقصص طويلة (أكتر من 6000 كلمة).') + '</p><p style="margin:0 0 14px;font-weight:800">' + T('Do you want to update your ' + old.length + ' old stories? A backup is kept either way.', 'عايز تحدّث قصصك القديمة (' + old.length + ')؟ هتتحفظ نسخة احتياطي في الحالتين.') + '</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="big" data-a="yes">' + T('Yes, update them', 'أيوه، حدّثها') + '</button><button type="button" class="big sec" data-a="no">' + T('No, keep them as they are', 'لأ، سيبها زي ما هي') + '</button></div></div>';
+    document.body.appendChild(box);
+    box.querySelectorAll('button').forEach(function (b) { b.onclick = function () {
+      store.set('tt_games_backup_v' + (TT_VER - 1), mine());   // the old stories, exactly as they were
+      var all = mine().map(function (g) { if ((g.tv || 0) >= TT_VER) return g; if (b.dataset.a === 'yes') { g.tv = TT_VER; delete g.spec; delete g.classic; } else g.classic = true; return g; });
+      store.set('tt_games', all); store.set('tt_asked_v' + TT_VER, true); box.remove(); home();
+      alertMsg(b.dataset.a === 'yes' ? T('Updated ✓ (backup kept)', 'اتحدّثت ✓ (والنسخة القديمة محفوظة)') : T('Kept as they are ✓', 'سبتها زي ما هي ✓'));
+    }; });
+  }
+  setTimeout(askUpdate, 600);
+  function home() {
+    show('pHome'); var m = $('mine'); m.innerHTML = '';
+    var list = mine(); if (!list.length) { var e = document.createElement('p'); e.className = 'lead'; e.textContent = T('No games yet — write your first story!', 'لسه مفيش ألعاب — اكتب أول قصة!'); m.appendChild(e); }
+    list.forEach(function (g) { m.appendChild(cardFor(g, true)); });
+    search();
+  }
+  // V07: a story from a file — any size. Very long ones are not put in the text box (it would freeze), only their start is shown.
+  $('wFile').onclick = function () { $('wFileIn').click(); };
+  $('wFileIn').onchange = function () {
+    var f = this.files && this.files[0]; this.value = ''; if (!f) return; alertMsg(T('Reading the file…', 'بقرا الملف…'));
+    f.text().then(function (txt) { txt = txt.replace(/\r\n?/g, '\n'); draft.story = txt; draft.bigFile = txt.length > BIG; if (!$('wTitle').value.trim()) $('wTitle').value = f.name.replace(/\.[^.]+$/, '').slice(0, 40); fillStoryBox(); cnt(); checkNow(); alertMsg(T('Story loaded ✓ ', 'القصة اتحمّلت ✓ ') + txt.length.toLocaleString() + T(' letters', ' حرف')); }).catch(function () { alertMsg(T('Could not read this file (too big for this device?)', 'الملف ما اتقراش (ممكن أكبر من ذاكرة الجهاز)')); });
+  };
+  function fillStoryBox() { var ta = $('wStory'); if (draft.bigFile) { ta.value = draft.story.slice(0, 20000) + '\n\n… ' + T('(the rest of the story is loaded — too long to show here)', '(باقي القصة متحمّل — طويلة أوي على إنها تتعرض هنا)'); ta.readOnly = true; } else { ta.value = draft.story; ta.readOnly = false; } }
+  function openWrite() { setTimeout(checkNow, 50); show('pWrite'); draft.bigFile = (draft.story || '').length > BIG; $('wTitle').value = draft.title; $('wAbout').value = draft.ans.about || ''; $('wAbout').placeholder = T('What is your game about? (one line)', 'لعبتك عن إيه؟ (سطر واحد)'); fillStoryBox(); $('wTitle').placeholder = T('Game name (2–40 letters)', 'اسم اللعبة (من 2 لـ 40 حرف)'); $('wStory').placeholder = T('Once upon a time…', 'في يوم من الأيام…'); cnt(); }
+  function cnt() { var s = storyText(), w = 0, l = 1, i; if (s.length < 3000000) w = (s.match(/\S+/g) || []).length; else w = Math.round(s.length / 5.5); for (i = s.indexOf('\n'); i >= 0; i = s.indexOf('\n', i + 1)) l++; $('wCnt').textContent = w.toLocaleString() + T(' words', ' كلمة') + ' · ' + l.toLocaleString() + T(' lines', ' سطر') + ' · ' + s.length.toLocaleString() + T(' letters (no limit)', ' حرف (مفيش حد)'); }
+  $('wStory').oninput = function () { if (draft) draft.bigFile = false; cnt(); checkSoon(); }; $('wTitle').oninput = checkSoon; $('wAbout').oninput = checkSoon;
+  // bad words / harassment: red underline + a warning (checked on the server list, a small list when offline)
+  var LOCAL_BAD = ['fuck', 'fucking', 'shit', 'bitch', 'asshole', 'dick', 'pussy', 'porn', 'nude', 'nudes', 'sex', 'sexy', 'rape', 'whore', 'slut', 'كس', 'كسمك', 'شرموط', 'شرموطة', 'متناك', 'منيوك', 'خول', 'عرص', 'معرص', 'زب', 'طيز', 'نيك', 'سكس', 'جنس', 'عريان', 'عريانة'];
+  var badList = [], chkT = 0;
+  function esc(w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function findLocal(t) { return LOCAL_BAD.filter(function (w) { return new RegExp('(^|[^\\p{L}\\p{N}_])' + esc(w) + '(?=$|[^\\p{L}\\p{N}_])', 'iu').test(t); }); }
+  function storyText() { return draft && draft.bigFile ? draft.story : $('wStory').value; }
+  function allText() { return $('wTitle').value + '\n' + $('wAbout').value + '\n' + storyText(); }
+  function checkSoon() { clearTimeout(chkT); chkT = setTimeout(checkNow, 450); }
+  function checkNow() {
+    var t = allText();
+    if (sb && navigator.onLine && t.length <= 60000) sb.rpc('text_check', { p_text: t }).then(function (r) { badList = r.error ? findLocal(t) : (r.data || []).map(function (x) { return typeof x === 'string' ? x : x.text_check; }); showBad(); }, function () { badList = findLocal(t); showBad(); });
+    else { badList = findLocal(t); showBad(); }
+  }
+  function showBad() {
+    var box = $('wBad'), out = $('wBadTxt'); box.hidden = !badList.length; $('wNext').disabled = !!badList.length; $('wNext').style.opacity = badList.length ? '.4' : '';
+    out.innerHTML = ''; if (!badList.length) return;
+    var re = new RegExp('(' + badList.map(esc).join('|') + ')', 'giu'), at = allText();
+    if (at.length > 20000) { var re1 = new RegExp(badList.map(esc).join('|'), 'iu'); at = at.split('\n').filter(function (l) { return re1.test(l); }).slice(0, 40).join('\n…\n'); }
+    var parts = at.split(re);
+    parts.forEach(function (part, i) { if (i % 2) { var u = document.createElement('span'); u.textContent = part; u.style.cssText = 'color:#f87171;text-decoration:underline wavy #ef4444;text-decoration-thickness:2px;font-weight:900'; out.appendChild(u); } else out.appendChild(document.createTextNode(part)); });
+  }
+  // V08: "new game" = the step-by-step wizard (one question at a time, then it writes the story for you). Writing it yourself is still here.
+  $('bNew').onclick = function () { if (window.TT_WIZ) window.TT_WIZ.open(); else { draft = newDraft(); openWrite(); } };
+  $('bOwn').onclick = function () { draft = newDraft(); openWrite(); };
+  window.TT_API = {
+    edit: function (title, story, ans) { draft = newDraft(); draft.title = title; draft.story = story; Object.assign(draft.ans, ans || {}); openWrite(); },
+    make: function (title, story, ans) {
+      draft = newDraft(); draft.title = title; draft.story = story; Object.assign(draft.ans, ans || {});
+      try { if (window.TT_IV) window.TT_IV(draft.story, draft.title, draft.ans).main.forEach(function (q) { if (!draft.ans[q.k] && q.o && q.o[0]) draft.ans[q.k] = q.o[0][0]; }); } catch (e) {}
+      var r = draft.story.length > BIG ? null : readStory(draft.story, draft.title);
+      draft.v = 1; draft.spec = r; draft.made = Date.now(); draft.tv = TT_VER; draft.wiz = 1;
+      designThen(draft, function () { saveMine(draft); store.set('tt_prog_' + draft.id, 0); home(); play(draft); });
+    }
+  };
+  // V09: Design studio — before the game is built you get 3 designs, change them yourself, then the game is made (tt_design.js)
+  function designThen(g, go) { if (window.TT_DESIGN) window.TT_DESIGN.open(g, go); else go(); }
+  window.DS_DESIGN = function () {   // ⚙ settings → 🎨: change the design of the game you are playing (or your newest game)
+    var g = window.TT_CUR || mine()[0]; if (!g || !window.TT_DESIGN) return alertMsg(T('Make a game first', 'اعمل لعبة الأول'));
+    window.TT_DESIGN.open(g, function () { g.made = Date.now(); saveMine(g); try { sessionStorage.setItem('tt_autoplay', g.id); } catch (e) {} location.reload(); });
+  };
+  try { var ap = sessionStorage.getItem('tt_autoplay'); if (ap) { sessionStorage.removeItem('tt_autoplay'); setTimeout(function () { var g0 = mine().find(function (x) { return x.id === ap; }); if (g0) play(g0); }, 400); } } catch (e) {}
+  $('bSample').onclick = function () {
+    draft = newDraft();
+    // V07: the sample is a 2-player "two worlds" story — each chapter a different co-op game (Tab = play both alone)
+    draft.title = T('Two Pages', 'صفحتين');
+    draft.ans.players = '2'; draft.ans.n_hero = T('Maya', 'مايا'); draft.ans.n_friend1 = T('Ziad', 'زياد'); draft.ans.n_boss = T('The Eraser', 'الممحاة'); draft.ans.w_goal = 'boss ' + T('beat the boss', 'يهزم الزعيم');
+    ['puzzle', 'chase', 'stealth', 'talk', 'boss'].forEach(function (m, i) { draft.ans['m_ch' + (i + 1)] = m; });
+    draft.story = T('Chapter 1:\nMaya writes stories about space cities. Ziad writes stories about forests and dragons. One night a machine called the Eraser pulled them both INSIDE their own stories. Maya woke up in a neon city, Ziad in a green forest. They could still hear each other. "Every door in my world opens from YOUR world," said Maya. The gates were locked with coloured buttons.\n\nChapter 2:\nThe Eraser started deleting the pages behind them. The ground broke apart and they had to run, run, run! At the big gates they had to press the switch together or the way would not open.\n\nChapter 3:\nIn the dark part of the story they could not see the roads. "Shine your light," Ziad whispered. Each light showed the hidden platforms in the other world. They walked quietly so the Eraser would not hear them.\n\nChapter 4:\nA broken bridge waited over a deep gap. Maya pulled a lever in the city and a bridge grew in the forest. Ziad pulled a lever under an old tree and a bridge of light appeared in the city. "We only win together," he said.\n\nChapter 5:\nAt the last page the Eraser was waiting, huge and angry. Its core glowed in both worlds at the same time. Maya and Ziad had to hit it together to beat the boss and write their way home.',
+      'الفصل 1:\nمايا بتكتب قصص عن مدن الفضاء. وزياد بيكتب قصص عن الغابات والتنانين. وفي ليلة، ماكينة اسمها الممحاة سحبتهم الاتنين جوه قصصهم. مايا صحيت في مدينة منورة نيون، وزياد في غابة خضرا. كانوا لسه سامعين بعض. قالت مايا: «كل باب في عالمي بيتفتح من عالمك انت». البوابات كانت مقفولة بزراير ملونة.\n\nالفصل 2:\nالممحاة بدأت تمسح الصفحات اللي وراهم. الأرض اتكسرت ولازم يجروا ويهربوا بسرعة! وعند البوابات الكبيرة لازم الاتنين يدوسوا الزرار مع بعض وإلا الطريق مش هيتفتح.\n\nالفصل 3:\nفي الجزء الضلمة من القصة ما كانوش شايفين الطريق. همس زياد: «نوّري بالنور بتاعك». كل نور كان بيبيّن المنصات المخفية في عالم التاني. ومشيوا بهدوء عشان الممحاة ما تسمعهمش.\n\nالفصل 4:\nكوبري مكسور كان مستنيهم فوق حفرة عميقة. مايا شدّت رافعة في المدينة فطلع كوبري في الغابة. وزياد شدّ رافعة تحت شجرة قديمة فظهر كوبري نور في المدينة. قال زياد: «إحنا ما بنكسبش غير مع بعض».\n\nالفصل 5:\nفي آخر صفحة كانت الممحاة مستنياهم، كبيرة ومتعصبة. الجوهرة بتاعتها كانت بتنوّر في العالمين في نفس الوقت. مايا وزياد لازم يضربوها مع بعض عشان يهزموا الزعيم ويكتبوا طريقهم للبيت.');
+    openWrite();
+  };
+  $('bSample2') && ($('bSample2').onclick = function () {
+    draft = newDraft();
+    draft.title = T('The Dino Key', 'مفتاح الداينو');
+    draft.story = T('A little dino named Rex lived in a green forest. One night a shadow monster stole the golden key of the forest.\n\nRex followed the footprints to the river. The water was deep and cold, but he found stars shining on the stones.\n\nAt the volcano the lava was everywhere. Rex jumped from rock to rock and found the door of the monster cave.\n\nInside, the shadow monster was waiting. Rex was brave, beat the monster and brought the key back home.',
+      'كان فيه داينو صغير اسمه ريكس عايش في غابة خضرا. وفي ليلة، وحش الضل سرق المفتاح الدهبي بتاع الغابة.\n\nريكس مشي ورا آثار الرجلين لحد النهر. المية كانت عميقة وساقعة، بس لقى نجوم بتنوّر على الصخر.\n\nعند البركان كانت الحمم في كل حتة. ريكس نط من صخرة لصخرة ولقى باب كهف الوحش.\n\nجوه الكهف كان وحش الضل مستنيه. ريكس كان شجاع، هزم الوحش ورجّع المفتاح للبيت.');
+    openWrite();
+  });
+  $('wBack').onclick = home; $('aBack').onclick = openWrite;
+  $('wNext').onclick = function () {
+    draft.title = $('wTitle').value.trim().slice(0, 40); draft.ans.about = $('wAbout').value.trim().slice(0, 90); draft.story = storyText().trim();   // V07: no more cut at 6000 letters — the whole story is read
+    if (draft.title.length < 2) { $('wTitle').focus(); return alertMsg(T('Give your game a name', 'سمّي لعبتك')); }
+    if (badList.length) { checkNow(); return alertMsg(T('Remove the words underlined in red first', 'شيل الكلام اللي تحته خط أحمر الأول')); }
+    if (draft.story.length < 20) { $('wStory').focus(); return alertMsg(T('Write a bit more of the story (20 letters at least)', 'اكتب القصة أكتر شوية (20 حرف على الأقل)')); }
+    show('pAsk'); renderQs();
+  };
+  function alertMsg(m) { var t = document.createElement('div'); t.className = 'note'; t.textContent = m; t.style.cssText += ';position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:50;background:#422006'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200); }
+  $('aMake').onclick = function () {
+    var badA = Object.keys(draft.ans).filter(function (k) { return typeof draft.ans[k] === 'string' && findLocal(draft.ans[k]).length; });
+    if (badA.length) return alertMsg(T('Remove the bad words in the boxes (red) first', 'شيل الكلام الوحش اللي في المربعات (الأحمر) الأول'));
+    if (mainLeft() > 0) return alertMsg(T('Answer the basic questions (⭐) first', 'جاوب الأسئلة الأساسية (⭐) الأول'));
+    var r = draft.story.length > BIG ? null : readStory(draft.story, draft.title);
+    var old = mine().find(function (x) { return x.id === draft.id; });
+    draft.v = old ? (old.v || 1) + 1 : 1; draft.spec = r; draft.made = Date.now(); draft.tv = TT_VER; delete draft.classic;
+    designThen(draft, function () {
+      saveMine(draft); store.set('tt_prog_' + draft.id, 0);
+      if (draft.remote) publish(draft, null, true);
+      play(draft);
+    });
+  };
+  function author() { try { return (localStorage.getItem('ds_name') || '').slice(0, 24); } catch (e) { return ''; } }
+  function publish(g, btn, silent) {
+    if (!sb) return alertMsg(T('Publishing needs internet', 'النشر محتاج نت'));
+    sb.auth.getSession().then(function (s) {
+      var u = s.data && s.data.session && s.data.session.user;
+      if (!u) return alertMsg(T('Sign in on the main page first to publish', 'سجّل دخول من الصفحة الرئيسية الأول علشان تنشر'));
+      var row = { title: g.title, story: g.story, spec: { ans: g.ans, spec: g.spec }, author: (u.user_metadata && u.user_metadata.username) || author(), published: true };
+      var q = g.remote ? sb.from('text_games').update(row).eq('id', g.remote).select('id,version').single() : sb.from('text_games').insert(row).select('id,version').single();
+      q.then(function (r) {
+        if (r.error) { if (/BAD_WORDS/.test(r.error.message)) { alertMsg(T('Not allowed: your game has bad words — you could be banned.', 'ممنوع: لعبتك فيها كلام مش مسموح — ممكن تتبند.')); return; } if (!silent) alertMsg(/relation|does not exist|schema cache/i.test(r.error.message) ? T('Publishing opens soon — the admin is switching it on', 'النشر هيتفتح قريب — الأدمن بيشغّله') : T('Could not publish: ', 'ما اتنشرتش: ') + r.error.message); return; }
+        g.remote = r.data.id; g.v = r.data.version; saveMine(g); if (btn) btn.textContent = T('Published ✓', 'منشورة ✓'); if (!silent) alertMsg(T('Published! Others can find it in search', 'اتنشرت! الناس تقدر تلاقيها في البحث')); home();
+      });
+    });
+  }
+  function search() {
+    var box = $('found'); box.innerHTML = ''; if (!sb) return;
+    var q = $('sQ').value.trim(), req = sb.from('text_games').select('id,title,story,spec,author,version,plays').eq('published', true).eq('hidden', false).order('plays', { ascending: false }).limit(24);
+    if (q) req = req.ilike('title', '%' + q.replace(/[%_]/g, '') + '%');
+    req.then(function (r) {
+      if (r.error) { var p = document.createElement('p'); p.className = 'lead'; p.textContent = T('Search opens soon.', 'البحث هيتفتح قريب.'); box.appendChild(p); return; }
+      if (!r.data.length) { var p2 = document.createElement('p'); p2.className = 'lead'; p2.textContent = T('No games found.', 'مفيش ألعاب.'); box.appendChild(p2); return; }
+      r.data.forEach(function (row) { var g = { id: row.id, remote: row.id, title: row.title, story: row.story, author: row.author, v: row.version, plays: row.plays, ans: (row.spec && row.spec.ans) || {}, spec: (row.spec && row.spec.spec) || readStory(row.story, row.title) }; box.appendChild(cardFor(g, false)); });
+    });
+  }
+  $('sGo').onclick = search; $('sQ').placeholder = T('Game name…', 'اسم اللعبة…');
+
+  // ---------- the game engine (shapes, two styles) ----------
+  var cv = $('cv'), cx = cv.getContext('2d'), G = null, raf = 0, keys = {}, joy = { x: 0, y: 0, on: false }, btn = {};
+  addEventListener('keydown', function (e) { keys[e.code] = true; if (G && /Arrow|Space/.test(e.code)) e.preventDefault(); });
+  addEventListener('keyup', function (e) { keys[e.code] = false; });
+  (function () { var b = $('joy2'), k = $('knob2'), R = 46; function set(e) { var r = b.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, m = Math.hypot(dx, dy); if (m > R) { dx *= R / m; dy *= R / m; } k.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; joy.x = dx / R; joy.y = dy / R; }
+    b.addEventListener('pointerdown', function (e) { joy.on = true; b.setPointerCapture(e.pointerId); set(e); }); b.addEventListener('pointermove', function (e) { if (joy.on) set(e); });
+    function end() { joy.on = false; joy.x = joy.y = 0; k.style.transform = ''; } b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); })();
+  [['bAct', 'act'], ['bJump', 'jump'], ['bDash', 'dash']].forEach(function (p) { var b = $(p[0]); b.addEventListener('pointerdown', function (e) { e.preventDefault(); btn[p[1]] = 2; }); b.addEventListener('pointerup', function () { btn[p[1]] = 0; }); b.addEventListener('pointercancel', function () { btn[p[1]] = 0; }); });
+  function fit() { var r = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * r; cv.height = innerHeight * r; cx.setTransform(r, 0, 0, r, 0, 0); }
+  addEventListener('resize', function () { if (G) fit(); });
+  var MOOD = { night: ['#0b1026', '#1e1b4b', '#6366f1'], space: ['#020617', '#0f172a', '#64748b'], forest: ['#14532d', '#166534', '#84cc16'], fire: ['#431407', '#7c2d12', '#a8a29e'], ice: ['#e0f2fe', '#bae6fd', '#475569'], water: ['#0c4a6e', '#075985', '#38bdf8'], city: ['#1f2937', '#374151', '#9ca3af'], def: ['#1e3a8a', '#1d4ed8', '#60a5fa'] };
+  function moodOf(feats) { for (var i = 0; i < feats.length; i++) if (MOOD[feats[i]]) return MOOD[feats[i]]; return MOOD.def; }
+  function rng(seed) { var s = seed || 1; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function shape(sh, x, y, r, col, rot) {
+    cx.save(); cx.translate(x, y); if (rot) cx.rotate(rot);
+    cx.fillStyle = 'rgba(0,0,0,.25)'; cx.beginPath(); cx.ellipse(0, r * 0.95, r * 0.9, r * 0.3, 0, 0, 7); cx.fill();
+    var g = cx.createLinearGradient(0, -r, 0, r); g.addColorStop(0, '#ffffff55'); g.addColorStop(0.25, col); g.addColorStop(1, col); cx.fillStyle = g;
+    cx.beginPath(); if (sh === 'circle') cx.arc(0, 0, r, 0, 7); else if (sh === 'square') { if (cx.roundRect) cx.roundRect(-r, -r, r * 2, r * 2, r * 0.3); else cx.rect(-r, -r, r * 2, r * 2); } else { cx.moveTo(0, -r * 1.1); cx.lineTo(r, r * 0.8); cx.lineTo(-r, r * 0.8); cx.closePath(); }
+    cx.fill(); cx.lineWidth = 2; cx.strokeStyle = 'rgba(0,0,0,.25)'; cx.stroke();
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(-r * 0.3, -r * 0.15, r * 0.2, 0, 7); cx.arc(r * 0.3, -r * 0.15, r * 0.2, 0, 7); cx.fill();
+    cx.fillStyle = '#0f172a'; cx.beginPath(); cx.arc(-r * 0.27, -r * 0.12, r * 0.1, 0, 7); cx.arc(r * 0.33, -r * 0.12, r * 0.1, 0, 7); cx.fill();
+    cx.restore();
+  }
+  var TS = 40;
+  function makeLevel(ch, ans, idx, total) {
+    var R = rng(ch.seed), f = ch.feats, lvl = +ans.level + Math.floor(idx * 2 / Math.max(1, total)), plat = ans.type === 'plat';
+    var W = plat ? 70 + idx * 8 : 26, H = plat ? 14 : 18, m = [];
+    for (var y = 0; y < H; y++) { m.push([]); for (var x = 0; x < W; x++) m[y].push(plat ? 0 : 1); }
+    var L = { W: W, H: H, m: m, stars: [], enemies: [], keyAt: null, door: null, exit: null, start: null, boss: null, plat: plat, mood: moodOf(f), feats: f };
+    if (plat) {
+      var gy = H - 3; for (x = 0; x < W; x++) { if (x > 6 && x < W - 8 && R() < 0.08 + lvl * 0.02) { var gap = 2 + (R() * lvl | 0); for (var k = 0; k < gap && x < W - 8; k++, x++) { } } if (x < W) { for (y = gy; y < H; y++) m[y][x] = 1; if (f.indexOf('fire') >= 0 && R() < 0.06 && x > 8 && x < W - 8) m[gy][x] = 3; } if (R() < 0.12) gy = Math.max(6, Math.min(H - 2, gy + (R() < 0.5 ? -1 : 1))); }
+      for (x = 8; x < W - 8; x += 5 + (R() * 4 | 0)) { var py = 4 + (R() * 5 | 0), pl = 2 + (R() * 3 | 0); for (k = 0; k < pl; k++) if (x + k < W) m[py][x + k] = 1; L.stars.push({ x: (x + 1) * TS, y: (py - 1) * TS + TS / 2 }); }
+      L.start = { x: 2 * TS, y: 2 * TS };
+      for (k = 0; k < 3 + lvl * 2; k++) { var ex = (10 + R() * (W - 18)) | 0; L.enemies.push({ x: ex * TS, y: 2 * TS, vx: (R() < 0.5 ? -1 : 1) * (40 + lvl * 15), vy: 0, r: 14, hp: 1, alive: true }); }
+      var groundY = function (c) { for (var r = 0; r < H; r++) if (m[r][c] === 1 || m[r][c] === 3) return r; return H - 3; };
+      L.groundY = groundY;
+      L.exit = { x: (W - 3) * TS + TS / 2, y: groundY(W - 3) * TS - TS * 0.55 };
+    } else {
+      var cx0 = W >> 1, cy0 = H >> 1, px = cx0, py2 = cy0, steps = W * H * 2;
+      for (var s = 0; s < steps; s++) { m[py2][px] = 0; if (R() < 0.4) { m[py2][Math.min(W - 2, px + 1)] = 0; } var d = R() * 4 | 0; px = Math.max(1, Math.min(W - 2, px + [1, -1, 0, 0][d])); py2 = Math.max(1, Math.min(H - 2, py2 + [0, 0, 1, -1][d])); }
+      var free = []; for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) if (!m[y][x]) free.push([x, y]);
+      var pick = function () { var i = (R() * free.length) | 0; return free.splice(i, 1)[0]; }; L.free = free.slice(); if (ans.type === 'arena') { for (y = 2; y < H - 2; y++) for (x = 2; x < W - 2; x++) if (R() < 0.55) m[y][x] = 0; free = []; for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) if (!m[y][x]) free.push([x, y]); L.free = free.slice(); }
+      var st = pick(); L.start = { x: st[0] * TS + TS / 2, y: st[1] * TS + TS / 2 };
+      for (k = 0; k < (ans.type === 'rush' ? 9 : ans.type === 'arena' ? 0 : 5); k++) { var p = pick(); L.stars.push({ x: p[0] * TS + TS / 2, y: p[1] * TS + TS / 2 }); }
+      if (f.indexOf('water') >= 0) for (k = 0; k < 12; k++) { p = free[(R() * free.length) | 0]; m[p[1]][p[0]] = 2; }
+      if (f.indexOf('fire') >= 0) for (k = 0; k < 6 + lvl * 2; k++) { p = pick(); m[p[1]][p[0]] = 3; }
+      for (k = 0; k < 3 + lvl * 2; k++) { p = pick(); if (Math.hypot(p[0] * TS - L.start.x, p[1] * TS - L.start.y) < 6 * TS) { p = pick(); } L.enemies.push({ x: p[0] * TS + TS / 2, y: p[1] * TS + TS / 2, vx: 0, vy: 0, r: 14, hp: 1, alive: true, dir: R() * 6.28 }); }
+      var e2 = pick(); L.exit = { x: e2[0] * TS + TS / 2, y: e2[1] * TS + TS / 2 };
+      if (f.indexOf('key') >= 0) { var kk = pick(); L.keyAt = { x: kk[0] * TS + TS / 2, y: kk[1] * TS + TS / 2 }; }
+    }
+    if (f.indexOf('key') >= 0 && plat) { var kc = (W / 2) | 0; L.keyAt = { x: kc * TS + TS / 2, y: L.groundY(kc) * TS - TS * 1.6 }; }
+    if (f.indexOf('boss') >= 0) { var b = L.enemies.pop() || { x: L.exit.x - 60, y: L.exit.y }; L.boss = { x: plat ? L.exit.x - 4 * TS : b.x, y: plat ? L.exit.y - TS : b.y, vx: -60, vy: 0, r: 30, hp: 4 + lvl, alive: true, dir: 0, boss: true }; L.enemies.push(L.boss); }
+    return L;
+  }
+  function spawnWave(L, n) {
+    var f = L.free || []; for (var i = 0; i < 2 + n * 2; i++) { var p = f[(Math.random() * f.length) | 0]; if (!p) break; if (Math.hypot(p[0] * TS - G.hero.x, p[1] * TS - G.hero.y) < 5 * TS) continue; L.enemies.push({ x: p[0] * TS + TS / 2, y: p[1] * TS + TS / 2, vx: 0, vy: 0, r: 14, hp: n, alive: true, dir: Math.random() * 6.28 }); }
+  }
+  function solid(L, x, y) { var tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < 0 || tx >= L.W) return true; if (ty < 0 || ty >= L.H) return !L.plat; return L.m[ty][tx] === 1; }
+  function tile(L, x, y) { var tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < 0 || ty < 0 || tx >= L.W || ty >= L.H) return 0; return L.m[ty][tx]; }
+  function moveBody(L, o, dx, dy, r) {
+    o.x += dx; if (solid(L, o.x + (dx > 0 ? r : -r), o.y - r * 0.6) || solid(L, o.x + (dx > 0 ? r : -r), o.y + r * 0.6)) { o.x -= dx; if (o.vx !== undefined && L.plat) o.vx = -o.vx; }
+    o.y += dy; var hitY = solid(L, o.x - r * 0.6, o.y + (dy > 0 ? r : -r)) || solid(L, o.x + r * 0.6, o.y + (dy > 0 ? r : -r));
+    if (hitY) { o.y -= dy; if (dy > 0) o.ground = true; o.vy = 0; } else if (dy > 0) o.ground = false;
+  }
+
+  function play(g) {
+    window.TT_CUR = g;
+    if (g.big && g.cut) { full(g).then(function (g2) { if (!g2.cut) play(g2); else alertMsg(T('The full story was not found on this device', 'القصة الكاملة مش موجودة على الجهاز ده')); }); return; }
+    var a0 = Object.assign(newDraft().ans, g.ans || {});
+    if (a0.view !== '2d') { $('pHome').hidden = $('pWrite').hidden = $('pAsk').hidden = true; import('./tt_world.js').then(function (m) { m.playWorld(Object.assign({}, g, { ans: a0 }), { onExit: function () { home(); } }); }).catch(function (e) { alertMsg(T('Could not load the 3D game. Check the internet.', 'اللعبة 3D ما اتحملتش. اتأكد من النت.')); home(); }); return; }
+    var spec = g.spec || readStory(g.story, g.title), ans = Object.assign(newDraft().ans, g.ans || {});
+    ans.type = 'plat';  // 2D is always seen from the side, never from the top
+    G = { g: g, spec: spec, ans: ans, ch: 0, hp: 3, L: null, hero: null, inv: 0, cool: 0, shots: [], key: false, got: 0, shake: 0 };
+    $('play').hidden = false; document.body.style.overflow = 'hidden'; fit();
+    var left = ans.hand === 'l'; $('padL2').className = 'pad2 ' + (left ? 'r' : 'l'); $('padR2').className = 'pad2 ' + (left ? 'l' : 'r');
+    $('bAct').textContent = ans.attack === 'none' ? T('Hide', 'استخبى') : ans.attack === 'stomp' ? T('Dash', 'اندفع') : T('Hit', 'اضرب');
+    $('bJump').textContent = T('Jump', 'نط'); $('bJump').style.display = ans.type === 'plat' ? '' : 'none';
+    var js = { s: 100, m: 130, l: 165 }[ans.joy || 'm']; $('joy2').style.width = $('joy2').style.height = js + 'px';
+    $('bDash').hidden = ans.dash !== 'yes'; $('bDash').textContent = T('Dash', 'اندفع'); $('pCam').style.display = ans.view === '2d' ? 'none' : '';
+    chapter(0);
+    cancelAnimationFrame(raf); var last = performance.now();
+    (function loop(now) { var dt = Math.min(0.04, (now - last) / 1000); last = now; if (G) { if (G.L && $('cut').hidden) step(dt); draw(); } raf = requestAnimationFrame(loop); })(last);
+  }
+  function chapter(i) {
+    G.ch = i; var c = G.spec.chapters[i];
+    $('cutCh').textContent = T('Chapter ', 'الفصل ') + (i + 1) + ' / ' + G.spec.chapters.length + ' — ' + G.g.title;
+    $('cutTx').textContent = G.ans.genre === 'action' ? goalText() : c.text; $('cutGo').textContent = T('Play this chapter', 'العب الفصل ده'); $('cut').hidden = false;
+    $('cutGo').onclick = function () {
+      $('cut').hidden = true; G.L = makeLevel(c, G.ans, i, G.spec.chapters.length); G.key = false; G.got = 0; G.shots = []; G.inv = 1.5;
+      G.hero = { x: G.L.start.x, y: G.L.start.y, vx: 0, vy: 0, r: 15, ground: false, face: 1, hid: false, jumps: 0, dashT: 0, dashCd: 0 }; G.wave = 1; G.timer = G.ans.type === 'rush' ? 75 - (+G.ans.level) * 10 : 0;
+      hud(); toast(goalText(), 2200);
+    };
+  }
+  function goalText() { if (G.ans.type === 'arena') return T('Survive 3 waves', 'اصمد 3 موجات'); if (G.ans.type === 'rush') return T('Collect the stars before time runs out', 'لمّ النجوم قبل الوقت ما يخلص'); var a = G.ans.goal; return a === 'stars' ? T('Collect all stars', 'لمّ كل النجوم') : a === 'exit' ? T('Reach the exit door', 'اوصل لباب الخروج') : T('Beat all enemies', 'اهزم كل الأعداء'); }
+  function hud() {
+    $('pCh').textContent = T('Chapter ', 'الفصل ') + (G.ch + 1) + '/' + G.spec.chapters.length;
+    $('pHp').textContent = '♥'.repeat(Math.max(0, G.hp)) + '♡'.repeat(Math.max(0, 3 - G.hp));
+    var L = G.L; if (!L) return;
+    if (G.ans.type === 'arena') { $('pGoal').textContent = goalText() + ' · ' + T('wave ', 'موجة ') + G.wave + '/3 (' + L.enemies.filter(function (e) { return e.alive; }).length + ')'; return; }
+    if (G.ans.type === 'rush') $('pHp').textContent += ' · ⏱ ' + Math.max(0, Math.ceil(G.timer));
+    var left = G.ans.goal === 'stars' ? L.stars.length : G.ans.goal === 'clear' ? L.enemies.filter(function (e) { return e.alive; }).length : 0;
+    $('pGoal').textContent = goalText() + (left ? ' (' + left + ')' : '') + (L.keyAt && !G.key ? ' · ' + T('find the key', 'لاقي المفتاح') : '');
+  }
+  function toast(m, ms) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove('on'); }, ms || 1500); }
+  function hurt() { if (G.inv > 0 || G.hero.hid || (window.DS_ADM || {}).powerful) return; G.hp--; G.inv = 1.4; G.shake = 0.3; beep(150, 0.25); hud(); if (G.hp <= 0) { G.hp = 3; toast(T('Try the chapter again!', 'جرّب الفصل تاني!'), 1600); var c = G.spec.chapters[G.ch]; G.L = makeLevel(c, G.ans, G.ch, G.spec.chapters.length); G.hero.x = G.L.start.x; G.hero.y = G.L.start.y; G.key = false; G.inv = 1.5; hud(); } }
+  function chapterDone() {
+    beep(660, 0.12); beep(990, 0.2);
+    if (G.ch + 1 < G.spec.chapters.length) { G.L = null; chapter(G.ch + 1); }
+    else { G.L = null; $('cutCh').textContent = G.g.title; $('cutTx').textContent = T('The end! ', 'النهاية! ') + G.spec.hero + T(' finished the story.', ' خلّص القصة.'); $('cutGo').textContent = T('Back', 'رجوع'); $('cut').hidden = false; $('cutGo').onclick = exitPlay; }
+  }
+  function exitPlay() { G = null; cancelAnimationFrame(raf); $('play').hidden = true; $('cut').hidden = true; document.body.style.overflow = ''; home(); }
+  $('pExit').onclick = exitPlay; $('pCam').onclick = function () { if (G && G.L) cycleCam(); };
+  addEventListener('keydown', function (e) { if (e.code === 'KeyC' && G && G.L) cycleCam(); });
+
+  function step(dt) {
+    var L = G.L, h = G.hero, a = G.ans, k = keys;
+    var ks = a.keys || 'both', W1 = ks !== 'arrows', A1 = ks !== 'wasd';
+    var R_ = (A1 && k.ArrowRight) || (W1 && k.KeyD), L_ = (A1 && k.ArrowLeft) || (W1 && k.KeyA), D_ = (A1 && k.ArrowDown) || (W1 && k.KeyS), U_ = (A1 && k.ArrowUp) || (W1 && k.KeyW);
+    var ix = (R_ ? 1 : 0) - (L_ ? 1 : 0), iy = (D_ ? 1 : 0) - (U_ ? 1 : 0);
+    if (joy.on) { ix = joy.x; iy = joy.y; }
+    var act = k.Space || k.KeyF || k.KeyJ || btn.act === 2, jumpNow = (U_ || k.KeyK) && !G.jumpHeld || btn.jump === 2; G.jumpHeld = U_ || k.KeyK;
+    var dash = a.dash === 'yes' && (k.ShiftLeft || k.ShiftRight || k.KeyL || btn.dash === 2);
+    if (btn.act === 2) btn.act = 1; if (btn.jump === 2) btn.jump = 1; if (btn.dash === 2) btn.dash = 1;
+    G.inv = Math.max(0, G.inv - dt); G.cool = Math.max(0, G.cool - dt); G.shake = Math.max(0, G.shake - dt);
+    var t = tile(L, h.x, h.y), slow = t === 2 ? 0.55 : 1, sp = 190 * slow * ((window.DS_ADM || {}).fast ? 2 : 1);
+    h.dashCd = Math.max(0, h.dashCd - dt); h.dashT = Math.max(0, h.dashT - dt);
+    if (dash && h.dashCd <= 0) { h.dashT = 0.18; h.dashCd = 0.9; G.inv = Math.max(G.inv, 0.25); beep(420, 0.08); }
+    if (h.dashT > 0) sp *= 3;
+    if (a.type === 'rush') { G.timer -= dt; if (G.timer <= 0) { toast(T('Time is up!', 'الوقت خلص!'), 1400); G.hp = 1; G.inv = 0; hurt(); G.timer = 75 - (+a.level) * 10; } }
+    if (a.attack === 'none' && act && G.cool <= 0) { h.hid = !h.hid; G.cool = 0.4; toast(h.hid ? T('Hidden', 'مستخبي') : T('Out', 'خرجت'), 700); }
+    if (h.hid) { ix = 0; iy = 0; }
+    if (ix) h.face = ix > 0 ? 1 : -1;
+    if (L.plat) {
+      if (h.ground) h.jumps = 0;
+      h.vx = ix * sp; h.vy += 1500 * dt; if (jumpNow && (h.ground || (a.djump === 'yes' && h.jumps < 2))) { h.vy = -620; h.ground = false; h.jumps = (h.jumps || 0) + 1; if (h.jumps === 1 && !h.ground) h.jumps = 1; beep(520 + h.jumps * 120, 0.06); }
+      moveBody(L, h, h.vx * dt, h.vy * dt, h.r);
+      if (h.y > L.H * TS + 60) { hurt(); h.x = L.start.x; h.y = L.start.y; h.vy = 0; }
+    } else moveBody(L, h, ix * sp * dt, iy * sp * dt, h.r);
+    if (t === 3) hurt();
+    // attack
+    if (act && G.cool <= 0 && a.attack !== 'none') {
+      G.cool = a.attack === 'shoot' ? 0.3 : 0.4; beep(300, 0.05);
+      if (a.attack === 'shoot') G.shots.push({ x: h.x, y: h.y, vx: (L.plat ? h.face : (ix || iy ? ix : h.face)) * 480, vy: L.plat ? 0 : iy * 480, t: 0 });
+      else if (a.attack === 'stomp') { h.vx = h.face * 600; moveBody(L, h, h.face * 40, 0, h.r); G.swing = 0.15; }
+      else G.swing = 0.2;
+      if (a.attack === 'sword') L.enemies.forEach(function (e) { if (e.alive && Math.hypot(e.x - h.x, e.y - h.y) < 62) dmg(e); });
+    }
+    G.swing = Math.max(0, (G.swing || 0) - dt);
+    G.shots.forEach(function (s) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; if (solid(L, s.x, s.y)) s.t = 9; L.enemies.forEach(function (e) { if (e.alive && s.t < 9 && Math.hypot(e.x - s.x, e.y - s.y) < e.r + 6) { dmg(e); s.t = 9; } }); });
+    G.shots = G.shots.filter(function (s) { return s.t < 1.2; });
+    // enemies
+    var es = 50 + (+a.level) * 18;
+    L.enemies.forEach(function (e) {
+      if (!e.alive) return;
+      var d = Math.hypot(h.x - e.x, h.y - e.y), sees = !h.hid && d < 260;
+      if (L.plat) { e.vy += 1500 * dt; moveBody(L, e, e.vx * dt, e.vy * dt, e.r); if (!solid(L, e.x + Math.sign(e.vx) * (e.r + 4), e.y + e.r + 6) && e.ground) e.vx = -e.vx; if (e.boss && sees) e.vx = Math.sign(h.x - e.x) * 90; }
+      else { if (sees) { e.dir = Math.atan2(h.y - e.y, h.x - e.x); } else e.dir += (Math.random() - 0.5) * dt * 3; var v = sees ? es * (e.boss ? 1.1 : 1) : es * 0.5; moveBody(L, e, Math.cos(e.dir) * v * dt, Math.sin(e.dir) * v * dt, e.r); }
+      if (d < e.r + h.r - 4) {
+        if (L.plat && (a.attack === 'stomp' || true) && h.vy > 120 && h.y < e.y - 6) { dmg(e); h.vy = -420; }
+        else hurt();
+      }
+    });
+    // pick ups
+    L.stars = L.stars.filter(function (s) { if (Math.hypot(s.x - h.x, s.y - h.y) < 26) { beep(1100, 0.06); G.got++; return false; } return true; });
+    if (L.keyAt && !G.key && Math.hypot(L.keyAt.x - h.x, L.keyAt.y - h.y) < 26) { G.key = true; beep(880, 0.1); toast(T('Got the key!', 'معاك المفتاح!'), 1200); }
+    hud();
+    if (a.type === 'arena' && !L.enemies.some(function (e) { return e.alive; }) && G.wave < 3) { G.wave++; spawnWave(L, G.wave); toast(T('Wave ', 'الموجة ') + G.wave + ' / 3', 1300); }
+    if (a.type === 'arena') { var allDead = !L.enemies.some(function (e) { return e.alive; }); if (allDead && G.wave >= 3) { chapterDone(); return; } else { hud(); return; } }
+    var goalOk = a.goal === 'stars' ? !L.stars.length : a.goal === 'clear' ? !L.enemies.some(function (e) { return e.alive; }) : true;
+    if (L.boss && L.boss.alive) goalOk = false;
+    if (L.keyAt && !G.key) goalOk = false;
+    var atExit = Math.hypot(L.exit.x - h.x, L.exit.y - h.y) < 34;
+    if (a.goal === 'exit' ? atExit && goalOk : goalOk && (atExit || a.goal !== 'exit')) {
+      if (a.goal !== 'exit' && !atExit) { if (!G.exitMsg) { G.exitMsg = 1; toast(T('Done! Go to the door', 'خلصت! روح للباب'), 1600); } } else { G.exitMsg = 0; chapterDone(); }
+    }
+  }
+  function dmg(e) { e.hp--; beep(700, 0.05); if (e.hp <= 0) { e.alive = false; if (e.boss) toast(G.spec.villain + T(' is beaten!', ' اتهزم!'), 1500); } }
+
+  function draw2d() {
+    var W = innerWidth, Hh = innerHeight; cx.clearRect(0, 0, W, Hh);
+    if (!G || !G.L) { cx.fillStyle = '#020617'; cx.fillRect(0, 0, W, Hh); return; }
+    var L = G.L, h = G.hero, M = L.mood;
+    var gr = cx.createLinearGradient(0, 0, 0, Hh); gr.addColorStop(0, M[0]); gr.addColorStop(1, M[1]); cx.fillStyle = gr; cx.fillRect(0, 0, W, Hh);
+    var zoom = Math.min(1.25, Math.max(0.7, Math.min(W, Hh) / 560));
+    var camX = h.x - W / 2 / zoom, camY = h.y - Hh / 2 / zoom;
+    if (G.shake) { camX += (Math.random() - 0.5) * 8; camY += (Math.random() - 0.5) * 8; }
+    // background shapes (circles, squares, triangles) for depth
+    cx.globalAlpha = 0.12; for (var i = 0; i < 14; i++) { var bx = ((i * 197 - camX * 0.2) % (W + 200) + W + 200) % (W + 200) - 100, by = (i * 89) % Hh; cx.fillStyle = '#fff'; cx.beginPath(); if (i % 3 === 0) cx.arc(bx, by, 30 + i * 3, 0, 7); else if (i % 3 === 1) cx.rect(bx, by, 40 + i * 2, 40 + i * 2); else { cx.moveTo(bx, by - 30); cx.lineTo(bx + 30, by + 25); cx.lineTo(bx - 30, by + 25); } cx.fill(); } cx.globalAlpha = 1;
+    cx.save(); cx.scale(zoom, zoom); cx.translate(-camX, -camY);
+    var x0 = Math.max(0, Math.floor(camX / TS)), x1 = Math.min(L.W, Math.ceil((camX + W / zoom) / TS) + 1), y0 = Math.max(0, Math.floor(camY / TS)), y1 = Math.min(L.H, Math.ceil((camY + Hh / zoom) / TS) + 1);
+    for (var y = y0; y < y1; y++) for (var x = x0; x < x1; x++) {
+      var v = L.m[y][x], X = x * TS, Y = y * TS;
+      if (v === 1) { cx.fillStyle = M[2]; cx.fillRect(X, Y, TS, TS); cx.fillStyle = 'rgba(255,255,255,.12)'; cx.fillRect(X, Y, TS, 5); cx.fillStyle = 'rgba(0,0,0,.18)'; cx.fillRect(X, Y + TS - 4, TS, 4); }
+      else if (v === 2) { cx.fillStyle = 'rgba(56,189,248,.55)'; cx.fillRect(X, Y, TS, TS); }
+      else if (v === 3) { cx.fillStyle = (Math.floor(performance.now() / 200) + x) % 2 ? '#f97316' : '#ef4444'; cx.fillRect(X, Y, TS, TS); }
+      else if (!L.plat) { cx.fillStyle = (x + y) % 2 ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.06)'; cx.fillRect(X, Y, TS, TS); }
+    }
+    // exit door
+    var ex = L.exit, open = !(L.keyAt && !G.key);
+    cx.fillStyle = open ? '#22c55e' : '#7f1d1d'; if (cx.roundRect) { cx.beginPath(); cx.roundRect(ex.x - 16, ex.y - 26, 32, 46, 8); cx.fill(); } else cx.fillRect(ex.x - 16, ex.y - 26, 32, 46);
+    cx.fillStyle = '#fde68a'; cx.beginPath(); cx.arc(ex.x + 8, ex.y, 3, 0, 7); cx.fill();
+    if (L.keyAt && !G.key) { cx.strokeStyle = '#facc15'; cx.lineWidth = 4; cx.beginPath(); cx.arc(L.keyAt.x - 6, L.keyAt.y, 7, 0, 7); cx.moveTo(L.keyAt.x + 1, L.keyAt.y); cx.lineTo(L.keyAt.x + 16, L.keyAt.y); cx.stroke(); }
+    var tt = performance.now() / 300;
+    L.stars.forEach(function (s) { cx.save(); cx.translate(s.x, s.y + Math.sin(tt + s.x) * 3); cx.rotate(tt * 0.5); cx.fillStyle = '#facc15'; cx.beginPath(); for (var k = 0; k < 10; k++) { var r = k % 2 ? 6 : 13, a = k * Math.PI / 5; cx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } cx.closePath(); cx.fill(); cx.restore(); });
+    L.enemies.forEach(function (e) { if (!e.alive) return; shape(e.boss ? 'triangle' : G.ans.enemy, e.x, e.y, e.r, e.boss ? '#7f1d1d' : '#ef4444', 0); if (e.boss) { cx.fillStyle = '#fff'; cx.font = 'bold 13px system-ui'; cx.textAlign = 'center'; cx.fillText(G.spec.villain + ' ' + '♥'.repeat(e.hp), e.x, e.y - e.r - 10); } });
+    G.shots.forEach(function (s) { cx.fillStyle = '#fde047'; cx.beginPath(); cx.arc(s.x, s.y, 6, 0, 7); cx.fill(); });
+    if (!h.hid) { cx.globalAlpha = G.inv > 0 && Math.floor(G.inv * 10) % 2 ? 0.4 : 1; shape(G.ans.shape, h.x, h.y, h.r, G.ans.color, L.plat ? 0 : 0); cx.globalAlpha = 1; }
+    else { cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.setLineDash([4, 4]); cx.beginPath(); cx.arc(h.x, h.y, h.r + 4, 0, 7); cx.stroke(); cx.setLineDash([]); }
+    if (G.swing) { cx.strokeStyle = 'rgba(255,255,255,.8)'; cx.lineWidth = 6; cx.beginPath(); cx.arc(h.x, h.y, 50, h.face > 0 ? -1 : Math.PI - 1, h.face > 0 ? 1 : Math.PI + 1); cx.stroke(); }
+    cx.fillStyle = '#fff'; cx.font = 'bold 12px system-ui'; cx.textAlign = 'center'; cx.fillText(G.spec.hero, h.x, h.y - h.r - 8);
+    cx.restore();
+    if (L.feats.indexOf('night') >= 0 || L.feats.indexOf('space') >= 0) { var rg = cx.createRadialGradient(W / 2, Hh / 2, 80, W / 2, Hh / 2, Math.max(W, Hh) * 0.6); rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,.7)'); cx.fillStyle = rg; cx.fillRect(0, 0, W, Hh); }
+  }
+  // ---------- 3D view (three.js) — top view / behind / far for adventure, side / angled for platform ----------
+  var THREE = null, R = null;
+  var CAMS_TOP = ['near', 'top', 'far'], CAMS_SIDE = ['side', 'angled', 'close'];
+  import('three').then(function (m) { THREE = m; }).catch(function () {});
+  function initGL() {
+    if (R || !THREE) return;
+    var r = new THREE.WebGLRenderer({ antialias: devicePixelRatio < 2 }); r.setPixelRatio(Math.min(devicePixelRatio, 1.5));   /* less lag (⭐ #15) */ r.shadowMap.enabled = true; r.outputColorSpace = THREE.SRGBColorSpace;
+    r.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; $('play').insertBefore(r.domElement, $('play').firstChild);
+    var sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, 0.1, 400);
+    var hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.9), sun = new THREE.DirectionalLight(0xffffff, 1.6);
+    sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, far: 120 });
+    sc.add(hemi, sun, sun.target); var glow = new THREE.PointLight(0xfff1c1, 0, 14, 1.5); sc.add(glow);
+    R = { r: r, sc: sc, cam: cam, sun: sun, hemi: hemi, glow: glow, world: null, built: null, ents: new Map(), camI: 0, mats: {} };
+    function size() { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+    addEventListener('resize', size); size();
+  }
+  function M(c, o) { var k = c + JSON.stringify(o || {}); if (!R.mats[k]) R.mats[k] = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {})); return R.mats[k]; }
+  function P(x, y, h) { var s = 2 / TS; return G.L.plat ? new THREE.Vector3(x * s, -y * s + (h || 0), 0) : new THREE.Vector3(x * s, h || 0, y * s); }
+  function body3(sh, col, r) { // the hero / enemy: a soft 3D circle, square or triangle with eyes
+    var g = new THREE.Group(), geo = sh === 'circle' ? new THREE.SphereGeometry(r, 24, 16) : sh === 'square' ? new THREE.BoxGeometry(r * 1.7, r * 1.7, r * 1.7) : new THREE.ConeGeometry(r * 1.1, r * 2, 4);
+    var m = new THREE.Mesh(geo, M(col, { roughness: 0.35 })); m.castShadow = true; if (sh === 'triangle') m.rotation.y = Math.PI / 4; g.add(m);
+    var w = M(0xffffff), k = M(0x0f172a);
+    [-1, 1].forEach(function (s) { var e = new THREE.Mesh(new THREE.SphereGeometry(r * 0.24, 12, 8), w); e.position.set(s * r * 0.35, r * 0.25, r * 0.82); g.add(e); var p = new THREE.Mesh(new THREE.SphereGeometry(r * 0.12, 10, 6), k); p.position.set(s * r * 0.35, r * 0.25, r * 1.0); g.add(p); });
+    return g;
+  }
+  function star3() { var s = new THREE.Shape(); for (var i = 0; i < 10; i++) { var rr = i % 2 ? 0.2 : 0.45, a = i * Math.PI / 5 + Math.PI / 2; if (i) s.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); else s.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    var m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }), M(0xfacc15, { emissive: 0xb45309, emissiveIntensity: 0.4, metalness: 0.3 })); m.castShadow = true; return m; }
+  function build3() {
+    var L = G.L, sc = R.sc; if (R.world) { sc.remove(R.world); R.world.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); }
+    R.ents = new Map(); var w = new THREE.Group(); R.world = w; sc.add(w); R.built = L;
+    var C = L.mood; sc.background = new THREE.Color(C[0]); sc.fog = new THREE.Fog(C[0], 30, 90);
+    var dark = L.feats.indexOf('night') >= 0 || L.feats.indexOf('space') >= 0; R.hemi.intensity = dark ? 0.35 : 0.9; R.sun.intensity = dark ? 0.35 : 1.6; R.glow.intensity = dark ? 18 : 0;
+    var walls = [], waters = [], lavas = [];
+    for (var y = 0; y < L.H; y++) for (var x = 0; x < L.W; x++) { var v = L.m[y][x]; if (v === 1) walls.push([x, y]); else if (v === 2) waters.push([x, y]); else if (v === 3) lavas.push([x, y]); }
+    var hgt = L.plat ? 2 : 2.4, geo = new THREE.BoxGeometry(2, L.plat ? 2 : hgt, 2), inst = new THREE.InstancedMesh(geo, M(C[2], { roughness: 0.8 }), walls.length), mt = new THREE.Matrix4();
+    walls.forEach(function (t, i) { var p = P(t[0] * TS + TS / 2, t[1] * TS + TS / 2); if (!L.plat) p.y = hgt / 2; mt.setPosition(p); inst.setMatrixAt(i, mt); });
+    inst.castShadow = inst.receiveShadow = true; w.add(inst);
+    var top = new THREE.InstancedMesh(new THREE.BoxGeometry(2.02, 0.16, 2.02), M(new THREE.Color(C[2]).offsetHSL(0, 0, 0.15).getHex()), walls.length);
+    walls.forEach(function (t, i) { var p = P(t[0] * TS + TS / 2, t[1] * TS + TS / 2); if (L.plat) p.y += 1.0; else p.y = hgt + 0.08; mt.setPosition(p); top.setMatrixAt(i, mt); }); w.add(top);
+    [[waters, 0x38bdf8, { transparent: true, opacity: 0.7, roughness: 0.1 }], [lavas, 0xf97316, { emissive: 0xea580c, emissiveIntensity: 1.2 }]].forEach(function (z) {
+      if (!z[0].length) return; var im = new THREE.InstancedMesh(new THREE.BoxGeometry(2, 0.2, 2), M(z[1], z[2]), z[0].length);
+      z[0].forEach(function (t, i) { var p = P(t[0] * TS + TS / 2, t[1] * TS + TS / 2); if (L.plat) p.y += 0.9; else p.y = 0.05; mt.setPosition(p); im.setMatrixAt(i, mt); }); w.add(im);
+    });
+    if (!L.plat) { var fl = new THREE.Mesh(new THREE.PlaneGeometry(L.W * 2, L.H * 2), M(new THREE.Color(C[1]).offsetHSL(0, -0.1, 0.12).getHex(), { roughness: 0.9 })); fl.rotation.x = -Math.PI / 2; fl.position.set(L.W, 0, L.H); fl.receiveShadow = true; w.add(fl); }
+    else { var back = new THREE.Mesh(new THREE.PlaneGeometry(L.W * 2 + 80, 60), M(C[1], { roughness: 1 })); back.position.set(L.W, -L.H + 10, -6); w.add(back);
+      for (var i = 0; i < 40; i++) { var sh = [new THREE.SphereGeometry(1.5, 12, 8), new THREE.BoxGeometry(2.4, 2.4, 2.4), new THREE.ConeGeometry(1.6, 3, 4)][i % 3], d = new THREE.Mesh(sh, M(0xffffff, { transparent: true, opacity: 0.12 })); d.position.set(i * L.W * 2 / 40, -L.H * 2 + 6 + (i * 7) % 18, -4 - (i % 3)); w.add(d); } }
+    var door = new THREE.Group(), dm = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.1, 0.3), M(0x22c55e, { roughness: 0.4 })); dm.position.y = 1.05; door.add(dm);
+    var knob = new THREE.Mesh(new THREE.SphereGeometry(0.1), M(0xfde68a, { metalness: 0.8 })); knob.position.set(0.4, 1.0, 0.18); door.add(knob);
+    door.position.copy(P(L.exit.x, L.exit.y + (L.plat ? TS * 0.55 : 0))); w.add(door); R.door = dm;
+    R.hero = body3(G.ans.shape, G.ans.color, 0.75); w.add(R.hero);
+    if (L.keyAt) { var kg = new THREE.Group(), km = M(0xfacc15, { metalness: 0.7, roughness: 0.25 }); var ring = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.08, 8, 18), km); ring.position.x = -0.3; kg.add(ring); var sh2 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.1, 0.1), km); sh2.position.x = 0.15; kg.add(sh2); w.add(kg); R.key = kg; } else R.key = null;
+    R.shots = []; R.snap = true;
+  }
+  function ent(o, make) { var m = R.ents.get(o); if (!m) { m = make(); R.ents.set(o, m); R.world.add(m); } return m; }
+  function cycleCam() { R && (R.camI = (R.camI + 1) % 3); toast(T('Camera: ', 'الكاميرا: ') + (G.L.plat ? [T('side', 'جنب'), T('angled', 'مايلة'), T('close', 'قريبة')] : [T('behind', 'ورا'), T('top', 'من فوق'), T('far', 'بعيدة')])[R.camI], 900); }
+  function draw() {
+    var flat = G && G.ans.view === '2d';
+    cv.style.display = flat || !THREE ? 'block' : 'none'; if (R) R.r.domElement.style.display = flat ? 'none' : 'block';
+    if (flat || !THREE) return draw2d();
+    draw3d();
+  }
+  function draw3d() {
+    initGL(); if (!G || !G.L) { R.r.render(new THREE.Scene(), R.cam); return; }
+    if (R.built !== G.L) build3();
+    var L = G.L, h = G.hero, t = performance.now() / 1000, hp = P(h.x, h.y, L.plat ? 0 : 0.75);
+    R.hero.visible = !h.hid; R.hero.position.copy(hp); R.hero.rotation.y = L.plat ? (h.face > 0 ? Math.PI / 2 : -Math.PI / 2) : Math.atan2(h.face, 0.0001);
+    if (!L.plat) { var ix = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0), iy = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0); if (joy.on) { ix = joy.x; iy = joy.y; } if (ix || iy) R.hero.userData.dir = Math.atan2(ix, iy); R.hero.rotation.y = R.hero.userData.dir || 0; }
+    R.hero.children[0].scale.y = 1 + Math.sin(t * 8) * 0.04; R.hero.visible = R.hero.visible && !(G.inv > 0 && Math.floor(G.inv * 10) % 2);
+    L.enemies.forEach(function (e) { var m = ent(e, function () { return body3(e.boss ? 'triangle' : G.ans.enemy, e.boss ? 0x7f1d1d : 0xef4444, e.r * 2 / TS); }); m.visible = e.alive; if (!e.alive) return; m.position.copy(P(e.x, e.y, L.plat ? 0 : e.r * 2 / TS)); m.rotation.y = L.plat ? (e.vx > 0 ? Math.PI / 2 : -Math.PI / 2) : Math.atan2(Math.cos(e.dir || 0), Math.sin(e.dir || 0)); });
+    var alive = new Set(L.stars); R.ents.forEach(function (m, o) { if (o.x !== undefined && o.hp === undefined && !alive.has(o)) { m.visible = false; } });
+    L.stars.forEach(function (s) { var m = ent(s, star3); m.visible = true; m.position.copy(P(s.x, s.y, L.plat ? 0 : 1)); m.rotation.y = t * 2; m.position.y += Math.sin(t * 3 + s.x) * 0.1; });
+    if (R.key) { R.key.visible = !G.key; R.key.position.copy(P(L.keyAt.x, L.keyAt.y, L.plat ? 0 : 1)); R.key.rotation.y = t * 2; }
+    R.door.material = M(L.keyAt && !G.key ? 0x7f1d1d : 0x22c55e, { roughness: 0.4 });
+    while (R.shots.length < G.shots.length) { var sm = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), M(0xfde047, { emissive: 0xfacc15, emissiveIntensity: 1.5 })); R.world.add(sm); R.shots.push(sm); }
+    R.shots.forEach(function (sm, i) { var s = G.shots[i]; sm.visible = !!s; if (s) sm.position.copy(P(s.x, s.y, L.plat ? 0 : 0.8)); });
+    if (G.swing) { if (!R.arc) { R.arc = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.08, 6, 24, Math.PI * 0.7), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 })); R.sc.add(R.arc); } R.arc.visible = true; R.arc.position.copy(hp); R.arc.rotation.set(L.plat ? 0 : -Math.PI / 2, 0, L.plat ? (h.face > 0 ? -1.1 : 2) : -(R.hero.rotation.y) + 0.5); } else if (R.arc) R.arc.visible = false;
+    // camera
+    var ci = R.camI, want = new THREE.Vector3(), look = hp.clone(), far = innerWidth < innerHeight ? 1.45 : 1;
+    if (L.plat) { var d = [14, 12, 8][ci] * far; want.set(hp.x + 2, hp.y + [2, 5, 1.5][ci], d); if (ci === 1) want.x -= 4; look.x += 2; }
+    else { if (ci === 0) want.set(hp.x, hp.y + 13 * far, hp.z + 10 * far); else if (ci === 1) want.set(hp.x, hp.y + 20 * far, hp.z + 0.5); else want.set(hp.x, hp.y + 24 * far, hp.z + 20 * far); }
+    if (G.shake) want.x += (Math.random() - 0.5) * 0.4;
+    if (R.snap) { R.cam.position.copy(want); R.snap = false; } else R.cam.position.lerp(want, 0.12); R.cam.lookAt(look);
+    R.sun.position.set(hp.x + 10, hp.y + 25, hp.z + 12); R.sun.target.position.copy(hp); R.glow.position.set(hp.x, hp.y + 3, hp.z + (L.plat ? 3 : 0));
+    R.r.render(R.sc, R.cam);
+  }
+  var ac = null; function beep(f, d) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.value = 0.04; o.connect(g); g.connect(ac.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d); o.stop(ac.currentTime + d); } catch (e) {} }
+
+  function applyLang() {
+    document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-en]').forEach(function (el) { el.textContent = lang === 'en' ? el.dataset.en : el.dataset.ar; });
+  }
+  document.querySelectorAll('.lang button').forEach(function (b) { b.onclick = function () { lang = b.dataset.l; try { localStorage.setItem('aser_lang', lang); } catch (e) {} applyLang(); if (!$('pAsk').hidden) renderQs(); else if (!$('pHome').hidden) home(); }; });
+
+  // ---------- V04: change your game by writing what you want (works offline, no AI key needed) ----------
+  var EDITS = [
+    [/(أسرع|اسرع|faster|speed up)/i, 'x_speed', 'fast'], [/(أبطأ|ابطأ|أبطء|slower)/i, 'x_speed', 'slow'],
+    [/(ينط|نطة|jump).*(أعلى|اعلى|عالي|higher|high)/i, 'x_jump', 'high'], [/(قمر|moon)/i, 'x_jump', 'moon'],
+    [/(أعداء|اعداء|enemies).*(أكتر|اكتر|كتير|more|many)|(زود|زوّد|more).*(أعداء|اعداء|enemies)/i, 'x_foes', 'many'], [/(أعداء|اعداء|enemies).*(أقل|اقل|less|fewer)|(قلل|قلّل|fewer).*(أعداء|اعداء|enemies)/i, 'x_foes', 'few'],
+    [/(جيش|swarm)/i, 'x_foes', 'swarm'], [/(أعداء|اعداء|enemies).*(أسرع|اسرع|faster)/i, 'x_fspeed', 'fast'], [/(أعداء|اعداء|enemies).*(أبطأ|ابطأ|slower)/i, 'x_fspeed', 'slow'],
+    [/(زعيم|boss).*(أقوى|اقوى|stronger|tough)/i, 'x_bhp', 'tough'], [/(زعيم|boss).*(أضعف|اضعف|weaker|weak)/i, 'x_bhp', 'weak'], [/(زعيم|boss).*(ضخم|أكبر|اكبر|huge|bigger)/i, 'x_bsize', 'huge'],
+    [/(سهل|سهلة|easier|easy)/i, 'level', '1'], [/(صعب|صعبة|harder|hard)/i, 'level', '3'],
+    [/(مطر|rain)/i, 'weather', 'rain'], [/(تلج|ثلج|snow)/i, 'weather', 'snow'], [/(صافي|من غير مطر|no rain|clear)/i, 'weather', 'clear'],
+    [/(ليل|night)/i, 'time', 'night'], [/(نهار|صبح|day|morning)/i, 'time', 'day'], [/(غروب|sunset)/i, 'time', 'sunset'],
+    [/(ضباب|fog)/i, 'x_fog', 'thick'], [/(من عينيه|من عيني|first person|1st)/i, 'cam', '1st'], [/(شخص تالت|third person|3rd)/i, 'cam', '3rd'],
+    [/(متاهة|متاهه|maze)/i, 'map', 'maze'], [/(جزيرة|جزيره|island)/i, 'map', 'island'], [/(مدينة|مدينه|city)/i, 'map', 'city'], [/(منصات|platform)/i, 'map', 'levels'], [/(ساحة|ساحه|arena)/i, 'map', 'arena'],
+    [/(قلوب أكتر|قلوب اكتر|more hearts)/i, 'x_hp', '8'], [/(تاج|crown)/i, 'x_hat', 'crown'], [/(خوذة|خوذه|helmet)/i, 'x_hat', 'helmet'], [/(كاب|cap)/i, 'x_hat', 'cap'],
+    [/(كلب|dog)/i, 'x_pet', 'dog'], [/(قطة|قطه|cat)/i, 'x_pet', 'cat'], [/(داينو|dino)/i, 'x_pet', 'dinopet'], [/(لمعة|sparkle)/i, 'x_trail', 'yes'],
+    [/(بيضرب نار|يضرب نار|shoot|مسدس|قوس|ليزر)/i, 'attack', 'shoot'], [/(سيف|sword)/i, 'attack', 'sword'], [/(نطة مزدوجة|double jump)/i, 'djump', 'yes'],
+    [/(كبير|أكبر|اكبر|bigger)/i, 'x_size', 'l'], [/(صغير|أصغر|اصغر|smaller)/i, 'x_size', 's'], [/(من غير صوت|اقفل الصوت|mute|no sound)/i, 'x_sound', 'off'],
+    [/(روبوت|robot)/i, 'enemy', 'robot'], [/(شبح|اشباح|أشباح|ghost)/i, 'enemy', 'ghost'], [/(تنين|dragon)/i, 'enemy', 'dragon']
+  ];
+  function applyEdit(txt) {
+    var done = [];
+    var nm = txt.match(/(?:اسم البطل|البطل اسمه|hero(?:'s)? name(?: is)?)\s*[:=]?\s*([^\s,.،]{2,16})/i); if (nm) { draft.ans.n_hero = nm[1]; done.push(T('Hero name', 'اسم البطل') + ': ' + nm[1]); }
+    var nb = txt.match(/(?:اسم الزعيم|الزعيم اسمه|boss(?:'s)? name(?: is)?)\s*[:=]?\s*([^\s,.،]{2,16})/i); if (nb) { draft.ans.n_boss = nb[1]; done.push(T('Boss name', 'اسم الزعيم') + ': ' + nb[1]); }
+    var cw = txt.match(/(?:لون البطل|hero colou?r)\s*[:=]?\s*([^\s,.،]{2,12})/i); if (cw) { draft.ans.w_color1 = cw[1]; done.push(T('Hero colour', 'لون البطل') + ': ' + cw[1]); }
+    var pl = txt.match(/(?:الفصل|chapter)\s*(\d)\s*(?:في|فى|in|at)\s+([^,.،]{2,30})/i); if (pl) { draft.ans['w_place' + pl[1]] = pl[2]; done.push(T('Chapter ', 'الفصل ') + pl[1] + ': ' + pl[2]); }
+    txt.split(/[،,.;\n]|\s+و(?=\S)/).forEach(function (cl) { var aboutFoe = /(أعداء|اعداء|العدو|enemies|enemy|زعيم|boss)/i.test(cl);
+    EDITS.forEach(function (e) { if (aboutFoe && /^(x_speed|x_size|x_hat|x_jump)$/.test(e[1])) return; if (e[0].test(cl) && draft.ans[e[1]] !== e[2]) { draft.ans[e[1]] = e[2]; var q = Q.find(function (x) { return x.k === e[1]; }); var op = q && q.o && q.o.find(function (o) { return o[0] === e[2]; }); done.push((q ? T(q.en, q.ar) : e[1]) + ': ' + (op ? T(op[1], op[2]) : e[2])); } }); });
+    if (!done.length && txt.trim().length > 3) { draft.ans.w_extra3 = txt.trim().slice(0, 60); done.push(T('Added to the world: ', 'اتضاف للعالم: ') + draft.ans.w_extra3); }
+    return done;
+  }
+  (function () {
+    var qs = $('qs'); if (!qs) return;
+    var w = document.createElement('div'); w.className = 'q editbox';
+    w.innerHTML = '<h3></h3><div class="row" style="gap:8px;display:flex"><input class="qin" maxlength="200"><button type="button" class="big" style="flex:none"></button></div><small class="done" style="display:block;margin-top:6px;opacity:.85;white-space:pre-line"></small>';
+    w.querySelector('h3').textContent = T('✍️ Write what you want to change (e.g. "make the enemies faster, night, hero name Ali")', '✍️ اكتب عايز تغيّر إيه (مثلًا: «خلي الأعداء أسرع، وخليها ليل، واسم البطل علي»)');
+    var inp = w.querySelector('input'), bt = w.querySelector('button'), out = w.querySelector('.done');
+    inp.placeholder = T('Your change…', 'التعديل بتاعك…'); bt.textContent = T('Change', 'غيّر');
+    bt.onclick = function () { var v = inp.value.replace(/[<>]/g, ''); if (!v.trim()) return; if (findLocal(v).length) return alertMsg(T('Remove the bad words first', 'شيل الكلام الوحش الأول')); var d = applyEdit(v); renderQs(); out.textContent = d.length ? '✅ ' + d.join('\n✅ ') : T('I did not understand — try other words.', 'ما فهمتش — جرّب كلام تاني.'); inp.value = ''; };
+    qs.parentNode.insertBefore(w, qs);
+  })();
+  // ---------- V03: every game can live on its own (own page / downloaded file) and games can be uploaded back ----------
+  function seal(o) { var t = JSON.stringify([o.title, o.story, o.ans, o.author]) + '|DINOSPEAR-THETEXT-V1', h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+  function me() { var a = author(); try { var k = Object.keys(localStorage).find(function (x) { return /^sb-.*-auth-token$/.test(x); }); var j = k && JSON.parse(localStorage.getItem(k)); a = a || (j && j.user && j.user.user_metadata && j.user.user_metadata.username) || ''; } catch (e) {} return a; }
+  function packGame(g) { var o = { t: 'thetext', v: 1, title: g.title, story: g.story, ans: g.ans, author: g.author || me() || '' }; o.sig = seal(o); return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unpack(s) { try { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var o = JSON.parse(decodeURIComponent(escape(atob(s)))); if (o && o.t === 'thetext' && o.story && o.sig === seal(o)) return o; } catch (e) {} return null; }
+  function soloUrl(g) { return location.href.split('#')[0].split('?')[0] + '#g=' + packGame(g); }
+  function downloadGame(g) {
+    var u = soloUrl(g), name = String(g.title || 'game').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 40) || 'game';
+    var html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + name.replace(/</g, '') + ' — THE TEXT</title><meta name="thetext" content="' + packGame(g) + '"><style>body{margin:0;background:#0b1020;color:#fff;font:700 18px system-ui;display:grid;place-items:center;height:100vh;text-align:center}a{color:#fde047}</style></head><body><div>🎮 ' + name.replace(/</g, '') + '<br><small>THE TEXT · DINOSPEAR</small><br><br><a id="go" href="' + u + '">▶ Play / العب</a></div><script>location.replace(document.getElementById("go").href)<\/script></body></html>';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = name + '.html'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function importGame() {
+    var f = document.createElement('input'); f.type = 'file'; f.accept = '.html,.htm,.json,.txt';
+    f.onchange = function () { var file = f.files[0]; if (!file) return; file.text().then(function (t) {
+      var m = t.match(/name="thetext" content="([\w-]+)"/) || t.match(/#g=([\w-]+)/), o = m ? unpack(m[1]) : null;
+      if (!o) return alertMsg(T('This file is not a THE TEXT game, or someone changed it — changed files do not open.', 'الملف ده مش لعبة من THE TEXT، أو حد عدّل فيه — الملفات المتعدّلة ما بتفتحش.'));
+      var g = { id: 'g' + Date.now().toString(36), title: o.title, story: o.story, ans: o.ans || {}, author: o.author, v: 1, locked: !!o.author && o.author !== me(), saved: true }; saveMine(g); home();
+    }); };
+    f.click();
+  }
+  (function () { var nb = $('bNew'); if (!nb) return; var ib = document.createElement('button'); ib.type = 'button'; ib.className = nb.className + ' sec'; ib.style.marginInlineStart = '8px'; ib.textContent = T('📂 Upload a game', '📂 ارفع لعبة'); ib.onclick = importGame; nb.parentNode.insertBefore(ib, nb.nextSibling); })();
+  var solo = location.hash.indexOf('#g=') === 0 ? unpack(location.hash.slice(3)) : null;
+  applyLang();
+  if (solo) {
+    var sg = { id: 'solo', title: solo.title, story: solo.story, ans: solo.ans || {}, author: solo.author };
+    document.title = solo.title + ' — THE TEXT';
+    var mf = document.createElement('link'); mf.rel = 'manifest'; mf.href = URL.createObjectURL(new Blob([JSON.stringify({ name: solo.title, short_name: String(solo.title).slice(0, 12), start_url: location.href, display: 'fullscreen', orientation: 'landscape', background_color: '#0b1020', theme_color: '#0b1020', icons: [{ src: new URL('../assets/img/icon-192.png', location.href).href, sizes: '192x192', type: 'image/png' }] })], { type: 'application/manifest+json' })); document.head.appendChild(mf);
+    var homeReal = home;
+    home = function () {
+      var o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(5,8,20,.86);display:grid;place-items:center;font:700 18px system-ui;color:#fff;text-align:center';
+      var box = document.createElement('div'); box.style.cssText = 'background:#111a33;border-radius:18px;padding:22px;display:grid;gap:12px;min-width:240px';
+      box.appendChild(document.createTextNode('🎮 ' + solo.title));
+      [[T('▶ Play again', '▶ العب تاني'), function () { o.remove(); play(sg); }], [T('✍️ Make my own game', '✍️ اعمل لعبتي'), function () { o.remove(); history.replaceState(null, '', location.pathname); homeReal(); }]].forEach(function (x, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'big' + (i ? ' sec' : ''); b.textContent = x[0]; b.onclick = x[1]; box.appendChild(b); });
+      o.appendChild(box); document.body.appendChild(o);
+    };
+    play(sg);
+  } else home();
+  window.DS_GAME = { name: 'THE TEXT', cmds: [['skip', 'Finish this chapter', 'خلّص الفصل ده'], ['clear', 'Remove all enemies', 'شيل كل الأعداء']], run: function (c) { if (!G || !G.L) return; if (c === 'skip') chapterDone(); if (c === 'clear') G.L.enemies.forEach(function (e) { e.alive = false; }); } };
+})();
+</script>
+<script src="../assets/js/game_admin.js?v=V64" defer></script>
+</body>
+</html>
