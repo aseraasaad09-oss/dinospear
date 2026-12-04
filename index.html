@@ -356,7 +356,7 @@ setTimeout(function(){if(!window.supabase&&!navigator.onLine)ask()},2500)})();</
 var L=Date.parse('2026-12-09T00:00:00+02:00'),S=L-2*864e5,box=document.getElementById('dec9Count'),clk=document.getElementById('dec9Clock'),went=false;
 function p(n){return(n<10?'0':'')+n}
 function tick(){var n=Date.now();
- if(n>=L){box.hidden=true;if(!went&&navigator.onLine){went=true;fetch('next/index.html',{method:'HEAD',cache:'no-store'}).then(function(r){if(r.ok)location.replace('next/'+location.search+location.hash)}).catch(function(){})}return}
+ if(n>=L){box.hidden=true;if(!went&&navigator.onLine){went=true;fetch('../dino-9-12/index.html',{method:'HEAD',cache:'no-store'}).then(function(r){if(r.ok)location.replace('../dino-9-12/'+location.search+location.hash)}).catch(function(){})}return}
  if(n<S){box.hidden=true;return}
  var s=Math.floor((L-n)/1000);box.hidden=false;clk.textContent=p(Math.floor(s/3600))+':'+p(Math.floor(s/60)%60)+':'+p(s%60)}
 tick();setInterval(tick,1000)})();</script>

@@ -22,11 +22,12 @@ def at_base(rel):
     return r.stdout if r.returncode == 0 else None
 
 applied, merged, conflicts = [], [], []
-for dp, _, files in os.walk(nxt):
+for dp, dirs, files in os.walk(nxt):
+    dirs[:] = [d for d in dirs if d not in ('.git', '.github')]
     for f in files:
         src = os.path.join(dp, f)
         rel = os.path.relpath(src, nxt).replace(os.sep, '/')
-        if rel in ('BASE', 'gate.js'):
+        if rel in ('BASE', 'gate.js', 'robots.txt', '.nojekyll'):
             continue
         new = GATE.sub(b'', open(src, 'rb').read())
         old = at_base(rel)

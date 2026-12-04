@@ -1,4 +1,5 @@
-# 9 December 2026, 00:00 Cairo (22:00 UTC on the 8th): the hidden test site next/ becomes the live site.
+# 9 December 2026, 00:00 Cairo (22:00 UTC on the 8th): the Dino 9/12 site (repo dino-9-12, checked out into next/) becomes the live site.
+# Whatever is in dino-9-12 at that moment is what goes live - keep working there until then.
 # GitHub can start scheduled runs some minutes late, so the live pages also switch to next/ by themselves at
 # 00:00 (DEC9-SWITCH block in index.html) until this run has finished. "Run workflow" by hand works too.
 name: dec9-launch
@@ -17,11 +18,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: done already?
+        id: done
+        run: if [ -f .dec9-done ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; fi
+      - name: take the newest Dino 9/12 site
+        if: steps.done.outputs.yes != '1'
+        uses: actions/checkout@v4
+        with:
+          repository: aseraasaad09-oss/dino-9-12
+          path: next
       - name: promote next/ to the live site
+        if: steps.done.outputs.yes != '1'
         run: |
           if [ ! -d next ]; then echo "already done"; exit 0; fi
           FORCE=""; if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then FORCE="--force"; fi
           python3 -I tools/next/promote.py "$PWD" $FORCE || exit 0
+          rm -rf next; date -u > .dec9-done
           git config user.name "dinospear-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
