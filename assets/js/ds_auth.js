@@ -28,7 +28,7 @@
   DSA.lang = function () { try { return localStorage.getItem('aser_lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } };
   DSA.t = function (en, ar) { return DSA.lang() === 'en' ? en : ar; };
   DSA.urule = function () { return DSA.t('Name: 3 to 16 characters — Arabic or English letters, numbers and symbols. Spaces are ignored. Don\'t use your real name.', 'الاسم: من 3 لـ 16 — حروف عربي أو إنجليزي وأرقام ورموز. المسافات مش بتتحسب. ما تكتبش اسمك الحقيقي.'); };
-  DSA.prule = function () { return DSA.t('Password: at least 8 characters — anything. Spaces are ignored. A lost password can\'t be recovered.', 'الباسورد: 8 على الأقل — أي حروف وأرقام ورموز. المسافات مش بتتحسب. لو الباسورد ضاع مش هيرجع.'); };
+  DSA.prule = function () { return DSA.t('Password: at least 8 characters — anything. Spaces are ignored. Link an email or phone in ⚙️ My account, so you can get it back if you forget it.', 'الباسورد: 8 على الأقل — أي حروف وأرقام ورموز. المسافات مش بتتحسب. اربط إيميل أو تليفون من ⚙️ حسابي عشان لو نسيته ترجّعه.'); };
 
   // in-page confirm (never a browser popup)
   var css = '.dsa-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Cairo,system-ui,sans-serif}' +

@@ -63,10 +63,12 @@
   var URL = 'https://djpgranztcqxyfehynux.supabase.co', DOMAIN = 'players.aserworld.com';
   var sb = (window.supabase && window.ASER_KEY) ? window.supabase.createClient(URL, window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
   var mode = 'in', busy = false;
+  window.DS_SB = sb;   // V58: shared with ds_account.js (my account / forgot password)
   function setMode(m) {
     mode = m; $('tIn').setAttribute('aria-selected', m === 'in'); $('tUp').setAttribute('aria-selected', m === 'up');
     $('p2box').hidden = m !== 'up'; $('pass').autocomplete = m === 'up' ? 'new-password' : 'current-password';
     $('aBtn').textContent = m === 'up' ? t('signup') : t('signin'); status('');
+    $('uname').placeholder = m === 'up' ? '' : DSA.t('Name, email or phone', 'الاسم أو الإيميل أو رقم التليفون'); var fg = document.getElementById('forgotBtn'); if (fg) fg.hidden = m === 'up';
   }
   $('tIn').onclick = function () { setMode('in'); }; $('tUp').onclick = function () { setMode('up'); };
   function status(msg, cls) { var s = $('ast'); s.textContent = msg || ''; s.className = 'status' + (cls ? ' ' + cls : ''); }
@@ -81,27 +83,35 @@
   $('aForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
     if (!sb) return status(DSA.t('Can\'t reach the server right now.', 'مش قادرين نوصل للسيرفر دلوقتي.'), 'err');
-    var n = DSA.u($('uname').value), p = DSA.p($('pass').value);
-    if (!DSA.ok(n)) return status(DSA.urule(), 'err');
+    var n = DSA.u($('uname').value), p = DSA.p($('pass').value), other = mode === 'in' && window.DSACC && (DSACC.isEmail($('uname').value) || DSACC.phone($('uname').value));
+    if (!DSA.ok(n) && !other) return status(DSA.urule(), 'err');
     if (p.length < 8) return status(DSA.prule(), 'err');
     if (mode === 'up' && p !== DSA.p($('pass2').value)) return status(DSA.t('The two passwords are not the same.', 'الباسوردين مش زي بعض.'), 'err');
     if (busy) return; busy = true; $('aBtn').disabled = true; status(DSA.t('Loading…', 'بنحمّل…'));
     var email = DSA.mail(n, DOMAIN);
     var job = mode === 'up'
       ? sb.rpc('username_available', { p_username: n }).then(function (r) { if (r.error) throw r.error; if (!r.data) throw { message: 'USERNAME_TAKEN' }; return sb.auth.signUp({ email: email, password: p, options: { data: { username: n } } }); })
-      : sb.auth.signInWithPassword({ email: email, password: p });
+      : window.DSACC ? DSACC.signIn(sb, $('uname').value, p, DOMAIN) : sb.auth.signInWithPassword({ email: email, password: p });   // V58: name, email or phone
     job.then(function (r) { if (r.error) throw r.error; $('pass').value = ''; $('pass2').value = ''; status(''); })
       .catch(function (e) { status(errText(e), 'err'); })
       .then(function () { busy = false; $('aBtn').disabled = false; });
   });
   function show(user) {
     var on = !!user;
-    $('gate').hidden = on; $('site').hidden = !on; $('nav').hidden = !on; $('outBtn').hidden = !on;
+    $('gate').hidden = on; $('site').hidden = !on; $('nav').hidden = !on; $('outBtn').hidden = !on; var ab = document.getElementById('accBtn'); if (ab) ab.hidden = !on;
     var nm = on ? ((user.user_metadata && user.user_metadata.username) || '') : '';
     $('who').textContent = nm;
     if (on) { checkAdmin(); if (location.hash === '#pchat') pcStart(); var sw = document.getElementById('stWho'); if (sw) sw.textContent = nm; } else { $('navAdmin').hidden = true; pcStop(); }
   }
   $('outBtn').onclick = function () { DSA.confirmOut().then(function (ok) { if (ok && sb) sb.auth.signOut().then(function () { show(null); scrollTo(0, 0); }); }); };
+  // V58: forgot password + my account + the 'new password' screen after the email link
+  if (window.DSACC) {
+    var fgb = document.createElement('button'); fgb.type = 'button'; fgb.id = 'forgotBtn'; fgb.className = 'dsa-forgot'; fgb.textContent = DSA.t('Forgot your password?', 'نسيت الباسورد؟'); fgb.onclick = function () { DSACC.forgot(sb); }; $('aForm').appendChild(fgb);
+    var ab0 = document.getElementById('accBtn'); if (ab0) ab0.onclick = function () { DSACC.open(sb); };
+    $('who').style.cursor = 'pointer'; $('who').title = DSA.t('My account', 'حسابي'); $('who').onclick = function () { DSACC.open(sb); };
+    DSACC.watch(sb);
+    setMode(mode);
+  }
   if (sb) {
     sb.auth.getSession().then(function (r) { show(r.data && r.data.session ? r.data.session.user : null); });
     sb.auth.onAuthStateChange(function (_e, s) { show(s ? s.user : null); });
@@ -331,7 +341,7 @@
     setTimeout(function () { t && t.remove(); }, 12000);
   }, 600000);
   // V10: in-app updates — the app checks by itself, shows "new update" with what changed, one tap updates
-  var APP_V = 'V66';
+  var APP_V = 'V67';
   var UPD = { box: null, shown: '' };
   function wipeAndReload() {
     var p = [];

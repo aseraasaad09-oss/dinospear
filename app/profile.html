@@ -100,7 +100,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 <div class="wrap">
   <div class="top">
     <a href="../demo/index.html" id="back">→ <span data-t="back"></span></a>
-    <button id="theme" title="theme">🌓</button>
+    <span style="display:flex;gap:8px"><a href="people.html" id="peopleL" style="padding:8px 12px;border-radius:12px;background:var(--card,#f1f5f9);text-decoration:none;font-weight:800">👥 <span id="peopleT"></span></a><button id="theme" title="theme">🌓</button></span>
   </div>
   <div class="head">
     <div class="avw"><button class="av" id="av">?</button><button class="avE" id="avE" title="avatar" hidden>📷</button></div>
@@ -115,7 +115,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
     </div>
     <div class="acts">
       <button class="pri" id="share">🔗 <span data-t="share"></span></button>
-      <button id="editP" hidden>✏️ <span data-t="editP"></span></button>
+      <button id="editP" hidden>✏️ <span data-t="editP"></span></button><button id="privB" hidden></button><button id="accB" hidden>⚙️ <span id="accT"></span></button>
     </div>
     <div class="note" id="note"></div>
   </div>
@@ -126,7 +126,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
   </div>
   <div class="bar" id="dbar" hidden>
     <button class="pri" id="mk" disabled>✂️ <span data-t="make"></span> (<b id="nSel">0</b>)</button>
-    <button id="delSel" disabled>🗑 <span data-t="del"></span></button>
+    <button id="delSel" disabled>🗑 <span data-t="del"></span></button><button id="upV">⬆️ <span id="upVT"></span></button><button class="pri" id="aiMk">🤖 <span id="aiMkT"></span></button><input type="file" id="upF" accept="video/*,image/*" multiple hidden>
   </div>
   <div class="note" id="dnote" hidden></div>
   <div id="grid" class="grid"></div>
@@ -139,7 +139,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
   <div class="top" style="max-width:1100px;margin:0 auto;padding:10px 16px 0">
     <button id="edX">✕ <span data-t="cancel"></span></button>
     <b data-t="editor"></b>
-    <button class="pri" id="edPost">🚀 <span data-t="post"></span></button>
+    <button id="edAI" style="margin-inline-start:auto;margin-inline-end:8px">🤖 <span id="edAIT"></span></button><button class="pri" id="edPost">🚀 <span data-t="post"></span></button>
   </div>
   <div class="edw">
     <div class="pv">
@@ -176,12 +176,12 @@ textarea{width:100%;min-height:90px;resize:vertical}
 
 <div id="avS" class="sheet"><div class="panel"><div class="top"><b data-t="avT"></b><button data-x>✕</button></div>
   <div class="opts">
-    <button id="avUp">⬆ <span data-t="avUp"></span><small data-t="avUpS"></small></button>
+    <button id="avCam">📷 <span id="avCamT"></span><small id="avCamS"></small></button><button id="avUp">⬆ <span data-t="avUp"></span><small data-t="avUpS"></small></button>
     <button id="avShots">🎮 <span data-t="avShots"></span><small data-t="avShotsS"></small></button>
     <button id="avGame">📸 <span data-t="avGame"></span><small data-t="avGameS"></small></button>
     <button id="avDel">🗑 <span data-t="avDel"></span></button>
   </div>
-  <input type="file" id="avF" accept="image/*" hidden>
+  <input type="file" id="avF" accept="image/*" hidden><input type="file" id="avC" accept="image/*" capture="user" hidden>
 </div></div>
 
 <div id="cropS" class="sheet"><div class="panel"><div class="top"><b data-t="cropT"></b><button data-x>✕</button></div>
@@ -196,12 +196,14 @@ textarea{width:100%;min-height:90px;resize:vertical}
   <div class="row" style="justify-content:flex-end"><button class="pri" id="bioOk">✓ <span data-t="saveB"></span></button></div>
 </div></div>
 
+<div id="camS" class="sheet"><div class="panel"><div class="top"><b id="camTi"></b><button id="camX">✕</button></div><video id="camV" playsinline muted autoplay style="width:100%;max-height:60vh;border-radius:14px;background:#000;transform:scaleX(-1)"></video><div class="row" style="justify-content:center;gap:10px;margin-top:10px"><button id="camFlip">🔄</button><button class="pri" id="camShot" style="min-width:140px">📸</button></div></div></div>
 <div id="busy"><div><b id="busyT"></b><div id="busyS"></div><div class="pb"><i id="busyP"></i></div><button id="busyX" data-t="cancel"></button></div></div>
 <canvas id="rc" width="540" height="960"></canvas>
 <div id="toast"></div>
 
 <script src="../key.js"></script>
 <script src="../assets/vendor/supabase-2.45.4.js"></script>
+<script src="../assets/js/ds_auth.js?v=V67"></script><script src="../assets/js/ds_account.js?v=V67"></script>
 <script src="../assets/js/clips_db.js?v=V02"></script>
 <script>
 (function () {
@@ -698,7 +700,7 @@ function openEditor(post, ids) {
   var need = post ? prep(post).then(function (pr) { base.clips = pr.clips; }) : Promise.all(ids.map(function (id) { return DSClips.get('items', id); })).then(function (its) {
     return Promise.all(its.filter(Boolean).map(loadItem)).then(function () { base.clips = its.filter(Boolean).map(newClip); });
   });
-  need.then(function () {
+  return need.then(function () {
     E = base; E.vis = E.vis || 'public'; eSel = 0; $('#ed').classList.add('on'); document.body.style.overflow = 'hidden';
     $('#capIn').value = E.caption || ''; E.clips.forEach(function (c) { c.kf = c.kf || []; edPl.hook(media[c.id]); tapAudio(media[c.id]); });
     drawAll(); edPl.set(E); edPl.seek(0);
@@ -953,6 +955,160 @@ $('#bioOk').onclick = function () {
   else toast(t('bioOk'));
 };
 
+/* ---------- V11: account, public/private, camera, upload from the phone, AI montage ---------- */
+var T2 = function (ar, en) { return L === 'ar' ? ar : en; };
+$('#peopleT').textContent = T2('البروفايلات', 'Profiles'); $('#accT').textContent = T2('حسابي', 'My account');
+$('#upVT').textContent = T2('ارفع من جهازك', 'Upload from device'); $('#aiMkT').textContent = T2('مونتاج بالذكاء', 'AI montage'); $('#edAIT').textContent = T2('مونتاج تلقائي', 'Auto edit');
+$('#avCamT').textContent = T2('صوّر دلوقتي', 'Take a photo now'); $('#avCamS').textContent = T2('بكاميرا التليفون أو اللابتوب', 'with your phone or laptop camera'); $('#camTi').textContent = T2('📷 صورة البروفايل', '📷 Profile photo');
+function paintPriv() {
+  var p = !!(prof && prof.is_private);
+  $('#privB').hidden = !(own && cloud && me); $('#accB').hidden = !(own && me && window.DSACC);
+  $('#privB').textContent = p ? '🔒 ' + T2('خاص', 'Private') : '🌍 ' + T2('عام', 'Public');
+  $('#privB').title = p ? T2('محدش يقدر يشوف البروفايل غيرك — دوس عشان تخليه عام', 'Only you can see it — tap to make it public') : T2('أي حد يقدر يشوفه — دوس عشان تخليه خاص', 'Anyone can see it — tap to make it private');
+}
+$('#privB').onclick = function () {
+  var p = !(prof && prof.is_private);
+  rpc('clips_set_private', { p_private: p }).then(function () { if (prof) prof.is_private = p; else prof = { is_private: p }; paintPriv(); toast(p ? T2('البروفايل بقى خاص 🔒 — محدش يشوفه غيرك', 'Your profile is private 🔒') : T2('البروفايل بقى عام 🌍', 'Your profile is public 🌍')); }).catch(function (er) { toast(window.DSACC ? DSACC.err(er) : errMsg(er)); });
+};
+$('#accB').onclick = function () { if (window.DSACC) DSACC.open(sb, { root: '../', onChange: function () { location.reload(); } }); };
+function lockedView() {
+  if (own || !prof || !prof.is_private) return;
+  document.querySelector('.tabs').hidden = true; $('#grid').innerHTML = ''; $('#dbar').hidden = true;
+  $('#empty').hidden = false; $('#empty').innerHTML = '🔒<br>' + T2('الحساب ده خاص — صاحبه بس اللي يقدر يشوفه.', 'This profile is private — only its owner can see it.');
+  ['#sP', '#sV', '#sL'].forEach(function (k) { $(k).textContent = '—'; });
+}
+// camera inside the app
+var camSt = null, camFace = 'user';
+function camStop() { if (camSt) camSt.getTracks().forEach(function (x) { x.stop(); }); camSt = null; }
+function camStart() {
+  camStop();
+  return navigator.mediaDevices.getUserMedia({ video: { facingMode: camFace, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false }).then(function (st) { camSt = st; var v = $('#camV'); v.srcObject = st; v.style.transform = camFace === 'user' ? 'scaleX(-1)' : ''; return v.play(); });
+}
+$('#avCam').onclick = function () {
+  $('#avS').classList.remove('on');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#avC').click(); return; }   // old phones: the phone's own camera app
+  $('#camS').classList.add('on');
+  camStart().catch(function () { $('#camS').classList.remove('on'); toast(T2('مش قادرين نفتح الكاميرا — اسمح للموقع يستخدمها، أو اختار صورة.', 'Can\'t open the camera — allow it, or pick a photo.')); $('#avC').click(); });
+};
+$('#avC').onchange = function () { var f = this.files && this.files[0]; this.value = ''; if (f && /^image\//.test(f.type)) cropOpen(f); };
+$('#camFlip').onclick = function () { camFace = camFace === 'user' ? 'environment' : 'user'; camStart().catch(function () {}); };
+$('#camX').onclick = function () { camStop(); $('#camS').classList.remove('on'); };
+$('#camS').addEventListener('click', function (e) { if (e.target === $('#camS')) camStop(); });
+$('#camShot').onclick = function () {
+  var v = $('#camV'), w = v.videoWidth, h = v.videoHeight; if (!w) return;
+  var c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d');
+  if (camFace === 'user') { g.translate(w, 0); g.scale(-1, 1); }   // the photo looks like the mirror you saw
+  g.drawImage(v, 0, 0, w, h);
+  c.toBlob(function (b) { camStop(); $('#camS').classList.remove('on'); if (b) cropOpen(b); }, 'image/jpeg', 0.92);
+};
+// upload videos / photos from the phone into the drafts
+$('#upV').onclick = function () { $('#upF').click(); };
+$('#upF').onchange = function () {
+  var fs = [].slice.call(this.files || []).filter(function (f) { return /^(video|image)\//.test(f.type) && f.size < 300 * 1024 * 1024; }); this.value = '';
+  if (!fs.length) return;
+  busy(true, T2('بنضيف الملفات…', 'Adding files…'), fs.length + '');
+  var n = 0;
+  fs.reduce(function (p, f) {
+    return p.then(function () {
+      return DSClips.coverOf(f).then(function (r) {
+        var img = /^image/.test(f.type), cover = img ? r : (r && r.cover) || '', dur = img ? 0 : (r && r.dur) || 0;
+        return new Promise(function (ok) {
+          if (img) { var im = new Image(), u = URL.createObjectURL(f); im.onload = function () { ok({ w: im.naturalWidth, h: im.naturalHeight }); URL.revokeObjectURL(u); }; im.onerror = function () { ok({ w: 9, h: 16 }); }; im.src = u; }
+          else { var v = document.createElement('video'), u2 = URL.createObjectURL(f); v.preload = 'metadata'; v.onloadedmetadata = function () { ok({ w: v.videoWidth || 9, h: v.videoHeight || 16 }); URL.revokeObjectURL(u2); }; v.onerror = function () { ok({ w: 9, h: 16 }); }; v.src = u2; }
+        }).then(function (sz) {
+          n++; $('#busyP').style.width = (100 * n / fs.length) + '%';
+          return DSClips.put('items', { id: DSClips.id(), type: img ? 'image' : 'video', blob: f, cover: cover, dur: dur, game: T2('من جهازي', 'My device'), created: Date.now(), w: sz.w, h: sz.h });
+        });
+      });
+    });
+  }, Promise.resolve()).then(function () { busy(false); tab = 'drafts'; document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === 'drafts'); }); return refresh(); })
+    .then(function () { toast(T2('اتضافوا للمسودات ✓ — اختارهم ودوس 🤖 أو ✂️', 'Added to drafts ✓ — pick them and tap 🤖 or ✂️')); })
+    .catch(function () { busy(false); toast(T2('حصلت مشكلة في الرفع', 'Upload failed')); });
+};
+// 🤖 AI montage: looks at every clip (movement + light), keeps the best part, puts the strongest first,
+// adds zooms, speed, a look, transitions and words — then you can change anything by hand
+function sampleClip(m, c) {
+  return new Promise(function (ok) {
+    if (!m || !m.el || m.type !== 'video') return ok(null);
+    var v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = m.el.currentSrc || m.el.src;
+    var max = c.max || m.dur || c.out || 1, N = Math.max(8, Math.min(28, Math.round(max * 3))), cv = document.createElement('canvas'); cv.width = 32; cv.height = 32;
+    var g = cv.getContext('2d', { willReadFrequently: true }), prev = null, out = [], i = 0, timer = setTimeout(function () { finish(); }, 15000);
+    function finish() { clearTimeout(timer); v.removeAttribute('src'); try { v.load(); } catch (e) {} ok(out.length ? out : null); }
+    function grab() {
+      try { g.drawImage(v, 0, 0, 32, 32); } catch (e) { return finish(); }
+      var d = g.getImageData(0, 0, 32, 32).data, lum = [], sum = 0, sat = 0;
+      for (var k = 0; k < d.length; k += 4) { var y = 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2]; lum.push(y); sum += y; sat += Math.max(d[k], d[k + 1], d[k + 2]) - Math.min(d[k], d[k + 1], d[k + 2]); }
+      var mean = sum / lum.length, vr = 0, mo = 0; lum.forEach(function (y, j) { vr += (y - mean) * (y - mean); if (prev) mo += Math.abs(y - prev[j]); });
+      out.push({ t: v.currentTime, motion: prev ? mo / lum.length : 0, light: mean, contrast: Math.sqrt(vr / lum.length), color: sat / lum.length }); prev = lum;
+      next();
+    }
+    function next() { if (i >= N) return finish(); var tt = (i + 0.5) * max / N; i++; v.currentTime = Math.min(max - 0.05, tt); }
+    v.onseeked = grab; v.onerror = finish; v.onloadeddata = function () { next(); };
+  });
+}
+function autoEdit() {
+  if (!E || !E.clips.length) return Promise.resolve();
+  edPl.pause(); $('#pvPlay').textContent = '▶';
+  busy(true, '🤖 ' + T2('بيمنتج لك…', 'Editing for you…'), T2('بيتفرج على كل مقطع ويختار أحلى حتة', 'Watching every clip and picking the best part'));
+  var stats = [];
+  return E.clips.reduce(function (p, c, ci) {
+    return p.then(function () { return sampleClip(media[c.id], c).then(function (s) { stats[ci] = s; $('#busyP').style.width = (100 * (ci + 1) / E.clips.length) + '%'; }); });
+  }, Promise.resolve()).then(function () {
+    var nVid = E.clips.filter(function (c) { return c.type === 'video'; }).length, budget = 32, each = Math.max(1.6, Math.min(5, budget / Math.max(1, E.clips.length)));
+    var energy = [], lights = [], colors = [];
+    E.clips.forEach(function (c, ci) {
+      var s = stats[ci];
+      if (c.type === 'image' || !s) {
+        c.dur = c.type === 'image' ? Math.min(2.2, Math.max(1.4, each * 0.6)) : c.dur;
+        if (c.type === 'video' && !s) { c.out = Math.min(c.max || c.out, c.in + each); }
+        energy[ci] = 0.3; var z = ci % 2 ? [1.15, 1] : [1, 1.15]; c.kf = [{ t: 0, z: z[0] }, { t: +clipLen(c).toFixed(2), z: z[1] }];
+        return;
+      }
+      var max = c.max || c.out, win = Math.min(max, Math.max(1.5, Math.min(each * 1.2, max * 0.6))), best = 0, bs = -1, peak = 0, pv = -1;
+      s.forEach(function (a) { var sc = a.motion + a.contrast * 0.15; if (sc > pv) { pv = sc; peak = a.t; } lights.push(a.light); colors.push(a.color); });
+      for (var st0 = 0; st0 <= Math.max(0, max - win) + 0.001; st0 += Math.max(0.2, win / 6)) {
+        var inside = s.filter(function (a) { return a.t >= st0 && a.t <= st0 + win; }); if (!inside.length) continue;
+        var sc2 = inside.reduce(function (q, a) { return q + a.motion + a.contrast * 0.15; }, 0) / inside.length; if (sc2 > bs) { bs = sc2; best = st0; }
+      }
+      c.in = +best.toFixed(2); c.out = +Math.min(max, best + win).toFixed(2); energy[ci] = bs;
+      c._peak = Math.max(0, Math.min(win, peak - best));
+    });
+    var maxE = Math.max.apply(null, energy.concat([0.0001])), avgE = energy.reduce(function (a, b) { return a + b; }, 0) / energy.length;
+    E.clips.forEach(function (c, ci) {
+      if (c.type !== 'video' || !stats[ci]) return;
+      var rel = energy[ci] / maxE;
+      c.speed = rel < 0.35 && (c.out - c.in) > 2.5 ? 1.5 : 1;   // calm parts go faster
+      var L2 = clipLen(c), pk = Math.min(L2 - 0.1, Math.max(0.1, (c._peak || 0) / (c.speed || 1)));
+      c.kf = rel > 0.75 ? [{ t: 0, z: 1 }, { t: +Math.max(0.05, pk - 0.15).toFixed(2), z: 1.02 }, { t: +pk.toFixed(2), z: 1.22 }, { t: +Math.min(L2, pk + 0.5).toFixed(2), z: 1.05 }]   // zoom punch on the big moment
+        : ci % 2 ? [{ t: 0, z: 1.12, x: 20 }, { t: +L2.toFixed(2), z: 1, x: -20 }] : [{ t: 0, z: 1 }, { t: +L2.toFixed(2), z: 1.12 }];
+      delete c._peak;
+    });
+    // the strongest clip first (it keeps people watching), the rest in their order
+    var top = energy.indexOf(Math.max.apply(null, energy)); if (top > 0 && E.clips.length > 2) E.clips.unshift(E.clips.splice(top, 1)[0]);
+    var light = lights.length ? lights.reduce(function (a, b) { return a + b; }, 0) / lights.length : 128, col = colors.length ? colors.reduce(function (a, b) { return a + b; }, 0) / colors.length : 60;
+    E.filter = light < 85 ? 'bright' : col < 35 ? 'pop' : avgE > 18 ? 'pop' : light > 170 ? 'cool' : 'warm';
+    E.trans = avgE > 14 && E.clips.length > 2 ? 'zoom' : E.clips.length > 4 ? 'slide' : 'fade';
+    var LEN = total(E), game = '';
+    return Promise.all(E.clips.map(function (c) { return DSClips.get('items', c.id); })).then(function (rows) {
+      rows.forEach(function (r) { if (!game && r && r.game) game = r.game; });
+      var title = E.caption || (game ? '🔥 ' + game : T2('🔥 أحلى لحظاتي', '🔥 My best moments'));
+      E.texts = (E.texts || []).filter(function (x) { return !x.ai; });
+      E.texts.push({ text: title, start: 0, end: +Math.min(LEN, 2.4).toFixed(1), pos: 'top', color: '#ffffff', box: true, anim: 'pop', ai: true });
+      if (LEN > 5) E.texts.push({ text: T2('استنى الآخر 👀', 'Wait for it 👀'), start: +(LEN * 0.45).toFixed(1), end: +(LEN * 0.45 + 1.6).toFixed(1), pos: 'mid', color: '#facc15', box: false, anim: 'type', ai: true });
+      E.texts.push({ text: T2('تابعني عشان أكتر 🦖', 'Follow for more 🦖'), start: +Math.max(0, LEN - 1.8).toFixed(1), end: +LEN.toFixed(1), pos: 'bot', color: '#ffffff', box: true, anim: 'slide', ai: true });
+      if (!E.caption) { E.caption = title + (game ? ' #' + String(game).replace(/\s+/g, '_') : '') + ' #DINOSPEAR'; $('#capIn').value = E.caption; }
+      busy(false); eSel = 0; drawAll(); changed(); edPl.seek(0); edPl.play(); $('#pvPlay').textContent = '⏸';
+      toast('🤖 ' + T2('خلّصت المونتاج (' + LEN.toFixed(1) + ' ث) — غيّر أي حاجة براحتك', 'Done (' + LEN.toFixed(1) + 's) — change anything you like'));
+    });
+  }).catch(function () { busy(false); toast(T2('المونتاج التلقائي ما اشتغلش على الملفات دي', 'Auto edit could not read these files')); });
+}
+$('#edAI').onclick = autoEdit;
+$('#aiMk').onclick = function () {
+  var go = function (ids) { if (!ids.length) return toast(T2('مفيش مسودات — ارفع فيديو أو سجّل من أي لعبة', 'No drafts — upload a video or record in a game')); var p = openEditor(null, ids); if (p && p.then) p.then(autoEdit); };
+  if (sel.length) return go(sel.slice());
+  DSClips.all('items').then(function (its) { go(its.slice(0, 8).map(function (i) { return i.id; })); });   // nothing picked → the newest 8
+};
+
 window.DSClipsQA = { render: function () { return renderEdit(JSON.parse(JSON.stringify(Object.assign({}, E, { media: null, _orig: null })))); } };
 /* ---------- start ---------- */
 paintHead();
@@ -961,6 +1117,7 @@ boot().then(loadCloud).then(function () {
   return refresh();
 }).then(function () {
   var pend = ls('ds_avatar_pending');
+  paintPriv(); lockedView();
   if (own && pend) { ls('ds_avatar_pending', null); DSClips.get('items', pend).then(function (it) { if (it && it.blob) cropOpen(it.blob); }); }
   else if (own && location.hash === '#avatar') $('#avS').classList.add('on');
 });

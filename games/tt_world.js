@@ -87,7 +87,7 @@ export const MODE_RE = {
   boss: /(هزم|يهزم|زعيم|تنين|معركة|حارب|يحارب|الشرير|boss|defeat|dragon|battle|fight|villain)/i,
   explore: /(استكشف|يستكشف|دوّر|يدوّر|بيدوّر|غابة|كهف|جزيرة|لقى|لقت|explore|search|forest|cave|island|found)/i
 };
-export const MODE_NAMES = { explore: ['Explore (3D world)', 'استكشاف (عالم 3D)'], chase: ['Run from the villain', 'جري وهروب'], fly: ['Flying', 'طيران'], stealth: ['Sneaking past guards', 'تسلل من الحراس'], talk: ['Story scene + questions', 'مشهد وأسئلة من القصة'], puzzle: ['Box puzzle', 'لغز الصناديق'], defend: ['Protect the place', 'احمي المكان'], boss: ['Boss fight', 'معركة الزعيم'], duo: ['2 players — two worlds', 'لاعبين — عالمين'] };
+export const MODE_NAMES = { dna: ['🧬 Built from your words', '🧬 معمولة من كلامك'], classic: ['Old automatic choice', 'الاختيار التلقائي القديم'], explore: ['Explore (3D world)', 'استكشاف (عالم 3D)'], chase: ['Run from the villain', 'جري وهروب'], fly: ['Flying', 'طيران'], stealth: ['Sneaking past guards', 'تسلل من الحراس'], talk: ['Story scene + questions', 'مشهد وأسئلة من القصة'], puzzle: ['Box puzzle', 'لغز الصناديق'], defend: ['Protect the place', 'احمي المكان'], boss: ['Boss fight', 'معركة الزعيم'], duo: ['2 players — two worlds', 'لاعبين — عالمين'] };
 const DUO_OF = { chase: 'run', fly: 'run', stealth: 'dark', puzzle: 'plates', talk: 'lever', defend: 'lever', boss: 'boss', explore: 'plates' };
 function pickModes(chapters, ans) {
   const order = ['explore', 'chase', 'talk', 'puzzle', 'stealth', 'fly', 'defend'];
@@ -95,9 +95,10 @@ function pickModes(chapters, ans) {
   return chapters.map((p, i) => {
     const own = ans['m_ch' + (i + 1)], last = i === chapters.length - 1;
     let m;
-    if (own && own !== 'auto') m = own;
+    if (own && own !== 'auto') m = own === 'classic' ? '' : own;
     else if (ans.play === 'explore') m = 'explore';
-    else {
+    else if (ans.engine !== 'classic' && ans.players !== '2') m = 'dna';   // V08: every chapter is BUILT from its own words (tt_dna.js) — the old fixed games stay one tap away
+    if (!m) {
       const sc = Object.keys(MODE_RE).map(k => [k, (p.match(new RegExp(MODE_RE[k].source, 'gi')) || []).length]).filter(x => x[1] > 0 && x[0] !== prev).sort((a, b) => b[1] - a[1]);
       m = last && /boss|fight|dragon|villain|هزم|زعيم|تنين|الشرير|حارب/i.test(p) ? 'boss' : sc.length ? sc[0][0] : order.filter(x => x !== prev)[i % (order.length - 1)];
       if (m === 'boss' && !last && prev === 'boss') m = 'chase';
@@ -232,7 +233,7 @@ export function interview(story, title, ans) {
   sub.push({ k: 'level', en: 'How hard?', ar: 'صعوبتها قد إيه؟', o: [opt('1', 'Easy', 'سهلة'), opt('2', 'Normal', 'عادية'), opt('3', 'Hard', 'صعبة')] });
   // the chapters whose place the story did not say (first 6) and the game of each chapter (first 8)
   a.chapters.slice(0, 6).forEach((c, i) => { if (!Object.keys(THEMES).some(k => THEMES[k].re.test(c.text))) sub.push({ k: 'w_place' + (i + 1), en: 'Chapter ' + (i + 1) + ' — the story does not say where: (“' + c.text.slice(0, 50) + '…”)', ar: 'الفصل ' + (i + 1) + ' — القصة ما قالتش فين: («' + c.text.slice(0, 50) + '…»)', o: [c.theme].concat(Object.keys(PLACE_NAMES).filter(t => t !== c.theme).slice(i, i + 3)).map(t => opt(PLACE_NAMES[t][1] + ' ' + t, PLACE_NAMES[t][0], PLACE_NAMES[t][1])) }); });
-  a.chapters.slice(0, 8).forEach((c, i) => sub.push({ k: 'm_ch' + (i + 1), en: 'Chapter ' + (i + 1) + ' game (I chose: ' + MODE_NAMES[c.base || c.mode][0] + ')', ar: 'لعبة الفصل ' + (i + 1) + ' (أنا اخترت: ' + MODE_NAMES[c.base || c.mode][1] + ')', o: [opt('auto', 'Keep my choice', 'سيب اختياري')].concat(['explore', 'chase', 'fly', 'stealth', 'talk', 'puzzle', 'defend', 'boss'].map(m => opt(m, MODE_NAMES[m][0], MODE_NAMES[m][1]))) }));
+  a.chapters.slice(0, 8).forEach((c, i) => sub.push({ k: 'm_ch' + (i + 1), en: 'Chapter ' + (i + 1) + ' game (I chose: ' + MODE_NAMES[c.base || c.mode][0] + ')', ar: 'لعبة الفصل ' + (i + 1) + ' (أنا اخترت: ' + MODE_NAMES[c.base || c.mode][1] + ')', o: [opt('auto', 'Keep my choice', 'سيب اختياري')].concat(['dna', 'classic', 'explore', 'chase', 'fly', 'stealth', 'talk', 'puzzle', 'defend', 'boss'].map(m => opt(m, MODE_NAMES[m][0], MODE_NAMES[m][1]))) }));
   return { found, main, sub, brain: b, chapters: a.chapters.length };
 }
 function storyQuestionsOld(story, title, ans) {

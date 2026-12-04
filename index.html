@@ -188,7 +188,7 @@ body.v-app #app,body.v-wa #wa,body.v-ideas #ideas,body.v-helper #helper,body.v-p
   <div class="acct">
    <div class="lang"><button type="button" data-l="ar">ع</button><button type="button" data-l="en">EN</button></div>
    <span class="who" id="who"></span><button class="iconbtn" type="button" id="themeBtn" title="Day / Night"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button class="iconbtn" type="button" id="setBtn" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-   <button class="btn sm ghost" type="button" id="outBtn" hidden data-i="signout"></button>
+   <button class="btn sm ghost" type="button" id="accBtn" hidden title="My account">⚙️👤</button><button class="btn sm ghost" type="button" id="outBtn" hidden data-i="signout"></button>
   </div>
  </div>
 </header>
@@ -337,8 +337,8 @@ body.v-app #app,body.v-wa #wa,body.v-ideas #ideas,body.v-helper #helper,body.v-p
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="key.js"></script>
 <script src="assets/js/rotate.js?v=V64" data-noask></script>
-<script src="assets/js/ds_auth.js?v=V64"></script>
-<script src="assets/js/home.js?v=V64"></script><script src="assets/js/events.js?v=V64" defer></script><script src="assets/js/changes.js?v=V64" defer></script><script src="assets/js/translate.js?v=V64" defer></script>
+<script src="assets/js/ds_auth.js?v=V67"></script><script src="assets/js/ds_account.js?v=V67"></script>
+<script src="assets/js/home.js?v=V67"></script><script src="assets/js/events.js?v=V64" defer></script><script src="assets/js/changes.js?v=V64" defer></script><script src="assets/js/translate.js?v=V64" defer></script>
 <div class="sheet" id="offSheet" hidden><div class="box" style="text-align:center">
 <h3 id="offH">مفيش نت</h3><p id="offP" style="line-height:1.8;color:var(--muted)">تحب تدخل الوضع الأوفلاين؟ فيه الألعاب اللي بتشتغل من غير نت والمقال عن اللعبة.</p>
 <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px"><a class="btn" id="offGo" href="offline.html">أيوه، ادخل الأوفلاين</a><button class="btn ghost" id="offNo" type="button">لأ، استنى النت</button></div></div></div>

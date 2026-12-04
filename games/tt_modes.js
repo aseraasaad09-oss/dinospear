@@ -1,3 +1,4 @@
+import { DNA_MODE } from './tt_dna.js?v=V67';
 // THE TEXT V07 — play modes. Every chapter of a story can be a DIFFERENT kind of game:
 // chase (run from the villain) · fly · stealth (sneak past guards) · talk (story scene + questions from the story)
 // puzzle (push the boxes) · boss (attack patterns) · defend (protect the place) · duo (2 players, split screen, 2 worlds)
@@ -629,4 +630,5 @@ MODES.duo = {
   }
 };
 
+MODES.dna = DNA_MODE;   // V08: a game built from the story's own words
 export const MODE_LIST = Object.keys(MODES);

@@ -1,17 +1,23 @@
 {
- "v": "V66",
+ "v": "V67",
  "date": "2026-12-04",
  "ar": [
-  "⚔️ SHADOW DASH بقت 52 زعيم بدل 20 — وكلهم ينفع تهزمهم",
-  "⚡ كل زعيم تهزمه بيديك قدرة جديدة: كورة الروح (Q)، نطة تالتة، ضرب متفرّق، طيران هادي، خبطة الأرض، وأكتر — شوفهم من زرار «⚡ القدرات»",
-  "✧ 24 تشارم بدل 11، ومنهم ◎ السول دوت: دوسة واحدة على الهيل بتوقفك مكانك وتفضل تتهيّل، وأول ما تتحرك الهيل يقف",
-  "📜 السكرول في الألعاب اتصلّح: المنيو مبقاش بيتقص من فوق والموبايل بالعرض (الاستغماية، الموتو، معمل الزومبي)، القوايم بتتسكرول حتى لو البرنامج قالب الشاشة، وعجلة الماوس فوق القوايم بقت بتسكرول بس من غير ما تعمل زووم للكاميرا"
+  "🔑 نسيت الباسورد؟ — لينك على الإيميل أو كود على التليفون، وتختار باسورد جديد",
+  "✉️📱 اربط إيميل أو رقم تليفون بحسابك من «⚙️ حسابي»، وادخل بالاسم أو الإيميل أو الرقم",
+  "⚙️ حسابي: غيّر اسمك أو الباسورد في أي وقت",
+  "👤 البروفايل: عام 🌍 أو خاص 🔒 (الخاص محدش يشوفه غيرك) + صفحة «👥 البروفايلات» بالبحث",
+  "📷 صورة البروفايل: صوّر من جوّه الموقع أو اختار من تليفونك، و⬆️ ارفع فيديوهاتك للمونتاج",
+  "🤖 مونتاج تلقائي: بيختار أحلى حتة من كل فيديو ويحط زووم وانتقالات وكلام — وتعدّل براحتك",
+  "🧬 THE TEXT: كل قصة بتعمل لعبة مختلفة من كلامها — المنظر والهدف والأعداء والخريطة وقانون العالم وقوتك، وغيّر كلمة واحدة تتغير اللعبة"
  ],
  "en": [
-  "⚔️ SHADOW DASH now has 52 bosses instead of 20 — and every one can be beaten",
-  "⚡ Every boss you beat gives you a new ability: Soul Blast (Q), Triple Jump, Spread Shot, Glide, Ground Slam and more — see them under “⚡ Abilities”",
-  "✧ 24 charms instead of 11, including ◎ Soul Dot: tap Heal once and you stand still and keep healing; move and it stops",
-  "📜 Scrolling in games fixed: menus are no longer cut off at the top on a sideways phone (Hide & Seek, Moto, Zombie Lab), lists scroll even when the app turns the screen for you, and the mouse wheel over a list just scrolls instead of zooming the camera"
+  "🔑 Forgot your password? — a link by email or a code by SMS, then pick a new one",
+  "✉️📱 Link an email or phone in “⚙️ My account”, and sign in with your name, email or phone",
+  "⚙️ My account: change your name or password any time",
+  "👤 Profile: public 🌍 or private 🔒 (only you see a private one) + a searchable “👥 Profiles” page",
+  "📷 Profile photo: take it inside the site or pick one from your phone, and ⬆️ upload your videos to edit",
+  "🤖 Auto edit: picks the best part of every video and adds zooms, transitions and text — then change anything",
+  "🧬 THE TEXT: every story makes a different game from its own words — view, goal, enemies, map, world rule and your power; change one word and the game changes"
  ],
- "features": 4
+ "features": 7
 }
