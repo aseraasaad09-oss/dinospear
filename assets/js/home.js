@@ -429,6 +429,17 @@
     if (!force && (!last || last === APP_V)) return;    // first visit or same version: nothing to show
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return { v: APP_V }; }).then(function (info) {
       if (!info || !info.v) info = { v: APP_V };
+      // cine V04: skipped several updates → one scene with every missed update (a virus or a star each). Test: ?cine&from=V60
+      var vn = function (v) { var m = /^V(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
+      var fq = location.search.match(/[?&]from=V?(\d+)/), a = fq ? +fq[1] : vn(last), b = vn(info.v);
+      if (!a || !b || b - a < 2) return info;
+      return fetch('changes.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (list) {
+        var bt = (list || []).filter(function (e) { var n = vn(e && e.v); return n > a && n <= b; }).sort(function (x, y) { return vn(x.v) - vn(y.v); })
+          .map(function (e) { if (e.v !== info.v) return e; var o = {}, k; for (k in e) o[k] = e[k]; for (k in info) o[k] = info[k]; return o; });
+        if (bt.length > 1) info.batch = bt;
+        return info;
+      }).catch(function () { return info; });
+    }).then(function (info) {
       var go = function () { window.DS_cine && window.DS_cine(info); };
       if (window.DS_cine) go(); else { var s = document.createElement('script'); s.src = 'assets/js/upd_cine.js?v=' + APP_V; s.onload = go; document.head.appendChild(s); }
     });
