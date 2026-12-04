@@ -14,7 +14,7 @@
 
   if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register = function () { return new Promise(function () {}); }; } catch (e) {} }
   if (Date.now() >= LAUNCH) return;
-  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;   // local test server on this computer
+  if (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;   // local test server / files opened on this computer
 
   var KEY = 'ds_next_ok';
   try { var c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && c.t > Date.now() - 7 * 864e5) { addAdminBtn(c.admin); return; } } catch (e) {}
