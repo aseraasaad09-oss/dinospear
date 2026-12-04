@@ -362,7 +362,7 @@ body.playing .lang{display:none}
 
   // ---------- ONLINE V01: two devices. The host's device runs the fight; the guest sends its buttons and draws what the host sends ----------
   var NET = null;
-  function netLoad(cb) { if (window.DSNet) return cb(); var s = document.createElement('script'); s.src = '../assets/js/ds_net.js?v=V01'; s.onload = cb; document.head.appendChild(s); }
+  function netLoad(cb) { if (window.DSNet) return cb(); var s = document.createElement('script'); s.src = '../assets/js/ds_net.js?v=V02'; s.onload = cb; document.head.appendChild(s); }
   $('goNet').onclick = function () {
     netLoad(function () {
       DSNet.lobby({ game: 'duel', title: 'BOSS DUEL', max: 2, onJoin: function (room) {

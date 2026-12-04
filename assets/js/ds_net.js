@@ -51,8 +51,9 @@
       '.dsn-ppl{display:flex;flex-direction:column;gap:6px;margin:8px 0}.dsn-p{display:flex;align-items:center;gap:8px;background:#f1f5f9;border-radius:12px;padding:8px 10px;font-weight:700}' +
       '.dsn-dot{width:14px;height:14px;border-radius:50%;border:2px solid #0b0b12;flex:none}' +
       '.dsn-code{font-size:34px;font-weight:900;letter-spacing:6px;text-align:center;background:#fef3c7;border:3px dashed #0b0b12;border-radius:14px;padding:6px;margin:8px 0}' +
-      '.dsn-fab{position:fixed;z-index:2147482000;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);border:3px solid #0b0b12;border-radius:999px;background:#2563eb;color:#fff;font-weight:900;font-size:14px;padding:7px 14px;box-shadow:0 4px 0 #0b0b12;cursor:pointer;font-family:system-ui,sans-serif}' +
-      '.dsn-board{position:fixed;z-index:2147482000;top:calc(52px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));max-width:46vw;background:rgba(255,255,255,.93);color:#0f172a;border:3px solid #0b0b12;border-radius:14px;padding:6px 10px;font:700 13px system-ui,sans-serif;min-width:170px;box-shadow:0 6px 16px rgba(0,0,0,.25);pointer-events:auto}' +
+      '.dsn-fab{position:absolute;z-index:2147482000;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));border:1px solid rgba(255,255,255,.3);border-radius:999px;background:linear-gradient(180deg,#3b82f6,#1d4ed8);color:#fff;font-weight:900;font-size:13px;padding:7px 12px;box-shadow:0 4px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25);cursor:pointer;font-family:system-ui,sans-serif;touch-action:none}' +
+      '.dsn-fab:active{transform:scale(.92)}' +
+      '.dsn-board{position:absolute;z-index:2147482000;top:calc(52px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));max-width:46vw;background:rgba(255,255,255,.93);color:#0f172a;border:3px solid #0b0b12;border-radius:14px;padding:6px 10px;font:700 13px system-ui,sans-serif;min-width:170px;box-shadow:0 6px 16px rgba(0,0,0,.25);pointer-events:auto}' +
       '.dsn-board .row{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:2px 0}.dsn-board .row b{font-variant-numeric:tabular-nums}' +
       '.dsn-toast{position:fixed;z-index:2147483001;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border-radius:999px;padding:10px 18px;font:800 15px system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3)}';
     document.head.appendChild(s);
@@ -190,7 +191,7 @@
       b.textContent = '🌐 ' + T('Online', 'أونلاين');
       b.onclick = function () {
         lobby({ game: o.game, title: o.title, max: o.max || 8, onJoin: function (room) {
-          R.on = true; b.hidden = true; R.st = 'wait';
+          R.on = true; b.hidden = true; R.st = 'wait'; if (window.DS_dock) window.DS_dock();
           room.on('sc', function (d, f) { R.scores[f] = d; raceBoard(); });
           room.on('go', function (d) { goRace(d.seed); });
           room.on('hi', function () { push(true); });
@@ -200,6 +201,12 @@
       };
       if (o.fabStyle) b.style.cssText += ';' + o.fabStyle;
       document.body.appendChild(b);
+      // V02: games with the corner arrow bar (rotate.js) show 🌐 inside the bar instead; elsewhere you can drag this button out of the way
+      if (window.DS_dock) window.DS_dock();
+      var dg = null;
+      b.addEventListener('pointerdown', function (e) { dg = { x: e.clientX, y: e.clientY, l: b.offsetLeft, t: b.offsetTop, m: false }; });
+      addEventListener('pointermove', function (e) { if (!dg) return; var dx = e.clientX - dg.x, dy = e.clientY - dg.y; if (!dg.m && Math.abs(dx) + Math.abs(dy) > 10) dg.m = true; if (dg.m) { b.style.right = 'auto'; b.style.transform = 'none'; b.style.left = Math.max(0, dg.l + dx) + 'px'; b.style.top = Math.max(0, dg.t + dy) + 'px'; } });
+      addEventListener('pointerup', function () { if (dg && dg.m) { var cl = function (ev) { ev.stopPropagation(); ev.preventDefault(); b.removeEventListener('click', cl, true); }; b.addEventListener('click', cl, true); } dg = null; });
     }
     if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
   }

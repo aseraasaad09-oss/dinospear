@@ -1,4 +1,4 @@
-// DINOSPEAR rotate V09 (side bar + settings tiles + only-the-game) — on phones, every game asks once: turn the screen sideways, or keep it as it is
+// DINOSPEAR rotate V10 (corner arrow bar + settings tiles + only-the-game) — on phones, every game asks once: turn the screen sideways, or keep it as it is
 (function () {
   var touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   var me = document.currentScript, noAsk = me && me.hasAttribute('data-noask'), inFrame = window.top !== window;
@@ -15,7 +15,7 @@
   // V07: holiday themes everywhere (season.js next to this file): birthday 9/12, Christmas, Halloween, Ramadan, Eid
   try { if (me && me.src && !window.DS_EVENTS) { var se = document.createElement('script'); se.src = me.src.split('rotate.js')[0] + 'season.js?v=V02'; se.defer = true; document.head.appendChild(se); } } catch (e) {}
   // V06: ONLINE for every game — race your friends in a room (ds_net.js next to this file). Games with their own online (hide, mm, killer, duel) skip it.
-  try { var pg = (location.pathname.split("/").pop() || "").replace(/.html$/, ""); if (me && me.src && !/^(hide|mm|killer|duel)$/.test(pg)) { var dn = document.createElement("script"); dn.src = me.src.split("rotate.js")[0] + "ds_net.js?v=V01"; dn.onload = function () { if (window.DSNet && !window.DS_NO_RACE) DSNet.race({ game: "g-" + pg, title: document.title, autoTime: true }); }; document.head.appendChild(dn); } } catch (e) {}
+  try { var pg = (location.pathname.split("/").pop() || "").replace(/.html$/, ""); if (me && me.src && !/^(hide|mm|killer|duel)$/.test(pg)) { var dn = document.createElement("script"); dn.src = me.src.split("rotate.js")[0] + "ds_net.js?v=V02"; dn.onload = function () { if (window.DSNet && !window.DS_NO_RACE) DSNet.race({ game: "g-" + pg, title: document.title, autoTime: true }); }; document.head.appendChild(dn); } } catch (e) {}
   window.DS_rotBtn = function () {};
   window.DS_KEYS_NOBTN = true;   // V09: the side dock has the ⚙ now — ds_keys.js does not add its own button
   var BASE = (me && me.src) ? me.src.split('assets/js/')[0] : '../';
@@ -83,7 +83,7 @@
       ['ds_q', '📊', t('الجودة', 'Quality'), [['0', t('عالية', 'High')], ['1', t('متوسطة', 'Medium')], ['2', t('خفيفة (أسرع)', 'Light (faster)')]], touch ? '1' : '0'],
       ['ds_fx', '✨', t('الإفكتات', 'Effects'), [['1', t('شغّالة', 'On')], ['0', t('مقفولة', 'Off')]], '1'],
       ['ds_rot_btn', '📱', t('زرار لف الشاشة', 'Turn-screen button'), [['on', t('في الشريط', 'In the bar')], ['off', t('مخفي', 'Hidden')]], 'on'],
-      ['ds_dock_side', '📐', t('تنسيق: مكان الشريط', 'Layout: bar side'), [['left', t('شمال', 'Left')], ['right', t('يمين', 'Right')]], 'left'],
+      ['ds_dock_side', '📐', t('تنسيق: مكان الشريط', 'Layout: bar side'), [['right', t('يمين', 'Right')], ['left', t('شمال', 'Left')]], 'right'],
       ['ds_keep_city', '🏙', t('المدينة 3D ورا اللعبة', '3D city behind games'), [['0', t('لأ (أسرع)', 'No (faster)')], ['1', t('أيوه', 'Yes')]], '0'],
       ['ds_events', '🎉', t('ثيمات المناسبات', 'Holiday themes'), [['on', t('شغّالة', 'On')], ['off', t('مقفولة', 'Off')]], 'on']
     ];
@@ -107,7 +107,7 @@
       '#dsSet .tl.on{border-color:#22c55e;background:rgba(34,197,94,.18)}' +
       '@media (max-height:420px){#dsSet .sg{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px}#dsSet .tl{min-height:44px;padding:5px 7px}#dsSet .tl i{font-size:17px}#dsSet .hd{margin-bottom:5px!important}}';
     function draw() {
-      var h = '<style>' + css + '</style><div class="sb"><div class="hd" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;gap:8px"><b style="font-size:16px">⚙ ' + t('الإعدادات', 'Settings') + '</b><small style="opacity:.6;flex:1;text-align:center">' + t('F2 أو ⚙ في الشريط الجانبي', 'F2 or ⚙ in the side bar') + '</small><button type="button" data-x style="border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:10px;width:34px;height:34px;font-size:16px;cursor:pointer">✕</button></div><div class="sg">';
+      var h = '<style>' + css + '</style><div class="sb"><div class="hd" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;gap:8px"><b style="font-size:16px">⚙ ' + t('الإعدادات', 'Settings') + '</b><small style="opacity:.6;flex:1;text-align:center">' + t('F2 أو ⚙ من السهم اللي فوق', 'F2 or ⚙ from the arrow at the top') + '</small><button type="button" data-x style="border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:10px;width:34px;height:34px;font-size:16px;cursor:pointer">✕</button></div><div class="sg">';
       tiles.forEach(function (x, i) { h += '<button type="button" class="tl' + (x.on ? ' on' : '') + '" data-i="' + i + '"' + (x.c ? ' style="border-color:' + x.c + ';background:' + x.c + '22"' : '') + '><i>' + x.ic + '</i><b>' + x.l + '</b><small>' + x.v + '</small></button>'; });
       w.innerHTML = h + '</div></div>';
     }
@@ -121,42 +121,83 @@
   };
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('dsSet')) document.getElementById('dsSet').remove(); });
 
-  // V09: side bar on every game — one small tab "›"; tap it → "‹" + 3 buttons: turn screen / ⚙ settings / 🎯 only the game
+  // V10: corner bar on every game — ONE arrow button "‹" at the top corner; tap it → "›" and the icons slide out:
+  // turn screen / ⚙ settings / 🎮 controls / 🎯 only the game / 🌐 online. It sits on the page (scrolls with it), never stuck in the middle.
   var dock = null, dockOpen = false;
+  var SV = function (p) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+  var IC = {
+    ro: touch ? SV('<rect x="3" y="7.5" width="13" height="9" rx="2"/><path d="M19.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 15.5l1.6-.2M19.5 15.5l.3 1.6"/><path d="M7 4.5h5"/>') : SV('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+    se: SV('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+    ct: SV('<path d="M6 8h12a4 4 0 0 1 4 4.5l-.6 3.6a2.4 2.4 0 0 1-4.3 1L15.6 15H8.4l-1.5 2.1a2.4 2.4 0 0 1-4.3-1L2 12.5A4 4 0 0 1 6 8z"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18" cy="13.5" r=".6" fill="currentColor"/>'),
+    fo: SV('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
+    on: SV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')
+  };
+  var CHEV = function (left) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (left ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg>'; };
+  function dockCss() {
+    if (document.getElementById('dsDockCss')) return;
+    var s = document.createElement('style'); s.id = 'dsDockCss';
+    s.textContent = '#dsDock{position:absolute;z-index:99990;display:flex;align-items:center;gap:6px;padding:5px;border-radius:16px;background:linear-gradient(180deg,rgba(30,41,59,.92),rgba(15,23,42,.92));border:1px solid rgba(255,255,255,.2);box-shadow:0 8px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);touch-action:none;transition:opacity .2s;font:900 16px system-ui,sans-serif;direction:ltr}' +
+      '#dsDock.r{flex-direction:row-reverse}#dsDock:not(.op){opacity:.78}' +
+      '#dsDock button{width:42px;height:42px;border-radius:13px;border:1px solid rgba(255,255,255,.16);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 rgba(0,0,0,.35);transition:transform .12s,background .15s,border-color .15s;-webkit-tap-highlight-color:transparent}' +
+      '#dsDock button:hover{border-color:#facc15}#dsDock button:active{transform:scale(.9)}#dsDock button:focus-visible{outline:2px solid #facc15;outline-offset:2px}' +
+      '#dsDock [data-d=tg]{width:36px;background:linear-gradient(180deg,#22c55e,#15803d);border-color:rgba(255,255,255,.35)}' +
+      '#dsDock [data-d=ro]{background:linear-gradient(180deg,#38bdf8,#0369a1)}#dsDock [data-d=on]{background:linear-gradient(180deg,#3b82f6,#1d4ed8)}' +
+      '#dsDock .x{display:none}#dsDock.op .x{display:flex;animation:dsDkIn .18s ease-out both}#dsDock button.lit{background:linear-gradient(180deg,#22c55e,#15803d)}' +
+      '@keyframes dsDkIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}' +
+      'html.ds-dock .dsn-fab{display:none!important}' +
+      // the 🎬 clips button (clip_cap.js) lives under the bar: shown only while the bar is open (or while recording, so you can stop it)
+      'html.ds-dock #dscap{position:absolute!important;transform:none!important;flex-direction:row!important;display:none!important}html.ds-dock #dscap.rec,html.ds-dock.ds-dkop #dscap{display:flex!important}html.ds-dock #dscap .more{flex-direction:row!important}html.ds-dock #dscap.l{flex-direction:row-reverse!important}' +
+      '@media (max-height:420px){#dsDock button{width:36px;height:36px;border-radius:11px}#dsDock [data-d=tg]{width:30px}#dsDock{gap:4px;padding:4px}}';
+    document.head.appendChild(s);
+  }
   function dockPaint() {
     if (!dock) return;
-    var right = g0('ds_dock_side', 'left') === 'right';
-    var tg = dock.querySelector('[data-d=tg]'); tg.textContent = (dockOpen !== right) ? '‹' : '›';
-    tg.setAttribute('aria-expanded', dockOpen);
-    [].forEach.call(dock.querySelectorAll('[data-d]:not([data-d=tg])'), function (b) { b.style.display = dockOpen ? 'flex' : 'none'; });
-    dock.style.opacity = dockOpen ? '1' : '.6';
-    var fb = dock.querySelector('[data-d=fo]'); if (fb) fb.style.background = focusOn ? '#22c55e' : 'rgba(255,255,255,.12)';
+    var right = g0('ds_dock_side', 'right') === 'right';
+    var tg = dock.querySelector('[data-d=tg]'); tg.innerHTML = CHEV(dockOpen !== right);   // closed: arrow points inward ("‹" on the right) — open: it turns around
+    tg.setAttribute('aria-expanded', dockOpen); tg.title = dockOpen ? t0('اقفل', 'Close') : t0('افتح الأيقونات', 'Open the icons');
+    dock.classList.toggle('op', dockOpen); document.documentElement.classList.toggle('ds-dkop', dockOpen); dockSub();
+    var fb = dock.querySelector('[data-d=fo]'); if (fb) fb.classList.toggle('lit', focusOn);
+    var nb = dock.querySelector('[data-d=on]'); if (nb) nb.classList.toggle('lit', !!(window.DSNet && DSNet.racing && DSNet.racing()));
+  }
+  function dockSub() {   // keep the 🎬 row right under the bar, on the same side
+    var c = document.getElementById('dscap'); if (!c || !dock) return;
+    var right = g0('ds_dock_side', 'right') === 'right';
+    c.style.top = (dock.offsetTop + dock.offsetHeight + 6) + 'px'; c.classList.toggle('l', !right);
+    c.style.right = right ? dock.style.right : 'auto'; c.style.left = right ? 'auto' : dock.style.left;
+  }
+  function dockPlace() {
+    if (!dock) return;
+    var right = g0('ds_dock_side', 'right') === 'right', y = Math.max(0, +g0('ds_dock_top', '8') || 0);
+    dock.style.top = 'calc(' + y + 'px + env(safe-area-inset-top))';
+    dock.style.left = right ? 'auto' : 'calc(6px + env(safe-area-inset-left))'; dock.style.right = right ? 'calc(6px + env(safe-area-inset-right))' : 'auto';
   }
   function dockBuild() {
     var pth = location.pathname; if (window.DS_NO_DOCK || !document.body || /offline\.html$/.test(pth) || (/(\/|\/index\.html)$/.test(pth) && !/\/town\//.test(pth))) return;   // hub pages: no game bar
-    if (dock) dock.remove();
-    var right = g0('ds_dock_side', 'left') === 'right', y = +g0('ds_dock_y', '0.36') || 0.36;
-    dock = document.createElement('div'); dock.id = 'dsDock';
-    dock.style.cssText = 'position:fixed;z-index:99990;' + (right ? 'right:0;border-radius:14px 0 0 14px;' : 'left:0;border-radius:0 14px 14px 0;') + 'top:' + (y * 100) + '%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 5px;background:rgba(15,23,42,.72);border:1px solid rgba(255,255,255,.22);' + (right ? 'border-right:0;' : 'border-left:0;') + 'box-shadow:0 8px 22px rgba(0,0,0,.35);transition:opacity .2s;touch-action:none;font:900 16px system-ui,sans-serif';
-    var B = 'width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;align-items:center;justify-content:center;padding:0;font:inherit';
-    var showRot = g0('ds_rot_btn', 'on') !== 'off';
-    var rotIc = touch ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="9" rx="2"/><path d="M8 4h3l-1.5-1.5M8 4l1.5 1.5M16 20h-3l1.5 1.5M16 20l-1.5-1.5"/></svg>' : '⛶';
-    dock.innerHTML = '<button type="button" data-d="tg" aria-label="' + t0('الشريط', 'Bar') + '" style="width:26px;height:44px;border:0;background:transparent;color:#fff;font:900 26px system-ui;cursor:pointer;padding:0;line-height:1"></button>' +
-      (showRot ? '<button type="button" data-d="ro" title="' + (touch ? t0('اقلب الشاشة', 'Turn the screen') : t0('ملء الشاشة', 'Full screen')) + '" style="' + B + ';background:rgba(34,197,94,.85)">' + rotIc + '</button>' : '') +
-      '<button type="button" data-d="se" title="' + t0('الإعدادات (F2)', 'Settings (F2)') + '" style="' + B + '">⚙</button>' +
-      '<button type="button" data-d="ct" title="' + t0('التحكمات', 'Controls') + '" style="' + B + '">🎮</button>' +
-      '<button type="button" data-d="fo" title="' + t0('اللعبة بس', 'Only the game') + '" style="' + B + '">🎯</button>';
-    document.body.appendChild(dock);
+    dockCss(); if (dock) dock.remove();
+    document.documentElement.classList.add('ds-dock');
+    var right = g0('ds_dock_side', 'right') === 'right';
+    dock = document.createElement('div'); dock.id = 'dsDock'; if (right) dock.className = 'r';
+    var showRot = g0('ds_rot_btn', 'on') !== 'off', hasNet = !!document.getElementById('dsnFab');
+    var bt = function (id, tip, ic) { return '<button type="button" class="x" data-d="' + id + '" title="' + tip + '" aria-label="' + tip + '">' + ic + '</button>'; };
+    dock.innerHTML = '<button type="button" data-d="tg" aria-label="' + t0('الأيقونات', 'Icons') + '"></button>' +
+      (showRot ? bt('ro', touch ? t0('اقلب الشاشة', 'Turn the screen') : t0('ملء الشاشة', 'Full screen'), IC.ro) : '') +
+      bt('se', t0('الإعدادات (F2)', 'Settings (F2)'), IC.se) +
+      bt('ct', t0('التحكمات', 'Controls'), IC.ct) +
+      bt('fo', t0('اللعبة بس', 'Only the game'), IC.fo) +
+      (hasNet ? bt('on', t0('أونلاين', 'Online'), IC.on) : '');
+    document.body.appendChild(dock); dockPlace();
+    // the arrow: tap = open/close · drag up/down = move the bar · hold = settings
     var tg = dock.querySelector('[data-d=tg]'), drag = null, lp = null;
-    tg.addEventListener('pointerdown', function (e) { drag = { sy: e.clientY, y0: dock.getBoundingClientRect().top, moved: false }; try { tg.setPointerCapture(e.pointerId); } catch (er) {} clearTimeout(lp); lp = setTimeout(function () { if (drag && !drag.moved) { drag = null; window.DS_settings(); } }, 650); });
-    tg.addEventListener('pointermove', function (e) { if (!drag) return; var dy = e.clientY - drag.sy; if (Math.abs(dy) > 8) drag.moved = true; if (drag.moved) { var ny = Math.max(4, Math.min(innerHeight - dock.offsetHeight - 4, drag.y0 + dy)); dock.style.top = ny + 'px'; } });
-    tg.addEventListener('pointerup', function () { clearTimeout(lp); if (!drag) return; var m = drag.moved; drag = null; if (m) { s0('ds_dock_y', String(Math.max(0, Math.min(0.9, dock.getBoundingClientRect().top / innerHeight)))); return; } dockOpen = !dockOpen; dockPaint(); });
+    tg.addEventListener('pointerdown', function (e) { drag = { sy: e.clientY, y0: dock.offsetTop, moved: false }; try { tg.setPointerCapture(e.pointerId); } catch (er) {} clearTimeout(lp); lp = setTimeout(function () { if (drag && !drag.moved) { drag = null; window.DS_settings(); } }, 650); });
+    tg.addEventListener('pointermove', function (e) { if (!drag) return; var dy = e.clientY - drag.sy; if (Math.abs(dy) > 8) drag.moved = true; if (drag.moved) { var ny = Math.max(0, Math.min(Math.max(document.documentElement.scrollHeight, innerHeight) - dock.offsetHeight - 4, drag.y0 + dy)); dock.style.top = ny + 'px'; dockSub(); } });
+    tg.addEventListener('pointerup', function () { clearTimeout(lp); if (!drag) return; var m = drag.moved; drag = null; if (m) { s0('ds_dock_top', String(Math.round(dock.offsetTop))); return; } dockOpen = !dockOpen; dockPaint(); });
     dock.addEventListener('click', function (e) {
       var b = e.target.closest('[data-d]'); if (!b || b.dataset.d === 'tg') return;
       if (b.dataset.d === 'se') window.DS_settings();
       else if (b.dataset.d === 'fo') window.DS_focus();
       else if (b.dataset.d === 'ct') { if (touch && window.DS_TL && window.DS_TL.open) window.DS_TL.open(); else if (window.DS_KEYS) window.DS_KEYS.open(); else window.DS_settings(); }
       else if (b.dataset.d === 'ro') { if (touch && window.DS_rotTap) window.DS_rotTap(); else goFull(!fsEl()); }
+      else if (b.dataset.d === 'on') { var bd = document.getElementById('dsnBoard'), f = document.getElementById('dsnFab'); if (bd) bd.hidden = !bd.hidden; else if (f) f.click(); }
     });
     dockPaint();
   }
