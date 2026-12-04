@@ -98,7 +98,7 @@
   });
   function show(user) {
     var on = !!user;
-    $('gate').hidden = on; $('site').hidden = !on; $('nav').hidden = !on; $('outBtn').hidden = !on; var ab = document.getElementById('accBtn'); if (ab) ab.hidden = !on;
+    $('gate').hidden = on; $('site').hidden = !on; $('nav').hidden = !on; $('outBtn').hidden = !on; var ab = document.getElementById('accBtn'); if (ab) ab.hidden = !on; var nt = document.getElementById('navTog'); if (nt) nt.hidden = !on;
     var nm = on ? ((user.user_metadata && user.user_metadata.username) || '') : '';
     $('who').textContent = nm;
     if (on) { checkAdmin(); if (location.hash === '#pchat') pcStart(); var sw = document.getElementById('stWho'); if (sw) sw.textContent = nm; } else { $('navAdmin').hidden = true; pcStop(); }
@@ -128,7 +128,7 @@
     document.body.classList.toggle('v-full', v !== 'home' && !scrollV);
     document.body.classList.toggle('v-scroll', scrollV);
     document.querySelectorAll('nav.main a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + (anchor || v)); });
-    var onA = document.querySelector('nav.main a.on'); if (onA && onA.scrollIntoView) try { onA.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}   // V05: the open place is always visible in the menu
+    navOpen(false); navLabel();   // V72: the zones stay folded behind the arrow tab
     var sec = document.getElementById(v);
     if (sec) sec.querySelectorAll('iframe[data-src]').forEach(function (f) { if (!f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src')); });
     // V56: the 3D town / city stop when you leave them (unless "keep the city running" is on in settings), so they never sit behind your game
@@ -137,6 +137,17 @@
     setHH();
     if (anchor && document.getElementById(anchor)) setTimeout(function () { document.getElementById(anchor).scrollIntoView(); }, 30); else scrollTo(0, 0);
   }
+  // V72: one arrow tab under the top bar; tap it (arrow turns up) to see every zone, tap a zone or outside to fold it again
+  function navOpen(o) { document.body.classList.toggle('nav-open', !!o); var t = document.getElementById('navTog'); if (t) t.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+  function navLabel() { var c = document.getElementById('navCur'), a = document.querySelector('nav.main a.on'); if (c) c.textContent = a ? a.textContent.trim() : DSA.t('Zones', 'المناطق'); }
+  (function () {
+    var t = document.getElementById('navTog'); if (!t) return;
+    t.addEventListener('click', function (e) { e.stopPropagation(); navLabel(); navOpen(!document.body.classList.contains('nav-open')); });
+    document.addEventListener('click', function (e) { if (!document.body.classList.contains('nav-open')) return; if (e.target.closest('#nav a') || !e.target.closest('#navDrop')) navOpen(false); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') navOpen(false); });
+    addEventListener('blur', function () { navOpen(false); });   // a tap inside a game / iframe folds it too
+    document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { setTimeout(navLabel, 60); }); });
+  })();
   addEventListener('hashchange', route);
   // V04: inner pages grow to their full height, so you scroll the page only
   var FIT_CSS = 'html,body{height:auto!important;min-height:0!important;overflow:visible!important}';
@@ -348,7 +359,7 @@
     setTimeout(function () { t && t.remove(); }, 12000);
   }, 600000);
   // V10: in-app updates — the app checks by itself, shows "new update" with what changed, one tap updates
-  var APP_V = 'V71';
+  var APP_V = 'V72';
   var UPD = { box: null, shown: '' };
   function wipeAndReload() {
     var p = [];
