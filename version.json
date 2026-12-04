@@ -1,17 +1,17 @@
 {
- "v": "V68",
+ "v": "V69",
  "date": "2026-12-04",
  "ar": [
-  "📖 شرح لأول مرة في كل لعبة: أول ما تخش أي لعبة يطلعلك شرح خطوة بخطوة — الهدف والقوانين والتحكم ونصايح",
-  "👥 حتى الألعاب الثنائية (فيرسس، مبارزة الوحش، صفحتين) بتشرحلكم إزاي تلعبوا اتنين على نفس الجهاز",
-  "🎲 البوردات بتشرح القوانين والقانون المتغيّر، والأركيد والأركيد 3D لكل لعبة شرحها",
-  "📱 على الموبايل بيوريك زراير الشاشة، وعلى الكمبيوتر الكيبورد — والشرح بيظهر مرة واحدة بس"
+  "🎨 جرافيك جديد من الصفر لكل ألعاب الـ3D: ضل ناعم تحت الرجلين وفي الزوايا، هوا بعيد، لمعان أنعم، شعاع شمس، وعين بتتعود على الضلمة والنور",
+  "☁️ سما جديدة: شمس بهالة، غروب، طبقتين سحاب بيتحركوا، ونجوم بتلمع بالليل",
+  "✨ جرافيك جديد لكل الألعاب الـ2D: لمعان حقيقي، والحاجات المنورة بتنوّر اللي حواليها بلونها، وألوان أغنى",
+  "📱 بيخف لوحده لو الجهاز بقى بطيء، وحواف ناعمة على الموبايل"
  ],
  "en": [
-  "📖 First-time tutorial in every game: open any game for the first time and a step-by-step guide shows the goal, rules, controls and tips",
-  "👥 Two-player games too (Versus, Boss Duel, Two Pages) explain how to play two on one device",
-  "🎲 Board games explain the rules and the changed rule; every arcade and 3D arcade game has its own guide",
-  "📱 Phone buttons on phones, keyboard on computers — and it shows only once per game"
+  "🎨 New 3D graphics from scratch for every 3D game: soft contact shadows, distance haze, softer glow, sun rays, and eyes that adjust to dark and bright",
+  "☁️ New sky: sun with a halo, sunset glow, two moving cloud layers, twinkling stars at night",
+  "✨ New graphics for every 2D game: real glow, bright things light their surroundings in their own colour, richer colours",
+  "📱 Steps itself down if the device slows, smooth edges on phones"
  ],
  "features": 4
 }

@@ -1,5 +1,22 @@
 [
  {
+  "v": "V69",
+  "date": "2026-12-04",
+  "ar": [
+   "🎨 جرافيك جديد من الصفر لكل ألعاب الـ3D: ضل ناعم تحت الرجلين وفي الزوايا، هوا بعيد، لمعان أنعم، شعاع شمس، وعين بتتعود على الضلمة والنور",
+   "☁️ سما جديدة: شمس بهالة، غروب، طبقتين سحاب بيتحركوا، ونجوم بتلمع بالليل",
+   "✨ جرافيك جديد لكل الألعاب الـ2D: لمعان حقيقي، والحاجات المنورة بتنوّر اللي حواليها بلونها، وألوان أغنى",
+   "📱 بيخف لوحده لو الجهاز بقى بطيء، وحواف ناعمة على الموبايل"
+  ],
+  "en": [
+   "🎨 New 3D graphics from scratch for every 3D game: soft contact shadows, distance haze, softer glow, sun rays, and eyes that adjust to dark and bright",
+   "☁️ New sky: sun with a halo, sunset glow, two moving cloud layers, twinkling stars at night",
+   "✨ New graphics for every 2D game: real glow, bright things light their surroundings in their own colour, richer colours",
+   "📱 Steps itself down if the device slows, smooth edges on phones"
+  ],
+  "features": 4
+ },
+ {
   "v": "V68",
   "date": "2026-12-04",
   "ar": [
