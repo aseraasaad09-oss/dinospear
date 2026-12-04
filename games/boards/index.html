@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a1033">
 <title>DINOSPEAR BOARD GAMES V01</title>
+<script src="../../assets/js/ds_howto.js?v=V68"></script>
 <style>
 /* DINOSPEAR BOARD GAMES V01 — every board game, each one with a changed rule. Works with no internet. */
 :root{--bg:#120c26;--card:#1d1640;--ink:#fff;--mute:#c4b5fd;--line:rgba(255,255,255,.14);--p0:#ef4444;--p1:#1e293b;--gold:#facc15;--wood:#c08a4f;--wood2:#8b5a2b}
@@ -148,6 +149,11 @@ function startGame(g) {
   $('hall').hidden = true; $('play').hidden = false; $('pName').textContent = g.icon + ' ' + T(g.en, g.ar);
   $('ctrl').innerHTML = ''; X.say(''); g.start(X); scrollTo(0, 0);
   try { history.replaceState(null, '', '#' + g.id); } catch (e) {}
+  if (window.DSHowTo) DSHowTo.once('bg-' + g.id, { icon: g.icon, name: [g.en, g.ar], goal: g.de,
+    rules: [g.ru[0] + '\n\n🔄 Changed rule: ' + g.tw[0], g.ru[1] + '\n\n🔄 القانون المتغيّر: ' + g.tw[1]],
+    two: g.solo ? null : ['Play against the bot 🤖 or with a friend on the same device 👥 — pick the mode at the top of the games page. With a friend you take turns on one screen.', 'العب ضد البوت 🤖 أو مع صاحبك على نفس الجهاز 👥 — اختار الوضع من فوق في صفحة الألعاب. مع صاحبك بتلعبوا بالدور على نفس الشاشة.'],
+    touch: ['Tap a square / piece on the board to play. The line above the board says whose turn it is.', 'دوس على الخانة أو القطعة اللي على اللوحة عشان تلعب. السطر اللي فوق اللوحة بيقولك دور مين.'],
+    tips: ['Forgot a rule? Press 📜 Rules any time while you play.', 'نسيت قانون؟ دوس «📜 القوانين» في أي وقت وانت بتلعب.'] });
 }
 function showHall() { X.gen++; X.done = true; X.mode = store('bg_mode') === '2p' ? '2p' : 'bot'; $('play').hidden = true; $('hall').hidden = false; $('over').hidden = true; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} render(); }
 function rules(g) { $('rT').textContent = g.icon + ' ' + T(g.en, g.ar); $('rTw').textContent = T('Changed rule: ', 'القانون المتغيّر: ') + T(g.tw[0], g.tw[1]); $('rR').textContent = T(g.ru[0], g.ru[1]); $('rules').hidden = false; }

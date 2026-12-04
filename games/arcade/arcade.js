@@ -100,6 +100,19 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   function start() { ov.hidden = true; G.t = 0; G.score = 0; G.parts = []; G.shake = 0; G.state = 'play'; for (const k in pressed) delete pressed[k]; cfg.init(G); beep(520, 0.08, 'triangle'); beep(780, 0.12, 'triangle'); if (window.DSNet) DSNet.status('play'); }
   card(T(cfg.title[0], cfg.title[1]), T(cfg.help[0], cfg.help[1]) + (G.best() ? '\n' + T('Best: ', 'الأحسن: ') + G.best() : ''), T('Play', 'العب'));
   cfg.init(G); G.state = 'menu';
+  // HOW TO PLAY V01: first time in this game = step-by-step tutorial (../../assets/js/ds_howto.js)
+  const howto = () => {
+    const kn = { a: 'Space', b: 'K / X', left: '← / A', right: '→ / D', up: '↑ / W', down: '↓ / S' };
+    (cfg.keys || []).forEach(k => { const n = k[0].replace(/^Key|^Digit/, '').replace(/^Arrow/, ''); kn[k[1]] = kn[k[1]] ? kn[k[1]] + ' / ' + n : n; });
+    const ks = [], ts = [];
+    if (cfg.pads === 'lr') { ks.push(T('← → or A D = move', '← → أو A D = الحركة')); ts.push(T('◀ ▶ (bottom left) = move', '◀ ▶ (تحت على الشمال) = الحركة')); }
+    (cfg.btns || []).forEach(b => { ks.push((kn[b.k] || b.k) + ' = ' + T(b.label[0], b.label[1])); ts.push(T('the «' + b.label[0] + '» button', 'زرار «' + b.label[1] + '»')); });
+    if (!ks.length) { ks.push(T('Space or click', 'Space أو كليك')); ts.push(T('Tap the screen', 'دوس على الشاشة')); }
+    if (ts.length && cfg.btns && cfg.btns.length) ts.push(T('tap ⚙ to move the buttons', 'دوس ⚙ عشان تحرّك الزراير'));
+    DSHowTo.once('arc-' + cfg.id, { icon: cfg.icon || '🕹️', name: cfg.title, goal: cfg.help, keys: ks.join(' · '), touch: ts.join(' · '),
+      tips: ['Your best score is saved — try to beat it! You can also race your friends online from the room button.', 'أحسن رقم ليك بيتحفظ — حاول تكسره! وتقدر تتسابق مع صحابك أونلاين من زرار الأوضة.'] });
+  };
+  try { if (window.DSHowTo) howto(); else { const hs = document.createElement('script'); hs.src = new URL('../../assets/js/ds_howto.js?v=V68', import.meta.url).href; hs.onload = howto; document.head.appendChild(hs); } } catch (e) {}
   // ONLINE V01: race your friends in the same arcade game (room code, live score board) — ../../assets/js/ds_net.js
   const netReady = (n) => { if (window.DSNet) DSNet.race({ game: 'arc-' + cfg.id, title: T(cfg.title[0], cfg.title[1]), onGo: () => start() }); else if ((n || 0) < 40) setTimeout(() => netReady((n || 0) + 1), 300); };
   try { if (!window.DSNet) { const s = document.createElement('script'); s.src = new URL('../../assets/js/ds_net.js?v=V01', import.meta.url).href; document.head.appendChild(s); } netReady(0); } catch (e) {}

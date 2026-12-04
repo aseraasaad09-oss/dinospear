@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
 <title>DINOSPEAR ARCADE 3D V01</title>
+<script src="../assets/js/ds_howto.js?v=V68" defer></script>
 <script src="../assets/js/rotate.js?v=V64" defer></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 <style>
@@ -506,6 +507,7 @@ function openGame(gm) {
   cur = gm; $('menu').hidden = true; $('hIc').textContent = gm.ic; $('hT').textContent = T(gm.n[0], gm.n[1]); $('hP').textContent = T(gm.help[0], gm.help[1]); $('hGo').textContent = T('Play ▶', 'العب ▶');
   $('help').hidden = false; $('hud').hidden = true; $('bBack').hidden = false; document.body.classList.add('playing'); makePads(null);
   clear(); G = { over: true }; gm.init(G); G.over = true; hud(0);
+  if (window.DSHowTo) DSHowTo.once('a3d-' + gm.id, { icon: gm.ic, name: gm.n, goal: gm.help, touch: ['The buttons for this game show up on the screen when you press Play.', 'زراير اللعبة دي بتظهر على الشاشة لما تدوس «العب».'], tips: ['Your best score (★) is saved — try to beat it!', 'أحسن رقم ليك (★) بيتحفظ — حاول تكسره!'] });
 }
 function play() { clear(); G = { over: false }; cur.init(G); $('help').hidden = true; $('hud').hidden = false; makePads(cur.pads); for (const k in pressed) delete pressed[k]; }
 function toMenu() { cur = null; G = null; clear(); $('help').hidden = true; $('hud').hidden = true; $('bBack').hidden = true; makePads(null); $('menu').hidden = false; document.body.classList.remove('playing'); drawMenu(); idleScene(); }

@@ -1,23 +1,17 @@
 {
- "v": "V67",
+ "v": "V68",
  "date": "2026-12-04",
  "ar": [
-  "🔑 نسيت الباسورد؟ — لينك على الإيميل أو كود على التليفون، وتختار باسورد جديد",
-  "✉️📱 اربط إيميل أو رقم تليفون بحسابك من «⚙️ حسابي»، وادخل بالاسم أو الإيميل أو الرقم",
-  "⚙️ حسابي: غيّر اسمك أو الباسورد في أي وقت",
-  "👤 البروفايل: عام 🌍 أو خاص 🔒 (الخاص محدش يشوفه غيرك) + صفحة «👥 البروفايلات» بالبحث",
-  "📷 صورة البروفايل: صوّر من جوّه الموقع أو اختار من تليفونك، و⬆️ ارفع فيديوهاتك للمونتاج",
-  "🤖 مونتاج تلقائي: بيختار أحلى حتة من كل فيديو ويحط زووم وانتقالات وكلام — وتعدّل براحتك",
-  "🧬 THE TEXT: كل قصة بتعمل لعبة مختلفة من كلامها — المنظر والهدف والأعداء والخريطة وقانون العالم وقوتك، وغيّر كلمة واحدة تتغير اللعبة"
+  "📖 شرح لأول مرة في كل لعبة: أول ما تخش أي لعبة يطلعلك شرح خطوة بخطوة — الهدف والقوانين والتحكم ونصايح",
+  "👥 حتى الألعاب الثنائية (فيرسس، مبارزة الوحش، صفحتين) بتشرحلكم إزاي تلعبوا اتنين على نفس الجهاز",
+  "🎲 البوردات بتشرح القوانين والقانون المتغيّر، والأركيد والأركيد 3D لكل لعبة شرحها",
+  "📱 على الموبايل بيوريك زراير الشاشة، وعلى الكمبيوتر الكيبورد — والشرح بيظهر مرة واحدة بس"
  ],
  "en": [
-  "🔑 Forgot your password? — a link by email or a code by SMS, then pick a new one",
-  "✉️📱 Link an email or phone in “⚙️ My account”, and sign in with your name, email or phone",
-  "⚙️ My account: change your name or password any time",
-  "👤 Profile: public 🌍 or private 🔒 (only you see a private one) + a searchable “👥 Profiles” page",
-  "📷 Profile photo: take it inside the site or pick one from your phone, and ⬆️ upload your videos to edit",
-  "🤖 Auto edit: picks the best part of every video and adds zooms, transitions and text — then change anything",
-  "🧬 THE TEXT: every story makes a different game from its own words — view, goal, enemies, map, world rule and your power; change one word and the game changes"
+  "📖 First-time tutorial in every game: open any game for the first time and a step-by-step guide shows the goal, rules, controls and tips",
+  "👥 Two-player games too (Versus, Boss Duel, Two Pages) explain how to play two on one device",
+  "🎲 Board games explain the rules and the changed rule; every arcade and 3D arcade game has its own guide",
+  "📱 Phone buttons on phones, keyboard on computers — and it shows only once per game"
  ],
- "features": 7
+ "features": 4
 }
