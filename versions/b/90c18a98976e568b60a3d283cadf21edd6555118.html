@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1033">
+<title>DINOSPEAR BOARD GAMES V01</title>
+<script src="../../assets/js/ds_howto.js?v=V68"></script>
+<style>
+/* DINOSPEAR BOARD GAMES V01 — every board game, each one with a changed rule. Works with no internet. */
+:root{--bg:#120c26;--card:#1d1640;--ink:#fff;--mute:#c4b5fd;--line:rgba(255,255,255,.14);--p0:#ef4444;--p1:#1e293b;--gold:#facc15;--wood:#c08a4f;--wood2:#8b5a2b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:radial-gradient(1100px 600px at 50% -10%,#4c1d95,var(--bg) 62%);background-color:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100dvh;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:1100px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px 4px;flex-wrap:wrap}
+.btn{color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:12px;padding:9px 14px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:42px}
+.btn.go{background:#22c55e;color:#052e16}.btn.on{background:#7c3aed}
+h1{text-align:center;font-size:clamp(28px,6.5vw,50px);margin:8px 0 2px;letter-spacing:1px;text-shadow:0 4px 0 #000}
+.sub{text-align:center;color:var(--mute);margin:0 16px 14px}
+.tools{max-width:1100px;margin:0 auto 12px;padding:0 16px;display:grid;gap:10px}
+#q{width:100%;border-radius:16px;border:2px solid #7c3aed;background:#0d0820;color:#fff;padding:14px 16px;font-size:17px;font-weight:700;outline:none}
+#q:focus{border-color:var(--gold)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px}
+.chips button.on{background:var(--gold);color:#2a1d00;border-color:var(--gold)}
+.mode{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:800;color:var(--mute)}
+.grid{max-width:1100px;margin:0 auto;padding:0 16px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.g{display:flex;flex-direction:column;gap:4px;text-align:start;color:#fff;border-radius:20px;padding:14px;border:3px solid #0b0b12;box-shadow:0 6px 0 #0b0b12;min-height:150px;position:relative;background:var(--card)}
+.g:hover{transform:translateY(-2px)}.g:active{transform:translateY(2px);box-shadow:0 3px 0 #0b0b12}
+.g i{font-style:normal;font-size:38px;line-height:1}.g b{font-size:19px;text-shadow:0 2px 0 #0006}
+.g small{line-height:1.45;opacity:.95;font-weight:600}
+.g .tw{background:rgba(0,0,0,.35);border-radius:10px;padding:5px 8px;font-size:12.5px;font-weight:700;color:#fde68a}
+.g .wins{position:absolute;top:10px;inset-inline-end:12px;background:#0008;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:900}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:30px}
+/* play screen */
+#play{max-width:760px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 30px}
+#play header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#play header h2{margin:0;font-size:20px;flex:1}
+#status{margin:10px 0;text-align:center;font-weight:900;font-size:17px;min-height:26px}
+#ctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+#board{margin:0 auto;width:min(94vw,560px);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#board.grid{display:grid;gap:2px;background:#0b0b12;border:4px solid #0b0b12;border-radius:12px;overflow:hidden}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#e9d5a9;color:#111;font-weight:900;position:relative;font-size:clamp(14px,4.2vw,28px);cursor:pointer;line-height:1}
+.cell.dk{background:#7c4a24}.cell.lt{background:#ecd2a2}
+.cell.grn{background:#15803d}.cell.wood{background:var(--wood)}.cell.blue{background:#1e3a8a}.cell.void{background:#0b0b12;cursor:default}
+.cell.hl{box-shadow:inset 0 0 0 4px var(--gold)}
+.cell.tg::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(250,204,21,.85)}
+.cell.last{box-shadow:inset 0 0 0 3px #38bdf8}
+.pc{display:block;width:78%;height:78%;border-radius:50%;box-shadow:inset 0 -4px 0 rgba(0,0,0,.35),0 2px 3px rgba(0,0,0,.4);position:relative}
+.pc.p0{background:radial-gradient(circle at 35% 30%,#fca5a5,var(--p0))}
+.pc.p1{background:radial-gradient(circle at 35% 30%,#64748b,var(--p1))}
+.pc.k::after{content:"♛";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:60%}
+.pc.sm{width:46%;height:46%}
+.pc.fade{opacity:.45}
+.rock{display:block;width:80%;height:80%;border-radius:30%;background:radial-gradient(circle at 35% 30%,#a8a29e,#44403c)}
+.cp{font-size:clamp(22px,7vw,44px);line-height:1;text-shadow:0 1px 0 #0004}
+.cp.w{color:#fff;-webkit-text-stroke:1.2px #111}.cp.b{color:#111}
+.num{position:absolute;top:2px;inset-inline-start:3px;font-size:9px;opacity:.6;font-weight:800}
+.mark{position:absolute;bottom:1px;inset-inline-end:2px;font-size:11px}
+.dice{display:inline-flex;gap:6px}.die{width:44px;height:44px;border-radius:10px;background:#fff;color:#111;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;box-shadow:0 3px 0 #0006}
+.die.used{opacity:.35}
+.row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tile{display:inline-flex;border:2px solid #111;border-radius:8px;background:#fff;color:#111;font-weight:900;overflow:hidden}
+.tile span{width:28px;height:30px;display:flex;align-items:center;justify-content:center}.tile span+span{border-inline-start:2px solid #111}
+button.tile{padding:0}button.tile.can{box-shadow:0 0 0 3px var(--gold)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+#over,#rules{position:fixed;inset:0;background:rgba(5,3,15,.82);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+#over[hidden],#rules[hidden]{display:none}
+#over .box,#rules .box{background:var(--card);border:3px solid #7c3aed;border-radius:22px;padding:20px;max-width:460px;width:100%;text-align:center;max-height:86vh;overflow:auto}
+#over h3{font-size:28px;margin:0 0 10px}
+#rules .box{text-align:start}#rules .tw{background:rgba(250,204,21,.15);border:1px solid var(--gold);border-radius:12px;padding:10px;color:#fde68a;font-weight:800}
+.hexrow{display:flex;gap:2px}
+.hx{width:calc((min(94vw,560px) - 20px) / 14);aspect-ratio:1;border-radius:50%;background:#e9d5a9;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.hx .pc{width:90%;height:90%}
+.kal{display:grid;grid-template-columns:1.2fr repeat(6,1fr) 1.2fr;grid-template-rows:1fr 1fr;gap:6px;background:var(--wood2);padding:10px;border-radius:20px}
+.pit{aspect-ratio:1;border-radius:50%;background:#5b3a1a;box-shadow:inset 0 4px 8px #0008;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(14px,4.5vw,24px);color:#fde68a;cursor:pointer}
+.pit.store{grid-row:span 2;aspect-ratio:auto;border-radius:40px}
+.pit.hl{box-shadow:inset 0 4px 8px #0008,0 0 0 3px var(--gold)}
+.tw2{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;background:var(--wood2);padding:6px;border-radius:14px}
+.pt{min-height:96px;background:#e9d5a9;border-radius:6px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;cursor:pointer;font-size:12px;font-weight:900;color:#111}
+.pt.bot{flex-direction:column-reverse}.pt:nth-child(even){background:#c9a56b}
+.pt .pc{width:22px;height:22px;flex:none}.pt.bar{background:#3f2a14;color:#fff}
+.pt.hl{box-shadow:inset 0 0 0 3px var(--gold)}.pt.tg{box-shadow:inset 0 0 0 3px #22c55e}
+@media (max-width:520px){.pt{min-height:80px}.pt .pc{width:16px;height:16px}}
+</style>
+<script src="../../assets/js/ds_keys.js?v=V02"></script>
+</head>
+<body>
+<div id="hall">
+ <div class="top"><button class="btn" type="button" id="back"></button><button class="btn" type="button" id="langB"></button></div>
+ <h1>🎲 BOARD GAMES</h1>
+ <p class="sub" id="sub"></p>
+ <div class="tools">
+  <input id="q" type="search" autocomplete="off">
+  <div class="chips" id="chips"></div>
+  <div class="mode"><span id="modeL"></span><button class="btn" type="button" id="mBot"></button><button class="btn" type="button" id="m2p"></button></div>
+ </div>
+ <div class="grid" id="grid"></div>
+</div>
+
+<div id="play" hidden>
+ <header><button class="btn" type="button" id="pBack"></button><h2 id="pName"></h2><button class="btn" type="button" id="pRules"></button><button class="btn" type="button" id="pNew"></button></header>
+ <div id="status"></div>
+ <div id="board"></div>
+ <div id="ctrl"></div>
+</div>
+
+<div id="over" hidden><div class="box"><h3 id="oT"></h3><p id="oP"></p><div class="row"><button class="btn go" type="button" id="oAgain"></button><button class="btn" type="button" id="oBack"></button></div></div></div>
+<div id="rules" hidden><div class="box"><h3 id="rT"></h3><p class="tw" id="rTw"></p><p id="rR"></p><div class="row"><button class="btn go" type="button" id="rOk"></button></div></div></div>
+
+<script>
+/* ===== core ===== */
+var LANG = 'ar'; try { LANG = localStorage.getItem('aser_lang') === 'en' ? 'en' : 'ar'; } catch (e) {}
+function T(en, ar) { return LANG === 'en' ? en : ar; }
+var $ = function (id) { return document.getElementById(id); };
+var Q = new URLSearchParams(location.search), EMBED = Q.get('embed') === '1';
+var BG = []; function reg(g) { BG.push(g); }
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+function offline() { try { return /offline=1/.test(location.search) || (sessionStorage.getItem('ds_offline') === '1' || localStorage.getItem('ds_play_mode') === 'off') || !navigator.onLine; } catch (e) { return !navigator.onLine; } }
+function safeBack(b) { return b && /^[\w\-./#?=&%]+$/.test(b) && b.indexOf('//') < 0 && b.indexOf(':') < 0 ? b : null; }
+function backURL() { return safeBack(Q.get('back')) || (offline() ? '../../offline.html' : '../../demo/index.html#boards'); }
+function leave() { if (EMBED && parent !== window) { parent.postMessage({ ds: 'boards-close' }, '*'); return; } location.href = backURL(); }
+var X = { mode: store('bg_mode') === '2p' ? '2p' : 'bot', gen: 0 };
+X.name = function (p) { return X.mode === 'bot' ? (p ? T('Bot', 'البوت') : T('You', 'إنت')) : (p ? T('Player 2', 'لاعب 2') : T('Player 1', 'لاعب 1')); };
+X.isBot = function (p) { return X.mode === 'bot' && p === 1; };
+X.turnText = function (p, extra) { return '<span class="pc sm p' + p + '" style="display:inline-block;width:18px;height:18px;vertical-align:-3px"></span> ' + T('Turn: ', 'الدور: ') + X.name(p) + (extra ? ' · ' + extra : ''); };
+X.say = function (h) { $('status').innerHTML = h; };
+X.pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+X.die = function (n) { return 1 + Math.floor(Math.random() * (n || 6)); };
+X.shuffle = function (a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+X.pc = function (p, cls) { return '<i class="pc p' + p + ' ' + (cls || '') + '"></i>'; };
+X.later = function (fn, ms) { var g = X.gen; setTimeout(function () { if (g === X.gen && !X.done) fn(); }, ms || 450); };
+X.grid = function (R, C, fn, o) {
+  o = o || {}; var b = $('board'); b.removeAttribute('style'); b.style.direction = 'ltr'; b.className = 'grid ' + (o.cls || ''); b.style.gridTemplateColumns = o.cols || 'repeat(' + C + ',1fr)'; b.style.gridTemplateRows = o.rows || ''; b.innerHTML = '';
+  for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) { var d = fn(r, c) || {}, e = document.createElement('div'); e.className = 'cell ' + (d.c || ''); if (d.t != null) e.innerHTML = d.t; if (d.s) e.style.cssText = d.s; (function (r, c) { e.onclick = function () { X.tap(r, c); }; })(r, c); b.appendChild(e); }
+};
+X.custom = function (html, cls) { var b = $('board'); b.removeAttribute('style'); b.style.direction = 'ltr'; b.className = cls || ''; b.innerHTML = html; return b; };
+X.tap = function (r, c) { if (!X.done && X.click) X.click(r, c); };
+X.btns = function (list) { var c = $('ctrl'); c.innerHTML = ''; (list || []).forEach(function (l) { if (!l) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (l[2] ? ' ' + l[2] : ''); b.innerHTML = l[0]; b.onclick = l[1]; if (l[3]) b.disabled = true; c.appendChild(b); }); };
+X.end = function (w, note) {
+  if (X.done) return; X.done = true;
+  var st = store('bg_stats') || {}, s = st[X.g.id] || { w: 0, l: 0, d: 0 };
+  if (X.mode === 'bot') { if (w === 0) s.w++; else if (w === 1) s.l++; else s.d++; st[X.g.id] = s; store('bg_stats', st); }
+  $('oT').textContent = w === -1 ? T('Draw!', 'تعادل!') : (X.mode === 'bot' ? (w === 0 ? T('You win! 🎉', 'كسبت! 🎉') : T('The bot wins', 'البوت كسب')) : X.name(w) + T(' wins! 🎉', ' كسب! 🎉'));
+  $('oP').textContent = note || ''; setTimeout(function () { $('over').hidden = false; }, 500);
+};
+function startGame(g) {
+  X.gen++; X.done = false; X.click = null; X.g = g; $('over').hidden = true;
+  if (g.solo) X.mode = 'bot';
+  $('hall').hidden = true; $('play').hidden = false; $('pName').textContent = g.icon + ' ' + T(g.en, g.ar);
+  $('ctrl').innerHTML = ''; X.say(''); g.start(X); scrollTo(0, 0);
+  try { history.replaceState(null, '', '#' + g.id); } catch (e) {}
+  if (window.DSHowTo) DSHowTo.once('bg-' + g.id, { icon: g.icon, name: [g.en, g.ar], goal: g.de,
+    rules: [g.ru[0] + '\n\n🔄 Changed rule: ' + g.tw[0], g.ru[1] + '\n\n🔄 القانون المتغيّر: ' + g.tw[1]],
+    two: g.solo ? null : ['Play against the bot 🤖 or with a friend on the same device 👥 — pick the mode at the top of the games page. With a friend you take turns on one screen.', 'العب ضد البوت 🤖 أو مع صاحبك على نفس الجهاز 👥 — اختار الوضع من فوق في صفحة الألعاب. مع صاحبك بتلعبوا بالدور على نفس الشاشة.'],
+    touch: ['Tap a square / piece on the board to play. The line above the board says whose turn it is.', 'دوس على الخانة أو القطعة اللي على اللوحة عشان تلعب. السطر اللي فوق اللوحة بيقولك دور مين.'],
+    tips: ['Forgot a rule? Press 📜 Rules any time while you play.', 'نسيت قانون؟ دوس «📜 القوانين» في أي وقت وانت بتلعب.'] });
+}
+function showHall() { X.gen++; X.done = true; X.mode = store('bg_mode') === '2p' ? '2p' : 'bot'; $('play').hidden = true; $('hall').hidden = false; $('over').hidden = true; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} render(); }
+function rules(g) { $('rT').textContent = g.icon + ' ' + T(g.en, g.ar); $('rTw').textContent = T('Changed rule: ', 'القانون المتغيّر: ') + T(g.tw[0], g.tw[1]); $('rR').textContent = T(g.ru[0], g.ru[1]); $('rules').hidden = false; }
+/* Arabic-friendly search: ignore hamza forms, ة/ه, ى/ي, tashkeel, case */
+function norm(s) { return String(s || '').toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[\s\-_'’]+/g, ' ').trim(); }
+var CATS = [['all', 'All', 'الكل'], ['egypt', 'Egyptian', 'مصري'], ['dice', 'Dice', 'بالزهر'], ['strategy', 'Strategy', 'استراتيجية'], ['quick', 'Quick', 'سريعة'], ['cards', 'Tiles & cards', 'كروت وقطع']];
+var cat = 'all';
+function render() {
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  $('back').textContent = T('← Back', '→ رجوع'); $('langB').textContent = LANG === 'ar' ? 'English' : 'عربي';
+  $('sub').textContent = T(BG.length + ' board games · every game has a changed rule · works with no internet', BG.length + ' لعبة طاولة · كل لعبة فيها قانون متغيّر · بتشتغل من غير نت');
+  $('q').placeholder = T('🔍 Search board games… (chess, backgammon, ludo)', '🔍 دوّر على لعبة طاولة… (شطرنج، طاولة، لودو)');
+  $('modeL').textContent = T('Play:', 'العب:'); $('mBot').textContent = T('🤖 vs bot', '🤖 ضد البوت'); $('m2p').textContent = T('👥 2 players, 1 device', '👥 اتنين على جهاز واحد');
+  $('mBot').className = 'btn' + (X.mode === 'bot' ? ' on' : ''); $('m2p').className = 'btn' + (X.mode === '2p' ? ' on' : '');
+  var ch = $('chips'); ch.innerHTML = ''; CATS.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.textContent = T(c[1], c[2]); b.className = cat === c[0] ? 'on' : ''; b.onclick = function () { cat = c[0]; render(); }; ch.appendChild(b); });
+  var q = norm($('q').value), st = store('bg_stats') || {}, grid = $('grid'); grid.innerHTML = ''; var n = 0;
+  BG.forEach(function (g) {
+    if (cat !== 'all' && (' ' + g.cat + ' ').indexOf(' ' + cat + ' ') < 0) return;
+    if (q) { var hay = norm([g.en, g.ar, g.tags, g.tw[0], g.tw[1]].join(' ')); if (q.split(' ').some(function (w) { return hay.indexOf(w) < 0; })) return; }
+    n++; var b = document.createElement('button'); b.type = 'button'; b.className = 'g'; b.style.background = 'linear-gradient(150deg,' + g.col + ',#1d1640 85%)';
+    var s = st[g.id]; b.innerHTML = '<i></i><b></b><small></small><span class="tw"></span>' + (s && s.w ? '<span class="wins"></span>' : '');
+    b.children[0].textContent = g.icon; b.children[1].textContent = T(g.en, g.ar); b.children[2].textContent = T(g.de[0], g.de[1]); b.children[3].textContent = '✨ ' + T(g.tw[0], g.tw[1]);
+    if (s && s.w) b.children[4].textContent = '🏆 ' + s.w;
+    if (g.solo) b.title = T('1 player', 'لاعب واحد');
+    b.onclick = function () { startGame(g); }; grid.appendChild(b);
+  });
+  if (!n) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = T('No board game matches that search.', 'مفيش لعبة طاولة بالاسم ده.'); grid.appendChild(e); }
+  $('pBack').textContent = T('← Back', '→ رجوع'); $('pRules').textContent = T('📜 Rules', '📜 القوانين'); $('pNew').textContent = T('↻ New', '↻ من الأول');
+  $('oAgain').textContent = T('Play again', 'العب تاني'); $('oBack').textContent = T('← Back', '→ رجوع'); $('rOk').textContent = T('Got it', 'تمام');
+}
+$('q').oninput = render;
+$('back').onclick = leave;
+$('langB').onclick = function () { LANG = LANG === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('aser_lang', LANG); } catch (e) {} render(); };
+$('mBot').onclick = function () { X.mode = 'bot'; store('bg_mode', 'bot'); render(); };
+$('m2p').onclick = function () { X.mode = '2p'; store('bg_mode', '2p'); render(); };
+$('pBack').onclick = showHall; $('oBack').onclick = showHall;
+$('pNew').onclick = function () { startGame(X.g); }; $('oAgain').onclick = function () { startGame(X.g); };
+$('pRules').onclick = function () { rules(X.g); }; $('rOk').onclick = function () { $('rules').hidden = true; };
+addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('rules').hidden) $('rules').hidden = true; else if (!$('play').hidden) showHall(); else if (EMBED) leave(); } });
+</script>
+<script src="games1.js?v=V01"></script>
+<script src="games2.js?v=V01"></script>
+<script src="games3.js?v=V01"></script>
+<script src="games4.js?v=V02"></script>
+<script src="../../assets/js/ds_moments.js?v=V01"></script>
+<script src="online.js?v=V01"></script>
+<script>
+render();
+(function () { var id = location.hash.slice(1), g = BG.find(function (x) { return x.id === id; }); if (g) startGame(g); })();
+</script>
+</body>
+</html>
