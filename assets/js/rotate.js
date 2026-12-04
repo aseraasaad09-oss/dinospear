@@ -10,8 +10,8 @@
   try { if (me && me.src && !window.DS_MODE) { var dm = document.createElement("script"); dm.src = me.src.split("rotate.js")[0] + "ds_mode.js?v=V01"; document.head.appendChild(dm); } } catch (e) {}
   // CLIPS V02: 🎬 photo / record button in every game → drafts in app/profile.html (clip_cap.js next to this file)
   try { if (me && me.src && !window.DS_CAP) { var cc = document.createElement("script"); cc.src = me.src.split("rotate.js")[0] + "clip_cap.js?v=V02"; cc.defer = true; document.head.appendChild(cc); } } catch (e) {}
-  // graphics V01: colour grade + glow + vignette for 2D canvas games (ds_fx2d.js finds the 2D canvas itself, skips three.js)
-  try { if (me && me.src && !window.DS_FX2D) { var fx = document.createElement("script"); fx.src = me.src.split("rotate.js")[0] + "ds_fx2d.js?v=V02"; fx.defer = true; document.head.appendChild(fx); } } catch (e) {}
+  // graphics V03: WebGL glow + colour light spill + grade for 2D canvas games (ds_fx2d.js finds the 2D canvas itself, skips three.js)
+  try { if (me && me.src && !window.DS_FX2D) { var fx = document.createElement("script"); fx.src = me.src.split("rotate.js")[0] + "ds_fx2d.js?v=V03"; fx.defer = true; document.head.appendChild(fx); } } catch (e) {}
   // V07: holiday themes everywhere (season.js next to this file): birthday 9/12, Christmas, Halloween, Ramadan, Eid
   try { if (me && me.src && !window.DS_EVENTS) { var se = document.createElement('script'); se.src = me.src.split('rotate.js')[0] + 'season.js?v=V01'; se.defer = true; document.head.appendChild(se); } } catch (e) {}
   // V06: ONLINE for every game — race your friends in a room (ds_net.js next to this file). Games with their own online (hide, mm, killer, duel) skip it.
