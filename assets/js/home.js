@@ -348,21 +348,22 @@
     setTimeout(function () { t && t.remove(); }, 12000);
   }, 600000);
   // V10: in-app updates — the app checks by itself, shows "new update" with what changed, one tap updates
-  var APP_V = 'V67';
+  var APP_V = 'V70';
   var UPD = { box: null, shown: '' };
   function wipeAndReload() {
     var p = [];
     if ('serviceWorker' in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
     if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
     ['./', 'index.html', 'assets/js/home.js', 'assets/js/events.js', 'assets/js/translate.js', 'assets/js/rotate.js', 'assets/js/ds_auth.js', 'assets/js/icons.js', 'assets/js/upd_cine.js', 'sw.js', 'demo/index.html', 'town/index.html', 'app/city.html'].forEach(function (u) { p.push(fetch(u, { cache: 'reload' }).catch(function () {})); });
-    try { sessionStorage.setItem('ds_upd_done', UPD.target || ''); } catch (e) {}
+    try { sessionStorage.setItem('ds_upd_done', UPD.target || ''); localStorage.setItem('ds_upd_ok', UPD.target || ''); } catch (e) {}
     Promise.all(p).catch(function () {}).then(function () { location.replace(location.pathname + '?v=' + Date.now() + location.hash); });
   }
   function updBox(info, auto) {
     if (!UPD.box) {
       var b = document.createElement('div'); b.id = 'updBox';
-      b.style.cssText = 'position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;width:min(440px,calc(100vw - 24px));background:#0f172a;color:#fff;border:2px solid #22c55e;border-radius:20px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.45);font-weight:600';
+      b.style.cssText = 'position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9995;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#0f172a;color:#fff;border:2px solid #22c55e;border-radius:20px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.45);font-weight:600';
       document.body.appendChild(b); UPD.box = b;
+      var ss = document.getElementById('dsSeason'); if (ss) ss.remove();   // the birthday/season banner sat on top of the update buttons
     }
     var en = (document.documentElement.lang || 'ar').indexOf('en') === 0, b = UPD.box;
     b.innerHTML = '';
@@ -406,7 +407,7 @@
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (info) {
       if (manual) manual(info);
       if (!info || !info.v || info.v === APP_V) return;
-      var done = ''; try { done = sessionStorage.getItem('ds_upd_done') || ''; } catch (e) {}
+      var done = ''; try { done = sessionStorage.getItem('ds_upd_done') || ''; if (localStorage.getItem('ds_upd_ok') === info.v) done = info.v; } catch (e) {}
       if (done === info.v) return;                       // already updated to this one in this visit: never loop
       UPD.target = info.v; UPD.info = info;
       if (UPD.no === info.v) { updPill(info); return; }   // V63: pressed "No" → a small 🔄 button stays; updates ONLY when tapped

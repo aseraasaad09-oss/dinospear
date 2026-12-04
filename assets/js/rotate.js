@@ -13,7 +13,7 @@
   // graphics V03: WebGL glow + colour light spill + grade for 2D canvas games (ds_fx2d.js finds the 2D canvas itself, skips three.js)
   try { if (me && me.src && !window.DS_FX2D) { var fx = document.createElement("script"); fx.src = me.src.split("rotate.js")[0] + "ds_fx2d.js?v=V03"; fx.defer = true; document.head.appendChild(fx); } } catch (e) {}
   // V07: holiday themes everywhere (season.js next to this file): birthday 9/12, Christmas, Halloween, Ramadan, Eid
-  try { if (me && me.src && !window.DS_EVENTS) { var se = document.createElement('script'); se.src = me.src.split('rotate.js')[0] + 'season.js?v=V01'; se.defer = true; document.head.appendChild(se); } } catch (e) {}
+  try { if (me && me.src && !window.DS_EVENTS) { var se = document.createElement('script'); se.src = me.src.split('rotate.js')[0] + 'season.js?v=V02'; se.defer = true; document.head.appendChild(se); } } catch (e) {}
   // V06: ONLINE for every game — race your friends in a room (ds_net.js next to this file). Games with their own online (hide, mm, killer, duel) skip it.
   try { var pg = (location.pathname.split("/").pop() || "").replace(/.html$/, ""); if (me && me.src && !/^(hide|mm|killer|duel)$/.test(pg)) { var dn = document.createElement("script"); dn.src = me.src.split("rotate.js")[0] + "ds_net.js?v=V01"; dn.onload = function () { if (window.DSNet && !window.DS_NO_RACE) DSNet.race({ game: "g-" + pg, title: document.title, autoTime: true }); }; document.head.appendChild(dn); } } catch (e) {}
   window.DS_rotBtn = function () {};

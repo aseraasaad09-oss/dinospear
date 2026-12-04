@@ -59,7 +59,7 @@
       b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);z-index:9991;font-size:22px;pointer-events:none;transition:opacity 1s;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))';
       document.body.appendChild(b); nodes.push(b); setTimeout(function () { b.style.opacity = '0'; }, 6000); return;
     }
-    if (!closed) {
+    if (!closed && !document.getElementById('updBox')) {   // never on top of the update box
       var r = document.createElement('div'); r.id = 'dsSeason'; r.dir = en() ? 'ltr' : 'rtl';
       r.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);z-index:9992;max-width:min(560px,calc(100vw - 24px));display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:16px;color:#fff;font:800 14px system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.4);background:linear-gradient(135deg,' + th.col + ',#1e1b4b)';
       r.innerHTML = '<span style="flex:1;line-height:1.5"></span><button type="button" style="border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:10px;width:30px;height:30px;font-size:14px">✕</button>';
