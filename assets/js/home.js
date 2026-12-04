@@ -275,7 +275,7 @@
     }
   }
   function pcRender(rows) {
-    var sig = JSON.stringify(rows) + JSON.stringify(pcOpen); if (sig === pcSig) return; pcSig = sig;
+    var sig = JSON.stringify(rows) + JSON.stringify(pcOpen); if (sig === pcSig) return; pcSig = sig; pcGap = 3000;
     var feed = $('pcFeed'), atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80, keep = feed.scrollTop, first = !feed.children.length;
     var kids = {}; rows.forEach(function (m) { if (m.parent_id) (kids[m.parent_id] = kids[m.parent_id] || []).push(m); });
     feed.innerHTML = '';
@@ -283,13 +283,20 @@
     if (first || atBottom) feed.scrollTop = feed.scrollHeight; else feed.scrollTop = keep;
     if (window.DS_translateScan) try { window.DS_translateScan(); } catch (e) {}
   }
+  // V68 load guard: poll every 3s while the chat is moving, slow down to 15s when it is quiet,
+  // back off up to 60s when the server answers with errors (busy), and stop while the tab is hidden.
+  var pcGap = 3000;
   function pcPoll(force) {
     if (!sb || (pcBusy && !force)) return; pcBusy = true;
-    if (pcV2) sb.rpc('public_feed2').then(function (r) { pcBusy = false; if (r.error && /public_feed2|function/.test(r.error.message || '')) { pcV2 = false; return pcPoll(true); } if (!r.error && r.data) pcRender(r.data); }, function () { pcBusy = false; });
-    else sb.rpc('public_feed', { p_after: 0 }).then(function (r) { pcBusy = false; if (!r.error && r.data) pcRender(r.data.map(function (m) { m.likes = 0; return m; })); }, function () { pcBusy = false; });
+    var fail = function () { pcBusy = false; pcGap = Math.min(pcGap * 2, 60000); };
+    var ok = function (rows) { pcBusy = false; pcGap = Math.min(pcGap * 1.5, 15000); pcRender(rows); };
+    if (pcV2) sb.rpc('public_feed2').then(function (r) { if (r.error && /public_feed2|function/.test(r.error.message || '')) { pcBusy = false; pcV2 = false; return pcPoll(true); } if (r.error) return fail(); if (r.data) ok(r.data); else pcBusy = false; }, fail);
+    else sb.rpc('public_feed', { p_after: 0 }).then(function (r) { if (r.error) return fail(); if (r.data) ok(r.data.map(function (m) { m.likes = 0; return m; })); else pcBusy = false; }, fail);
   }
-  function pcStart() { if (pcTimer) return; sb && sb.rpc('is_admin').then(function (r) { pcIsAdmin = !!r.data; }); pcPoll(true); pcTimer = setInterval(pcPoll, 3000); }
-  function pcStop() { clearInterval(pcTimer); pcTimer = null; }
+  function pcLoop() { pcTimer = setTimeout(function () { if (!document.hidden) pcPoll(); pcLoop(); }, pcGap); }
+  function pcStart() { if (pcTimer) return; sb && sb.rpc('is_admin').then(function (r) { pcIsAdmin = !!r.data; }); pcGap = 3000; pcPoll(true); pcLoop(); }
+  function pcStop() { clearTimeout(pcTimer); pcTimer = null; }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && pcTimer) { pcGap = 3000; pcPoll(); } });
   $('pcForm').addEventListener('submit', function (e) {
     e.preventDefault(); var v = $('pcIn').value.replace(/[<>]/g, '').trim(); if (!v || !sb) return;
     $('pcIn').value = '';
@@ -483,7 +490,9 @@
   })();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
-      setInterval(function () { if (navigator.onLine) reg.update().catch(function () {}); }, 120000);
+      setInterval(function () { if (navigator.onLine && !document.hidden) reg.update().catch(function () {}); }, 120000);
+      // V68: the full offline pack (all games, ~6 MB) downloads only for people who stay, not for every quick visit
+      setTimeout(function () { var w = reg.active || navigator.serviceWorker.controller; if (w && navigator.onLine) w.postMessage('warm'); }, 40000);
     }).catch(function () {});
   }
   checkUpdate(); setInterval(function () { if (!document.hidden) checkUpdate(); }, 60000);
