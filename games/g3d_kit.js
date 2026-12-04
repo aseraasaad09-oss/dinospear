@@ -1,11 +1,7 @@
-// DINOSPEAR 3D kit V02 (V02: rbox is now exactly w×h×d) — shared by the 3D copies of the 2D games (dash3d, duel3d, arcade3d, versus3d).
+// DINOSPEAR 3D kit V03 (V03: post = shared ds_gfx3d cinema pass with AO + god-rays; V02: rbox is now exactly w×h×d) — shared by the 3D copies of the 2D games (dash3d, duel3d, arcade3d, versus3d).
 // three.js r169 (same as engine.js). Gives: renderer with filmic tone mapping + soft shadows, gradient sky, sun/fill/rim lights,
 // cached PBR materials, a pooled glowing-particle system, a cute 3D dino builder, bloom on strong devices, and AR/EN helpers.
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 export { THREE };
 
 // ---------- language + storage ----------
@@ -58,7 +54,16 @@ export function skyDome(top, bottom, sunDir) {
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { top: { value: new THREE.Color(top) }, bot: { value: new THREE.Color(bottom) }, sun: { value: (sunDir || new THREE.Vector3(0.4, 0.5, -0.6)).clone().normalize() } },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 bot; uniform vec3 sun; varying vec3 vP; void main(){ float h = clamp(vP.y*0.5+0.5,0.0,1.0); vec3 c = mix(bot, top, pow(h,1.4)); float s = max(dot(vP, sun),0.0); c += vec3(1.0,0.85,0.6)*pow(s,64.0)*0.9 + vec3(1.0,0.7,0.4)*pow(s,6.0)*0.12; gl_FragColor = vec4(c,1.0); }'
+    fragmentShader: `uniform vec3 top; uniform vec3 bot; uniform vec3 sun; varying vec3 vP;
+      float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h2(i), h2(i+vec2(1.,0.)), f.x), mix(h2(i+vec2(0.,1.)), h2(i+vec2(1.,1.)), f.x), f.y); }
+      float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += vn(p)*a; p = p*2.03 + vec2(1.7, 9.2); a *= .5; } return s; }
+      void main(){ vec3 d = normalize(vP); float h = clamp(d.y*0.5+0.5,0.0,1.0); vec3 c = mix(bot, top, pow(h,1.4)); float s = max(dot(d, sun),0.0);
+        c += vec3(1.0,0.85,0.6)*pow(s,64.0)*0.9 + vec3(1.0,0.7,0.4)*pow(s,6.0)*0.12;
+        if (d.y > 0.) { vec2 p = d.xz/(d.y+.12)*.9; float n = fbm(p); float m = smoothstep(.5,.78,n)*smoothstep(0.,.22,d.y);
+          float lit = clamp((n - fbm(p + sun.xz*.06))*6. + .6, 0., 1.);
+          vec3 cc = mix(vec3(1.), bot, .2)*mix(.75,1.08,lit) + vec3(1.,.85,.6)*pow(s,5.)*.5; c = mix(c, cc, m*.85); }
+        gl_FragColor = vec4(c,1.0); }`
   });
   const mesh = new THREE.Mesh(g, m); mesh.renderOrder = -10; mesh.frustumCulled = false;
   return mesh;
@@ -91,20 +96,17 @@ export function followSun(sun, x, y, z) {
   sun.target.position.set(x, y, z); sun.position.copy(sun.target.position).add(d);
 }
 
-// bloom on strong devices only; returns { render(), setSize() }
+// V03: the shared DINOSPEAR cinema pass (ds_gfx3d.js): bloom + ambient occlusion + sun god-rays + colour grade + sharpen.
+// The kit keeps its own sky dome and rim light. Falls back to plain rendering at quality 3 or if the module fails.
 export function makePost(renderer, scene, camera, o = {}) {
-  if (QUALITY >= 1 || o.bloom === false) {
-    return { render() { renderer.render(scene, camera); }, setSize() {}, set camera(c) { camera = c; } };
+  if (QUALITY < 3 && o.bloom !== false) {
+    let sun = null; scene.traverse(x => { if (!sun && x.isDirectionalLight && x.castShadow) sun = x; });
+    import('./ds_gfx3d.js?v=V03').then(m => {
+      const G = m.install(renderer, scene, sun, { level: QUALITY }, { sky: false, rim: false, aoRadius: o.aoRadius || 1.1 });
+      if (G && o.strength) G.bloom = Math.min(0.75, 0.25 + o.strength * 0.4);
+    }).catch(e => console.warn('ds_gfx3d', e));
   }
-  const comp = new EffectComposer(renderer);
-  const rp = new RenderPass(scene, camera); comp.addPass(rp);
-  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), o.strength || 0.55, o.radius || 0.5, o.threshold || 0.82);
-  comp.addPass(bloom); comp.addPass(new OutputPass());
-  return {
-    render() { comp.render(); },
-    setSize(w, h) { comp.setSize(w, h); bloom.resolution.set(w, h); },
-    set camera(c) { camera = c; rp.camera = c; }
-  };
+  return { render() { renderer.render(scene, camera); }, setSize() {}, set camera(c) { camera = c; } };
 }
 
 // ---------- materials (cached) ----------

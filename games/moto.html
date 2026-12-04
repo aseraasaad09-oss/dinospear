@@ -266,7 +266,7 @@ body.playing .lang{display:none}
     var cc = document.createElement('canvas'); cc.width = cc.height = 64; var g2 = cc.getContext('2d'); for (var a = 0; a < 4; a++) for (var b = 0; b < 4; b++) { g2.fillStyle = (a + b) % 2 ? '#111' : '#fff'; g2.fillRect(a * 16, b * 16, 16, 16); }
     var fl = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cc), side: THREE.DoubleSide })); fl.position.set(0.72, 3.4, 0); flag.add(fl); sc.add(flag);
     var dust = []; for (var i = 0; i < 40; i++) { var d = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true })); d.visible = false; sc.add(d); dust.push(d); }
-    import('./ds_gfx3d.js?v=V64').then(function (m) { m.install(r, sc, sun); }).catch(function () {});   // graphics V01
+    import('./ds_gfx3d.js?v=V03').then(function (m) { m.install(r, sc, sun); }).catch(function () {});   // graphics V01
     R3 = { r: r, sc: sc, cam: cam, sun: sun, hemi: hemi, bike: bike3, wheels: wheels, rider: rider, flag: flag, dust: dust, built: null, world: null, snap: true };
     function size() { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
     addEventListener('resize', size); size();

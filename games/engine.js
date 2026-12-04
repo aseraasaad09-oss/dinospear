@@ -94,7 +94,7 @@ export function autoQuality(renderer, scene, sun) {
   quality.set = l => { quality.level = Math.max(0, Math.min(3, l)); quality.forced = true; apply(); };
   quality.scene = scene; quality.renderer = renderer; window.DS_QUALITY = quality;
   renderer.dsInner = render;
-  import('./ds_gfx3d.js?v=V02').then(m => m.install(renderer, scene, sun, quality)).catch(e => console.warn('ds_gfx3d', e));
+  import('./ds_gfx3d.js?v=V03').then(m => m.install(renderer, scene, sun, quality)).catch(e => console.warn('ds_gfx3d', e));
   return quality;
 }
 
