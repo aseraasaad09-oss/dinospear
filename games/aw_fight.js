@@ -97,6 +97,7 @@ export function setupFight(ctx) {
   }
   function kill(m) {
     scene.remove(m.g); mobs.splice(mobs.indexOf(m), 1);
+    window.AW_DAILY && AW_DAILY(2, 1);
     me.money += m.rw; let drop = '';
     if (Math.random() < 0.5) { me.items[6]++; drop = ' · +1 ' + nm(ITEMS[6]); }
     if (Math.random() < 0.05) { me.items[7]++; drop += ' · +1 ' + nm(ITEMS[7]); }

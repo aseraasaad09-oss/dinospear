@@ -103,6 +103,7 @@ export function setupRide(ctx) {
     player.visible = false; mode = 'race'; toast(T('3… 2… 1…', '3… 2… 1…'));
   }
   function endRace(done) {
+    if (done) window.AW_DAILY && AW_DAILY(5, 1);
     const r = race; scene.remove(r.g); scene.remove(r.ride); race = null; mode = null; player.visible = true; pos.set(r.back.x, 0, r.back.z);
     if (!done) return toast(T('Race cancelled', 'السباق اتلغى'));
     const lm = r.L / 900, win = Math.round((Math.max(1500, 14000 * lm - r.time * 160) + Math.min(120, r.coins) * 100) * (1 + r.t * 0.6));

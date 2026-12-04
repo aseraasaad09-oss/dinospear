@@ -1,17 +1,17 @@
 {
- "v": "V69",
+ "v": "V70",
  "date": "2026-12-04",
  "ar": [
-  "🎨 جرافيك جديد من الصفر لكل ألعاب الـ3D: ضل ناعم تحت الرجلين وفي الزوايا، هوا بعيد، لمعان أنعم، شعاع شمس، وعين بتتعود على الضلمة والنور",
-  "☁️ سما جديدة: شمس بهالة، غروب، طبقتين سحاب بيتحركوا، ونجوم بتلمع بالليل",
-  "✨ جرافيك جديد لكل الألعاب الـ2D: لمعان حقيقي، والحاجات المنورة بتنوّر اللي حواليها بلونها، وألوان أغنى",
-  "📱 بيخف لوحده لو الجهاز بقى بطيء، وحواف ناعمة على الموبايل"
+  "⚙️ أونلاين ولا أوفلاين بقت إعداد واحد في ⚙️ الإعدادات وفي صالة الألعاب — والأوفلاين من غير ما تقفل النت (الأصوات والتحديثات بتحمل عادي)",
+  "🃏 كروت الألعاب من بره مبقاش عليها أونلاين/أوفلاين ولا 2D/3D: كل لعبة بتفتح بالشكل اللي اتعملت بيه",
+  "🎣 ASER WORLD المرحلة 8: الصيد بلعبة السنارة زي Unity بالظبط + 6 سنانير، 3 مهمات كل يوم بجوايز، مزرعة حيوانات (5 أليفة + 5 تركبها بـ J)، وشريط جري 20 ثانية",
+  "📘 بروفايل «شرح البرنامج» العام: مفتوح لكل الناس، وبينزل فيه جزء جديد كل يوم لوحده"
  ],
  "en": [
-  "🎨 New 3D graphics from scratch for every 3D game: soft contact shadows, distance haze, softer glow, sun rays, and eyes that adjust to dark and bright",
-  "☁️ New sky: sun with a halo, sunset glow, two moving cloud layers, twinkling stars at night",
-  "✨ New graphics for every 2D game: real glow, bright things light their surroundings in their own colour, richer colours",
-  "📱 Steps itself down if the device slows, smooth edges on phones"
+  "⚙️ Online or Offline is now one setting in ⚙️ settings and in the games hub — Offline without turning the internet off (sounds and updates still load)",
+  "🃏 Game cards no longer show Online/Offline or 2D/3D: every game opens in the look it was made in",
+  "🎣 ASER WORLD phase 8: fishing with the same rod mini-game as Unity + 6 rods, 3 daily missions with rewards, an Animal Farm (5 pets + 5 ride animals on J), and a 20-second run bar",
+  "📘 The public \"How it works\" guide profile: open to everyone, a new part comes out every day by itself"
  ],
  "features": 4
 }

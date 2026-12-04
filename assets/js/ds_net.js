@@ -13,7 +13,7 @@
   try { if (me && me.src) ROOT = me.src.replace(/assets\/js\/ds_net\.js.*$/, ''); } catch (e) {}
   var en = function () { try { return (localStorage.getItem('aser_lang') || localStorage.getItem('ds_lang')) === 'en'; } catch (e) { return false; } };
   var T = function (a, b) { return en() ? a : b; };
-  function offline() { try { return window.DS_OFFLINE === true || /[?&]offline=1/.test(location.search) || sessionStorage.getItem('ds_offline') === '1' || !navigator.onLine; } catch (e) { return !navigator.onLine; } }
+  function offline() { try { return window.DS_OFFLINE === true || /[?&]offline=1/.test(location.search) || (sessionStorage.getItem('ds_offline') === '1' || localStorage.getItem('ds_play_mode') === 'off') || !navigator.onLine; } catch (e) { return !navigator.onLine; } }
   var myId = (function () { try { var v = sessionStorage.getItem('ds_net_id'); if (!v) { v = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('ds_net_id', v); } return v; } catch (e) { return Math.random().toString(36).slice(2, 10); } })();
   function myName() {
     try {

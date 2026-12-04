@@ -119,6 +119,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
     </div>
     <div class="note" id="note"></div>
   </div>
+  <a href="guide.html" id="guideLink" style="display:block;margin:10px 0;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;font-weight:800;text-decoration:none;text-align:center">📘 <span id="guideLinkT">بروفايل شرح البرنامج — جزء جديد كل يوم</span></a><script>try{if(localStorage.getItem("aser_lang")==="en")document.getElementById("guideLinkT").textContent="The guide profile — a new part every day"}catch(e){}</script>
   <div class="tabs">
     <button class="on" data-tab="public">🌍 <span data-t="tPub"></span></button>
     <button data-tab="friends">🔒 <span data-t="tFr"></span></button>
@@ -272,7 +273,7 @@ document.querySelectorAll('.sheet').forEach(function (s) {
 var SB_URL = 'https://djpgranztcqxyfehynux.supabase.co';
 var sb = null, me = null, cloud = false;
 var qU = new URLSearchParams(location.search).get('u');
-var off = false; try { off = sessionStorage.getItem('ds_offline') === '1'; } catch (e) {}
+var off = false; try { off = (sessionStorage.getItem('ds_offline') === '1' || localStorage.getItem('ds_play_mode') === 'off'); } catch (e) {}
 if (!off && window.supabase && window.ASER_KEY && !/__ANON_KEY__/.test(window.ASER_KEY)) {
   try { sb = window.supabase.createClient(SB_URL, window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } }); } catch (e) { sb = null; }
 }

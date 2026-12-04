@@ -147,8 +147,8 @@ export function setupEco(ctx) {
   function sellShop() {
     panel(T('SELL SHOP', 'محل البيع'), body => {
       const tot = me.fruits.reduce((a, f) => a + fruitValue(f), 0);
-      body.appendChild(row('🍎 ' + T('Fruits in your backpack: ', 'الفاكهة في شنطتك: ') + me.fruits.length + ' / 100<br><small>' + egp(tot) + '</small>', T('SELL ALL', 'بيع الكل'), () => { me.money += tot; me.fruits = []; beep(880, 0.12, 'triangle', 0.06); toast(T('Sold for ', 'بعت بـ ') + egp(tot)); save(); sellShop(); }, !me.fruits.length));
-      me.fruits.slice(0, 30).forEach((f, k) => body.appendChild(row((MUT[f.m][0] ? '<b style="color:#ffd040">' + MUT[f.m][0].toUpperCase() + '</b> ' : '') + nm(SEEDS[f.s]) + ' <small>' + f.w.toFixed(2) + ' KG · ' + egp(fruitValue(f)) + '</small>', T('SELL', 'بيع'), () => { me.money += fruitValue(f); me.fruits.splice(k, 1); save(); sellShop(); })));
+      body.appendChild(row('🍎 ' + T('Fruits in your backpack: ', 'الفاكهة في شنطتك: ') + me.fruits.length + ' / 100<br><small>' + egp(tot) + '</small>', T('SELL ALL', 'بيع الكل'), () => { me.money += tot; me.fruits = []; window.AW_SOLD && AW_SOLD(tot); beep(880, 0.12, 'triangle', 0.06); toast(T('Sold for ', 'بعت بـ ') + egp(tot)); save(); sellShop(); }, !me.fruits.length));
+      me.fruits.slice(0, 30).forEach((f, k) => body.appendChild(row((MUT[f.m][0] ? '<b style="color:#ffd040">' + MUT[f.m][0].toUpperCase() + '</b> ' : '') + nm(SEEDS[f.s]) + ' <small>' + f.w.toFixed(2) + ' KG · ' + egp(fruitValue(f)) + '</small>', T('SELL', 'بيع'), () => { window.AW_SOLD && AW_SOLD(fruitValue(f)); me.money += fruitValue(f); me.fruits.splice(k, 1); save(); sellShop(); })));
       ITEMS.forEach((it, id) => { if (me.items[id] > 0 && id !== 22) body.appendChild(row('📦 ' + nm(it) + ' ×' + me.items[id] + ' <small>' + egp(it.sell) + T(' each', ' للواحدة') + '</small>', T('SELL 1', 'بيع 1'), () => { me.items[id]--; me.money += it.sell; save(); sellShop(); })); });
     });
   }
@@ -220,7 +220,7 @@ export function setupEco(ctx) {
     let v = 0; for (let i = 0; i < d.fruits; i++) { const m = rollMut(), f = { s: p.s, w: +(p.w * (0.9 + Math.random() * 0.2)).toFixed(2), m }; me.fruits.push(f); v += fruitValue(f); if (m >= 2) toast(T('You got a ', 'طلعلك ') + MUT[m][0].toUpperCase() + ' ' + nm(d) + '!'); }
     if (Math.random() < 0.2) { me.items[21]++; toast(T('YOU FOUND A WORM! (FISH BAIT • PET FOOD)', 'لقيت دودة! (طُعم للسمك • أكل للحيوانات)')); }
     if (d.regrow) { p.t = Date.now(); p.w = 0.7 + Math.random() * 0.6; } else { me.plants.splice(me.plants.indexOf(p), 1); scene.remove(plantMeshes.get(p)); plantMeshes.delete(p); }
-    beep(720, 0.1, 'triangle', 0.05); gainXp(5 + d.r * d.r * 6); save();
+    beep(720, 0.1, 'triangle', 0.05); gainXp(5 + d.r * d.r * 6); window.AW_DAILY && AW_DAILY(0, d.fruits); save();
   }
   function mine(r) {
     if (performance.now() < mineCd) return; mineCd = performance.now() + 380;
@@ -229,7 +229,7 @@ export function setupEco(ctx) {
     if (--r.hp > 0) return;
     const drop = ROCKS[r.t][3], n = Math.ceil((1 + Math.floor(Math.random() * 2)) * (Math.random() < 0.25 ? 1.5 : 1));
     me.items[drop] += n; if (Math.random() < 0.3) me.items[19]++; if (drop !== 18 && Math.random() < 0.5) me.items[18]++;
-    toast('+' + n + ' ' + nm(ITEMS[drop])); gainXp(3 + ROCKS[r.t][2] * 4); r.back = performance.now() + 60000; r.m.visible = false; save();
+    toast('+' + n + ' ' + nm(ITEMS[drop])); gainXp(3 + ROCKS[r.t][2] * 4); r.back = performance.now() + 60000; r.m.visible = false; window.AW_DAILY && AW_DAILY(3, 1); save();
   }
   function chop() { if (performance.now() < chopCd) return; chopCd = performance.now() + 600; me.items[20]++; beep(240, 0.06, 'square', 0.04); toast('+1 ' + nm(ITEMS[20])); save(); }
 

@@ -4,7 +4,7 @@
 (function () {
   if (window.DS_MODE) return; window.DS_MODE = 1;
   var off = !navigator.onLine;
-  try { if (/[?&]offline=1/.test(location.search)) sessionStorage.setItem('ds_offline', '1'); if (/[?&]online=1/.test(location.search)) sessionStorage.removeItem('ds_offline'); off = off || sessionStorage.getItem('ds_offline') === '1'; } catch (e) {}
+  try { if (/[?&]offline=1/.test(location.search)) sessionStorage.setItem('ds_offline', '1'); if (/[?&]online=1/.test(location.search)) sessionStorage.removeItem('ds_offline'); off = off || (sessionStorage.getItem('ds_offline') === '1' || localStorage.getItem('ds_play_mode') === 'off'); } catch (e) {}
   window.DS_OFFLINE = off;
   var en = function () { try { return (localStorage.getItem('aser_lang') || localStorage.getItem('ds_lang')) === 'en'; } catch (e) { return false; } };
   var page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');

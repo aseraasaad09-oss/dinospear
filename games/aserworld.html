@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#3b82f6">
-<title>ASER WORLD — WEB V07</title>
+<title>ASER WORLD — WEB V08</title>
 <script src="../assets/js/ds_howto.js?v=V68" defer></script>
 <link rel="stylesheet" href="ui.css">
 <script src="../assets/js/rotate.js?v=V64" defer></script>
@@ -131,7 +131,7 @@
  <div class="card">
   <h1>ASER WORLD</h1>
   <p data-en="The web version of the Unity game, built step by step. This is not the full game yet — it is part of the game." data-ar="نسخة الويب من لعبة Unity، بتتبني خطوة خطوة. اللعبة دي مش اللعبة الكاملة، دي جزئية من اللعبة بس."></p>
-  <p style="opacity:.75;font-size:14px" data-en="V07: the full map, farming, mining, the workshop, fruits, fighting styles, monsters, gates and dungeons, 14 cars, a plane, ships, races, the bank, the heist and the police, plus 150 houses in ASER CITY and your own land — same numbers as Unity." data-ar="V07: الخريطة والزراعة والتعدين والورشة والفاكهة والقتال والوحوش والبوابات والدانجن، والعربيات والطيارة والسفن والسباقات، والبنك والسرقة والبوليس، وكمان 150 بيت في ASER CITY وأرضك الخاصة — بنفس أرقام Unity."></p>
+  <p style="opacity:.75;font-size:14px" data-en="V08: fishing with 6 rods, 3 daily missions, pets and ride animals, the run bar · the full map, farming, mining, the workshop, fruits, fighting styles, monsters, gates and dungeons, 14 cars, a plane, ships, races, the bank, the heist and the police, plus 150 houses in ASER CITY and your own land — same numbers as Unity." data-ar="V08: الصيد بـ6 سنانير، 3 مهمات كل يوم، حيوانات أليفة وحيوانات تركبها، وشريط الجري · الخريطة والزراعة والتعدين والورشة والفاكهة والقتال والوحوش والبوابات والدانجن، والعربيات والطيارة والسفن والسباقات، والبنك والسرقة والبوليس، وكمان 150 بيت في ASER CITY وأرضك الخاصة — بنفس أرقام Unity."></p>
   <div class="row"><button class="big" id="mPlay" type="button" data-en="Play" data-ar="العب"></button><button class="big sec" id="mBack" type="button" data-en="Back" data-ar="رجوع"></button></div>
  </div>
 </div>
@@ -144,6 +144,7 @@ import { setupDungeon } from './aw_dungeon.js?v=V64';
 import { setupRide } from './aw_ride.js?v=V64';
 import { setupBank } from './aw_bank.js?v=V64';
 import { setupHome } from './aw_home.js?v=V64';
+import { setupLife } from './aw_life.js?v=V70';
 const $ = id => document.getElementById(id);
 await preload(['person', 'car', 'bike', 'boat']);
 
@@ -265,7 +266,7 @@ for (const l of links) {
 // ---------- ASER TOWN (middle) ----------
 const GARDEN = { x0: 27, z0: 30, x1: 47, z1: 46 };
 const BOARDS_AT = { x: 42, z: -36 };   // V08: BOARD GAMES hall
-const AW_OFF = (() => { try { return /[?&]offline=1/.test(location.search) || sessionStorage.getItem('ds_offline') === '1' || !navigator.onLine; } catch (e) { return !navigator.onLine; } })();
+const AW_OFF = (() => { try { return /[?&]offline=1/.test(location.search) || (sessionStorage.getItem('ds_offline') === '1' || localStorage.getItem('ds_play_mode') === 'off') || !navigator.onLine; } catch (e) { return !navigator.onLine; } })();
 {
   const s = main; put('c', CYL, 0xd1d5db, 0, 0.5, 0, 10, 1, 10); put('c', CYL, 0x60a5fa, 0, 1.05, 0, 8.6, 0.2, 8.6); put('c', CYL, 0xd1d5db, 0, 2, 0, 0.8, 3, 0.8); put('c', CYL, 0x93c5fd, 0, 3.6, 0, 2.4, 0.3, 2.4); solid(0, 0, 9, 9);
   label('ASER TOWN', '#ffd24a', 3, 0, 9, 0);
@@ -364,10 +365,10 @@ function phone(open) {
     for (const s of ISL) app(ICON[s.biome] || '📍', s.name, AR[s.name], () => { const g = s.biome === BMain ? { x: 0, z: 30 } : s.biome === BRace ? PLACES.raceReturn : (s.gates[0] || s); const dx = s.x - g.x, dz = s.z - g.z, d = Math.hypot(dx, dz) || 1; pos.set(g.x + dx / d * (s.biome === BRace ? 8 : 12), 0, g.z + dz / d * (s.biome === BRace ? 8 : 12)); phone(false); toast(nameOf(s)); });
     app('📍', 'WHERE AM I', 'أنا فين', () => { const s = islandAt(pos); toast(s ? nameOf(s) : T('On a bridge', 'على كوبري')); });
   } else if (tab === 1) { app('🚗', 'CALL CAR', 'هات العربية', () => { phone(false); ride.callCar(); }); app('🏪', 'CAR + GARAGE', 'العربية + الجراج', () => goShop({ x: -42, z: 28 })); app('✈️', 'CALL PLANE', 'هات الطيارة', () => { phone(false); ride.callPlane(); }); app('⛵', 'GO TO SEA', 'روح البحر', () => { phone(false); ride.goSea(); toast('⚓ ASER HARBOR'); }); app('🏁', 'RACE', 'السباق', () => goShop({ x: -42, z: -30 })); }
-  else if (tab === 2) { app('🌱', 'SEEDS', 'البذور', () => goShop(SHOP.seedShop)); app('💰', 'SELL', 'البيع', () => goShop(SHOP.sell)); app('⚒️', 'WORKSHOP', 'الورشة', () => goShop(SHOP.forge)); app('🌻', 'MY GARDEN', 'جنينتي', () => { pos.set((GARDEN.x0 + GARDEN.x1) / 2, 0, GARDEN.z0 - 3); phone(false); }); app('⛏️', 'MINES', 'المناجم', () => { pos.set(cave.x, 0, cave.z + 22); phone(false); }); app('🍉', 'FRUIT', 'الفاكهة', () => goShop(SHOP.fruit)); app('🥋', 'FIGHTING STYLES', 'أساليب القتال', () => { phone(false); fight.styleShop(); }); app('💎', 'RARE SHOP', 'المحل النادر'); app('🧍', 'AVATAR', 'الأفاتار'); app('🏦', 'BANK', 'البنك', () => { phone(false); bank.bankPanel(false); }); app('🏠', 'MY HOUSES', 'بيوتي', () => { phone(false); home.myHouses(); }); app('🚩', 'MY LAND', 'أرضي', () => { phone(false); home.landPanel(); }); }
+  else if (tab === 2) { app('🌱', 'SEEDS', 'البذور', () => goShop(SHOP.seedShop)); app('💰', 'SELL', 'البيع', () => goShop(SHOP.sell)); app('⚒️', 'WORKSHOP', 'الورشة', () => goShop(SHOP.forge)); app('🐾', 'ANIMAL FARM', 'مزرعة الحيوانات', () => goShop({ x: -36, z: 44 })); app('🌻', 'MY GARDEN', 'جنينتي', () => { pos.set((GARDEN.x0 + GARDEN.x1) / 2, 0, GARDEN.z0 - 3); phone(false); }); app('⛏️', 'MINES', 'المناجم', () => { pos.set(cave.x, 0, cave.z + 22); phone(false); }); app('🍉', 'FRUIT', 'الفاكهة', () => goShop(SHOP.fruit)); app('🥋', 'FIGHTING STYLES', 'أساليب القتال', () => { phone(false); fight.styleShop(); }); app('💎', 'RARE SHOP', 'المحل النادر'); app('🧍', 'AVATAR', 'الأفاتار'); app('🏦', 'BANK', 'البنك', () => { phone(false); bank.bankPanel(false); }); app('🏠', 'MY HOUSES', 'بيوتي', () => { phone(false); home.myHouses(); }); app('🚩', 'MY LAND', 'أرضي', () => { phone(false); home.landPanel(); }); }
   else if (tab === 3) { app('🌀', 'DUNGEONS + GATE', 'الدانجن + البوابة', () => { phone(false); dng.open(); }); app('🎲', 'BOARD GAMES', 'ألعاب الطاولة', () => { phone(false); openBoards(); }); app('🏛️', 'BOARD GAMES HALL', 'صالة الطاولة', () => { pos.set(BOARDS_AT.x, 0, BOARDS_AT.z + 9); phone(false); }); app('🏁', 'RACES', 'السباقات'); app('🕹️', 'ARCADE', 'الأركيد'); }
   else if (tab === 4) { if (!AW_OFF) { app('👥', 'FRIENDS', 'الأصحاب'); app('💬', 'CHAT', 'الشات'); } }
-  else { app('🎒', 'BACKPACK', 'الشنطة', () => { phone(false); eco.bag(); }); app('🌐', 'LANGUAGE', 'اللغة', () => { setLang(L() === 'ar' ? 'en' : 'ar'); rebuildLabelsNote(); phone(true); }); if (!AW_OFF) { app('📊', 'CHARTS', 'الترتيب'); app('🎁', 'CODES + REDEEM', 'الأكواد'); } app('🛟', 'HELP + SUPPORT', 'المساعدة', () => toast(T('Support is on Discord only', 'الدعم على Discord بس'))); }
+  else { app('🎒', 'BACKPACK', 'الشنطة', () => { phone(false); eco.bag(); }); app('📅', 'DAILY MISSIONS', 'مهمات اليوم', () => { phone(false); life.dailyPanel(); }); app('🎣', 'ROD SHOP', 'محل السنانير', () => { phone(false); life.rodShop(); }); app('🌐', 'LANGUAGE', 'اللغة', () => { setLang(L() === 'ar' ? 'en' : 'ar'); rebuildLabelsNote(); phone(true); }); if (!AW_OFF) { app('📊', 'CHARTS', 'الترتيب'); app('🎁', 'CODES + REDEEM', 'الأكواد'); } app('🛟', 'HELP + SUPPORT', 'المساعدة', () => toast(T('Support is on Discord only', 'الدعم على Discord بس'))); }
 }
 function rebuildLabelsNote() { toast(T('Reload to change the 3D signs language', 'اعمل ريفريش عشان لغة اليفط تتغير')); }
 
@@ -397,7 +398,9 @@ const bank = setupBank({ scene, me, pos, toast: m => toast(m), save, panel, extr
 // ================= PHASE 7: ASER CITY 150 houses + your own land (aw_home.js) =================
 const home = setupHome({ scene, me, pos, toast: m => toast(m), save, panel, label, extraFloors: EXTRA_FLOORS, ground: () => { vy = 0; onGround = true; }, goTo: (x, z) => { pos.set(x, 0, z); vy = 0; onGround = true; },
   city: { x: city.x, z: city.z }, avoid: [PLACES.police, { x: JAIL_AT.x, z: JAIL_AT.z - 6 }], wild: { x: 1800, z: 0, size: 900 }, room: { x: -2000, z: 400 } });
-eco.link({ fruit: fight.fruitName, style: fight.styleName, fruitShop: fight.fruitShop, prompt: () => boardsPrompt() || bank.prompt() || home.prompt() || ride.prompt() || dng.prompt() });
+// ================= PHASE 8: fishing + 6 rods · daily missions · pets + ride animals · run bar (aw_life.js) =================
+const life = setupLife({ scene, me, pos, player, toast: m => toast(m), save, gainXp, panel, label, places: { lake: PLACES.lake, farm: { x: -36, z: 44 } } });
+eco.link({ fruit: fight.fruitName, style: fight.styleName, fruitShop: fight.fruitShop, prompt: () => life.prompt() || boardsPrompt() || bank.prompt() || home.prompt() || ride.prompt() || dng.prompt() });
 // V08: board games hall — E opens the 24 board games on top of the world (you stay where you are)
 function openBoards() { if (window.DS_BOARDS) DS_BOARDS.open(); else location.href = 'boards/index.html?back=../aserworld.html'; }
 function boardsPrompt() { return Math.hypot(pos.x - BOARDS_AT.x, pos.z - (BOARDS_AT.z + 7)) < 6 ? [T('E · Play board games (24)', 'E · العب ألعاب الطاولة (24)'), openBoards] : null; }
@@ -422,7 +425,7 @@ $('mBack').onclick = () => { location.href = window.DS_BACK ? window.DS_BACK() :
 const clock = new THREE.Clock(); let lastIsl = null, hudT = 0;
 function frame() {
   const dt = Math.min(0.05, clock.getDelta()), now = performance.now();
-  if (state === 'play') { eco.update(dt); fight.update(dt); dng.update(dt); bank.update(dt); home.update(dt); moveButtons(); const st = bank.status(); $('heist').hidden = !st; if (st) $('heist').textContent = st; }
+  if (state === 'play') { eco.update(dt); fight.update(dt); dng.update(dt); bank.update(dt); home.update(dt); life.update(dt); moveButtons(); const st = bank.status(); $('heist').hidden = !st; if (st) $('heist').textContent = st; }
   if (state === 'play' && !$('panel').hidden && hit('Escape')) $('panel').hidden = true;
   if (state === 'play' && $('phone').hidden && $('panel').hidden) {
     if (hit('KeyE')) eco.use(); if (hit('KeyB')) eco.bag();
@@ -432,13 +435,14 @@ function frame() {
     if (ride.control(dt, inp, hit)) {   // driving / flying / sailing / racing (aw_ride.js)
       vy = 0; onGround = true;
     } else {
-    eco.keys(hit); fight.keys(hit, me.held);
+    eco.keys(hit); fight.keys(hit, me.held); life.keys(hit);
     const swim = ride.inSea(pos);
-    const sp = (inp.run ? 16 : 8) * dt * (swim ? 0.45 : 1), mx = inp.x * sp, mz = inp.z * sp;
+    const canRun = life.runTick(dt, inp.run, !!(inp.x || inp.z), false);
+    const sp = (inp.run && canRun ? 16 : 8) * life.speedMult() * dt * (swim ? 0.45 : 1) * (life.fishing() ? 0 : 1), mx = inp.x * sp, mz = inp.z * sp;
     if (onGround) { const old = { x: pos.x, z: pos.z }; moveCircle(pos, mx, mz, 0.45); }
     else { pos.x += mx * 0.6; pos.z += mz * 0.6; }
     if ((mx || mz)) player.rotation.y = Math.atan2(mx, mz);
-    if (hit('Space') && onGround && !swim) { vy = 9; onGround = false; beep(520, 0.08, 'sine', 0.04); }
+    if (hit('Space') && onGround && !swim && !life.fishing()) { vy = 9; onGround = false; beep(520, 0.08, 'sine', 0.04); }
     const floorHere = hasFloor(pos) || ride.inSea(pos);
     if (!onGround || !floorHere) { vy -= (fight.float() ? 6 : 24) * dt; pos.y += vy * dt; if (floorHere && pos.y <= 0 && vy <= 0) { pos.y = 0; vy = 0; onGround = true; } else onGround = false; }
     if (pos.y < -60) { spawn(); onGround = true; me.hp = Math.max(1, me.hp - 10); toast(T('You fell! Back to ASER TOWN (−10 HP)', 'وقعت! رجعت ASER TOWN (−10 HP)')); save(); }
@@ -463,7 +467,7 @@ function frame() {
   renderer.render(scene, camera); endFrame();
   requestAnimationFrame(frame);
 }
-window.DS_GAME = { name: 'ASER WORLD', cmds: [['town', 'Back to ASER TOWN', 'ارجع ASER TOWN']], run: c => { if (c === 'town') spawn(); } };
+window.DS_GAME = { name: 'ASER WORLD', cmds: [['town', 'Back to ASER TOWN', 'ارجع ASER TOWN'], ['lake', 'Go fishing at the Big Lake', 'روح اصطاد في البحيرة الكبيرة'], ['farm', 'Go to the Animal Farm', 'روح مزرعة الحيوانات']], run: c => { if (c === 'town') spawn(); if (c === 'lake') { pos.set(PLACES.lake.x, 0, PLACES.lake.z + 6); vy = 0; onGround = true; } if (c === 'farm') { pos.set(-36, 0, 50); vy = 0; onGround = true; } } };
 requestAnimationFrame(frame);
 </script>
 <script src="../assets/vendor/supabase-2.45.4.js"></script>

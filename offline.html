@@ -151,7 +151,7 @@ try { sessionStorage.setItem('ds_offline', '1'); sessionStorage.removeItem('demo
     var on = navigator.onLine, p = document.getElementById('net');
     p.classList.toggle('on', on);
     document.getElementById('netT').textContent = on ? T('النت رجع ←', 'Online →') : T('مفيش نت', 'No internet');
-    p.style.cursor = on ? 'pointer' : 'default'; p.onclick = on ? function () { try { sessionStorage.removeItem('ds_offline'); } catch (e) {} location.href = './'; } : null;
+    p.style.cursor = on ? 'pointer' : 'default'; p.onclick = on ? function () { try { sessionStorage.removeItem('ds_offline'); localStorage.setItem('ds_play_mode', 'on'); } catch (e) {} location.href = './'; } : null;
   }
   document.querySelectorAll('.lang button').forEach(function (b) { b.onclick = function () { lang = b.dataset.l; try { localStorage.setItem('aser_lang', lang); } catch (e) {} render(); }; });
   addEventListener('online', net); addEventListener('offline', net);

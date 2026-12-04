@@ -1,4 +1,4 @@
-// DINOSPEAR games hub V04 — on every game card: 🌐 Online / 📴 Offline  and  2D / 3D, then Play opens that version.
+// DINOSPEAR games hub V04 — (V70: the card pickers are off, see build) on every game card: 🌐 Online / 📴 Offline  and  2D / 3D, then Play opens that version.
 // Saved per card in localStorage ds_pick_<card id>.
 // V05: the "no scroll / all on screen" mode is gone — the games list always scrolls up and down (old saved choice is cleared).
 (function () {
@@ -19,7 +19,7 @@
   var get = function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   var set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
 
-  function hubOff() { try { return !navigator.onLine || sessionStorage.getItem('ds_offline') === '1' || /[?&]offline=1/.test(location.search); } catch (e) { return !navigator.onLine; } }
+  function hubOff() { try { return !navigator.onLine || (sessionStorage.getItem('ds_offline') === '1' || localStorage.getItem('ds_play_mode') === 'off') || /[?&]offline=1/.test(location.search); } catch (e) { return !navigator.onLine; } }
   function file(href) { var m = /games\/([^?#]+)/.exec(href || ''); return m ? m[1] : ''; }
   function keyOf(card, a) {
     if (card.id && V[card.id]) return card.id;
@@ -27,6 +27,10 @@
     return V[f] ? f : null;
   }
   function build(card) {
+    // V06 (V70): no Online/Offline or 2D/3D buttons on the cards any more — every game opens in the look it was made in,
+    // and Online/Offline is ONE setting (assets/js/ds_playmode.js). Old saved card picks are cleared.
+    try { if (card.id) localStorage.removeItem('ds_pick_' + card.id); } catch (e) {}
+    return;
     var a = card.querySelector('a.btn.go'); if (!a || card.querySelector('.hpick')) return;
     var href = a.getAttribute('href') || ''; if (!/games\//.test(href)) return;
     if (!a.getAttribute('data-base')) a.setAttribute('data-base', href);

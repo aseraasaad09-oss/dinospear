@@ -115,7 +115,7 @@ var $ = function (id) { return document.getElementById(id); };
 var Q = new URLSearchParams(location.search), EMBED = Q.get('embed') === '1';
 var BG = []; function reg(g) { BG.push(g); }
 function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
-function offline() { try { return /offline=1/.test(location.search) || sessionStorage.getItem('ds_offline') === '1' || !navigator.onLine; } catch (e) { return !navigator.onLine; } }
+function offline() { try { return /offline=1/.test(location.search) || (sessionStorage.getItem('ds_offline') === '1' || localStorage.getItem('ds_play_mode') === 'off') || !navigator.onLine; } catch (e) { return !navigator.onLine; } }
 function safeBack(b) { return b && /^[\w\-./#?=&%]+$/.test(b) && b.indexOf('//') < 0 && b.indexOf(':') < 0 ? b : null; }
 function backURL() { return safeBack(Q.get('back')) || (offline() ? '../../offline.html' : '../../demo/index.html#boards'); }
 function leave() { if (EMBED && parent !== window) { parent.postMessage({ ds: 'boards-close' }, '*'); return; } location.href = backURL(); }
