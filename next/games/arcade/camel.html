@@ -1,0 +1,42 @@
+<!doctype html><html><head><!--NEXT-GATE--><script src="../../gate.js"></script><meta name="robots" content="noindex,nofollow"><!--/NEXT-GATE--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>CAMEL RACE</title></head><body>
+<script type="module">
+// 22) CAMEL RACE — press LEFT, RIGHT, LEFT, RIGHT… to run. The same side twice = your camel trips. Beat 3 camels to the finish.
+import { game, T, beep, blob, rr, tri, text } from './arcade.js';
+const LEN = 4000, LANES = [200, 290, 380, 470];
+function camel(cx, x, y, col, t, run) {
+  const l = run ? Math.sin(t * 16) * 10 : 0;
+  [-30, -18, 18, 30].forEach((lx, k) => { cx.beginPath(); cx.moveTo(x + lx, y - 34); cx.lineTo(x + lx + (k % 2 ? l : -l), y); cx.lineWidth = 7; cx.strokeStyle = '#0b0b12'; cx.stroke(); cx.lineWidth = 4; cx.strokeStyle = col; cx.stroke(); });
+  blob(cx, x, y - 46, 44, 20, col, 3.5); blob(cx, x - 6, y - 66, 18, 14, col, 3); blob(cx, x + 50, y - 80, 9, 26, col, 3); blob(cx, x + 60, y - 100, 16, 10, col, 3); blob(cx, x + 64, y - 103, 3, 3, '#0b0b12', 0);
+  rr(cx, x - 22, y - 82, 26, 12, 4, '#ef4444', 2);
+}
+game({
+  id: 'camel', title: ['CAMEL RACE', 'سباق الجمال'], sky: ['#fde68a', '#fbbf24'], pads: 'lr', noScore: true,
+  help: ['Press ◀ and ▶ one after the other (or tap the left and right halves of the screen) to run. The same side twice = your camel slows down. Beat the 3 other camels!', 'دوس ◀ و ▶ ورا بعض (أو دوس على نص الشاشة الشمال واليمين) عشان تجري. نفس الناحية مرتين = الجمل بيبطّأ. اسبق التلات جمال التانيين!'],
+  init(G) { G.me = { x: 0, v: 0, last: '' }; G.ai = [0, 1, 2].map(i => ({ x: 0, v: 0, s: 270 + i * 40 + Math.random() * 30, f: 1 + Math.random() * 2, col: ['#d6a16d', '#a16207', '#78716c'][i] })); G.cd = 3; G.done = false; },
+  update(G, dt) {
+    if (G.cd > 0) { const c = Math.ceil(G.cd); G.cd -= dt; if (Math.ceil(G.cd) !== c) beep(G.cd <= 0 ? 900 : 500, 0.15, 'triangle'); return; }
+    let k = ''; if (G.hit('left')) k = 'l'; if (G.hit('right')) k = 'r'; if (G.hit('tap')) k = G.mouse.x < 480 ? 'l' : 'r';
+    if (k) { if (k !== G.me.last) { G.me.v = Math.min(520, G.me.v + 75); G.me.last = k; beep(k === 'l' ? 300 : 360, 0.03, 'square', 0.03); } else { G.me.v *= 0.55; beep(120, 0.08, 'sawtooth', 0.03); } }
+    G.me.v -= G.me.v * 0.9 * dt; G.me.x += G.me.v * dt;
+    G.ai.forEach(a => { a.v += (a.s * (1 + Math.sin(G.t * a.f) * 0.15) - a.v) * dt * 1.5; a.x += a.v * dt; });
+    if (G.me.x >= LEN && !G.done) {
+      G.done = true; const place = 1 + G.ai.filter(a => a.x >= LEN).length; G.score = [100, 60, 30, 10][place - 1] + Math.max(0, Math.floor(200 - G.t * 5));
+      if (place === 1) G.win(T('1st place!', 'المركز الأول!')); else G.over(T('Place ', 'المركز ') + place);
+    }
+  },
+  draw(G, cx) {
+    const cam = Math.max(0, G.me.x - 250);
+    for (let k = 0; k < 6; k++) { const x = ((k * 260 - cam * 0.2) % 1560 + 1560) % 1560 - 260; tri(cx, [x, 170], [x + 120, 60], [x + 240, 170], '#f59e0b', 3); }
+    rr(cx, 0, 160, 960, 380, 0, '#fcd34d', 0);
+    LANES.forEach(y => { cx.fillStyle = 'rgba(146,64,14,.25)'; cx.fillRect(0, y + 2, 960, 4); });
+    const fx = LEN - cam + 120; if (fx < 1000) { for (let k = 0; k < 14; k++) { cx.fillStyle = k % 2 ? '#111827' : '#fff'; cx.fillRect(fx, 160 + k * 26, 16, 26); } }
+    G.ai.forEach((a, i) => camel(cx, a.x - cam + 120, LANES[i], a.col, G.t, G.cd <= 0));
+    camel(cx, G.me.x - cam + 120, LANES[3], '#fb923c', G.t, G.me.v > 30);
+    text(cx, T('YOU', 'إنت'), G.me.x - cam + 120, LANES[3] - 120, 20, '#fff');
+    const pr = Math.min(1, G.me.x / LEN); rr(cx, 280, 20, 400, 14, 7, 'rgba(0,0,0,.3)', 2); rr(cx, 280, 20, 400 * pr, 14, 7, '#fb923c', 0);
+    G.ai.forEach(a => blob(cx, 280 + 400 * Math.min(1, a.x / LEN), 27, 6, 6, a.col, 2));
+    text(cx, Math.round(G.me.v / 5) + ' km/h', 930, 60, 22, '#78350f', 'right');
+    if (G.cd > 0) text(cx, String(Math.ceil(G.cd)), 480, 300, 90, '#fff');
+  }
+});
+</script></body></html>

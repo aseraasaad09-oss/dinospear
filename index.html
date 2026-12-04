@@ -350,5 +350,16 @@ function ask(){var sh=document.getElementById('offSheet');if(!sh||!sh.hidden)ret
 document.getElementById('offNo').onclick=function(){document.getElementById('offSheet').hidden=true};
 if(!navigator.onLine)ask();addEventListener('offline',ask);addEventListener('online',function(){document.getElementById('offSheet').hidden=true});
 setTimeout(function(){if(!window.supabase&&!navigator.onLine)ask()},2500)})();</script>
+<!--DEC9-SWITCH-->
+<div id="dec9Count" hidden style="position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%);z-index:9000;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;border-radius:16px;padding:8px 16px;font-weight:900;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:inherit;direction:rtl;pointer-events:none"><small style="display:block;opacity:.9;font-weight:700">🎂 أكبر تحديث في تاريخ DINOSPEAR بعد</small><span id="dec9Clock" style="font-size:24px;letter-spacing:2px;direction:ltr;display:inline-block;font-variant-numeric:tabular-nums">00:00:00</span></div>
+<script>(function(){ // 9 December 2026: countdown from the 7th (hours:minutes:seconds), then at 00:00 Cairo open the new site until the server copy is live
+var L=Date.parse('2026-12-09T00:00:00+02:00'),S=L-2*864e5,box=document.getElementById('dec9Count'),clk=document.getElementById('dec9Clock'),went=false;
+function p(n){return(n<10?'0':'')+n}
+function tick(){var n=Date.now();
+ if(n>=L){box.hidden=true;if(!went&&navigator.onLine){went=true;fetch('next/index.html',{method:'HEAD',cache:'no-store'}).then(function(r){if(r.ok)location.replace('next/'+location.search+location.hash)}).catch(function(){})}return}
+ if(n<S){box.hidden=true;return}
+ var s=Math.floor((L-n)/1000);box.hidden=false;clk.textContent=p(Math.floor(s/3600))+':'+p(Math.floor(s/60)%60)+':'+p(s%60)}
+tick();setInterval(tick,1000)})();</script>
+<!--/DEC9-SWITCH-->
 </body>
 </html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><!--NEXT-GATE--><script src="../gate.js"></script><meta name="robots" content="noindex,nofollow"><!--/NEXT-GATE-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<title>DINOSPEAR GUIDE — شرح البرنامج</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
+<style>
+/* DINOSPEAR GUIDE V01 — the public profile that explains the site. Open to everyone, no sign-in.
+   A new part comes out every day by itself (00:00 Cairo time): the parts list is fixed below, and each part
+   shows once its day has come — nobody has to post anything. */
+:root{--bg:#0b1220;--card:#111a2e;--line:#22314f;--text:#eef2ff;--muted:#9fb0d0;--blue:#2563eb;--gold:#facc15}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,system-ui,sans-serif}
+a{color:#93c5fd}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.top a,.top button{background:#1e293b;color:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 12px;font:800 13px Cairo,system-ui;text-decoration:none;cursor:pointer}
+.head{background:linear-gradient(135deg,#1d4ed8,#7c3aed);border-radius:22px;padding:22px 18px;text-align:center;position:relative;overflow:hidden}
+.av{width:92px;height:92px;border-radius:50%;margin:0 auto 8px;background:#fff;display:grid;place-items:center;font-size:52px;border:4px solid var(--gold)}
+.head h1{margin:0;font-size:24px;font-weight:900;letter-spacing:.5px}
+.head .tick{display:inline-block;background:var(--gold);color:#111;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:900;margin-inline-start:6px;vertical-align:middle}
+.head p{margin:6px 0 0;opacity:.92;line-height:1.7}
+.stats{display:flex;justify-content:center;gap:22px;margin-top:12px}.stats b{display:block;font-size:20px}.stats span{font-size:12px;opacity:.85}
+.next{margin:14px 0;background:var(--card);border:1px dashed #3b82f6;border-radius:16px;padding:12px;text-align:center;font-weight:800}
+.next b{color:var(--gold);font-size:20px;direction:ltr;display:inline-block}
+.post{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0}
+.post .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:700}
+.post .n{background:#1e3a8a;color:#bfdbfe;border-radius:999px;padding:1px 10px}
+.post.new{border-color:var(--gold);box-shadow:0 0 0 2px rgba(250,204,21,.25)}
+.post.new .n{background:var(--gold);color:#111}
+.post h2{margin:8px 0 4px;font-size:19px}
+.post p{margin:4px 0;line-height:1.85;color:#dbe4ff}
+.post ul{margin:4px 0;padding-inline-start:20px;line-height:1.85;color:#dbe4ff}
+.post .try{display:inline-block;margin-top:6px;background:var(--blue);color:#fff;text-decoration:none;border-radius:10px;padding:6px 14px;font-weight:800}
+.locked{opacity:.55;text-align:center;font-weight:800;padding:10px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><a href="../index.html" id="back"></a><button type="button" id="lang"></button></div>
+ <div class="head">
+  <div class="av">🦖</div>
+  <h1>DINOSPEAR GUIDE<span class="tick">✓</span></h1>
+  <p id="bio"></p>
+  <div class="stats"><div><b id="sOut">0</b><span id="sOutT"></span></div><div><b id="sAll">0</b><span id="sAllT"></span></div><div><b>🌍</b><span id="sPubT"></span></div></div>
+ </div>
+ <div class="next" id="next"></div>
+ <div id="feed"></div>
+</div>
+<script>
+(function () {
+  var lang = 'ar'; try { lang = localStorage.getItem('aser_lang') === 'en' ? 'en' : 'ar'; } catch (e) {}
+  var T = function (e, a) { return lang === 'en' ? e : a; };
+  // ===== day 1 = 2026-12-04 (Cairo). Part k comes out on day k. =====
+  var START = Date.UTC(2026, 11, 3, 22, 0, 0);   // 2026-12-04 00:00 in Cairo (UTC+2)
+  var DAY = 86400000;
+  // [emoji, title en, title ar, text en, text ar, link (from app/), link label en, ar]
+  var P = [
+    ['👋', 'Welcome to DINOSPEAR', 'أهلاً بيك في DINOSPEAR', 'This profile explains the whole site, one part every day. Follow it and you will know every corner of DINOSPEAR.', 'البروفايل ده بيشرح الموقع كله، جزء كل يوم. تابعه وهتعرف كل ركن في DINOSPEAR.', '../index.html', 'Open the home page', 'افتح الصفحة الرئيسية'],
+    ['🔐', 'Your account', 'حسابك', 'Sign in with a username and a password — no e-mail needed. Your games, clips and money are saved on your account.', 'بتدخل باسم مستخدم وباسورد بس — من غير إيميل. ألعابك وكليباتك وفلوسك بتتحفظ على حسابك.', '../index.html', 'Sign in', 'ادخل'],
+    ['⚙️', 'Settings: Online or Offline', 'الإعدادات: أونلاين ولا أوفلاين', 'In ⚙️ settings choose 🌐 Online or 📴 Offline. Offline hides chat, friends and online matches — and you do not need to turn the internet off: sounds and updates still load.', 'من ⚙️ الإعدادات اختار 🌐 أونلاين أو 📴 أوفلاين. الأوفلاين بيخبي الشات والأصحاب والماتشات الأونلاين — ومش محتاج تقفل النت: الأصوات والتحديثات بتحمل عادي.', '../index.html', 'Open settings', 'افتح الإعدادات'],
+    ['🎮', 'The games hub', 'صالة الألعاب', 'Every game has one card. Tap anywhere on the card and the game opens in the look it was made in.', 'كل لعبة ليها كارت واحد. دوس في أي حتة على الكارت واللعبة تفتح بالشكل اللي اتعملت بيه.', '../demo/index.html', 'Open the games', 'افتح الألعاب'],
+    ['🌍', 'ASER WORLD — the start', 'ASER WORLD — البداية', 'The big open world. Walk with WASD or the joystick, run with Shift, jump with Space, use things with E. Your phone (P) takes you anywhere.', 'العالم الكبير المفتوح. امشي بـ WASD أو الجويستيك، اجري بـ Shift، نط بـ Space، واستخدم الحاجات بـ E. التليفون (P) بيوديك أي مكان.', '../games/aserworld.html', 'Play ASER WORLD', 'العب ASER WORLD'],
+    ['🌱', 'ASER WORLD — farming', 'ASER WORLD — الزراعة', 'Buy seeds, plant them in your garden, wait for them to grow and harvest. Some fruits come out Golden or Rainbow and are worth much more.', 'اشتري بذور، ازرعها في جنينتك، استنى تكبر واحصدها. فيه فاكهة بتطلع دهب أو قوس قزح وبتسوى أكتر بكتير.', '../games/aserworld.html', 'Go farm', 'روح ازرع'],
+    ['⛏️', 'ASER WORLD — mining and the workshop', 'ASER WORLD — التعدين والورشة', 'Hold the pickaxe (4) and break rocks in the caves. Take the ore to the workshop to make better swords and pickaxes.', 'امسك البيكاكس (4) واكسر الصخور في الكهوف. خد الخام للورشة واعمل سيوف وبيكاكس أحسن.', '../games/aserworld.html', 'Go mining', 'روح اكسر صخر'],
+    ['🎣', 'ASER WORLD — fishing', 'ASER WORLD — الصيد', 'Stand at the edge of the Big Lake and press E. Wait for the bite, tap fast, then hold and let go to keep the white line in the green. Worms make the fish better; 6 rods, each one luckier.', 'اقف على حرف البحيرة الكبيرة ودوس E. استنى السمكة تعض، دوس بسرعة، وبعدين دوس وسيب عشان الخط الأبيض يفضل في الأخضر. الدودة بتجيب سمك أحسن، وفيه 6 سنانير كل واحدة أحظ من اللي قبلها.', '../games/aserworld.html', 'Go fishing', 'روح اصطاد'],
+    ['📅', 'ASER WORLD — daily missions', 'ASER WORLD — مهمات اليوم', 'Every day you get 3 new missions. Finish one and the money + 5 gems come at once. Finish all 3 for 20 more gems.', 'كل يوم بيجيلك 3 مهمات جديدة. تخلص واحدة الفلوس و5 جواهر بييجوا على طول. تخلص التلاتة تاخد 20 جوهرة زيادة.', '../games/aserworld.html', 'See today\'s missions', 'شوف مهمات النهارده'],
+    ['🐾', 'ASER WORLD — pets and ride animals', 'ASER WORLD — الحيوانات الأليفة والركوب', 'At the Animal Farm buy a dog, cat, bunny, penguin or baby dragon — each one helps you. Buy a horse, camel or unicorn and press J to ride it.', 'من مزرعة الحيوانات اشتري كلب أو قطة أو أرنب أو بطريق أو تنين صغير — كل واحد بيساعدك. اشتري حصان أو جمل أو يونيكورن ودوس J عشان تركبه.', '../games/aserworld.html', 'Go to the farm', 'روح المزرعة'],
+    ['🍉', 'ASER WORLD — power fruits', 'ASER WORLD — فاكهة القوة', 'Eat a power fruit to get its moves on Z X C V. Every fruit fights in its own way.', 'كُل فاكهة قوة تاخد حركاتها على Z X C V. كل فاكهة بتحارب بطريقتها.', '../games/aserworld.html', 'Find a fruit', 'دوّر على فاكهة'],
+    ['🌀', 'ASER WORLD — gates and dungeons', 'ASER WORLD — البوابات والدانجن', 'Gates from E to S open around the world; inside are monsters and a boss. The far dungeons give the best rewards.', 'بوابات من E لحد S بتفتح في العالم، جواها وحوش وزعيم. الدانجن البعيدة بتدي أحسن جوايز.', '../games/aserworld.html', 'Enter a gate', 'ادخل بوابة'],
+    ['🚗', 'ASER WORLD — cars, plane and ships', 'ASER WORLD — العربيات والطيارة والسفن', '14 cars at the dealer, a plane that flies you anywhere, and ships on the sea. Race in the lane races for money.', '14 عربية في المعرض، طيارة بتوديك أي مكان، وسفن في البحر. اتسابق في سباقات الحارات عشان الفلوس.', '../games/aserworld.html', 'Get a car', 'هات عربية'],
+    ['🏦', 'ASER WORLD — the bank and the heist', 'ASER WORLD — البنك والسرقة', 'Keep your money safe in the bank. Or meet the masked man and try the vault heist — but the police are watching.', 'خلي فلوسك في أمان في البنك. أو قابل الراجل الملثم وجرّب تسرق الخزنة — بس البوليس واخد باله.', '../games/aserworld.html', 'Go to the bank', 'روح البنك'],
+    ['🏙️', 'ASER WORLD — houses and land', 'ASER WORLD — البيوت والأرض', '150 houses in ASER CITY: buy, rent, grow and sell. Or take your own piece of land in the wild lands.', '150 بيت في ASER CITY: اشتري، أجّر، كبّر، وبيع. أو خد حتة أرض بتاعتك في الأراضي البرية.', '../games/aserworld.html', 'See the houses', 'شوف البيوت'],
+    ['🎲', 'Board games', 'ألعاب الطاولة', '24 board games in one place, with a friend on the same device or online.', '24 لعبة طاولة في مكان واحد، مع صاحبك على نفس الجهاز أو أونلاين.', '../games/boards/index.html', 'Play board games', 'العب طاولة'],
+    ['🕹️', 'The arcade', 'الأركيد', 'Small quick games: balloons, darbuka, falafel, the goat and more. Good for two minutes of fun.', 'ألعاب صغيرة وسريعة: البلالين، الدربكة، الفلافل، المعزة وغيرهم. حلوين لدقيقتين ضحك.', '../games/arcade/index.html', 'Open the arcade', 'افتح الأركيد'],
+    ['🔪', 'THE KILLER WINNER', 'THE KILLER WINNER', 'Find the killer before he finds you. Every round the killer is someone else.', 'دوّر على القاتل قبل ما يلاقيك. كل دور القاتل حد مختلف.', '../games/killer.html', 'Play', 'العب'],
+    ['🙈', 'Hide and seek', 'الاستغماية', 'Hide in the house, or be the one who looks. Furniture is your best friend.', 'استخبى في البيت، أو تبقى انت اللي بتدوّر. العفش هو أحسن صاحب ليك.', '../games/hide.html', 'Play', 'العب'],
+    ['🏍️', 'Moto', 'الموتوسيكل', 'Ride, jump and do not run out of fuel. Stop at the station to fill up.', 'اركب، نط، وما يخلصش منك البنزين. وقف في البنزينة تفوّل.', '../games/moto.html', 'Play', 'العب'],
+    ['🧟', 'Zombie', 'الزومبي', 'Survive the waves. Every wave is stronger; the weapons get better too.', 'اصمد قدام الموجات. كل موجة أقوى، والسلاح بيتحسن كمان.', '../games/zombie.html', 'Play', 'العب'],
+    ['⚔️', 'Duel, Duo and Versus', 'المبارزة والثنائي والفيرسس', 'Two players, one device: fight each other or play together.', 'لاعبين على جهاز واحد: اتخانقوا مع بعض أو العبوا سوا.', '../games/duel.html', 'Play', 'العب'],
+    ['✍️', 'THE TEXT', 'THE TEXT', 'A story game where you type and the world changes. Every choice opens a different ending.', 'لعبة قصة بتكتب فيها والعالم بيتغير. كل اختيار بيفتح نهاية مختلفة.', '../games/text.html', 'Play', 'العب'],
+    ['🎬', 'Clips', 'الكليبات', 'Your best moments in the games are saved as clips. Cut them, post them, and see who liked them.', 'أحلى لحظاتك في الألعاب بتتحفظ كليبات. قصّها، انشرها، وشوف مين عجبه.', 'profile.html', 'Open my profile', 'افتح بروفايلي'],
+    ['👤', 'Your profile', 'بروفايلك', 'Your profile has Public, Friends and Drafts. You choose who sees every clip.', 'بروفايلك فيه عام وأصحاب ومسودات. انت اللي بتختار مين يشوف كل كليب.', 'profile.html', 'Open my profile', 'افتح بروفايلي'],
+    ['🏙️', 'The city', 'المدينة', 'Walk around the DINOSPEAR city and meet the other players.', 'لف في مدينة DINOSPEAR وقابل اللاعيبة التانيين.', 'city.html', 'Open the city', 'افتح المدينة'],
+    ['💡', 'Ideas', 'الأفكار', 'Have an idea for a game or a feature? Post it, and vote for the ideas you like.', 'عندك فكرة للعبة أو لحاجة جديدة؟ انشرها، وصوّت للأفكار اللي عاجباك.', 'ideas.html', 'Open ideas', 'افتح الأفكار'],
+    ['🤖', 'The helper', 'المساعد', 'Stuck? Ask the helper about any game or any page.', 'وقفت؟ اسأل المساعد عن أي لعبة أو أي صفحة.', 'helper.html', 'Ask the helper', 'اسأل المساعد'],
+    ['📜', 'Updates', 'التحديثات', 'Every new version is in the 📜 versions list, with what changed. The site updates itself.', 'كل نسخة جديدة موجودة في قايمة 📜 النسخ، ومكتوب اتغير فيها إيه. الموقع بيحدّث نفسه لوحده.', '../versions.html', 'See all versions', 'شوف كل النسخ'],
+    ['🏁', 'You know it all!', 'كده انت عارف كل حاجة!', 'That is the whole site. New parts keep coming when new games and features come out — keep following.', 'ده الموقع كله. أجزاء جديدة هتنزل كل ما ييجي ألعاب وحاجات جديدة — خليك متابع.', '../demo/index.html', 'Go play', 'روح العب']
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function out() { return Math.max(0, Math.min(P.length, Math.floor((Date.now() - START) / DAY) + 1)); }
+  function dateOf(k) { var d = new Date(START + k * DAY + 3 * 3600000); return d.toLocaleDateString(lang === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' }); }
+  var shown = -1;
+  function render() {
+    var n = out(); shown = n;
+    document.documentElement.lang = lang; document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+    $('back').textContent = T('← Home', '→ الرئيسية'); $('lang').textContent = lang === 'en' ? 'عربي' : 'English';
+    $('bio').textContent = T('The official guide to DINOSPEAR. A new part every day, posted by itself. Open to everyone.', 'الشرح الرسمي لـ DINOSPEAR. جزء جديد كل يوم بينزل لوحده. مفتوح لكل الناس.');
+    $('sOut').textContent = n; $('sAll').textContent = P.length;
+    $('sOutT').textContent = T('parts out', 'جزء نزل'); $('sAllT').textContent = T('parts', 'جزء'); $('sPubT').textContent = T('public', 'عام');
+    var f = $('feed'), h = '';
+    for (var k = n - 1; k >= 0; k--) {   // newest first
+      var p = P[k];
+      h += '<article class="post' + (k === n - 1 ? ' new' : '') + '"><div class="meta"><span class="n">' + T('PART ', 'الجزء ') + (k + 1) + (k === n - 1 ? T(' · NEW TODAY', ' · جديد النهارده') : '') + '</span><span>' + dateOf(k) + '</span></div>' +
+        '<h2>' + p[0] + ' ' + esc(T(p[1], p[2])) + '</h2><p>' + esc(T(p[3], p[4])) + '</p>' +
+        (p[5] ? '<a class="try" href="' + p[5] + '">' + esc(T(p[6], p[7])) + '</a>' : '') + '</article>';
+    }
+    if (n < P.length) h += '<div class="locked">🔒 ' + (P.length - n) + T(' more parts are on the way — one every day', ' جزء لسه جايين — واحد كل يوم') + '</div>';
+    f.innerHTML = h || '<div class="locked">' + T('The first part comes out soon', 'أول جزء نازل قريب') + '</div>';
+    tick();
+  }
+  function tick() {
+    var n = out();
+    if (n !== shown) return render();   // a new day came while the page is open → the new part shows by itself
+    if (n >= P.length) { $('next').textContent = T('All parts are out ✅', 'كل الأجزاء نزلت ✅'); return; }
+    var left = START + n * DAY - Date.now(), s = Math.max(0, Math.floor(left / 1000));
+    var hh = String(Math.floor(s / 3600)).padStart(2, '0'), mm = String(Math.floor(s / 60) % 60).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
+    $('next').innerHTML = '🗓️ ' + T('Next part (', 'الجزء الجاي (') + (n + 1) + T(') comes out in ', ') بينزل بعد ') + '<b>' + hh + ':' + mm + ':' + ss + '</b>';
+  }
+  $('lang').onclick = function () { lang = lang === 'en' ? 'ar' : 'en'; try { localStorage.setItem('aser_lang', lang); } catch (e) {} render(); };
+  render(); setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

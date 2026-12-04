@@ -1,0 +1,39 @@
+<!doctype html><html><head><!--NEXT-GATE--><script src="../../gate.js"></script><meta name="robots" content="noindex,nofollow"><!--/NEXT-GATE--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>SCARAB TRAIL</title></head><body>
+<script type="module">
+// 13) SCARAB TRAIL — a golden scarab that grows each time it eats a lotus. Don't hit the walls or yourself.
+import { game, T, beep, blob, rr, text } from './arcade.js';
+const C = 40, GW = 24, GH = 12, OY = 60;
+function em(cx, s, x, y, z) { cx.font = z + 'px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(s, x, y); cx.textBaseline = 'alphabetic'; cx.textAlign = 'start'; }
+function place(G) { let p; do { p = { x: Math.floor(Math.random() * GW), y: Math.floor(Math.random() * GH) }; } while (G.s.some(q => q.x === p.x && q.y === p.y)); G.food = p; G.gold = Math.random() < 0.15; }
+game({
+  id: 'scarab', title: ['SCARAB TRAIL', 'أثر الجعران'], sky: ['#fcd34d', '#d97706'], pads: 'lr',
+  help: ['Steer the scarab with the arrows (phone: tap where you want to turn). Eat 🌸 to grow, 💎 = 5 points. Don\'t hit the wall or your own tail!', 'وجّه الجعران بالأسهم (موبايل: دوس في الناحية اللي عايز تلف لها). كل 🌸 عشان تكبر، 💎 = 5 نقط. ما تخبطش في الحيطة ولا في ديلك!'],
+  btns: [{ k: 'up', label: ['▲', '▲'], col: '#b45309' }, { k: 'down', label: ['▼', '▼'], col: '#b45309' }],
+  init(G) { G.s = [{ x: 6, y: 6 }, { x: 5, y: 6 }, { x: 4, y: 6 }]; G.d = { x: 1, y: 0 }; G.nd = { x: 1, y: 0 }; G.acc = 0; place(G); },
+  update(G, dt) {
+    if (G.hit('left') && G.d.x === 0) G.nd = { x: -1, y: 0 };
+    if (G.hit('right') && G.d.x === 0) G.nd = { x: 1, y: 0 };
+    if (G.hit('up') && G.d.y === 0) G.nd = { x: 0, y: -1 };
+    if (G.hit('down') && G.d.y === 0) G.nd = { x: 0, y: 1 };
+    if (G.hit('tap')) { const h = G.s[0], hx = h.x * C + C / 2, hy = OY + h.y * C + C / 2; if (G.d.x !== 0) G.nd = { x: 0, y: G.mouse.y < hy ? -1 : 1 }; else G.nd = { x: G.mouse.x < hx ? -1 : 1, y: 0 }; }
+    G.acc += dt; const step = Math.max(0.065, 0.15 - G.score * 0.0016);
+    while (G.acc >= step) {
+      G.acc -= step; G.d = G.nd; const h = G.s[0], n = { x: h.x + G.d.x, y: h.y + G.d.y };
+      if (n.x < 0 || n.y < 0 || n.x >= GW || n.y >= GH || G.s.some(q => q.x === n.x && q.y === n.y)) { G.burst(h.x * C + 20, OY + h.y * C + 20, '#fde047', 20); G.over(T('The scarab crashed!', 'الجعران خبط!')); return; }
+      G.s.unshift(n);
+      if (n.x === G.food.x && n.y === G.food.y) { G.score += G.gold ? 5 : 1; beep(G.gold ? 1200 : 800, 0.06, 'triangle'); G.burst(n.x * C + 20, OY + n.y * C + 20, G.gold ? '#67e8f9' : '#f9a8d4', 10); place(G); }
+      else G.s.pop();
+    }
+  },
+  draw(G, cx) {
+    rr(cx, 0, OY, GW * C, GH * C, 0, '#fde68a', 0);
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if ((x + y) % 2) { cx.fillStyle = 'rgba(180,83,9,.12)'; cx.fillRect(x * C, OY + y * C, C, C); }
+    rr(cx, 0, 0, 960, OY, 0, '#78350f', 0); rr(cx, 0, OY + GH * C, 960, 60, 0, '#78350f', 0);
+    em(cx, G.gold ? '💎' : '🌸', G.food.x * C + 20, OY + G.food.y * C + 21, 30 + Math.sin(G.t * 6) * 3);
+    for (let i = G.s.length - 1; i >= 0; i--) { const q = G.s[i]; blob(cx, q.x * C + 20, OY + q.y * C + 20, i ? 16 : 19, i ? 16 : 19, i ? (i % 2 ? '#ca8a04' : '#eab308') : '#a16207', 3); }
+    const h = G.s[0], hx = h.x * C + 20, hy = OY + h.y * C + 20;
+    blob(cx, hx + G.d.x * 6 - G.d.y * 7, hy + G.d.y * 6 + G.d.x * 7, 4, 4, '#fff', 0); blob(cx, hx + G.d.x * 6 + G.d.y * 7, hy + G.d.y * 6 - G.d.x * 7, 4, 4, '#fff', 0);
+    text(cx, T('Length ', 'الطول ') + G.s.length, 940, 42, 22, '#fde68a', 'right');
+  }
+});
+</script></body></html>

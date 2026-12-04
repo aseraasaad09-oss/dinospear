@@ -1,0 +1,28 @@
+# 9 December 2026, 00:00 Cairo (22:00 UTC on the 8th): the hidden test site next/ becomes the live site.
+# GitHub can start scheduled runs some minutes late, so the live pages also switch to next/ by themselves at
+# 00:00 (DEC9-SWITCH block in index.html) until this run has finished. "Run workflow" by hand works too.
+name: dec9-launch
+on:
+  schedule:
+    - cron: '0 22 8 12 *'
+    - cron: '30 22 8 12 *'
+    - cron: '0 0 9 12 *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: promote next/ to the live site
+        run: |
+          if [ ! -d next ]; then echo "already done"; exit 0; fi
+          FORCE=""; if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then FORCE="--force"; fi
+          python3 -I tools/next/promote.py "$PWD" $FORCE || exit 0
+          git config user.name "dinospear-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "9 December: the birthday update goes live (next/ promoted)" && git push

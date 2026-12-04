@@ -1,0 +1,43 @@
+<!doctype html><html><head><!--NEXT-GATE--><script src="../../gate.js"></script><meta name="robots" content="noindex,nofollow"><!--/NEXT-GATE--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>SPACE ROCKS</title></head><body>
+<script type="module">
+// 18) SPACE ROCKS — turn, thrust and shoot. Big rocks split into small ones. Clear the wave, the next one is bigger.
+import { game, T, beep, blob, tri, text } from './arcade.js';
+const W = 960, H = 540;
+function wrap(o) { o.x = (o.x + W) % W; o.y = (o.y + H) % H; }
+function wave(G) { G.wave++; for (let k = 0; k < 2 + G.wave; k++) { const a = Math.random() * 6.28, edge = Math.random() < 0.5; G.r.push({ x: edge ? 0 : Math.random() * W, y: edge ? Math.random() * H : 0, vx: Math.cos(a) * (50 + G.wave * 8), vy: Math.sin(a) * (50 + G.wave * 8), s: 3, sp: Math.random() * 6, rot: 0, seed: Math.random() * 9 }); } G.s.inv = 1.5; }
+function rock(cx, o) { const R = [0, 18, 32, 52][o.s]; cx.save(); cx.translate(o.x, o.y); cx.rotate(o.rot); cx.beginPath(); for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283, rr = R * (0.78 + 0.22 * Math.sin(o.seed + k * 2.1)); cx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } cx.closePath(); cx.fillStyle = '#78716c'; cx.fill(); cx.lineWidth = 3.5; cx.strokeStyle = '#0b0b12'; cx.stroke(); blob(cx, -R * 0.3, -R * 0.2, R * 0.18, R * 0.18, '#57534e', 0); cx.restore(); }
+game({
+  id: 'rocket', title: ['SPACE ROCKS', 'صخور الفضا'], sky: ['#020617', '#1e1b4b'], pads: 'lr',
+  help: ['◀ ▶ turn, ▲ / X thrust, Space fire. Phone/mouse: hold where you want to go — the rocket turns, flies and fires. Big rocks split in two!', '◀ ▶ لف، ▲ / X موتور، Space ضرب نار. موبايل/ماوس: اضغط مكان ما عايز تروح — الصاروخ يلف ويطير ويضرب. الصخرة الكبيرة بتتقسم!'],
+  btns: [{ k: 'b', label: ['Fly', 'طير'], col: '#f97316' }, { k: 'a', label: ['Fire', 'نار'], col: '#ef4444' }],
+  init(G) { G.s = { x: 480, y: 270, a: -Math.PI / 2, vx: 0, vy: 0, inv: 2 }; G.b = []; G.r = []; G.wave = 0; G.cd = 0; wave(G); },
+  update(G, dt) {
+    const s = G.s; let turn = (G.key('right') ? 1 : 0) - (G.key('left') ? 1 : 0), th = G.key('up') || G.key('b'), fire = G.key('a');
+    if (G.key('tap')) { let d = Math.atan2(G.mouse.y - s.y, G.mouse.x - s.x) - s.a; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; turn = Math.max(-1, Math.min(1, d * 3)); th = th || Math.hypot(G.mouse.x - s.x, G.mouse.y - s.y) > 130; fire = fire || Math.abs(d) < 0.3; }
+    s.a += turn * 4.2 * dt;
+    if (th) { s.vx += Math.cos(s.a) * 430 * dt; s.vy += Math.sin(s.a) * 430 * dt; if (Math.random() < 0.6) G.parts.push({ x: s.x - Math.cos(s.a) * 20, y: s.y - Math.sin(s.a) * 20, vx: -Math.cos(s.a) * 120, vy: -Math.sin(s.a) * 120, t: 0.25, col: '#fb923c', r: 3 }); }
+    const sp = Math.hypot(s.vx, s.vy); if (sp > 420) { s.vx *= 420 / sp; s.vy *= 420 / sp; }
+    s.vx *= Math.pow(0.6, dt); s.vy *= Math.pow(0.6, dt); s.x += s.vx * dt; s.y += s.vy * dt; wrap(s); s.inv -= dt;
+    G.cd -= dt; if (fire && G.cd <= 0) { G.cd = 0.22; G.b.push({ x: s.x + Math.cos(s.a) * 22, y: s.y + Math.sin(s.a) * 22, vx: Math.cos(s.a) * 650 + s.vx, vy: Math.sin(s.a) * 650 + s.vy, t: 0.9 }); beep(900, 0.03, 'square', 0.03); }
+    G.b.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; b.t -= dt; wrap(b); });
+    const add = [];
+    G.r.forEach(o => {
+      o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.sp * dt * 0.2; wrap(o); const R = [0, 18, 32, 52][o.s];
+      G.b.forEach(b => { if (b.t > 0 && !o.dead && Math.hypot(b.x - o.x, b.y - o.y) < R) { b.t = 0; o.dead = 1; G.score += [0, 3, 2, 1][o.s]; G.burst(o.x, o.y, '#a8a29e', 10); beep(200 - o.s * 40, 0.1, 'sawtooth', 0.04); if (o.s > 1) for (let k = 0; k < 2; k++) { const a = Math.random() * 6.28; add.push({ x: o.x, y: o.y, vx: o.vx + Math.cos(a) * 90, vy: o.vy + Math.sin(a) * 90, s: o.s - 1, sp: Math.random() * 8, rot: 0, seed: Math.random() * 9 }); } } });
+      if (!o.dead && s.inv <= 0 && Math.hypot(s.x - o.x, s.y - o.y) < R + 14) { G.burst(s.x, s.y, '#f97316', 30); G.over(T('The rocket blew up!', 'الصاروخ انفجر!')); }
+    });
+    G.r = G.r.filter(o => !o.dead).concat(add); G.b = G.b.filter(b => b.t > 0);
+    if (!G.r.length) { G.score += 10; beep(1000, 0.3, 'triangle'); wave(G); }
+  },
+  draw(G, cx) {
+    for (let k = 0; k < 80; k++) { cx.fillStyle = 'rgba(255,255,255,' + (0.2 + (k % 4) * 0.15) + ')'; cx.fillRect((k * 263) % 960, (k * 131) % 540, 2, 2); }
+    G.r.forEach(o => rock(cx, o));
+    G.b.forEach(b => blob(cx, b.x, b.y, 4, 4, '#fde047', 0));
+    const s = G.s; if (s.inv > 0 && Math.floor(s.inv * 10) % 2) return;
+    cx.save(); cx.translate(s.x, s.y); cx.rotate(s.a + Math.PI / 2);
+    tri(cx, [0, -24], [-15, 16], [15, 16], '#e2e8f0', 3.5); blob(cx, 0, -4, 6, 7, '#38bdf8', 2); tri(cx, [-15, 16], [-22, 22], [-8, 12], '#ef4444', 2.5); tri(cx, [15, 16], [22, 22], [8, 12], '#ef4444', 2.5);
+    cx.restore();
+    text(cx, T('Wave ', 'الموجة ') + G.wave, 930, 50, 22, '#c7d2fe', 'right');
+  }
+});
+</script></body></html>

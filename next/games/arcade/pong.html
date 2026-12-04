@@ -1,0 +1,33 @@
+<!doctype html><html><head><!--NEXT-GATE--><script src="../../gate.js"></script><meta name="robots" content="noindex,nofollow"><!--/NEXT-GATE--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>DINO PONG</title></head><body>
+<script type="module">
+// 25) DINO PONG — ping pong against the robot. First to 7. The robot gets better every point you win.
+import { game, T, beep, blob, rr, text } from './arcade.js';
+function serve(G, to) { const a = (Math.random() - 0.5) * 0.8; G.b = { x: 480, y: 270, vx: Math.cos(a) * 420 * to, vy: Math.sin(a) * 420, w: 0.8 }; }
+game({
+  id: 'pong', title: ['DINO PONG', 'بينج بونج الداينو'], sky: ['#064e3b', '#065f46'], noScore: true,
+  help: ['You are the left paddle: ▲ ▼ or drag / move the mouse. Hit the ball with the edge of the paddle to angle it. First to 7 wins!', 'إنت المضرب الشمال: ▲ ▼ أو اسحب / حرّك الماوس. اضرب الكورة بطرف المضرب عشان تميّلها. أول واحد 7 يكسب!'],
+  btns: [{ k: 'up', label: ['▲', '▲'], col: '#059669' }, { k: 'down', label: ['▼', '▼'], col: '#059669' }],
+  init(G) { G.py = 270; G.ay = 270; G.sc = [0, 0]; G.lmy = G.mouse.y; serve(G, Math.random() < 0.5 ? 1 : -1); },
+  update(G, dt) {
+    G.py += ((G.key('down') ? 1 : 0) - (G.key('up') ? 1 : 0)) * 520 * dt; if (G.mouse.y !== G.lmy || G.key('tap')) { G.lmy = G.mouse.y; G.py = G.mouse.y; } G.py = Math.max(60, Math.min(480, G.py));
+    const b = G.b; if (b.w > 0) { b.w -= dt; return; }
+    const skill = 260 + G.sc[0] * 45 + G.sc[1] * 10; const tgt = b.vx > 0 ? b.y : 270; G.ay += Math.max(-skill * dt, Math.min(skill * dt, tgt - G.ay)); G.ay = Math.max(60, Math.min(480, G.ay));
+    for (let s = 0; s < 3; s++) {
+      b.x += b.vx * dt / 3; b.y += b.vy * dt / 3;
+      if (b.y < 22) { b.y = 22; b.vy = Math.abs(b.vy); beep(300, 0.02); } if (b.y > 518) { b.y = 518; b.vy = -Math.abs(b.vy); beep(300, 0.02); }
+      if (b.vx < 0 && b.x < 64 && b.x > 36 && Math.abs(b.y - G.py) < 62) { const k = (b.y - G.py) / 62, sp = Math.min(900, Math.hypot(b.vx, b.vy) * 1.06); b.vx = Math.cos(k * 1.0) * sp; b.vy = Math.sin(k * 1.0) * sp; b.x = 64; beep(600, 0.04, 'square'); G.burst(64, b.y, '#86efac', 5); }
+      if (b.vx > 0 && b.x > 896 && b.x < 924 && Math.abs(b.y - G.ay) < 62) { const k = (b.y - G.ay) / 62, sp = Math.min(900, Math.hypot(b.vx, b.vy) * 1.04); b.vx = -Math.cos(k) * sp; b.vy = Math.sin(k) * sp; b.x = 896; beep(500, 0.04, 'square'); }
+    }
+    if (b.x < -20 || b.x > 980) { const p = b.x > 980 ? 0 : 1; G.sc[p]++; G.score = G.sc[0]; beep(p ? 150 : 900, 0.2, 'triangle'); G.shake = 0.2;
+      if (G.sc[p] >= 7) { if (p === 0) G.win(T('You beat the robot!', 'غلبت الروبوت!')); else G.over(T('The robot won.', 'الروبوت كسب.')); } else serve(G, p ? 1 : -1); }
+  },
+  draw(G, cx) {
+    rr(cx, 10, 10, 940, 520, 16, '#047857', 4); cx.fillStyle = 'rgba(255,255,255,.5)'; for (let y = 20; y < 520; y += 30) cx.fillRect(478, y, 4, 16);
+    text(cx, G.sc[0], 380, 90, 64, 'rgba(255,255,255,.75)'); text(cx, G.sc[1], 580, 90, 64, 'rgba(255,255,255,.75)');
+    rr(cx, 36, G.py - 60, 20, 120, 10, '#22c55e', 4); blob(cx, 46, G.py - 70, 14, 12, '#22c55e', 3); blob(cx, 50, G.py - 72, 3, 3, '#0b0b12', 0);
+    rr(cx, 904, G.ay - 60, 20, 120, 6, '#94a3b8', 4); rr(cx, 900, G.ay - 82, 28, 20, 5, '#64748b', 3); blob(cx, 909, G.ay - 72, 3, 3, '#ef4444', 0); blob(cx, 919, G.ay - 72, 3, 3, '#ef4444', 0);
+    blob(cx, G.b.x, G.b.y, 10, 10, '#fff', 3);
+    text(cx, T('YOU', 'إنت'), 120, 515, 18, '#bbf7d0'); text(cx, 'ROBOT', 840, 515, 18, '#e2e8f0');
+  }
+});
+</script></body></html>

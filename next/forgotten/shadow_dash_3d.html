@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><!--NEXT-GATE--><script src="../gate.js"></script><meta name="robots" content="noindex,nofollow"><!--/NEXT-GATE-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c0a1d">
+<title>SHADOW DASH 3D — DINOSPEAR V01</title>
+<script src="../assets/js/ds_howto.js?v=V68" defer></script>
+<link rel="stylesheet" href="fg.css">
+<script src="../assets/js/rotate.js?v=V71b" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import { THREE, createWorld, ui, game, T, mat, glow, box, sphere, makeChar, burst, beep, noise, axis, tapped, held, store } from './f3d.js';
+
+// SHADOW DASH 3D — the first SHADOW DASH (V01) rebuilt in 3D: a hard boss rush. Run, jump, dash through danger, shoot,
+// and PARRY the pink shots back at the boss. Side view arena with depth.
+const W = createWorld({ sky: 0x0c0a1d, fogNear: 30, fogFar: 80, sunColor: 0xc4b5fd, sun: 1.6, skyLight: 0x8b5cf6, groundLight: 0x1e1b4b, hemi: 0.6, shadowSize: 22, bloom: { strength: 0.8, radius: 0.5, threshold: 0.9 } });
+const { scene, camera } = W;
+const XL = -14, XR = 14;                    // arena walls
+// ---------- arena ----------
+const fl = box(40, 1, 12, mat(0x1e1b4b, { roughness: 0.3, metalness: 0.6 }), 0, -0.5, 0); scene.add(fl);
+const edge = box(40, 0.08, 0.1, glow(0xa855f7, 3), 0, 0.01, 1.5, false); scene.add(edge);
+const PLATS = [{ x: -7, y: 3.2, w: 5 }, { x: 6, y: 3.2, w: 5 }, { x: -0.5, y: 6.2, w: 4 }];
+PLATS.forEach(p => { scene.add(box(p.w, 0.4, 3, mat(0x312e81, { metalness: 0.5, roughness: 0.3 }), p.x, p.y - 0.2, 0)); scene.add(box(p.w, 0.06, 0.06, glow(0xf472b6, 3), p.x, p.y, 1.52, false)); });
+// background towers + moon
+for (let i = 0; i < 26; i++) { const h = 6 + Math.random() * 22; const t = box(2 + Math.random() * 3, h, 2 + Math.random() * 3, mat(0x110f24, { roughness: 0.8 }), -40 + i * 3.2 + Math.random(), h / 2 - 1, -14 - Math.random() * 14, false); scene.add(t);
+  for (let k = 0; k < 4; k++) if (Math.random() < 0.6) scene.add(box(0.3, 0.3, 0.05, glow(Math.random() < 0.5 ? 0xf472b6 : 0x818cf8, 2), t.position.x + (Math.random() - 0.5), Math.random() * h, t.position.z + 1.3, false)); }
+const moon = sphere(5, glow(0xf5d0fe, 1.2)); moon.position.set(12, 22, -50); scene.add(moon);
+
+// ---------- player ----------
+const me = makeChar({ shirt: 0x111827, pants: 0x111827, skin: 0x1f2937, eyes: 0x22d3ee }); scene.add(me);
+const scarf = box(0.75, 0.15, 0.45, glow(0x22d3ee, 2), 0, 1.62, 0, false); me.add(scarf);
+const P = { vx: 0, vy: 0, face: 1, hp: 5, dash: 0, dashCd: 0, inv: 0, shotCd: 0, parry: 0, parryCd: 0, jumps: 0 };
+// ---------- bosses ----------
+const BOSSES = [
+  { en: 'The Shadow Knight', ar: 'فارس الظل', col: 0x7c3aed, eye: 0xf472b6, hp: 140, rate: 1.3 },
+  { en: 'The Storm Mask', ar: 'قناع العاصفة', col: 0x0e7490, eye: 0xfacc15, hp: 190, rate: 1.05 },
+  { en: 'The Dash King', ar: 'ملك الداش', col: 0x9f1239, eye: 0xffffff, hp: 260, rate: 0.85 }
+];
+let B, boss, shots = [], bolts = [], waves = [], atkT = 0, atkN = 0;
+function makeBoss(d) {
+  const g = new THREE.Group();
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 1), mat(d.col, { metalness: 0.6, roughness: 0.25, flatShading: true })); core.castShadow = true; g.add(core);
+  const mask = box(1.8, 0.9, 0.3, mat(0x0f0f1a, { metalness: 0.8, roughness: 0.2 }), 0, 0.2, 1.4); g.add(mask);
+  const eye = glow(d.eye, 4); g.add(box(0.4, 0.18, 0.05, eye, -0.45, 0.25, 1.57, false), box(0.4, 0.18, 0.05, eye, 0.45, 0.25, 1.57, false));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.08, 8, 48), glow(d.eye, 2.5)); ring.rotation.x = Math.PI / 2.4; g.add(ring); g.userData.ring = ring;
+  return g;
+}
+const shotGeo = new THREE.SphereGeometry(0.32, 16, 12);
+function fire(x, y, vx, vy, pink) { const m = new THREE.Mesh(shotGeo, glow(pink ? 0xf472b6 : 0xef4444, 3.5)); m.position.set(x, y, 0); scene.add(m); shots.push({ m, vx, vy, pink, back: false }); }
+function attack() {
+  const bp = boss.position, px = me.position.x, py = me.position.y + 1.1;
+  const kind = atkN++ % 4;
+  const aim = (sp, pink) => { const dx = px - bp.x, dy = py - bp.y, d = Math.hypot(dx, dy) || 1; fire(bp.x, bp.y, dx / d * sp, dy / d * sp, pink); };
+  if (kind === 0) { aim(9, false); setTimeout(() => !W.paused && boss && aim(9, false), 220); }
+  if (kind === 1) { for (let k = -2; k <= 2; k++) { const dx = px - bp.x, dy = py - bp.y, a = Math.atan2(dy, dx) + k * 0.22; fire(bp.x, bp.y, Math.cos(a) * 8, Math.sin(a) * 8, k === 0); } }
+  if (kind === 2) aim(7, true);
+  if (kind === 3) { // ground wave: jump over it
+    const dir = px < bp.x ? -1 : 1, m = box(0.5, 1, 2.5, glow(0xef4444, 3), bp.x, 0.5, 0, false); scene.add(m); waves.push({ m, v: dir * 10 }); beep(110, 0.3, 'sawtooth', 0.06, -50); }
+  beep(320, 0.08, 'square', 0.03, -120);
+}
+function reset(n) {
+  B = BOSSES[n]; if (boss) scene.remove(boss); boss = makeBoss(B); boss.position.set(9, 4.5, 0); scene.add(boss); B.cur = B.hp;
+  shots.forEach(s => scene.remove(s.m)); bolts.forEach(s => scene.remove(s.m)); waves.forEach(s => scene.remove(s.m)); shots = []; bolts = []; waves = [];
+  me.position.set(-10, 0, 0); Object.assign(P, { vx: 0, vy: 0, face: 1, hp: 5, dash: 0, dashCd: 0, inv: 0, shotCd: 0, parry: 0, parryCd: 0 });
+  atkT = 1.5; atkN = 0; W.time = 0;
+  U.toast(T(`BOSS: ${B.en}`, `الزعيم: ${B.ar}`), 2000);
+}
+function hurt() {
+  if (P.inv > 0 || P.dash > 0) return;
+  P.hp--; P.inv = 1.1; W.shake(0.7); noise(0.2, 0.14); burst(me.position.clone().setY(me.position.y + 1.2), 0xef4444, 18, 6);
+  if (P.hp <= 0) W.end(false, T('DEFEATED 💀', 'اتهزمت 💀') + `<br><small>${T(B.en, B.ar)} · ${Math.ceil(B.cur / B.hp * 100)}%</small>`);
+}
+function groundAt(x, y, vy) {
+  let gy = 0;
+  if (vy <= 0) PLATS.forEach(p => { if (Math.abs(x - p.x) < p.w / 2 + 0.2 && y >= p.y - 0.25) gy = Math.max(gy, p.y); });
+  return gy;
+}
+const U = ui({ title: 'SHADOW DASH 3D', clickTap: 'shoot', buttons: [{ id: 'jump', label: '⤒', keys: ['Space', 'KeyW', 'ArrowUp'] }, { id: 'dash', label: '➤', keys: ['ShiftLeft', 'ShiftRight', 'KeyL'] }, { id: 'shoot', label: '✦', keys: ['KeyJ', 'KeyF'] }, { id: 'parry', label: '★', keys: ['KeyK', 'KeyE'] }] });
+W.update = dt => {
+  const a = axis();
+  // move / dash
+  if (P.dash > 0) { P.dash -= dt; P.vx = P.face * 22; P.vy = 0; }
+  else { P.vx += (a.x * 7.5 - P.vx) * Math.min(1, dt * 14); if (Math.abs(a.x) > 0.1) P.face = Math.sign(a.x); }
+  P.dashCd -= dt;
+  if (tapped('dash') && P.dashCd <= 0) { P.dash = 0.18; P.dashCd = 0.7; beep(600, 0.1, 'sawtooth', 0.05, 500); burst(me.position.clone().setY(me.position.y + 1), 0x22d3ee, 10, 3); }
+  const gy = groundAt(me.position.x, me.position.y, P.vy), onG = me.position.y <= gy + 0.02 && P.vy <= 0;
+  if (onG) P.jumps = 0;
+  if (tapped('jump') && P.jumps < 2) { P.vy = P.jumps ? 10 : 12; P.jumps++; beep(420 + P.jumps * 80, 0.08, 'triangle', 0.05, 250); }
+  if (P.dash <= 0) P.vy -= 32 * dt;
+  me.position.x = Math.max(XL, Math.min(XR, me.position.x + P.vx * dt));
+  me.position.y += P.vy * dt;
+  const g2 = groundAt(me.position.x, me.position.y - P.vy * dt, P.vy);
+  if (me.position.y < g2) { me.position.y = g2; P.vy = 0; }
+  me.rotation.y = P.face > 0 ? Math.PI / 2 : -Math.PI / 2;
+  me.anim(dt, onG ? Math.abs(P.vx) : 0);
+  if (P.inv > 0) { P.inv -= dt; me.visible = (P.inv * 18 | 0) % 2 === 0; } else me.visible = true;
+  // shoot
+  P.shotCd -= dt;
+  if (held('shoot') && P.shotCd <= 0) { P.shotCd = 0.2;
+    const dx = boss.position.x - me.position.x, dy = boss.position.y - (me.position.y + 1.2), d = Math.hypot(dx, dy) || 1;
+    const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.18), glow(0x22d3ee, 4)); m.position.set(me.position.x, me.position.y + 1.2, 0); scene.add(m);
+    bolts.push({ m, vx: dx / d * 26, vy: dy / d * 26 }); beep(980, 0.05, 'square', 0.03, -300); }
+  // parry window
+  P.parryCd -= dt; if (P.parry > 0) P.parry -= dt;
+  if (tapped('parry') && P.parryCd <= 0) { P.parry = 0.28; P.parryCd = 0.55; burst(me.position.clone().setY(me.position.y + 1.1), 0xf472b6, 8, 3, 0.1, 0.3); beep(700, 0.06, 'triangle', 0.04); }
+  scarf.material.emissiveIntensity = P.parry > 0 ? 6 : 2;
+  // boss moves + attacks
+  boss.position.x = 6 + Math.sin(W.time * 0.7) * 6; boss.position.y = 5 + Math.sin(W.time * 1.6) * 2;
+  boss.rotation.y = Math.sin(W.time) * 0.4 - (me.position.x < boss.position.x ? 0.6 : -0.6); boss.userData.ring.rotation.z += dt * 2;
+  atkT -= dt; const rage = B.cur < B.hp / 2 ? 0.7 : 1;
+  if (atkT <= 0) { atkT = B.rate * rage; attack(); }
+  const mp = new THREE.Vector3(me.position.x, me.position.y + 1.1, 0);
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i]; s.m.position.x += s.vx * dt; s.m.position.y += s.vy * dt;
+    let gone = Math.abs(s.m.position.x) > 22 || s.m.position.y < -1 || s.m.position.y > 16;
+    if (!s.back && s.m.position.distanceTo(mp) < 1.3 && s.pink && P.parry > 0) {
+      s.back = true; const dx = boss.position.x - s.m.position.x, dy = boss.position.y - s.m.position.y, d = Math.hypot(dx, dy) || 1; s.vx = dx / d * 20; s.vy = dy / d * 20;
+      s.m.material = glow(0x22d3ee, 5); burst(s.m.position.clone(), 0xf472b6, 20, 6); beep(1300, 0.15, 'triangle', 0.08, 400); W.shake(0.3); U.toast(T('PARRY! ★', 'صدّيتها! ★'), 700);
+    } else if (!s.back && s.m.position.distanceTo(mp) < 0.75) { hurt(); gone = true; }
+    if (s.back && s.m.position.distanceTo(boss.position) < 2) { B.cur -= 14; gone = true; burst(s.m.position.clone(), 0xf472b6, 30, 8); W.shake(0.5); }
+    if (gone) { scene.remove(s.m); shots.splice(i, 1); }
+  }
+  for (let i = bolts.length - 1; i >= 0; i--) {
+    const s = bolts[i]; s.m.position.x += s.vx * dt; s.m.position.y += s.vy * dt; s.m.rotation.z += dt * 10;
+    let gone = Math.abs(s.m.position.x) > 22 || s.m.position.y > 16;
+    if (s.m.position.distanceTo(boss.position) < 1.9) { B.cur -= 1; gone = true; burst(s.m.position.clone(), 0x22d3ee, 6, 4, 0.08, 0.3); }
+    if (gone) { scene.remove(s.m); bolts.splice(i, 1); }
+  }
+  for (let i = waves.length - 1; i >= 0; i--) {
+    const w = waves[i]; w.m.position.x += w.v * dt;
+    if (Math.abs(w.m.position.x - me.position.x) < 0.6 && me.position.y < 1) hurt();
+    if (Math.abs(w.m.position.x) > 18) { scene.remove(w.m); waves.splice(i, 1); }
+  }
+  if (B.cur <= 0) { burst(boss.position.clone(), 0xf472b6, 80, 12, 0.25, 1.2); noise(0.6, 0.2); W.shake(1.2); scene.remove(boss);
+    const best = store.get('fg_sd_best_' + BOSSES.indexOf(B), 0); if (!best || W.time < best) store.set('fg_sd_best_' + BOSSES.indexOf(B), W.time);
+    W.end(true, T(`${B.en} DOWN! 🎉`, `${B.ar} وقع! 🎉`) + `<br><small>⏱ ${fmt(W.time)} · ❤ ${P.hp}</small>`); return; }
+  // camera: side view that follows a little
+  camera.position.set(me.position.x * 0.35, 5.5 + me.position.y * 0.25, 22); camera.lookAt(me.position.x * 0.35, 4, 0);
+  W.follow(new THREE.Vector3(0, 0, 0));
+  U.stats(`<span>${'❤'.repeat(Math.max(0, P.hp))}</span><span>⏱ ${fmt(W.time)}</span><span>➤ ${P.dashCd <= 0 ? '✓' : '…'}</span>`);
+  U.bar(B.cur / B.hp, T(B.en, B.ar));
+};
+const fmt = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
+W.always = () => { if (W.paused) { camera.position.set(Math.sin(performance.now() / 3000) * 6, 6, 22); camera.lookAt(0, 4, 0); } };
+window.FG_DEBUG = { me, P, get B() { return B; } };
+game(W, U, {
+  id: 'fg_sd', title: 'SHADOW DASH 3D', levels: BOSSES.map(b => T(b.en, b.ar)),
+  story: () => T('A hard boss rush. Run, double-jump, dash through danger and shoot. The PINK shots can be parried right back at the boss — that hurts it the most.', 'تحدي زعماء صعب. اجري، اعمل نطة دبل، اعمل داش من وسط الخطر واضرب. الطلقات البينك تقدر تصدّها ترجع للزعيم — ودي أكتر حاجة بتوجعه.'),
+  controls: () => [T('A/D or ←/→: move • SPACE / W: jump (twice in the air)', 'A/D أو ←/→: مشي • SPACE أو W: نط (مرتين في الهوا)'), T('SHIFT / L / ➤: dash (you can\'t be hit while dashing)', 'SHIFT أو L أو ➤: داش (مفيش حاجة تجيلك وإنت بتعمل داش)'), T('J / F / Click / ✦: shoot • K / E / ★: parry the PINK shots', 'J أو F أو كليك أو ✦: اضرب • K أو E أو ★: صدّ الطلقات البينك'), T('Jump over the red ground waves', 'انط فوق الموجة الحمرا اللي على الأرض')],
+  best: () => { const b = BOSSES.map((x, i) => store.get('fg_sd_best_' + i, 0)).filter(Boolean); return b.length ? T('Best times: ', 'أحسن أوقات: ') + b.map(fmt).join(' · ') : ''; },
+  reset
+});
+</script>
+</body>
+</html>

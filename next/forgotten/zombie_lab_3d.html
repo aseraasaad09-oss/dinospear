@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><!--NEXT-GATE--><script src="../gate.js"></script><meta name="robots" content="noindex,nofollow"><!--/NEXT-GATE-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>ZOMBIE LAB 3D — DINOSPEAR V01</title>
+<script src="../assets/js/ds_howto.js?v=V68" defer></script>
+<link rel="stylesheet" href="fg.css">
+<script src="../assets/js/rotate.js?v=V71b" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import { THREE, createWorld, ui, game, T, mat, glow, box, makeChar, burst, beep, noise, axis, tapped, held, store } from './f3d.js';
+
+// ZOMBIE LAB 3D — sneak past the guards, take every vaccine vial, then reach the vaccine case. Hide in lockers / bushes.
+const LEVELS = [
+ { en: 'The Lab', ar: 'المعمل', sky: 0x0f172a, floor: 0xd9e3ea, wall: 0xe2e8f0, trim: 0x334155, hide: 'locker', speed: 2.1, sight: 7.5, night: false, map: [
+  '####################', '#P....#.....H#.....#', '#.....#......#..V..#', '#..H..###.####.....#', '#...........G#..H..#', '###.####.....###.###', '#......#..........G#', '#.V....#.....#.....#',
+  '#..H...####.##..H..#', '#......#.....#.....#', '##.#####..C..###.###', '#......#.....#.....#', '#..G...#..H..#.....#', '#......###.###..V..#', '#.H................#', '####################'] },
+ { en: 'The City at night', ar: 'المدينة بالليل', sky: 0x050816, floor: 0x334155, wall: 0x475569, trim: 0x1f2937, hide: 'bush', speed: 2.4, sight: 7, night: true, map: [
+  '######################', '#P...#....#.....#....#', '#.##.#.##.#.###.#.##.#', '#.##...##...###...##.#', '#....H....G.....H....#', '#.##.###.#####.###.#.#', '#.##.###.#####.###.#.#', '#..V......H.....V....#',
+  '#.####.##.###.##.###.#', '#.####.##.###.##.###.#', '#...G.....H......G...#', '#.##.###.#####.###.#.#', '#.##.###...C...###.#.#', '#.H......#####.....H.#', '#.##.##.....V...##.#.#', '######################'] },
+ { en: 'The Hospital (final)', ar: 'المستشفى (النهائية)', sky: 0x111827, floor: 0xe5e7eb, wall: 0xcbd5e1, trim: 0x7f1d1d, hide: 'locker', speed: 2.7, sight: 8, night: false, map: [
+  '########################', '#P.....#.....H#........#', '#......#......#...V....#', '#..H...####.###........#', '#..........G..#....H...#', '####.#####....####.#####', '#.......#..G.......#...#', '#..V....#.....#....#.H.#',
+  '#.......####.##........#', '#..H....#.....#...G....#', '###.#####..C..######.###', '#.......#.....#........#', '#...G...###.###..V.....#', '#.H..........H.....G...#', '########################'] }
+];
+const C = 2;   // one map cell = 2 meters
+const W = createWorld({ sky: 0x0f172a, fogNear: 30, fogFar: 70, shadowSize: 26, bloom: { strength: 0.5, radius: 0.4, threshold: 0.95 } });
+const { scene, camera } = W;
+let lvl, map, rows, cols, world = null, me, P, guards = [], vials = [], hides = [], kase = null, need = 0, got = 0, hidden = null, alert = 0, lamp = null;
+const cx = i => (i - cols / 2 + 0.5) * C, cz = j => (j - rows / 2 + 0.5) * C;
+const cell = (x, z) => [Math.floor(x / C + cols / 2), Math.floor(z / C + rows / 2)];
+const wallAt = (x, z) => { const [i, j] = cell(x, z); return !map[j] || map[j][i] === '#' || map[j][i] === undefined; };
+function blocked(x, z, r) { return wallAt(x - r, z - r) || wallAt(x + r, z - r) || wallAt(x - r, z + r) || wallAt(x + r, z + r); }
+function slide(o, dx, dz, r) { if (!blocked(o.x + dx, o.z, r)) o.x += dx; if (!blocked(o.x, o.z + dz, r)) o.z += dz; }
+function sees(a, b, range) {
+  const d = Math.hypot(b.x - a.x, b.z - a.z); if (d > range) return false;
+  const n = Math.ceil(d / 0.4); for (let k = 1; k < n; k++) { const t = k / n; if (wallAt(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t)) return false; }
+  return true;
+}
+
+function build(n) {
+  lvl = LEVELS[n]; map = lvl.map; rows = map.length; cols = map[0].length;
+  if (world) scene.remove(world); world = new THREE.Group(); scene.add(world);
+  scene.background = new THREE.Color(lvl.sky); scene.fog.color.set(lvl.sky);
+  W.hemi.intensity = lvl.night ? 0.25 : 0.9; W.sun.intensity = lvl.night ? 0.35 : 2.0;
+  const fl = box(cols * C, 0.2, rows * C, mat(lvl.floor, { roughness: lvl.night ? 0.8 : 0.35, metalness: 0.1 }), 0, -0.1, 0); fl.castShadow = false; world.add(fl);
+  // walls as one instanced mesh (fast)
+  let wc = 0; map.forEach(r => { for (const ch of r) if (ch === '#') wc++; });
+  const wm = new THREE.InstancedMesh(new THREE.BoxGeometry(C, 2.6, C), mat(lvl.wall, { roughness: 0.6 }), wc); wm.castShadow = wm.receiveShadow = true;
+  const tm = new THREE.InstancedMesh(new THREE.BoxGeometry(C + 0.02, 0.25, C + 0.02), mat(lvl.trim), wc);
+  const m4 = new THREE.Matrix4(); let k = 0;
+  guards = []; vials = []; hides = []; need = 0; got = 0;
+  map.forEach((r, j) => { for (let i = 0; i < r.length; i++) {
+    const ch = r[i], x = cx(i), z = cz(j);
+    if (ch === '#') { m4.makeTranslation(x, 1.3, z); wm.setMatrixAt(k, m4); m4.makeTranslation(x, 2.7, z); tm.setMatrixAt(k, m4); k++; }
+    if (ch === 'P') { P.x0 = x; P.z0 = z; }
+    if (ch === 'V') { const v = new THREE.Group(); v.position.set(x, 0.9, z);
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.7, 14), glow(0x4ade80, 2.2)); v.add(tube);
+      v.add(box(0.36, 0.12, 0.36, mat(0x94a3b8, { metalness: 0.8 }), 0, 0.42, 0)); world.add(v); vials.push(v); need++;
+      if (W.Q <= 1) { const l = new THREE.PointLight(0x4ade80, 6, 5, 2); l.position.y = 0.5; v.add(l); } }
+    if (ch === 'H') { const h = new THREE.Group(); h.position.set(x, 0, z);
+      if (lvl.hide === 'locker') { h.add(box(1.2, 2.2, 0.9, mat(0x64748b, { metalness: 0.6, roughness: 0.4 }), 0, 1.1, 0)); for (let s = 0; s < 3; s++) h.add(box(0.8, 0.05, 0.02, mat(0x1f2937), 0, 1.7 - s * 0.12, 0.46, false)); }
+      else { for (let b = 0; b < 4; b++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), mat(0x166534, { roughness: 0.9 })); s.position.set((b % 2 - 0.5) * 0.6, 0.6 + (b > 1 ? 0.4 : 0), (b > 1 ? 0 : 0.2)); s.castShadow = true; h.add(s); } }
+      world.add(h); hides.push(h); }
+    if (ch === 'C') { kase = new THREE.Group(); kase.position.set(x, 0, z);
+      kase.add(box(1.4, 0.8, 0.9, mat(0xf8fafc, { metalness: 0.5, roughness: 0.3 }), 0, 0.4, 0));
+      kase.add(box(0.5, 0.5, 0.06, glow(0xef4444, 2), 0, 0.5, 0.47, false));
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.3, 32), glow(0xfacc15, 2)); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; kase.add(ring); kase.userData.ring = ring;
+      world.add(kase); }
+    if (ch === 'G') { const g = makeChar({ shirt: 0x1e293b, pants: 0x0f172a, skin: 0x9ca38f, eyes: 0xff3b3b });
+      g.position.set(x, 0, z); world.add(g);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(Math.tan(0.6) * lvl.sight, lvl.sight, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: lvl.night ? 0.16 : 0.1, depthWrite: false, side: THREE.DoubleSide }));
+      cone.rotation.x = -Math.PI / 2; cone.position.set(0, 0.25, lvl.sight / 2); g.add(cone);
+      if (lvl.night && W.Q <= 1) { const sl = new THREE.SpotLight(0xfff3b0, 30, lvl.sight + 2, 0.6, 0.5, 1.5); sl.position.set(0, 1.6, 0.3); sl.target.position.set(0, 0, 4); g.add(sl, sl.target); }
+      guards.push({ g, tx: x, tz: z, chase: 0, last: null }); }
+  } });
+  wm.instanceMatrix.needsUpdate = true; tm.instanceMatrix.needsUpdate = true; world.add(wm, tm);
+}
+const U = ui({ title: 'ZOMBIE LAB 3D', buttons: [{ id: 'hide', label: '🚪', keys: ['KeyE', 'Space'] }, { id: 'run', label: '⇧', keys: ['ShiftLeft', 'ShiftRight'] }] });
+P = { x0: 0, z0: 0 };
+me = makeChar({ shirt: 0x16a34a, pants: 0x1e3a8a, skin: 0xa3c48a, eyes: 0xfacc15 }); scene.add(me);
+lamp = new THREE.PointLight(0xfff1c1, 0, 9, 1.6); lamp.position.y = 4; me.add(lamp);
+
+function pickNext(gd) {
+  const [i, j] = cell(gd.g.position.x, gd.g.position.z);
+  const opts = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => map[j + b] && map[j + b][i + a] && map[j + b][i + a] !== '#' && !(gd.last && gd.last[0] === i + a && gd.last[1] === j + b));
+  const o = opts.length ? opts[Math.random() * opts.length | 0] : [0, 0];
+  gd.last = [i, j]; gd.tx = cx(i + o[0]); gd.tz = cz(j + o[1]);
+}
+function reset(n) {
+  build(n); me.position.set(P.x0, 0, P.z0); me.visible = true; hidden = null; alert = 0; W.time = 0;
+  lamp.intensity = lvl.night ? 7 : 0;
+  guards.forEach(pickNext);
+  U.toast(T(`${lvl.en}: take ${need} vials, then the case`, `${lvl.ar}: خد ${need} أنابيب وبعدين الشنطة`), 2200);
+}
+W.update = dt => {
+  const a = axis();
+  // hide / leave a hiding spot
+  if (tapped('hide')) {
+    if (hidden) { hidden = null; me.visible = true; beep(300, 0.08); }
+    else { const h = hides.find(h => h.position.distanceTo(me.position) < 1.8); if (h) { hidden = h; me.visible = false; me.position.set(h.position.x, 0, h.position.z); beep(200, 0.12, 'triangle'); U.toast(T('Hidden 🤫', 'استخبيت 🤫')); } else U.toast(T('No hiding spot here', 'مفيش مخبأ هنا')); }
+  }
+  if (!hidden) {
+    const sp = (a.x || a.y) ? (held('run') ? 5.4 : 3.6) : 0;
+    const dx = a.x * sp * dt, dz = -a.y * sp * dt;
+    slide(me.position, dx, dz, 0.35);
+    if (sp) me.rotation.y = Math.atan2(a.x, -a.y);
+    me.anim(dt, sp);
+  }
+  // vials + case
+  vials.forEach(v => { if (!v.visible) return; v.rotation.y += dt * 2; v.position.y = 0.9 + Math.sin(W.time * 3 + v.position.x) * 0.1;
+    if (!hidden && v.position.distanceTo(me.position.clone().setY(0.9)) < 1.1) { v.visible = false; got++; burst(v.position.clone(), 0x4ade80, 18, 5); beep(880, 0.12, 'triangle', 0.07, 300);
+      U.toast(got < need ? `🧪 ${got}/${need}` : T('All vials! Go to the case 🧳', 'كل الأنابيب! روح للشنطة 🧳')); } });
+  if (kase) { kase.userData.ring.material.emissiveIntensity = got >= need ? 2 + Math.sin(W.time * 6) * 1.5 : 0.3;
+    if (got >= need && !hidden && kase.position.distanceTo(me.position) < 1.4) { W.end(true, T('VACCINE SAFE! 🎉', 'اللقاح في أمان! 🎉') + `<br><small>⏱ ${fmt(W.time)}</small>`); return; } }
+  // guards walk, look, chase
+  let seen = false;
+  guards.forEach(gd => {
+    const g = gd.g, eye = g.position;
+    const fx = Math.sin(g.rotation.y), fz = Math.cos(g.rotation.y);
+    let spot = false;
+    if (!hidden) { const dx = me.position.x - eye.x, dz = me.position.z - eye.z, d = Math.hypot(dx, dz);
+      const ang = Math.acos(Math.max(-1, Math.min(1, (dx * fx + dz * fz) / (d || 1))));
+      spot = (d < 1.4) || (ang < 0.6 && sees(eye, me.position, lvl.sight)); }
+    if (spot) { seen = true; gd.chase = 2.5; }
+    let tx = gd.tx, tz = gd.tz, sp = lvl.speed;
+    if (gd.chase > 0) { gd.chase -= dt; if (!hidden) { tx = me.position.x; tz = me.position.z; } sp *= 1.45; if (gd.chase <= 0) pickNext(gd); }
+    const dx = tx - eye.x, dz = tz - eye.z, d = Math.hypot(dx, dz);
+    if (d < 0.15 && gd.chase <= 0) pickNext(gd);
+    else if (d > 0.01) { const before = eye.clone(); slide(eye, dx / d * sp * dt, dz / d * sp * dt, 0.3); if (before.distanceTo(eye) < 0.001 && gd.chase <= 0) pickNext(gd);
+      const want = Math.atan2(dx, dz); let df = want - g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); g.rotation.y += df * Math.min(1, dt * 8); }
+    g.anim(dt, sp);
+    if (!hidden && eye.distanceTo(me.position) < 0.8) { noise(0.3, 0.15); W.shake(0.6); W.end(false, T('CAUGHT! 😱', 'اتمسكت! 😱')); }
+  });
+  alert = Math.max(0, Math.min(1, alert + (seen ? dt * 0.9 : -dt * 0.5)));
+  if (seen && Math.random() < dt * 3) beep(1200, 0.05, 'square', 0.03);
+  U.bar(alert > 0.02 ? alert : null, T('SPOTTED', 'شافك'));
+  // camera
+  camera.position.set(me.position.x, 15, me.position.z + 9.5); camera.lookAt(me.position.x, 0, me.position.z + 0.5); W.follow(me.position);
+  U.stats(`<span>🧪 ${got}/${need}</span><span>⏱ ${fmt(W.time)}</span><span>${hidden ? '🤫' : '👁'}</span>`);
+};
+const fmt = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
+W.always = () => { if (W.paused && world) { const t = performance.now() / 5000; camera.position.set(Math.sin(t) * 26, 22, Math.cos(t) * 26); camera.lookAt(0, 0, 0); } };
+window.FG_DEBUG = { me, get guards() { return guards; }, get vials() { return vials; }, get kase() { return kase; } };
+build(0);
+game(W, U, {
+  id: 'fg_zl', title: 'ZOMBIE LAB 3D', levels: LEVELS.map(l => T(l.en, l.ar)),
+  story: () => T('You are a zombie who wants the cure. Sneak past the guards, take every vaccine vial, then reach the vaccine case. If a guard sees you, he chases you — hide!', 'إنت زومبي عايز العلاج. اتسحّب من ورا الحراس، خد كل أنابيب اللقاح، وبعدين روح لشنطة اللقاح. لو حارس شافك هيجري وراك — استخبى!'),
+  controls: () => [T('WASD / Arrows / joystick: walk • SHIFT: run', 'WASD أو الأسهم أو الجويستيك: مشي • SHIFT: جري'), T('E / SPACE / 🚪: hide in a locker or bush (press again to leave)', 'E أو SPACE أو 🚪: استخبى في دولاب أو شجرة (دوس تاني عشان تطلع)'), T('The yellow light is what guards see', 'النور الأصفر هو اللي الحارس شايفه')],
+  reset
+});
+</script>
+</body>
+</html>

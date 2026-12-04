@@ -1,0 +1,35 @@
+<!doctype html><html><head><!--NEXT-GATE--><script src="../../gate.js"></script><meta name="robots" content="noindex,nofollow"><!--/NEXT-GATE--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TEA TRAY</title></head><body>
+<script type="module">
+// 21) TEA TRAY — the café waiter carries tea glasses on a tray. Tilt the tray to keep every glass on it. More glasses over time.
+import { game, T, beep, blob, rr, tri, text } from './arcade.js';
+const HW = 190, CX = 480, CY = 300;
+game({
+  id: 'tea', title: ['TEA TRAY', 'صينية الشاي'], sky: ['#fef3c7', '#fcd34d'], pads: 'lr',
+  help: ['The tray wobbles by itself. Tilt it with ◀ ▶ (or hold left / right of the screen) so no tea glass slides off. A new glass every 10 seconds!', 'الصينية بتتهز لوحدها. ميّلها بـ ◀ ▶ (أو اضغط شمال / يمين الشاشة) عشان ولا كوباية شاي تقع. كوباية جديدة كل 10 ثواني!'],
+  init(G) { G.a = 0; G.va = 0; G.g = [{ x: 0, v: 0 }]; G.nextG = 10; G.bump = 2; G.wind = 0; },
+  update(G, dt) {
+    let dir = (G.key('right') ? 1 : 0) - (G.key('left') ? 1 : 0); if (G.key('tap')) dir = G.mouse.x < 480 ? -1 : 1;
+    G.bump -= dt; if (G.bump <= 0) { G.bump = 1 + Math.random() * 2; G.va += (Math.random() - 0.5) * (0.8 + G.t * 0.02); }
+    G.wind = Math.sin(G.t * 0.7) * Math.min(160, G.t * 3);
+    G.va += dir * 2.6 * dt; G.va *= Math.pow(0.35, dt); G.a = Math.max(-0.5, Math.min(0.5, G.a + G.va * dt)); if (Math.abs(G.a) >= 0.5) G.va = 0;
+    G.score = Math.floor(G.t);
+    G.nextG -= dt; if (G.nextG <= 0) { G.nextG = 10; G.g.push({ x: (Math.random() - 0.5) * 120, v: 0 }); beep(900, 0.1, 'triangle'); }
+    for (const q of G.g) {
+      q.v += (Math.sin(G.a) * 900 + G.wind) * dt; q.v *= Math.pow(0.5, dt); q.x += q.v * dt;
+      if (Math.abs(q.x) > HW) { G.burst(CX + Math.cos(G.a) * q.x, CY + 60, '#b45309', 20); G.shake = 0.4; beep(300, 0.3, 'sawtooth'); G.over(T('Crash! The tea fell.', 'اتكسرت! الشاي وقع.')); return; }
+    }
+    for (let i = 0; i < G.g.length; i++) for (let j = i + 1; j < G.g.length; j++) { const p = G.g[i], q = G.g[j], d = q.x - p.x; if (Math.abs(d) < 34) { const push = (34 - Math.abs(d)) / 2 * Math.sign(d || 1); p.x -= push; q.x += push; const m = (p.v + q.v) / 2; p.v = q.v = m; } }
+  },
+  draw(G, cx) {
+    rr(cx, 0, 470, 960, 70, 0, '#92400e', 0); rr(cx, 60, 160, 150, 120, 10, '#fff7ed', 4); rr(cx, 750, 160, 150, 120, 10, '#fff7ed', 4);
+    if (Math.abs(G.wind) > 40) text(cx, G.wind > 0 ? '💨 →' : '← 💨', 480, 90, 30, '#78350f');
+    // waiter
+    blob(cx, CX, 420, 60, 70, '#f8fafc', 4); blob(cx, CX, 330, 34, 34, '#fcd9b6', 4); rr(cx, CX - 30, 300, 60, 14, 6, '#111827', 3); blob(cx, CX - 12, 330, 4, 4, '#111827', 0); blob(cx, CX + 12, 330, 4, 4, '#111827', 0);
+    cx.save(); cx.translate(CX, CY - 60); cx.rotate(G.a);
+    rr(cx, -HW - 10, 0, HW * 2 + 20, 14, 7, '#cbd5e1', 4);
+    for (const q of G.g) { rr(cx, q.x - 14, -46, 28, 46, 5, 'rgba(255,255,255,.55)', 3); rr(cx, q.x - 11, -30, 22, 28, 3, '#b45309', 0); cx.fillStyle = 'rgba(255,255,255,.5)'; cx.fillRect(q.x - 9, -44, 4, 40); }
+    cx.restore();
+    text(cx, '🍵 ' + G.g.length + '   ⏱ ' + Math.floor(G.t) + 's', 930, 50, 24, '#78350f', 'right');
+  }
+});
+</script></body></html>
