@@ -1,0 +1,90 @@
+/* DINOSPEAR games hub V05 — colour + type pass on top of V02/V03/V04 (they stay; this only overrides).
+   3 section tiles at the top (working / glitches / removed), bright gradient card art, display font titles,
+   one big play button, small tidy switches, the whole card opens the game. */
+#hub{font-family:Cairo,system-ui,sans-serif}
+#hub h1,#hub .gcard h2,#hub .hsec b,#hub .hempty b{font-family:Lalezar,Cairo,system-ui,sans-serif;font-weight:400;letter-spacing:.4px}
+
+/* ---------- the 3 section tiles ---------- */
+#hub .hsec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:980px;margin:18px auto 4px}
+#hub .hsec button{--c1:#4ade80;--c2:#16a34a;--ct:#052e16;position:relative;display:flex;align-items:center;gap:12px;text-align:start;
+  border:3px solid var(--hi,#0b0b12);border-radius:20px;padding:12px 14px;min-height:86px;cursor:pointer;color:var(--ht,#1f1a14);
+  background:var(--hc,#fff);box-shadow:0 5px 0 var(--hi,#0b0b12);transition:transform .14s,box-shadow .14s,background .2s;font:inherit;overflow:hidden}
+#hub .hsec button::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,var(--c1),var(--c2));opacity:.14;transition:opacity .2s;pointer-events:none}
+#hub .hsec button:hover{transform:translateY(-3px);box-shadow:0 8px 0 var(--hi,#0b0b12)}
+#hub .hsec button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--hi,#0b0b12)}
+#hub .hsec button.on{color:var(--ct);transform:translateY(-3px);box-shadow:0 8px 0 var(--hi,#0b0b12),0 16px 30px -12px var(--c2)}
+#hub .hsec button.on::before{opacity:1}
+#hub .hsec button:focus-visible{outline:4px solid #38bdf8;outline-offset:2px}
+#hub .hsec-bug{--c1:#fde047!important;--c2:#f59e0b!important;--ct:#2b1700!important}
+#hub .hsec-rm{--c1:#fb7185!important;--c2:#a855f7!important;--ct:#fff!important}
+#hub .hsec .hsi{position:relative;flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#fff;border:3px solid var(--hi,#0b0b12)}
+#hub .hsec .hsi svg{width:38px;height:38px}
+#hub .hsec button.on .hsi{animation:dsHsPop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes dsHsPop{0%{transform:scale(.7) rotate(-12deg)}100%{transform:none}}
+#hub .hsec .hst{position:relative;display:flex;flex-direction:column;min-width:0;flex:1}
+#hub .hsec b{font-size:20px;line-height:1.15}
+#hub .hsec small{font-size:12.5px;font-weight:700;opacity:.8;line-height:1.4}
+#hub .hsec .hsn{position:relative;flex:none;min-width:34px;height:34px;padding:0 8px;border-radius:999px;display:grid;place-items:center;
+  font:900 16px/1 system-ui,sans-serif;background:var(--hi,#0b0b12);color:#fff}
+#hub .hsec button.on .hsn{background:#fff;color:#0b0b12;border:2px solid var(--hi,#0b0b12)}
+@media (max-width:720px){
+  #hub .hsec{gap:8px}
+  #hub .hsec button{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 6px 12px;min-height:0;border-radius:16px}
+  #hub .hsec .hsi{width:44px;height:44px;border-radius:14px}#hub .hsec .hsi svg{width:32px;height:32px}
+  #hub .hsec b{font-size:15.5px}#hub .hsec small{display:none}
+  #hub .hsec .hsn{position:absolute;top:6px;inset-inline-end:6px;min-width:26px;height:26px;font-size:13px}
+}
+
+/* filter chips only make sense for the playable lists */
+html[data-hsec="rm"] #hub .hchips{display:none}
+#hub .hchips button{font-size:13.5px}
+
+/* section switching */
+#hub .gcard.hs-out{display:none!important}
+#hub .games.hrm{display:none}
+html[data-hsec="rm"] #hub .games.hrm{display:grid}
+#hub .hempty{max-width:520px;margin:28px auto;padding:26px 20px;text-align:center;border:3px dashed color-mix(in srgb,var(--hi,#0b0b12) 35%,transparent);border-radius:22px;display:grid;justify-items:center;gap:6px;color:var(--hm,#6b6257)}
+#hub .hempty svg{width:64px;height:64px}#hub .hempty b{font-size:24px;color:var(--ht,#1f1a14)}
+
+/* ---------- cards: bright art, display titles, one big button ---------- */
+#hub .gcard{cursor:pointer;border-radius:24px}
+#hub .gcard .art{height:150px}
+#hub .gcard .art svg{width:96px;height:96px}
+#hub .gcard.du .art{background:linear-gradient(135deg,#fde68a,#f472b6)}
+#hub .gcard.ss .art,#hub .gcard.rm-ss .art{background:linear-gradient(135deg,#fbcfe8,#f472b6 60%,#fb923c)}
+#hub .gcard.aw .art,#hub .gcard.aww .art{background:linear-gradient(135deg,#a5f3fc,#38bdf8 55%,#22c55e)}
+#hub .gcard.zl .art,#hub .gcard.rm-zl .art{background:linear-gradient(135deg,#fecaca,#ef4444 70%,#7f1d1d)}
+#hub .gcard.hs .art{background:linear-gradient(135deg,#fef08a,#f59e0b)}
+#hub .gcard.mm .art{background:linear-gradient(135deg,#fda4af,#e11d48 70%,#4c0519)}
+#hub .gcard.tx .art{background:linear-gradient(135deg,#ede9fe,#a78bfa 60%,#6366f1)}
+#hub .gcard.mb .art,#hub .gcard.rm-mb .art{background:linear-gradient(135deg,#fed7aa,#f97316 65%,#c2410c)}
+#hub .gcard.sd .art,#hub .gcard.rm-sw .art{background:linear-gradient(135deg,#c4b5fd,#7c3aed 65%,#2e1065)}
+#hub .gcard.tc .art{background:linear-gradient(135deg,#cffafe,#22d3ee 55%,#6366f1)}
+#hub .gcard.bg .art{background:linear-gradient(135deg,#f1f5f9,#94a3b8)}
+#hub .gcard.fg .art{background:linear-gradient(135deg,#f0abfc,#a855f7 55%,#1e1b4b)}
+#hub .gcard.rm-zm .art{background:linear-gradient(135deg,#fdba74,#c2410c 60%,#431407)}
+#hub .gcard.rm-zb .art{background:linear-gradient(135deg,#bbf7d0,#16a34a 60%,#052e16)}
+#hub .gcard .art .tag{font-weight:900;box-shadow:0 2px 0 var(--hi,#0b0b12)}
+#hub .gcard .body{padding:14px 16px 16px;gap:8px}
+#hub .gcard h2{font-size:24px;line-height:1.15}
+#hub .gcard p{font-size:14px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#hub .gcard ul{display:none}
+#hub .gcard .btn.go{display:flex!important;align-items:center;justify-content:center;gap:8px;min-height:50px;font:900 18px/1 Cairo,system-ui,sans-serif;
+  border-radius:16px;border:3px solid var(--hi,#0b0b12)!important;box-shadow:0 5px 0 var(--hi,#0b0b12)!important}
+#hub .gcard .btn.go:active{transform:translateY(5px);box-shadow:none!important}
+
+/* the online/offline + 2D/3D switches: small and quiet, the Play button is the star */
+#hub .hpick{flex-direction:row;gap:6px}
+#hub .hseg{flex:1;padding:2px;border-width:2px;border-radius:11px;background:color-mix(in srgb,var(--hi,#0b0b12) 7%,transparent)}
+#hub .hseg button{font-size:11.5px;padding:5px 2px;border-radius:8px}
+#hub .hseg button.on{background:linear-gradient(180deg,#fde047,#f59e0b)}
+
+/* glitchy cards get a warning stripe */
+#hub .gcard.hs-bug{border-color:#b45309}
+#hub .gcard.hs-bug .art{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.12) 0 14px,transparent 14px 28px),linear-gradient(135deg,#fde047,#f59e0b)!important}
+#hub .gcard .hbugtag{position:absolute;bottom:10px;inset-inline-end:10px;z-index:2;font-size:22px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+#hub .gcard .btn.go{background:linear-gradient(180deg,#4ade80,#16a34a)}
+#hub .gcard.hs-bug .btn.go{background:linear-gradient(180deg,#fde047,#f59e0b);color:#2b1700}
+#hub .gcard.grm .btn.go{background:linear-gradient(180deg,#f0abfc,#a855f7);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+
+@media (prefers-reduced-motion:reduce){#hub .hsec button.on .hsi{animation:none}}
