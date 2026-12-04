@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0f1f">
+<title>SILENT SLIPPER HD — DINOSPEAR V01</title>
+<script src="../assets/js/ds_howto.js?v=V68" defer></script>
+<link rel="stylesheet" href="fg.css">
+<script src="../assets/js/rotate.js?v=V64" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import { THREE, createWorld, ui, game, T, mat, glow, box, sphere, makeChar, burst, beep, noise, axis, tapped, held, down, consumeLook, store } from './f3d.js';
+
+// SILENT SLIPPER HD — the lab targets throw slippers; run on the table, dodge, throw your shoe back. High graphics build.
+const W = createWorld({ hd: true, sky: 0x070b18, fogNear: 34, fogFar: 95, bloom: { strength: 0.6, radius: 0.45, threshold: 1.0 }, shadowSize: 20, sun: 1.5, hemi: 0.35, env: 0.35, exposure: 0.85 });
+const { scene, camera } = W;
+W.sun.position.set(8, 30, 10);
+
+// ---------- the lab ----------
+const TX = 12, TZ = 8;                                     // half size of the table
+const floorM = new THREE.MeshStandardMaterial({ color: 0x0b1222, roughness: 0.18, metalness: 0.75 });
+const fl = box(90, 1, 90, floorM, 0, -6.5, 0); fl.castShadow = false; scene.add(fl);
+// floor grid glow lines
+const grid = new THREE.GridHelper(90, 30, 0x22d3ee, 0x1e3a5f); grid.position.y = -5.98; grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid);
+const wallM = mat(0x111a33, { roughness: 0.6, metalness: 0.2 });
+[[0, 7, -40, 90, 28, 1], [0, 7, 40, 90, 28, 1], [-40, 7, 0, 1, 28, 90], [40, 7, 0, 1, 28, 90]].forEach(w => scene.add(box(w[3], w[4], w[5], wallM, w[0], w[1], w[2], false)));
+// table: white top, cyan glowing edge, metal legs
+const top = box(TX * 2, 0.6, TZ * 2, mat(0xb8c4d4, { roughness: 0.35, metalness: 0.15 }), 0, -0.3, 0); scene.add(top);
+const edgeM = glow(0x22d3ee, 3);
+[[0, -0.05, TZ + 0.05, TX * 2 + 0.2, 0.12, 0.12], [0, -0.05, -TZ - 0.05, TX * 2 + 0.2, 0.12, 0.12], [TX + 0.05, -0.05, 0, 0.12, 0.12, TZ * 2], [-TX - 0.05, -0.05, 0, 0.12, 0.12, TZ * 2]]
+  .forEach(e => scene.add(box(e[3], e[4], e[5], edgeM, e[0], e[1], e[2], false)));
+const legM = mat(0x94a3b8, { roughness: 0.25, metalness: 0.9 });
+[[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => scene.add(box(0.7, 6, 0.7, legM, a * (TX - 1), -3.3, b * (TZ - 1))));
+// ceiling lamps (glowing panels + real lights)
+for (let i = -1; i <= 1; i++) {
+  const p = box(9, 0.3, 2.2, glow(0xe0f2fe, 2.4), i * 13, 16, 0, false); scene.add(p);
+  if (W.Q <= 1) { const l = new THREE.PointLight(0xbfe3ff, 60, 30, 2); l.position.set(i * 13, 13, 0); scene.add(l); }
+}
+// shelves with glowing flasks + monitors around the room
+const flaskCols = [0x22d3ee, 0xa855f7, 0x4ade80, 0xf472b6, 0xfacc15];
+for (let s = 0; s < 8; s++) {
+  const side = s < 4 ? -1 : 1, x = (s % 4 - 1.5) * 18;
+  const sh = new THREE.Group(); sh.position.set(x, -6, side * 36);
+  for (let r = 0; r < 4; r++) {
+    sh.add(box(10, 0.3, 2.4, mat(0x334155, { metalness: 0.6, roughness: 0.4 }), 0, 1 + r * 3, 0));
+    for (let f = 0; f < 6; f++) {
+      const fk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, 1.3, 14), glow(flaskCols[(s + r + f) % 5], 1.6));
+      fk.position.set(-4 + f * 1.6, 1.85 + r * 3, 0); sh.add(fk);
+    }
+  }
+  scene.add(sh);
+  const mon = box(5, 3, 0.3, glow(s % 2 ? 0x0ea5e9 : 0x6366f1, 1.2), x, 12, side * 39.2, false); scene.add(mon);
+}
+
+// ---------- player ----------
+const me = makeChar({ shirt: 0xf472b6, pants: 0x312e81 }); scene.add(me);
+const P = { v: new THREE.Vector3(), yaw: 0, pitch: 0.38, hp: 100, ammo: 1, onTable: true, inv: 0 };
+
+// ---------- shapes ----------
+const slipGeo = new THREE.BoxGeometry(0.42, 0.09, 0.95), strapGeo = new THREE.TorusGeometry(0.2, 0.05, 8, 16, Math.PI);
+function makeSlipper(color, s = 1) {
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(slipGeo, mat(color, { roughness: 0.5 })); b.castShadow = true; g.add(b);
+  const st = new THREE.Mesh(strapGeo, mat(0x111827)); st.position.set(0, 0.04, -0.1); st.rotation.x = -Math.PI / 2; g.add(st);
+  g.scale.setScalar(s); return g;
+}
+function makeShoe() {
+  const g = new THREE.Group();
+  g.add(box(0.42, 0.3, 0.9, mat(0xf8fafc, { roughness: 0.4 }), 0, 0, 0));
+  g.add(box(0.44, 0.1, 0.94, glow(0x22d3ee, 2), 0, -0.17, 0, false));
+  return g;
+}
+function makeTarget(boss) {
+  const g = new THREE.Group();
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.6, 12), legM); post.position.y = 0.8; post.castShadow = true; g.add(post);
+  const disc = new THREE.Group(); disc.position.y = 2.3; g.add(disc);
+  [[1.1, 0xef4444], [0.8, 0xf8fafc], [0.5, 0xef4444], [0.22, 0xfacc15]].forEach((r, i) => {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(r[0], r[0], 0.18 + i * 0.03, 32), i === 3 ? glow(r[1], 2.5) : mat(r[1], { roughness: 0.35 }));
+    c.rotation.x = Math.PI / 2; c.castShadow = true; disc.add(c);
+  });
+  // robot eyes on top
+  const head = box(0.9, 0.5, 0.5, mat(0x1f2937, { metalness: 0.7, roughness: 0.3 }), 0, 3.6, 0); g.add(head);
+  const eye = glow(boss ? 0xff1744 : 0xff5a5a, 4);
+  g.add(box(0.18, 0.12, 0.05, eye, -0.2, 3.62, 0.26, false), box(0.18, 0.12, 0.05, eye, 0.2, 3.62, 0.26, false));
+  if (boss) g.scale.setScalar(2.1);
+  return g;
+}
+
+// ---------- level data ----------
+const LEVELS = [
+  { n: 'EASY', count: 3, hp: 3, every: 4, zone: 10 },
+  { n: 'NORMAL', count: 4, hp: 4, every: 2.5, zone: 7 },
+  { n: 'HARD', count: 5, hp: 5, every: 1.9, zone: 5 },
+  { n: 'FINAL', count: 2, hp: 4, every: 2.1, zone: 4.5, boss: true },
+  { n: 'INFINITE', count: 4, hp: 3, every: 2.2, zone: 5, inf: true }
+];
+const SPOTS = [[-9, -6.5], [0, -7.2], [9, -6.5], [-11, 0], [11, 0], [-8, 7], [8, 7], [0, 7.2]];
+let L, lv = 0, targets = [], slips = [], shoes = [], zones = [], pickups = [];
+let tShoe = 0, tHeal = 0, tZone = 0, hits = 0;
+
+function clear(list) { list.forEach(o => scene.remove(o.m || o.g)); list.length = 0; }
+function spawnTarget(i, boss) {
+  const s = SPOTS[i % SPOTS.length];
+  const g = makeTarget(boss); g.position.set(s[0], 0, s[1]); scene.add(g);
+  targets.push({ g, hp: boss ? 20 : L.hp, max: boss ? 20 : L.hp, boss: !!boss, t: Math.random() * L.every + 0.6, dead: false, bob: Math.random() * 6, spot: i });
+}
+function reset(level) {
+  lv = level; L = LEVELS[level];
+  clear(slips); clear(shoes); clear(zones); clear(pickups); targets.forEach(t => scene.remove(t.g)); targets = [];
+  if (L.boss) { spawnTarget(1, true); spawnTarget(3); spawnTarget(4); }
+  else for (let i = 0; i < L.count; i++) spawnTarget([0, 2, 3, 4, 1, 5, 6, 7][i]);
+  me.position.set(0, 0, 4); P.v.set(0, 0, 0); P.yaw = 0; P.hp = 100; P.ammo = 1; P.inv = 0;
+  tShoe = 25; tHeal = 30; tZone = L.zone; hits = 0; W.time = 0;
+  U.toast(T('SYSTEM ERROR! RUN!', 'خطأ في النظام! اجري!'), 1800); beep(220, 0.3, 'sawtooth', 0.08, 300);
+}
+
+// ---------- actions ----------
+const tmp = new THREE.Vector3();
+function throwSlipper(t, spread = 0) {
+  const from = t.g.position.clone(); from.y = t.boss ? 6 : 3.2;
+  const lead = 1.0 + Math.random() * 0.25, g = 14;
+  const to = me.position.clone().addScaledVector(P.v, lead * 0.6); to.y = 1;
+  to.x += spread; to.z += spread * 0.5;
+  const v = new THREE.Vector3((to.x - from.x) / lead, (to.y - from.y + 0.5 * g * lead * lead) / lead, (to.z - from.z) / lead);
+  const m = makeSlipper([0xf472b6, 0x60a5fa, 0xfacc15, 0x4ade80][Math.random() * 4 | 0], t.boss ? 1.6 : 1.1);
+  m.position.copy(from); scene.add(m);
+  slips.push({ m, v, g, spin: 8 + Math.random() * 6 }); beep(520, 0.08, 'triangle', 0.04, -200);
+}
+function throwShoe() {
+  if (P.ammo <= 0) { U.toast(T('No shoes right now', 'مفيش كوتشي دلوقتي')); beep(120, 0.1); return; }
+  P.ammo--;
+  const fwd = new THREE.Vector3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw));
+  const from = me.position.clone(); from.y += 1.6;
+  // aim help: the closest live target in front of you
+  let best = null, bd = 0.45;
+  targets.forEach(t => { if (t.dead) return; tmp.copy(t.g.position).sub(me.position); tmp.y = 0; const a = tmp.angleTo(fwd); if (a < bd) { bd = a; best = t; } });
+  let dir;
+  if (best) { dir = best.g.position.clone(); dir.y = best.boss ? 4.8 : 2.3; dir.sub(from).normalize(); }
+  else { dir = fwd.clone(); dir.y = 0.08; dir.normalize(); }
+  const m = makeShoe(); m.position.copy(from); scene.add(m);
+  shoes.push({ m, v: dir.multiplyScalar(26), g: 3, live: true });
+  me.rotation.y = Math.atan2(fwd.x, fwd.z);
+  beep(300, 0.1, 'square', 0.05, 400);
+}
+function hurt(n, why) {
+  if (P.inv > 0) return;
+  P.hp -= n; P.inv = 0.6; W.shake(n > 15 ? 0.9 : 0.45); noise(0.18, 0.12);
+  burst(me.position.clone().setY(me.position.y + 1.3), 0xf43f5e, 16, 5);
+  if (P.hp <= 0) { P.hp = 0; finish(false, why); }
+}
+function finish(win, why) {
+  if (W.ended) return;
+  const tm = fmt(W.time);
+  if (L.inf) {
+    const best = Math.max(store.get('fg_ss_best', 0), hits); store.set('fg_ss_best', best);
+    W.end(false, `${why || T('CAUGHT! 😱', 'اتمسكت! 😱')}<br><small>🎯 ${hits} · ⏱ ${tm} · ${T('best', 'أحسن')} ${best}</small>`); return;
+  }
+  W.end(win, win ? `${L.boss ? T('KNOCKED OUT! 🎉', 'وقعته! 🎉') : T('YOU SURVIVED! 🎉', 'نجيت! 🎉')}<br><small>⏱ ${tm} · 🎯 ${hits}</small>` : (why || T('CAUGHT! 😱', 'اتمسكت! 😱')));
+}
+const fmt = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
+
+// ---------- the loop ----------
+const U = ui({ title: 'SILENT SLIPPER HD', clickTap: 'throw', buttons: [{ id: 'run', label: '⇧', keys: ['ShiftLeft', 'ShiftRight'] }, { id: 'jump', label: '⤒', keys: ['Space'] }, { id: 'throw', label: '👟', keys: ['KeyF', 'KeyJ'] }] });
+W.update = dt => {
+  // camera turn
+  const lk = consumeLook(); P.yaw -= lk.dx * 0.006; P.pitch = Math.max(0.12, Math.min(0.9, P.pitch + lk.dy * 0.003));
+  if (down('KeyQ')) P.yaw += dt * 2.2; if (down('KeyE')) P.yaw -= dt * 2.2;
+  // move
+  const a = axis(), sp = held('run') ? 8.5 : 5.2;
+  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
+  const mx = (fx * a.y + rx * a.x) * sp, mz = (fz * a.y + rz * a.x) * sp;
+  P.v.x += (mx - P.v.x) * Math.min(1, dt * 12); P.v.z += (mz - P.v.z) * Math.min(1, dt * 12);
+  const onTable = Math.abs(me.position.x) < TX && Math.abs(me.position.z) < TZ;
+  if (tapped('jump') && onTable && me.position.y <= 0.01) { P.v.y = 9.5; beep(400, 0.1, 'triangle', 0.05, 300); }
+  P.v.y -= 26 * dt;
+  me.position.addScaledVector(P.v, dt);
+  if (onTable && me.position.y < 0 && me.position.y > -0.8) { me.position.y = 0; P.v.y = 0; }
+  if (me.position.y < -5) { finish(false, T('You fell! 😵', 'وقعت! 😵')); return; }
+  const spd = Math.hypot(P.v.x, P.v.z);
+  if (spd > 0.4) me.rotation.y = Math.atan2(P.v.x, P.v.z);
+  me.anim(dt, me.position.y > 0.05 ? 0 : spd);
+  if (P.inv > 0) { P.inv -= dt; me.visible = (P.inv * 20 | 0) % 2 === 0; } else me.visible = true;
+  // camera follows behind
+  const dist = 9;
+  camera.position.set(me.position.x + Math.sin(P.yaw) * dist * Math.cos(P.pitch), me.position.y + 2 + Math.sin(P.pitch) * dist, me.position.z + Math.cos(P.yaw) * dist * Math.cos(P.pitch));
+  camera.lookAt(me.position.x, me.position.y + 1.6, me.position.z);
+  W.follow(me.position);
+  // shoe / heal timers
+  tShoe -= dt; if (tShoe <= 0) { tShoe = 25; if (P.ammo < 3) { P.ammo++; U.toast(T('👟 New shoe!', '👟 كوتشي جديد!')); beep(880, 0.15, 'triangle', 0.06); } }
+  tHeal -= dt; if (tHeal <= 0) { tHeal = 30; P.hp = Math.min(100, P.hp + 5); U.toast(T('+5 HP', '+5 صحة')); }
+  if (tapped('throw')) throwShoe();
+  // targets think + throw
+  targets.forEach(t => {
+    if (t.dead) { t.g.rotation.x = Math.min(Math.PI / 2, t.g.rotation.x + dt * 3); t.g.position.y -= dt * 0.5; return; }
+    t.bob += dt; t.g.position.y = Math.sin(t.bob * 2) * 0.12;
+    t.g.rotation.y = Math.atan2(me.position.x - t.g.position.x, me.position.z - t.g.position.z);
+    t.t -= dt;
+    if (t.t <= 0) {
+      t.t = L.every * (t.boss ? 0.8 : 1) * (0.8 + Math.random() * 0.4);
+      if (t.boss) { throwSlipper(t, -1.6); throwSlipper(t, 0); throwSlipper(t, 1.6); } else throwSlipper(t);
+    }
+  });
+  // slippers fly
+  for (let i = slips.length - 1; i >= 0; i--) {
+    const s = slips[i]; s.v.y -= s.g * dt; s.m.position.addScaledVector(s.v, dt); s.m.rotation.x += s.spin * dt; s.m.rotation.y += dt * 3;
+    tmp.copy(me.position); tmp.y += 1.1;
+    if (s.m.position.distanceTo(tmp) < 0.95) { hurt(10); scene.remove(s.m); slips.splice(i, 1); continue; }
+    const p = s.m.position;
+    if ((p.y < 0.1 && Math.abs(p.x) < TX && Math.abs(p.z) < TZ) || p.y < -6) { burst(p.clone(), 0xfda4af, 6, 3, 0.1, 0.4); scene.remove(s.m); slips.splice(i, 1); }
+  }
+  // your shoes fly
+  for (let i = shoes.length - 1; i >= 0; i--) {
+    const s = shoes[i]; s.v.y -= s.g * dt; s.m.position.addScaledVector(s.v, dt); s.m.rotation.x += dt * 14;
+    const p = s.m.position;
+    if (s.live) for (const t of targets) {
+      if (t.dead) continue;
+      tmp.copy(t.g.position); tmp.y = t.boss ? 4.8 : 2.3;
+      if (p.distanceTo(tmp) < (t.boss ? 2.4 : 1.3)) {
+        t.hp--; hits++; s.live = false; s.v.set(-s.v.x * 0.15, 4, -s.v.z * 0.15);
+        burst(tmp.clone(), 0xfacc15, 22, 7); W.shake(0.35); beep(760, 0.12, 'square', 0.07, -300);
+        if (t.hp <= 0) {
+          t.dead = true; burst(tmp.clone(), 0xff5a5a, 50, 10, 0.2, 1); noise(0.4, 0.16); W.shake(0.9);
+          if (L.inf) setTimeout(() => { if (!W.ended && L.inf) { scene.remove(t.g); targets.splice(targets.indexOf(t), 1); spawnTarget(t.spot); } }, 4000);
+        }
+        break;
+      }
+    }
+    if (p.y < 0.2 && Math.abs(p.x) < TX - 0.3 && Math.abs(p.z) < TZ - 0.3) {
+      // lands on the table → you can pick it up again
+      s.m.position.y = 0.2; s.m.rotation.set(0, Math.random() * 6, 0);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.7, 28), glow(0x22d3ee, 2.5)); ring.rotation.x = -Math.PI / 2; ring.position.y = -0.18; s.m.add(ring);
+      pickups.push({ m: s.m }); shoes.splice(i, 1); continue;
+    }
+    if (p.y < -6 || Math.abs(p.x) > 40 || Math.abs(p.z) > 40) { scene.remove(s.m); shoes.splice(i, 1); }
+  }
+  for (let i = pickups.length - 1; i >= 0; i--) {
+    const k = pickups[i]; k.m.rotation.y += dt * 2;
+    if (k.m.position.distanceTo(me.position) < 1.4 && P.ammo < 3) { P.ammo++; scene.remove(k.m); pickups.splice(i, 1); beep(990, 0.08, 'triangle', 0.05); }
+  }
+  // red danger zones: warning ring, then a giant slipper slams down
+  tZone -= dt;
+  if (tZone <= 0) {
+    tZone = L.zone * (0.75 + Math.random() * 0.5);
+    const x = Math.max(-TX + 2, Math.min(TX - 2, me.position.x + (Math.random() - 0.5) * 4)), z = Math.max(-TZ + 2, Math.min(TZ - 2, me.position.z + (Math.random() - 0.5) * 4));
+    const g = new THREE.Group(); g.position.set(x, 0.02, z);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(2.3, 40), new THREE.MeshBasicMaterial({ color: 0xff1744, transparent: true, opacity: 0.35, depthWrite: false }));
+    disc.rotation.x = -Math.PI / 2; g.add(disc);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(2.15, 2.35, 48), glow(0xff1744, 4)); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.01; g.add(ring);
+    const big = makeSlipper(0xbe123c, 5); big.position.y = 16; g.add(big);
+    scene.add(g); zones.push({ g, t: 1.7, big, disc, done: false });
+    if (Math.hypot(me.position.x - x, me.position.z - z) < 2.4) U.toast(T('⚠️ GET OFF THE RED!', '⚠️ ابعد عن الأحمر!'));
+  }
+  for (let i = zones.length - 1; i >= 0; i--) {
+    const z = zones[i]; z.t -= dt;
+    z.disc.material.opacity = 0.25 + Math.abs(Math.sin(W.time * 12)) * 0.35;
+    if (z.t < 0.3 && !z.done) z.big.position.y = Math.max(0.3, 16 * (z.t / 0.3));
+    if (z.t <= 0 && !z.done) {
+      z.done = true; z.big.position.y = 0.3; W.shake(0.8); noise(0.35, 0.18);
+      burst(z.g.position.clone().setY(0.4), 0xff1744, 30, 8);
+      if (Math.hypot(me.position.x - z.g.position.x, me.position.z - z.g.position.z) < 2.4 && me.position.y < 1.2) hurt(25, T('SQUASHED! 😵', 'اتفعصت! 😵'));
+    }
+    if (z.t < -0.8) { scene.remove(z.g); zones.splice(i, 1); }
+  }
+  const left = targets.filter(t => !t.dead).length;
+  U.stats(`<span>❤ ${Math.ceil(P.hp)}</span><span>👟 ${P.ammo}</span><span>🎯 ${L.inf ? hits : left}</span><span>⏱ ${fmt(W.time)}</span><span>${L.n}</span>`);
+  const boss = targets.find(t => t.boss);
+  U.bar(boss && !boss.dead ? boss.hp / boss.max : null, 'BOSS');
+  if (!L.inf && left === 0 && !W.ended) finish(true);
+};
+window.FG_DEBUG = { P, me, get targets() { return targets; } };
+W.always = () => { if (W.paused) { const t = performance.now() / 4000; camera.position.set(Math.sin(t) * 22, 12, Math.cos(t) * 22); camera.lookAt(0, 0, 0); } };
+
+game(W, U, {
+  id: 'fg_ss', title: 'SILENT SLIPPER HD', levels: LEVELS.map(l => l.n),
+  story: () => T('The targets in the lab started throwing slippers! Run on the table, dodge the slippers and throw shoes at the targets until they are done.', 'الأهداف في المعمل بقت بترمي شباشب! اهرب على الترابيزة، اتفادى الشباشب، واحدف الكوتشي على الأهداف لحد ما تخلص عليها.'),
+  controls: () => [T('WASD / Arrows: move • SHIFT: run • SPACE: jump', 'WASD أو الأسهم: مشي • SHIFT: جري • SPACE: نط'), T('Drag mouse or Q/E: turn camera • F or Click: throw your shoe', 'اسحب بالماوس أو Q/E: لف الكاميرا • F أو كليك: ارمي الكوتشي'), T('RED = danger, move away • new shoe every 25s • +5 HP every 30s • pick your shoe up again', 'الأحمر = خطر، ابعد عنه • كوتشي جديد كل 25 ثانية • +5 صحة كل 30 ثانية • ولم الكوتشي تاني من على الترابيزة')],
+  best: () => store.get('fg_ss_best', 0) ? T('Best in INFINITE: ', 'أحسن نتيجة في INFINITE: ') + store.get('fg_ss_best', 0) : '',
+  reset
+});
+</script>
+</body>
+</html>

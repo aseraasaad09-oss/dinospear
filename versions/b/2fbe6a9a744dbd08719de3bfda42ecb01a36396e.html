@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>VERSUS 2 — DINOSPEAR</title>
+<script src="../assets/js/ds_howto.js?v=V68" defer></script>
+<script src="../assets/js/rotate.js?v=V64" defer></script>
+<style>
+/* VERSUS 2 V01 — 26 NEW quick games (VERSUS 29 has the other 29) for TWO players on one device. Keyboard: P1 = W A S D + F · P2 = arrows + Enter. Phone: each player gets half the screen (drag = move, round button = action). Best of 3. */
+html,body{margin:0;height:100%;background:#070b18;color:#fff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;z-index:5;overflow:auto;padding:max(14px,env(safe-area-inset-top)) 14px 30px;background:radial-gradient(circle at 50% 0%,rgba(244,114,182,.25),rgba(56,189,248,.12) 40%,#070b18 75%)}
+[hidden]{display:none!important}
+.wrap{max-width:1000px;margin:0 auto}
+h1{margin:6px 0 2px;font-size:clamp(30px,7vw,54px);letter-spacing:2px;background:linear-gradient(90deg,#f472b6,#facc15,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{opacity:.85;line-height:1.7;margin:0 0 12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar input{flex:1;min-width:160px;background:#0f172a;border:2px solid #334155;color:#fff;border-radius:14px;padding:11px 14px;font:inherit;font-size:16px}
+.b{border:0;border-radius:14px;padding:11px 16px;font:inherit;font-weight:900;cursor:pointer;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;display:inline-block}
+.b.p{background:#facc15;color:#2b2100}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.g{border:0;text-align:start;border-radius:18px;padding:14px;color:#fff;cursor:pointer;font:inherit;background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:4px;min-height:104px;transition:transform .12s,border-color .12s}
+.g:hover{transform:translateY(-2px);border-color:#facc15}
+.g .ic{font-size:28px}.g b{font-size:15px}.g small{opacity:.75;line-height:1.5;font-size:12px}
+.score{display:flex;gap:10px;justify-content:center;margin-top:10px;font-weight:900}
+.score span{padding:6px 12px;border-radius:12px}
+#top{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:6px}
+#top button{border:0;border-radius:12px;padding:7px 12px;font-weight:900;background:rgba(15,23,42,.75);color:#fff;cursor:pointer}
+.keys{font-size:12.5px;opacity:.75;margin-top:14px;line-height:1.8}
+kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-family:inherit}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="top" hidden><button id="bMenu" type="button">☰</button><button id="bAgain" type="button">↺</button></div>
+<div class="scr" id="menu"><div class="wrap">
+ <h1>VERSUS 2</h1>
+ <p class="sub" data-ar="26 لعبة جديدة لاتنين على نفس الجهاز — كل لعبة 3 جولات، اللي يكسب جولتين يكسب. على الموبايل كل واحد له نص الشاشة." data-en="26 new games for two on one device — best of 3 rounds. On a phone each player gets half the screen."></p>
+ <div class="bar"><input id="q" type="search" placeholder="🔎"><button class="b p" id="bRand" type="button">🎲 <span data-ar="لعبة عشوائية" data-en="Random game"></span></button><button class="b" id="bMarathon" type="button">🏆 <span data-ar="ماراثون (كل الألعاب)" data-en="Marathon (all games)"></span></button><a class="b" href="versus.html">⚔️ VERSUS 29</a><a class="b" href="../demo/index.html" data-en="All games" data-ar="كل الألعاب"></a></div>
+ <div class="score" id="tot"></div>
+ <div class="grid" id="list" style="margin-top:12px"></div>
+ <div class="keys" id="keys"></div>
+</div></div>
+<div class="scr" id="res" hidden style="display:grid;place-items:center"><div class="wrap" style="text-align:center;max-width:520px;background:rgba(15,23,42,.9);border-radius:24px;padding:22px"><h1 id="rT" style="font-size:40px"></h1><p class="sub" id="rS"></p><div class="bar" style="justify-content:center"><button class="b p" id="rAgain" type="button" data-ar="تاني" data-en="Rematch"></button><button class="b" id="rNext" type="button" data-ar="اللعبة الجاية ▶" data-en="Next game ▶"></button><button class="b" id="rMenu" type="button" data-ar="القائمة" data-en="Menu"></button></div></div></div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var lang = 'ar'; try { lang = localStorage.getItem('aser_lang') || 'ar'; } catch (e) {}
+  var T = function (a, e) { return lang === 'en' ? e : a; };
+  var cv = $('cv'), cx = cv.getContext('2d'), W = 960, H = 540, sc = 1, ox = 0, oy = 0, dpr = 1;
+  function size() { dpr = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; sc = Math.min(cv.width / W, cv.height / H); ox = (cv.width - W * sc) / 2; oy = (cv.height - H * sc) / 2; }
+  addEventListener('resize', size); size();
+  var C = ['#f472b6', '#38bdf8'], NAME = function (i) { return T(i ? 'الأزرق' : 'البمبي', i ? 'Blue' : 'Pink'); };
+  var ac = null; function beep(f, d, t, v) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), g = ac.createGain(); o.type = t || 'square'; o.frequency.value = f; g.gain.value = v || 0.04; o.connect(g); g.connect(ac.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.1)); o.stop(ac.currentTime + (d || 0.1)); } catch (e) {} }
+  var R = Math.random, clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); }, dist = function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y); };
+
+  // ---------- input: I[0] and I[1] = { x, y, a (held), ap (just pressed) } ----------
+  var keys = {}, pr = {}, I = [{ x: 0, y: 0, a: false, ap: false }, { x: 0, y: 0, a: false, ap: false }], tp = [null, null];
+  addEventListener('keydown', function (e) { if (!keys[e.code]) pr[e.code] = 1; keys[e.code] = 1; if (/Arrow|Space|Enter/.test(e.code)) e.preventDefault(); });
+  addEventListener('keyup', function (e) { keys[e.code] = 0; });
+  var tch = [{ x: 0, y: 0, a: false, ap: false, id: null, sx: 0, sy: 0, bid: null }, { x: 0, y: 0, a: false, ap: false, id: null, sx: 0, sy: 0, bid: null }];
+  function sideOf(px) { return px < innerWidth / 2 ? 0 : 1; }
+  function btnPos(i) { return { x: i ? innerWidth / 2 + 70 : innerWidth / 2 - 70, y: innerHeight - 80 }; }   // each player's action button sits next to the middle line
+  cv.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') return; var i = sideOf(e.clientX), t = tch[i], b = btnPos(i);
+    if (Math.hypot(e.clientX - b.x, e.clientY - b.y) < 60) { t.a = true; t.ap = true; t.bid = e.pointerId; }
+    else { t.id = e.pointerId; t.sx = e.clientX; t.sy = e.clientY; }
+    try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  cv.addEventListener('pointermove', function (e) { for (var i = 0; i < 2; i++) { var t = tch[i]; if (t.id === e.pointerId) { t.x = clamp((e.clientX - t.sx) / 50, -1, 1); t.y = clamp((e.clientY - t.sy) / 50, -1, 1); } } });
+  var up = function (e) { for (var i = 0; i < 2; i++) { var t = tch[i]; if (t.id === e.pointerId) { t.id = null; t.x = t.y = 0; } if (t.bid === e.pointerId) { t.bid = null; t.a = false; } } };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  function readInput() {
+    var k = keys;
+    I[0].x = clamp((k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0) + tch[0].x, -1, 1); I[0].y = clamp((k.KeyS ? 1 : 0) - (k.KeyW ? 1 : 0) + tch[0].y, -1, 1);
+    I[0].a = !!(k.KeyF || k.Space || tch[0].a); I[0].ap = !!(pr.KeyF || pr.Space || tch[0].ap);
+    I[1].x = clamp((k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0) + tch[1].x, -1, 1); I[1].y = clamp((k.ArrowDown ? 1 : 0) - (k.ArrowUp ? 1 : 0) + tch[1].y, -1, 1);
+    I[1].a = !!(k.Enter || k.NumpadEnter || k.Slash || k.Numpad0 || tch[1].a); I[1].ap = !!(pr.Enter || pr.NumpadEnter || pr.Slash || pr.Numpad0 || tch[1].ap);
+    I.forEach(function (p) { p.dir = Math.abs(p.x) > Math.abs(p.y) ? (p.x > 0.5 ? 'r' : p.x < -0.5 ? 'l' : '') : (p.y > 0.5 ? 'd' : p.y < -0.5 ? 'u' : ''); p.dp = p.dir && p.dir !== p.lastDir ? p.dir : ''; p.lastDir = p.dir; });
+  }
+  function endInput() { pr = {}; tch[0].ap = tch[1].ap = false; }
+
+  // ---------- drawing helpers ----------
+  function circ(x, y, r, c, glow) { cx.save(); if (glow) { cx.shadowColor = c; cx.shadowBlur = glow; } cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.fillStyle = c; cx.fill(); cx.restore(); }
+  function rect(x, y, w, h, c, r) { cx.beginPath(); if (cx.roundRect) cx.roundRect(x, y, w, h, r || 0); else cx.rect(x, y, w, h); cx.fillStyle = c; cx.fill(); }
+  function txt(s, x, y, sz, c, al) { cx.font = '900 ' + (sz || 24) + 'px system-ui'; cx.textAlign = al || 'center'; cx.fillStyle = c || '#fff'; cx.fillText(s, x, y); cx.textAlign = 'start'; }
+  function dino(x, y, r, c, face, a) { cx.save(); cx.translate(x, y); if (a) cx.rotate(a); circ(0, 0, r, c, 14); circ(r * 0.35 * (face || 1), -r * 0.3, r * 0.3, '#fff'); circ(r * 0.45 * (face || 1), -r * 0.3, r * 0.14, '#0b0718'); cx.restore(); }
+  function bar(x, y, w, h, v, c) { rect(x, y, w, h, 'rgba(255,255,255,.12)', h / 2); rect(x, y, Math.max(h, w * clamp(v, 0, 1)), h, c, h / 2); }
+  function field(c1, c2) { var g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, c1 || '#111a33'); g.addColorStop(1, c2 || '#070b18'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
+  function mid() { cx.fillStyle = 'rgba(255,255,255,.08)'; cx.fillRect(W / 2 - 2, 0, 4, H); }
+  function mover(p, i, sp, dt, b) { p.x = clamp(p.x + I[i].x * sp * dt, b ? b[0] : 20, b ? b[1] : W - 20); p.y = clamp(p.y + I[i].y * sp * dt, b ? b[2] : 20, b ? b[3] : H - 20); }
+
+  // ---------- VERSUS 2: 26 new games (none of them is in VERSUS 29) ----------
+  // each: id, ic, n [ar,en], d [ar,en], init(s), step(s,dt) → may call s.win(i) (i = -1 draw), draw(s)
+  // lanes: player 0 (pink) = top half / left half, player 1 (blue) = bottom half / right half
+  function lanes(c1, c2) { field(c1, c2); cx.fillStyle = 'rgba(255,255,255,.12)'; cx.fillRect(0, H / 2 - 2, W, 4); }
+  function cmp(a, b, lowWins) { return a === b ? -1 : ((a < b) === !!lowWins ? 0 : 1); }
+  function both(s) { return s.done[0] && s.done[1]; }
+  var GAMES = [
+    { id: 'volley', ic: '🏐', n: ['كورة طايرة', 'Volleyball'], d: ['نط بالأكشن واضرب الكورة بدماغك. أول واحد 5.', 'Jump with action and head the ball. First to 5.'],
+      init: function (s) { s.p = [{ x: 240, y: 470, vy: 0 }, { x: 720, y: 470, vy: 0 }]; s.sc = [0, 0]; s.serve = function (i) { s.b = { x: i ? 720 : 240, y: 140, vx: 0, vy: 0 }; }; s.serve(R() < 0.5 ? 0 : 1); },
+      step: function (s, dt) {
+        s.p.forEach(function (p, i) { p.x = clamp(p.x + I[i].x * 400 * dt, i ? W / 2 + 40 : 30, i ? W - 30 : W / 2 - 40); if (I[i].ap && p.y >= 470) { p.vy = -600; beep(400, 0.04); } p.vy += 1500 * dt; p.y += p.vy * dt; if (p.y > 470) { p.y = 470; p.vy = 0; } });
+        var b = s.b; b.vy += 520 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.x < 14) { b.x = 14; b.vx = Math.abs(b.vx); } if (b.x > W - 14) { b.x = W - 14; b.vx = -Math.abs(b.vx); } if (b.y < 14) { b.y = 14; b.vy = Math.abs(b.vy); }
+        if (b.y > 330 && Math.abs(b.x - W / 2) < 20) { b.vx = (b.x < W / 2 ? -1 : 1) * Math.max(160, Math.abs(b.vx)); b.x = W / 2 + (b.x < W / 2 ? -20 : 20); }
+        s.p.forEach(function (p) { var hx = p.x, hy = p.y - 30, d = Math.hypot(b.x - hx, b.y - hy); if (d < 48 && d > 0) { var nx = (b.x - hx) / d, ny = (b.y - hy) / d; b.x = hx + nx * 48; b.y = hy + ny * 48; b.vx = nx * 560; b.vy = Math.min(ny * 560, -380); beep(700, 0.04); } });
+        if (b.y > H - 34) { var side = b.x < W / 2 ? 0 : 1; s.sc[1 - side]++; beep(220, 0.2); if (s.sc[1 - side] >= 5) s.win(1 - side); else s.serve(side); }
+      },
+      draw: function (s) { field('#38bdf8', '#0ea5e9'); rect(0, H - 34, W, 34, '#eab308'); rect(W / 2 - 6, 330, 12, H - 330, '#f8fafc', 4); s.p.forEach(function (p, i) { dino(p.x, p.y - 30, 32, C[i], i ? -1 : 1); }); circ(s.b.x, s.b.y, 14, '#fff', 10); txt(s.sc[0] + ' : ' + s.sc[1], W / 2, 50, 40); } },
+
+    { id: 'brick', ic: '🧱', n: ['تكسير الطوب', 'Brick race'], d: ['كل واحد نصّه: اكسر الطوب كله الأول.', 'Each on your half: break all your bricks first.'],
+      init: function (s) { s.h = [0, 1].map(function (i) { var br = []; for (var r = 0; r < 3; r++) for (var c = 0; c < 6; c++) br.push({ x: i * 480 + 22 + c * 73, y: 50 + r * 30, on: 1 }); return { px: i * 480 + 240, b: { x: i * 480 + 240, y: 420, vx: (R() < 0.5 ? -1 : 1) * 200, vy: -320 }, br: br }; }); },
+      step: function (s, dt) {
+        s.h.forEach(function (h, i) {
+          var L = i * 480, b = h.b; h.px = clamp(h.px + I[i].x * 520 * dt, L + 50, L + 430);
+          b.x += b.vx * dt; b.y += b.vy * dt; if (b.x < L + 8) { b.x = L + 8; b.vx = Math.abs(b.vx); } if (b.x > L + 472) { b.x = L + 472; b.vx = -Math.abs(b.vx); } if (b.y < 8) { b.y = 8; b.vy = Math.abs(b.vy); }
+          if (b.vy > 0 && b.y > 486 && b.y < 512 && Math.abs(b.x - h.px) < 56) { b.vy = -Math.abs(b.vy) * 1.03; b.vx = (b.x - h.px) * 7; beep(500, 0.03); }
+          for (var k = 0; k < h.br.length; k++) { var q = h.br[k]; if (q.on && b.x > q.x - 8 && b.x < q.x + 74 && b.y > q.y - 8 && b.y < q.y + 30) { q.on = 0; b.vy *= -1; beep(880, 0.04); break; } }
+          if (!h.br.some(function (q) { return q.on; })) s.win(i);
+          if (b.y > H + 20) { b.x = h.px; b.y = 440; b.vx = (R() - 0.5) * 300; b.vy = -320; beep(150, 0.15); }
+        });
+      },
+      draw: function (s) { field(); mid(); s.h.forEach(function (h, i) { h.br.forEach(function (q) { if (q.on) rect(q.x, q.y, 66, 22, C[i], 5); }); rect(h.px - 50, 492, 100, 14, '#e2e8f0', 7); circ(h.b.x, h.b.y, 9, '#fff', 12); }); } },
+
+    { id: 'flappy', ic: '🐦', n: ['العصفورة', 'Flappy race'], d: ['دوس الأكشن عشان ترفرف. اللي يخبط الأول يخسر.', 'Press action to flap. First to crash loses.'],
+      init: function (s) { s.y = [135, 135]; s.v = [0, 0]; s.pipes = []; s.t = 0; s.nx = 0.6; },
+      step: function (s, dt) {
+        s.t += dt; s.nx -= dt; var sp = 210 + s.t * 4; if (s.nx <= 0) { s.nx = 1.45; s.pipes.push({ x: W + 40, g: 60 + R() * 150 }); }
+        s.pipes.forEach(function (p) { p.x -= sp * dt; }); s.pipes = s.pipes.filter(function (p) { return p.x > -60; });
+        var dead = [0, 0];
+        for (var i = 0; i < 2; i++) { if (I[i].ap) { s.v[i] = -310; beep(600, 0.03); } s.v[i] += 950 * dt; s.y[i] += s.v[i] * dt; if (s.y[i] < 12 || s.y[i] > 258) dead[i] = 1;
+          s.pipes.forEach(function (p) { if (Math.abs(p.x - 200) < 38 && (s.y[i] < p.g - 52 || s.y[i] > p.g + 52)) dead[i] = 1; }); }
+        if (dead[0] || dead[1]) s.win(dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0);
+      },
+      draw: function (s) { lanes('#0c4a6e', '#082f49'); for (var i = 0; i < 2; i++) { var o = i * 270; s.pipes.forEach(function (p) { rect(p.x - 26, o, 52, p.g - 52, '#22c55e', 6); rect(p.x - 26, o + p.g + 52, 52, 270 - p.g - 52, '#22c55e', 6); }); dino(200, o + s.y[i], 16, C[i], 1, clamp(s.v[i] / 900, -0.5, 0.8)); } } },
+
+    { id: 'runner', ic: '🦖', n: ['جري الديناصور', 'Dino run'], d: ['نط فوق الصبار بالأكشن. السرعة بتزيد.', 'Jump the cacti with action. It speeds up.'],
+      init: function (s) { s.y = [0, 0]; s.v = [0, 0]; s.ob = []; s.t = 0; s.nx = 1; s.dist = 0; },
+      step: function (s, dt) {
+        s.t += dt; var sp = 300 + s.t * 14; s.dist += sp * dt; s.nx -= dt; if (s.nx <= 0) { s.nx = 0.7 + R() * 0.9; s.ob.push({ x: W + 30, h: 30 + R() * 40, w: 18 + R() * 22 }); }
+        s.ob.forEach(function (o) { o.x -= sp * dt; }); s.ob = s.ob.filter(function (o) { return o.x > -60; });
+        var dead = [0, 0];
+        for (var i = 0; i < 2; i++) { if ((I[i].ap || I[i].dp === 'u') && s.y[i] >= 0) { s.v[i] = -560; beep(500, 0.03); } s.v[i] += 1700 * dt; s.y[i] = Math.min(0, s.y[i] + s.v[i] * dt);
+          s.ob.forEach(function (o) { if (o.x < 190 && o.x + o.w > 150 && s.y[i] > -o.h) dead[i] = 1; }); }
+        if (dead[0] || dead[1]) s.win(dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0);
+      },
+      draw: function (s) { lanes('#fde68a', '#fbbf24'); for (var i = 0; i < 2; i++) { var g = i * 270 + 230; rect(0, g, W, 6, '#92400e'); s.ob.forEach(function (o) { rect(o.x, g - o.h, o.w, o.h, '#15803d', 6); }); dino(170, g - 22 + s.y[i], 22, C[i], 1); } txt(Math.floor(s.dist / 10) + ' m', W / 2, 30, 22, '#422006'); } },
+
+    { id: 'bomber', ic: '💣', n: ['قنابل المتاهة', 'Bomb maze'], d: ['الأكشن = قنبلة. الانفجار علامة +. ما تتلسعش!', 'Action = bomb. Blasts make a +. Don\'t get burnt!'],
+      init: function (s) { s.cw = 60; s.gw = 16; s.gh = 9; s.m = []; for (var y = 0; y < 9; y++) for (var x = 0; x < 16; x++) { var wall = x === 0 || y === 0 || x === 15 || y === 8 || (x % 2 === 0 && y % 2 === 0), near = (x + y < 4) || (15 - x + 8 - y < 5); s.m.push(wall ? 2 : (!near && R() < 0.45 ? 1 : 0)); } s.p = [{ x: 1, y: 1, cd: 0 }, { x: 14, y: 7, cd: 0 }]; s.bombs = []; s.fire = []; },
+      step: function (s, dt) {
+        var at = function (x, y) { return s.m[y * 16 + x]; }, bombAt = function (x, y) { return s.bombs.some(function (b) { return b.x === x && b.y === y; }); };
+        s.p.forEach(function (p, i) { p.cd -= dt; var d = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] }[I[i].dir]; if (d && p.cd <= 0) { var nx = p.x + d[0], ny = p.y + d[1]; if (!at(nx, ny) && !bombAt(nx, ny)) { p.x = nx; p.y = ny; } p.cd = 0.15; }
+          if (I[i].ap && s.bombs.filter(function (b) { return b.o === i; }).length < 2 && !bombAt(p.x, p.y)) { s.bombs.push({ x: p.x, y: p.y, t: 2, o: i }); beep(300, 0.05); } });
+        s.bombs.forEach(function (b) { b.t -= dt; });
+        var boom = function (b) { b.t = -9; beep(90, 0.25, 'sawtooth', 0.06); s.fire.push({ x: b.x, y: b.y, t: 0.45 }); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { for (var k = 1; k <= 2; k++) { var x = b.x + d[0] * k, y = b.y + d[1] * k, c = at(x, y); if (c === 2) break; s.fire.push({ x: x, y: y, t: 0.45 }); var ob = s.bombs.filter(function (o) { return o.x === x && o.y === y && o.t > -9; })[0]; if (ob) boom(ob); if (c === 1) { s.m[y * 16 + x] = 0; break; } } }); };
+        s.bombs.slice().forEach(function (b) { if (b.t <= 0 && b.t > -9) boom(b); }); s.bombs = s.bombs.filter(function (b) { return b.t > -9; });
+        s.fire.forEach(function (f) { f.t -= dt; }); s.fire = s.fire.filter(function (f) { return f.t > 0; });
+        var hit = s.p.map(function (p) { return s.fire.some(function (f) { return f.x === p.x && f.y === p.y; }); });
+        if (hit[0] || hit[1]) s.win(hit[0] && hit[1] ? -1 : hit[0] ? 1 : 0);
+      },
+      draw: function (s) { field('#14532d', '#052e16'); var c = s.cw; for (var y = 0; y < 9; y++) for (var x = 0; x < 16; x++) { var v = s.m[y * 16 + x]; if (v === 2) rect(x * c + 1, y * c + 1, c - 2, c - 2, '#475569', 8); else if (v === 1) rect(x * c + 4, y * c + 4, c - 8, c - 8, '#a16207', 8); }
+        s.bombs.forEach(function (b) { circ(b.x * c + 30, b.y * c + 30, 18 + Math.sin(b.t * 20) * 2, '#111827'); circ(b.x * c + 38, b.y * c + 18, 5, b.t < 0.6 ? '#ef4444' : '#facc15'); });
+        s.fire.forEach(function (f) { rect(f.x * c + 4, f.y * c + 4, c - 8, c - 8, 'rgba(251,146,60,' + (0.4 + f.t) + ')', 12); });
+        s.p.forEach(function (p, i) { dino(p.x * c + 30, p.y * c + 30, 22, C[i], i ? -1 : 1); }); } },
+
+    { id: 'space', ic: '🚀', n: ['حرب الفضاء', 'Space duel'], d: ['فوق/تحت للحركة، الأكشن = ليزر. النيازك بتحميك. 3 ضربات.', 'Up/down to move, action = laser. Rocks shield you. 3 hits.'],
+      init: function (s) { s.p = [{ x: 70, y: H / 2, hp: 3, cd: 0 }, { x: W - 70, y: H / 2, hp: 3, cd: 0 }]; s.sh = []; s.rk = []; for (var k = 0; k < 5; k++) s.rk.push({ x: 330 + R() * 300, y: R() * H, vy: (R() < 0.5 ? -1 : 1) * (40 + R() * 70), r: 22 + R() * 20 }); s.st = []; for (k = 0; k < 60; k++) s.st.push([R() * W, R() * H]); },
+      step: function (s, dt) {
+        s.p.forEach(function (p, i) { p.y = clamp(p.y + I[i].y * 380 * dt, 30, H - 30); p.x = clamp(p.x + I[i].x * 200 * dt, i ? W - 160 : 40, i ? W - 40 : 160); p.cd -= dt; if (I[i].ap && p.cd <= 0) { p.cd = 0.35; s.sh.push({ x: p.x + (i ? -30 : 30), y: p.y, v: i ? -700 : 700, o: i }); beep(1200, 0.04, 'sawtooth', 0.03); } });
+        s.rk.forEach(function (r) { r.y += r.vy * dt; if (r.y < -40) r.y = H + 40; if (r.y > H + 40) r.y = -40; });
+        s.sh.forEach(function (b) { b.x += b.v * dt; s.rk.forEach(function (r) { if (Math.hypot(b.x - r.x, b.y - r.y) < r.r) b.x = -999; }); var t = s.p[1 - b.o]; if (Math.abs(b.x - t.x) < 26 && Math.abs(b.y - t.y) < 22) { b.x = -999; t.hp--; beep(90, 0.2); if (t.hp <= 0) s.win(b.o); } });
+        s.sh = s.sh.filter(function (b) { return b.x > -50 && b.x < W + 50; });
+      },
+      draw: function (s) { field('#020617', '#0f172a'); s.st.forEach(function (q) { cx.fillStyle = 'rgba(255,255,255,.5)'; cx.fillRect(q[0], q[1], 2, 2); }); s.rk.forEach(function (r) { circ(r.x, r.y, r.r, '#57534e'); circ(r.x - r.r * 0.3, r.y - r.r * 0.2, r.r * 0.25, '#44403c'); });
+        s.p.forEach(function (p, i) { cx.save(); cx.translate(p.x, p.y); cx.scale(i ? -1 : 1, 1); cx.beginPath(); cx.moveTo(28, 0); cx.lineTo(-20, -18); cx.lineTo(-12, 0); cx.lineTo(-20, 18); cx.closePath(); cx.fillStyle = C[i]; cx.shadowColor = C[i]; cx.shadowBlur = 16; cx.fill(); cx.restore(); for (var k = 0; k < p.hp; k++) txt('❤', p.x - 18 + k * 18, p.y - 30, 14, C[i]); });
+        s.sh.forEach(function (b) { rect(b.x - 12, b.y - 2, 24, 4, C[b.o]); }); } },
+
+    { id: 'catch', ic: '🍎', n: ['لقط الفاكهة', 'Fruit catch'], d: ['لقط الفاكهة بالسلة، وابعد عن القنابل. 25 ثانية.', 'Catch fruit with your basket, dodge bombs. 25 seconds.'],
+      init: function (s) { s.x = [240, 720]; s.sc = [0, 0]; s.f = []; s.tm = 25; s.nx = 0; },
+      step: function (s, dt) {
+        s.tm -= dt; s.nx -= dt; if (s.nx <= 0) { s.nx = 0.45; var lx = 30 + R() * 420, bad = R() < 0.2, vy = 200 + R() * 120; s.f.push({ x: lx, y: -20, vy: vy, bad: bad, i: 0 }); s.f.push({ x: 480 + lx, y: -20, vy: vy, bad: bad, i: 1 }); }
+        for (var i = 0; i < 2; i++) s.x[i] = clamp(s.x[i] + I[i].x * 520 * dt, i * 480 + 45, i * 480 + 435);
+        s.f.forEach(function (f) { f.y += f.vy * dt; if (f.y > 470 && f.y < 500 && Math.abs(f.x - s.x[f.i]) < 50) { s.sc[f.i] += f.bad ? -2 : 1; f.y = 999; beep(f.bad ? 120 : 900, 0.06); } });
+        s.f = s.f.filter(function (f) { return f.y < H + 30; });
+        if (s.tm <= 0) s.win(cmp(s.sc[0], s.sc[1]));
+      },
+      draw: function (s) { field('#86efac', '#16a34a'); mid(); s.f.forEach(function (f) { txt(f.bad ? '💣' : '🍎', f.x, f.y + 10, 30); }); for (var i = 0; i < 2; i++) { rect(s.x[i] - 48, 480, 96, 30, C[i], 10); txt(s.sc[i], i * 480 + 240, 50, 40, '#052e16'); } txt('⏱ ' + Math.ceil(s.tm), W / 2, 90, 26, '#052e16'); } },
+
+    { id: 'tag', ic: '🏃', n: ['مسكة', 'Tag'], d: ['اللي عليه الدور يمسك التاني. اللي عليه الدور لما الوقت يخلص يخسر.', 'Whoever is IT must tag the other. IT when time runs out loses.'],
+      init: function (s) { s.p = [{ x: 200, y: H / 2 }, { x: W - 200, y: H / 2 }]; s.it = R() < 0.5 ? 0 : 1; s.cd = 1; s.tm = 25; s.bl = [[300, 120, 80, 80], [580, 340, 80, 80], [450, 230, 60, 60]]; },
+      step: function (s, dt) {
+        s.tm -= dt; s.cd -= dt;
+        s.p.forEach(function (p, i) { var ox2 = p.x, oy2 = p.y; mover(p, i, i === s.it ? 345 : 320, dt); if (s.bl.some(function (b) { return p.x > b[0] - 22 && p.x < b[0] + b[2] + 22 && p.y > b[1] - 22 && p.y < b[1] + b[3] + 22; })) { p.x = ox2; p.y = oy2; } });
+        if (s.cd <= 0 && dist(s.p[0], s.p[1]) < 46) { s.it = 1 - s.it; s.cd = 1.2; beep(660, 0.1); }
+        if (s.tm <= 0) s.win(1 - s.it, T('الوقت خلص', 'Time up'));
+      },
+      draw: function (s) { field('#334155', '#1e293b'); s.bl.forEach(function (b) { rect(b[0], b[1], b[2], b[3], '#64748b', 12); }); s.p.forEach(function (p, i) { if (i === s.it) circ(p.x, p.y, 34, 'rgba(250,204,21,.35)'); dino(p.x, p.y, 22, C[i], 1); if (i === s.it) txt(T('عليه الدور', 'IT'), p.x, p.y - 34, 16, '#facc15'); }); txt('⏱ ' + Math.ceil(s.tm), W / 2, 40, 28); } },
+
+    { id: 'stack', ic: '🏗️', n: ['البرج', 'Stack tower'], d: ['دوس الأكشن عشان تنزّل الدور. اللي يغلط خالص يخسر، أو أول واحد 15 دور.', 'Press action to drop. Miss completely and you lose, or first to 15 floors.'],
+      init: function (s) { s.t = [0, 1].map(function () { return { b: [{ x: 140, w: 200 }], cx: 0, dir: 1, sp: 220 }; }); },
+      step: function (s, dt) {
+        s.t.forEach(function (t, i) { var top = t.b[t.b.length - 1]; t.cx += t.dir * t.sp * dt; if (t.cx > 480 - top.w || t.cx < 0) { t.dir *= -1; t.cx = clamp(t.cx, 0, 480 - top.w); }
+          if (I[i].ap) { var l = Math.max(t.cx, top.x), r = Math.min(t.cx + top.w, top.x + top.w); if (r - l <= 2) { s.win(1 - i, T('وقع!', 'Fell!')); return; } t.b.push({ x: l, w: r - l }); t.cx = R() < 0.5 ? 0 : 480 - (r - l); t.dir = t.cx ? -1 : 1; t.sp += 18; beep(400 + t.b.length * 40, 0.06); if (t.b.length > 15) s.win(i); } });
+      },
+      draw: function (s) { field('#1e1b4b', '#0f172a'); mid(); s.t.forEach(function (t, i) { var L = i * 480, n = t.b.length, off = Math.max(0, n - 12); t.b.forEach(function (b, k) { if (k < off) return; rect(L + b.x, 500 - (k - off) * 36, b.w, 32, k ? C[i] : '#475569', 6); }); var top = t.b[n - 1]; rect(L + t.cx, 500 - (n - off) * 36, top.w, 32, '#fde68a', 6); txt(n - 1 + ' / 15', L + 240, 40, 26, C[i]); }); } },
+
+    { id: 'curling', ic: '🥌', n: ['كيرلنج', 'Curling'], d: ['فوق/تحت للتنشين، اضغط الأكشن واسيبه عشان القوة. أقرب للنص يكسب. 3 رميات.', 'Up/down to aim, hold & release action for power. Closest total wins. 3 throws.'],
+      init: function (s) { s.l = [0, 1].map(function () { return { y: 135, st: [], cur: null, ch: 0, chg: false, sum: 0 }; }); s.done = [0, 0]; },
+      step: function (s, dt) {
+        s.l.forEach(function (l, i) {
+          if (s.done[i]) return; var c = l.cur;
+          if (!c) { l.y = clamp(l.y + I[i].y * 160 * dt, 60, 210); if (I[i].a) { l.chg = true; l.ch = (l.ch + dt * 0.9) % 2; } else if (l.chg) { l.chg = false; var p = l.ch > 1 ? 2 - l.ch : l.ch; l.cur = { x: 70, y: l.y, v: 260 + p * 620 }; l.ch = 0; beep(300, 0.08); } return; }
+          c.x += c.v * dt; c.v = Math.max(0, c.v - 330 * dt);
+          if (c.v <= 0 || c.x > W - 20) { c.x = Math.min(c.x, W - 20); l.st.push(c); l.sum += Math.hypot(c.x - 760, c.y - 135); l.cur = null; if (l.st.length >= 3) s.done[i] = 1; }
+        });
+        if (both(s)) s.win(cmp(s.l[0].sum, s.l[1].sum, true));
+      },
+      draw: function (s) { lanes('#e0f2fe', '#bae6fd'); s.l.forEach(function (l, i) { var o = i * 270; [70, 48, 26].forEach(function (r, k) { circ(760, o + 135, r, ['#ef4444', '#fff', '#2563eb'][k]); }); l.st.forEach(function (c) { circ(c.x, o + c.y, 16, C[i]); circ(c.x, o + c.y, 7, '#334155'); }); if (l.cur) circ(l.cur.x, o + l.cur.y, 16, C[i], 12); else if (!s.done[i]) { circ(70, o + l.y, 16, C[i]); var p = l.ch > 1 ? 2 - l.ch : l.ch; bar(110, o + l.y - 6, 160, 12, p, '#f97316'); } txt(l.st.length + '/3  · ' + Math.round(l.sum), 120, o + 30, 18, '#0f172a'); }); } },
+
+    { id: 'stopbar', ic: '🎯', n: ['وقّف المؤشر', 'Stop the needle'], d: ['وقّف المؤشر في النص بالظبط بالأكشن. 5 محاولات، أعلى مجموع يكسب.', 'Stop the needle in the middle. 5 tries, highest total wins.'],
+      init: function (s) { s.n = [0, 1].map(function () { return { t: R() * 6, sp: 2.2, sum: 0, k: 0, wait: 0, last: null }; }); s.done = [0, 0]; },
+      step: function (s, dt) {
+        s.n.forEach(function (n, i) { if (s.done[i]) return; if (n.wait > 0) { n.wait -= dt; return; } n.t += dt * n.sp;
+          if (I[i].ap) { var pos = Math.sin(n.t), pts = Math.max(0, Math.round(100 - Math.abs(pos) * 140)); n.sum += pts; n.last = pts; n.k++; n.sp += 0.5; n.wait = 0.7; beep(300 + pts * 6, 0.1); if (n.k >= 5) s.done[i] = 1; } });
+        if (both(s)) s.win(cmp(s.n[0].sum, s.n[1].sum));
+      },
+      draw: function (s) { lanes(); s.n.forEach(function (n, i) { var o = i * 270, x = W / 2 + Math.sin(n.t) * 380; rect(100, o + 120, W - 200, 40, 'rgba(255,255,255,.1)', 20); rect(W / 2 - 40, o + 120, 80, 40, 'rgba(34,197,94,.6)', 10); rect(W / 2 - 8, o + 120, 16, 40, '#22c55e', 4); rect(x - 4, o + 100, 8, 80, C[i], 4); txt(T('المجموع ', 'Total ') + n.sum + '  (' + n.k + '/5)', W / 2, o + 60, 24, C[i]); if (n.last != null && n.wait > 0) txt('+' + n.last, x, o + 220, 30, '#facc15'); }); } },
+
+    { id: 'whack', ic: '🔨', n: ['اضرب الخلد', 'Whack-a-mole'], d: ['حرّك المطرقة بالاتجاهات واضرب بالأكشن. 20 ثانية.', 'Move the hammer with directions, hit with action. 20 seconds.'],
+      init: function (s) { s.c = [{ x: 1, y: 1 }, { x: 1, y: 1 }]; s.m = [null, null]; s.sc = [0, 0]; s.tm = 20; s.nx = 0.5; },
+      step: function (s, dt) {
+        s.tm -= dt; s.nx -= dt; if (s.nx <= 0) { s.nx = 0.85; var h = Math.floor(R() * 9); s.m = [{ h: h, t: 0.95 }, { h: h, t: 0.95 }]; }
+        for (var i = 0; i < 2; i++) { var c = s.c[i], d = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] }[I[i].dp]; if (d) { c.x = clamp(c.x + d[0], 0, 2); c.y = clamp(c.y + d[1], 0, 2); }
+          var m = s.m[i]; if (m) { m.t -= dt; if (m.t <= 0) s.m[i] = null; }
+          if (I[i].ap) { if (s.m[i] && s.m[i].h === c.y * 3 + c.x) { s.sc[i]++; s.m[i] = null; beep(900, 0.06); } else beep(140, 0.04); } }
+        if (s.tm <= 0) s.win(cmp(s.sc[0], s.sc[1]));
+      },
+      draw: function (s) { field('#65a30d', '#3f6212'); mid(); for (var i = 0; i < 2; i++) { var L = i * 480 + 90; for (var k = 0; k < 9; k++) { var x = L + (k % 3) * 150, y = 140 + Math.floor(k / 3) * 130; circ(x, y + 20, 46, '#3f2a14'); if (s.m[i] && s.m[i].h === k) { circ(x, y, 34, '#a16207'); circ(x - 12, y - 8, 5, '#000'); circ(x + 12, y - 8, 5, '#000'); } } var c = s.c[i]; cx.strokeStyle = C[i]; cx.lineWidth = 6; cx.beginPath(); cx.arc(L + c.x * 150, 140 + c.y * 130 + 10, 56, 0, 6.28); cx.stroke(); txt(s.sc[i], i * 480 + 240, 60, 40, C[i]); } txt('⏱ ' + Math.ceil(s.tm), W / 2, 30, 22); } },
+
+    { id: 'bigfish', ic: '🐟', n: ['السمكة الكبيرة', 'Big fish'], d: ['كل السمك الصغير عشان تكبر. الأكبر بيبلع التاني. 30 ثانية.', 'Eat small fish to grow. The bigger one swallows the other. 30 seconds.'],
+      init: function (s) { s.p = [{ x: 200, y: H / 2, r: 18 }, { x: W - 200, y: H / 2, r: 18 }]; s.f = []; s.tm = 30; for (var k = 0; k < 14; k++) s.f.push({ x: R() * W, y: 30 + R() * (H - 60), v: (R() < 0.5 ? -1 : 1) * (40 + R() * 80) }); },
+      step: function (s, dt) {
+        s.tm -= dt;
+        s.p.forEach(function (p, i) { mover(p, i, Math.max(150, 330 - p.r * 3), dt); s.f.forEach(function (f) { if (Math.hypot(f.x - p.x, f.y - p.y) < p.r + 6) { p.r += 1.6; f.x = f.v > 0 ? -20 : W + 20; f.y = 30 + R() * (H - 60); beep(800, 0.03); } }); });
+        s.f.forEach(function (f) { f.x += f.v * dt; if (f.x < -30) f.x = W + 20; if (f.x > W + 30) f.x = -20; });
+        var a = s.p[0], b = s.p[1]; if (dist(a, b) < a.r + b.r - 4) { if (Math.abs(a.r - b.r) > 5) s.win(a.r > b.r ? 0 : 1, T('اتبلع!', 'Swallowed!')); else { var d = dist(a, b) || 1, nx = (b.x - a.x) / d, ny = (b.y - a.y) / d; a.x -= nx * 20; a.y -= ny * 20; b.x += nx * 20; b.y += ny * 20; } }
+        if (s.tm <= 0) s.win(Math.abs(a.r - b.r) < 1 ? -1 : a.r > b.r ? 0 : 1);
+      },
+      draw: function (s) { field('#0369a1', '#082f49'); s.f.forEach(function (f) { cx.save(); cx.translate(f.x, f.y); cx.scale(f.v > 0 ? 1 : -1, 1); circ(0, 0, 7, '#fbbf24'); cx.beginPath(); cx.moveTo(-6, 0); cx.lineTo(-14, -6); cx.lineTo(-14, 6); cx.fillStyle = '#fbbf24'; cx.fill(); cx.restore(); }); s.p.forEach(function (p, i) { dino(p.x, p.y, p.r, C[i], i ? -1 : 1); }); txt('⏱ ' + Math.ceil(s.tm), W / 2, 40, 28); } },
+
+    { id: 'frogger', ic: '🐸', n: ['عدّي الشارع', 'Road crossing'], d: ['نطّ بالاتجاهات وعدّي العربيات. أول واحد يعدّي 3 مرات.', 'Hop with directions past the cars. First to cross 3 times.'],
+      init: function (s) { s.p = [{ x: 240, y: 8, cd: 0 }, { x: 720, y: 8, cd: 0 }]; s.sc = [0, 0]; s.ln = []; for (var k = 1; k <= 6; k++) { var dir = k % 2 ? 1 : -1, sp = 120 + R() * 160, cars = []; for (var j = 0; j < 3; j++) cars.push({ x: j * 340 + R() * 120, w: 70 + R() * 60 }); s.ln.push({ dir: dir, sp: sp, cars: cars }); } },
+      step: function (s, dt) {
+        s.ln.forEach(function (l) { l.cars.forEach(function (c) { c.x += l.dir * l.sp * dt; if (c.x > W + 60) c.x = -c.w - 60; if (c.x < -c.w - 60) c.x = W + 60; }); });
+        s.p.forEach(function (p, i) { var d = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] }[I[i].dp]; if (d) { p.y = clamp(p.y - d[1], 0, 8); p.x = clamp(p.x + d[0] * 50, 30, W - 30); beep(500, 0.02); }
+          if (p.y >= 1 && p.y <= 6) { var l = s.ln[p.y - 1]; if (l.cars.some(function (c) { return p.x > c.x - 14 && p.x < c.x + c.w + 14; })) { p.y = 8; beep(100, 0.2); } }
+          if (p.y === 0) { s.sc[i]++; p.y = 8; beep(1000, 0.15); if (s.sc[i] >= 3) s.win(i); } });
+      },
+      draw: function (s) { field('#166534', '#14532d'); for (var k = 1; k <= 6; k++) { var y = 480 - k * 60; rect(0, y - 26, W, 52, '#334155'); s.ln[k - 1].cars.forEach(function (c, j) { rect(c.x, y - 18, c.w, 36, ['#ef4444', '#f59e0b', '#a855f7'][j], 10); }); } rect(0, 0, W, 34, '#facc15'); s.p.forEach(function (p, i) { var y = p.y === 8 ? 505 : p.y === 0 ? 17 : 480 - p.y * 60; dino(p.x, y, 18, C[i], 1); txt(s.sc[i] + '/3', i ? W - 60 : 60, 528, 18, C[i]); }); } },
+
+    { id: 'cannon', ic: '💥', n: ['المدافع', 'Cannons'], d: ['بالدور: فوق/تحت للزاوية، اضغط الأكشن واسيبه للقوة. خلي بالك من الهوا.', 'Take turns: up/down for angle, hold & release action for power. Mind the wind.'],
+      init: function (s) { s.turn = R() < 0.5 ? 0 : 1; s.ang = [45, 45]; s.ch = 0; s.chg = false; s.ball = null; s.wind = (R() - 0.5) * 160; s.cx = [80, W - 80]; },
+      step: function (s, dt) {
+        var i = s.turn;
+        if (!s.ball) { s.ang[i] = clamp(s.ang[i] - I[i].y * 50 * dt, 10, 85); if (I[i].a) { s.chg = true; s.ch = (s.ch + dt * 0.8) % 2; } else if (s.chg) { s.chg = false; var p = s.ch > 1 ? 2 - s.ch : s.ch, a = s.ang[i] * Math.PI / 180, v = 260 + p * 520; s.ball = { x: s.cx[i], y: 440, vx: Math.cos(a) * v * (i ? -1 : 1), vy: -Math.sin(a) * v }; s.ch = 0; beep(120, 0.2, 'sawtooth', 0.06); } return; }
+        var b = s.ball; b.vx += s.wind * dt; b.vy += 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+        var t = 1 - i; if (Math.abs(b.x - s.cx[t]) < 40 && b.y > 410) { s.win(i, T('إصابة!', 'Hit!')); return; }
+        var hill = Math.abs(b.x - W / 2) < 70 && b.y > 330;
+        if (b.y > 470 || hill || b.x < -100 || b.x > W + 100) { s.ball = null; s.turn = t; s.wind = (R() - 0.5) * 160; beep(80, 0.15); }
+      },
+      draw: function (s) { field('#7dd3fc', '#e0f2fe'); rect(0, 470, W, 70, '#65a30d'); rect(W / 2 - 70, 330, 140, 150, '#4d7c0f', 30); [0, 1].forEach(function (i) { rect(s.cx[i] - 30, 430, 60, 40, C[i], 8); var a = s.ang[i] * Math.PI / 180; cx.save(); cx.translate(s.cx[i], 440); cx.rotate(i ? -(Math.PI - a) : -a); rect(0, -6, 46, 12, '#1f2937', 6); cx.restore(); });
+        if (s.ball) circ(s.ball.x, s.ball.y, 9, '#111827'); else { var p = s.ch > 1 ? 2 - s.ch : s.ch; bar(s.cx[s.turn] - 50, 400, 100, 10, p, '#f97316'); txt('▼', s.cx[s.turn], 395, 20, C[s.turn]); }
+        txt(T('الهوا ', 'Wind ') + (s.wind > 0 ? '→ ' : '← ') + Math.round(Math.abs(s.wind)), W / 2, 40, 22, '#0f172a'); } },
+
+    { id: 'bowling', ic: '🎳', n: ['بولينج', 'Bowling'], d: ['فوق/تحت للمكان، الأكشن = ارمي. 3 كور، الأكتر قمع يكسب.', 'Up/down to aim, action = roll. 3 balls, most pins wins.'],
+      init: function (s) { s.l = [0, 1].map(function () { return { y: 135, ball: null, k: 0, sum: 0, pins: null, wait: 0 }; }); s.done = [0, 0]; s.rack = function (l) { l.pins = []; for (var r = 0; r < 4; r++) for (var c = 0; c <= r; c++) l.pins.push({ x: 760 + r * 34, y: 135 + (c - r / 2) * 36, up: 1, vx: 0, vy: 0 }); }; s.l.forEach(s.rack); },
+      step: function (s, dt) {
+        s.l.forEach(function (l, i) {
+          if (s.done[i]) return; if (l.wait > 0) { l.wait -= dt; if (l.wait <= 0) { l.sum += l.pins.filter(function (p) { return !p.up; }).length; l.k++; s.rack(l); if (l.k >= 3) s.done[i] = 1; } return; }
+          if (!l.ball) { l.y = clamp(l.y + I[i].y * 170 * dt, 40, 230); if (I[i].ap) { l.ball = { x: 60, y: l.y, vy: (R() - 0.5) * 30 }; beep(150, 0.15); } return; }
+          var b = l.ball; b.x += 560 * dt; b.y += b.vy * dt;
+          l.pins.forEach(function (p) { if (p.up && Math.hypot(p.x - b.x, p.y - b.y) < 30) { p.up = 0; p.vx = 300; p.vy = (p.y - b.y) * 9; beep(700, 0.03); } });
+          l.pins.forEach(function (p) { if (!p.up && (p.vx || p.vy)) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; l.pins.forEach(function (q) { if (q.up && Math.hypot(q.x - p.x, q.y - p.y) < 22) { q.up = 0; q.vx = p.vx * 0.8; q.vy = (q.y - p.y) * 8; } }); if (Math.abs(p.vx) + Math.abs(p.vy) < 5) p.vx = p.vy = 0; } });
+          if (b.x > W + 20) { l.ball = null; l.wait = 0.8; }
+        });
+        if (both(s)) s.win(cmp(s.l[0].sum, s.l[1].sum));
+      },
+      draw: function (s) { lanes('#a16207', '#854d0e'); s.l.forEach(function (l, i) { var o = i * 270; rect(0, o + 20, W, 230, 'rgba(254,243,199,.25)'); l.pins.forEach(function (p) { if (p.up) { circ(p.x, o + p.y, 11, '#fff'); circ(p.x, o + p.y, 4, '#ef4444'); } else circ(p.x, o + p.y, 9, 'rgba(255,255,255,.35)'); }); if (l.ball) circ(l.ball.x, o + l.ball.y, 16, C[i], 10); else if (!s.done[i] && l.wait <= 0) { circ(60, o + l.y, 16, C[i]); txt('→', 100, o + l.y + 8, 24); } txt(T('وقّعت ', 'Pins ') + l.sum + '  (' + l.k + '/3)', 140, o + 44, 20, '#fff'); }); } },
+
+    { id: 'count', ic: '🔢', n: ['مين أكتر؟', 'Which more?'], d: ['بص على النقط: بمبي أكتر = فوق، أزرق أكتر = تحت. أول واحد 5.', 'Look at the dots: more pink = up, more blue = down. First to 5.'],
+      init: function (s) { s.sc = [0, 0]; s.nq = function () { var a = 8 + Math.floor(R() * 14), b = a + (R() < 0.5 ? -1 : 1) * (1 + Math.floor(R() * 3)); s.dots = []; for (var k = 0; k < a + b; k++) s.dots.push({ x: 80 + R() * 800, y: 90 + R() * 380, c: k < a ? 0 : 1 }); s.ans = a > b ? 'u' : 'd'; s.show = 1.6; s.lock = 0.4; }; s.nq(); },
+      step: function (s, dt) {
+        s.show -= dt; s.lock -= dt; if (s.lock > 0) return;
+        for (var i = 0; i < 2; i++) { var d = I[i].dp; if (d === 'u' || d === 'd') { var w = d === s.ans ? i : 1 - i; s.sc[w]++; beep(w === i ? 900 : 150, 0.1); if (s.sc[w] >= 5) { s.win(w); return; } s.nq(); return; } }
+      },
+      draw: function (s) { field(); if (s.show > 0) s.dots.forEach(function (d) { circ(d.x, d.y, 10, C[d.c]); }); else txt(T('بمبي أكتر ↑   ·   أزرق أكتر ↓', 'more pink ↑   ·   more blue ↓'), W / 2, H / 2, 30); txt(s.sc[0], 60, 50, 40, C[0]); txt(s.sc[1], W - 60, 50, 40, C[1]); } },
+
+    { id: 'zone', ic: '🟡', n: ['المنطقة', 'Zone control'], d: ['اقف لوحدك في الدايرة اللي بتتحرك عشان تملا العداد. زق صاحبك برا.', 'Stand alone in the moving circle to fill your bar. Push the other out.'],
+      init: function (s) { s.p = [{ x: 200, y: H / 2 }, { x: W - 200, y: H / 2 }]; s.z = { x: W / 2, y: H / 2, vx: 90, vy: 60 }; s.v = [0, 0]; },
+      step: function (s, dt) {
+        var z = s.z; z.x += z.vx * dt; z.y += z.vy * dt; if (z.x < 90 || z.x > W - 90) z.vx *= -1; if (z.y < 90 || z.y > H - 90) z.vy *= -1;
+        s.p.forEach(function (p, i) { mover(p, i, 330, dt); });
+        var a = s.p[0], b = s.p[1], d = dist(a, b); if (d < 44 && d > 0) { var nx = (b.x - a.x) / d, ny = (b.y - a.y) / d; a.x -= nx * 6; a.y -= ny * 6; b.x += nx * 6; b.y += ny * 6; }
+        var inn = s.p.map(function (p) { return Math.hypot(p.x - z.x, p.y - z.y) < 75; });
+        for (var i = 0; i < 2; i++) if (inn[i] && !inn[1 - i]) { s.v[i] += dt * 0.12; if (s.v[i] >= 1) s.win(i); }
+      },
+      draw: function (s) { field('#3b0764', '#1e1b4b'); circ(s.z.x, s.z.y, 75, 'rgba(250,204,21,.3)', 20); s.p.forEach(function (p, i) { dino(p.x, p.y, 22, C[i], 1); bar(i ? W - 330 : 30, 20, 300, 18, s.v[i], C[i]); }); } },
+
+    { id: 'dodgeb', ic: '🔴', n: ['ضرب الكورة', 'Dodgeball'], d: ['امسك كورة بلمسها، والأكشن = ارمي على صاحبك. 3 ضربات.', 'Touch a ball to grab it, action = throw at the other. 3 hits.'],
+      init: function (s) { s.p = [{ x: 150, y: H / 2, hp: 3, has: -1 }, { x: W - 150, y: H / 2, hp: 3, has: -1 }]; s.b = [{ x: W / 2, y: 120 }, { x: W / 2, y: H / 2 }, { x: W / 2, y: H - 120 }].map(function (b) { b.vx = 0; b.vy = 0; b.o = -1; b.live = 0; return b; }); },
+      step: function (s, dt) {
+        s.p.forEach(function (p, i) { mover(p, i, 320, dt, i ? [W / 2 + 25, W - 25, 25, H - 25] : [25, W / 2 - 25, 25, H - 25]);
+          if (p.has < 0) s.b.forEach(function (b, k) { if (!b.live && b.o < 0 && Math.hypot(b.x - p.x, b.y - p.y) < 34 && !s.p.some(function (q) { return q.has === k; })) { p.has = k; beep(600, 0.03); } });
+          if (p.has >= 0) { var b = s.b[p.has]; b.x = p.x + (i ? -26 : 26); b.y = p.y; if (I[i].ap) { var t = s.p[1 - i], d = Math.hypot(t.x - b.x, t.y - b.y) || 1; b.vx = (t.x - b.x) / d * 640; b.vy = (t.y - b.y) / d * 640; b.o = i; b.live = 1; p.has = -1; beep(300, 0.06); } } });
+        s.b.forEach(function (b) { if (!b.live) return; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= 0.985; b.vy *= 0.985; if (b.y < 15 || b.y > H - 15) b.vy *= -1; if (b.x < 15 || b.x > W - 15) b.vx *= -1;
+          var t = s.p[1 - b.o]; if (Math.hypot(t.x - b.x, t.y - b.y) < 32) { t.hp--; b.live = 0; b.o = -1; b.vx *= -0.3; beep(90, 0.2); if (t.hp <= 0) s.win(1 - s.p.indexOf(t)); }
+          if (Math.abs(b.vx) + Math.abs(b.vy) < 90) { b.live = 0; b.o = -1; } });
+      },
+      draw: function (s) { field('#7c2d12', '#431407'); mid(); s.b.forEach(function (b) { circ(b.x, b.y, 14, b.live ? C[b.o] : '#ef4444', b.live ? 14 : 0); }); s.p.forEach(function (p, i) { dino(p.x, p.y, 22, C[i], i ? -1 : 1); for (var k = 0; k < p.hp; k++) txt('❤', p.x - 18 + k * 18, p.y - 30, 14, C[i]); }); } },
+
+    { id: 'chute', ic: '🪂', n: ['الباراشوت', 'Parachute'], d: ['شمال/يمين وانزل على الهدف اللي بيتحرك. الأقرب يكسب.', 'Steer left/right onto the moving target. Closest wins.'],
+      init: function (s) { s.p = [{ x: 240, y: 40, d: null }, { x: 720, y: 40, d: null }]; s.t = 0; },
+      step: function (s, dt) {
+        s.t += dt;
+        s.p.forEach(function (p, i) { if (p.d != null) return; p.x = clamp(p.x + I[i].x * 220 * dt + Math.sin(s.t * 2 + i) * 25 * dt, i * 480 + 20, i * 480 + 460); p.y += (I[i].a ? 70 : 125) * dt; if (p.y >= 470) { p.y = 470; p.d = Math.abs(p.x - (i * 480 + 240 + Math.sin(s.t * 1.3) * 170)); beep(p.d < 30 ? 1000 : 300, 0.15); } });
+        if (s.p[0].d != null && s.p[1].d != null) s.win(Math.abs(s.p[0].d - s.p[1].d) < 3 ? -1 : s.p[0].d < s.p[1].d ? 0 : 1);
+      },
+      draw: function (s) { field('#93c5fd', '#dbeafe'); mid(); rect(0, 490, W, 50, '#4ade80'); for (var i = 0; i < 2; i++) { var tx = i * 480 + 240 + Math.sin(s.t * 1.3) * 170, p = s.p[i]; if (p.d == null) { rect(tx - 40, 486, 80, 10, '#ef4444', 5); rect(tx - 12, 486, 24, 10, '#fff', 5); } cx.beginPath(); cx.arc(p.x, p.y - 44, 34, Math.PI, 0); cx.fillStyle = C[i]; cx.fill(); cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(p.x - 34, p.y - 44); cx.lineTo(p.x, p.y - 10); cx.lineTo(p.x + 34, p.y - 44); cx.stroke(); dino(p.x, p.y, 14, C[i], 1); if (p.d != null) txt(Math.round(p.d) + ' px', p.x, 450, 20, '#0f172a'); } txt(T('الأكشن = انزل أبطأ', 'Action = fall slower'), W / 2, 30, 18, '#0f172a'); } },
+
+    { id: 'lava', ic: '🌋', n: ['الأرض حمم', 'Floor is lava'], d: ['البلاطة بتنوّر وبعدين تقع. اللي يقع في الحمم يخسر.', 'Tiles flash, then drop. Fall into the lava and you lose.'],
+      init: function (s) { s.g = []; for (var k = 0; k < 40; k++) s.g.push({ s: 0, t: 0 }); s.p = [{ x: 260, y: H / 2 }, { x: 700, y: H / 2 }]; s.nx = 1.2; s.tt = 0; },
+      step: function (s, dt) {
+        s.tt += dt; s.nx -= dt; if (s.nx <= 0) { s.nx = Math.max(0.18, 0.7 - s.tt * 0.02); var free = s.g.filter(function (q) { return q.s === 0; }); if (free.length) { var q = pickArr(free); q.s = 1; q.t = 0.9; } }
+        s.g.forEach(function (q) { if (q.s) { q.t -= dt; if (q.t <= 0) { if (q.s === 1) { q.s = 2; q.t = 3.5; } else { q.s = 0; } } } });
+        var dead = [0, 0]; s.p.forEach(function (p, i) { mover(p, i, 280, dt, [120, 840, 70, 470]); var gx = Math.floor((p.x - 120) / 90), gy = Math.floor((p.y - 70) / 80), q = s.g[clamp(gy, 0, 4) * 8 + clamp(gx, 0, 7)]; if (q.s === 2) dead[i] = 1; });
+        if (dead[0] || dead[1]) s.win(dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0, T('في الحمم!', 'Into the lava!'));
+      },
+      draw: function (s) { field('#7f1d1d', '#450a0a'); s.g.forEach(function (q, k) { var x = 120 + (k % 8) * 90, y = 70 + Math.floor(k / 8) * 80; if (q.s === 2) rect(x + 3, y + 3, 84, 74, '#f97316', 8); else rect(x + 3, y + 3, 84, 74, q.s === 1 && Math.floor(q.t * 10) % 2 ? '#fde047' : '#78716c', 8); }); s.p.forEach(function (p, i) { dino(p.x, p.y, 20, C[i], 1); }); } },
+
+    { id: 'boxing', ic: '🥊', n: ['ملاكمة', 'Boxing'], d: ['شمال/يمين للحركة، الأكشن = بوكس، تحت = دفاع.', 'Left/right to move, action = punch, down = block.'],
+      init: function (s) { s.p = [{ x: 330, hp: 100, cd: 0, pu: 0 }, { x: 630, hp: 100, cd: 0, pu: 0 }]; },
+      step: function (s, dt) {
+        var P = s.p; P.forEach(function (p, i) { var bl = I[i].y > 0.5; p.bl = bl; if (!bl) p.x = clamp(p.x + I[i].x * 260 * dt, 80, W - 80); p.cd -= dt; p.pu = Math.max(0, p.pu - dt); });
+        if (P[1].x - P[0].x < 90) { var m = (P[0].x + P[1].x) / 2; P[0].x = m - 45; P[1].x = m + 45; }
+        P.forEach(function (p, i) { if (I[i].ap && p.cd <= 0 && !p.bl) { p.cd = 0.45; p.pu = 0.18; var t = P[1 - i]; if (Math.abs(t.x - p.x) < 130) { if (t.bl) { beep(250, 0.04); } else { t.hp -= 12; t.x += (i ? -1 : 1) * 40; t.x = clamp(t.x, 80, W - 80); beep(110, 0.1); if (t.hp <= 0) s.win(i, 'K.O.'); } } else beep(500, 0.02); } });
+      },
+      draw: function (s) { field('#1f2937', '#030712'); rect(40, 430, W - 80, 20, '#b91c1c', 6); s.p.forEach(function (p, i) { var f = i ? -1 : 1; dino(p.x, 350, 44, C[i], f); circ(p.x + f * (p.pu ? 80 : 40), p.bl ? 320 : 360, 18, '#dc2626'); bar(i ? W - 330 : 30, 30, 300, 22, p.hp / 100, C[i]); if (p.bl) txt('🛡', p.x, 280, 26); }); } },
+
+    { id: 'snow', ic: '⛄', n: ['حرب التلج', 'Snowball fight'], d: ['شمال/يمين، اضغط الأكشن واسيبه عشان ترمي. 3 ضربات.', 'Left/right, hold & release action to throw. 3 hits.'],
+      init: function (s) { s.p = [{ x: 150, hp: 3, ch: 0, chg: false }, { x: W - 150, hp: 3, ch: 0, chg: false }]; s.b = []; },
+      step: function (s, dt) {
+        s.p.forEach(function (p, i) { p.x = clamp(p.x + I[i].x * 240 * dt, i ? W / 2 + 70 : 40, i ? W - 40 : W / 2 - 70);
+          if (I[i].a) { p.chg = true; p.ch = Math.min(1, p.ch + dt * 0.9); } else if (p.chg) { p.chg = false; s.b.push({ x: p.x, y: 420, vx: (i ? -1 : 1) * (260 + p.ch * 420), vy: -(330 + p.ch * 200), o: i }); p.ch = 0; beep(400, 0.05); } });
+        s.b.forEach(function (b) { b.vy += 700 * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (Math.abs(b.x - W / 2) < 30 && b.y > 350) b.y = 999; var t = s.p[1 - b.o]; if (Math.abs(b.x - t.x) < 30 && b.y > 395 && b.y < 470) { b.y = 999; t.hp--; beep(150, 0.15); if (t.hp <= 0) s.win(b.o); } });
+        s.b = s.b.filter(function (b) { return b.y < 480; });
+      },
+      draw: function (s) { field('#bfdbfe', '#eff6ff'); rect(0, 470, W, 70, '#f8fafc'); rect(W / 2 - 30, 350, 60, 125, '#e2e8f0', 20); s.p.forEach(function (p, i) { dino(p.x, 440, 26, C[i], i ? -1 : 1); for (var k = 0; k < p.hp; k++) txt('❤', p.x - 18 + k * 18, 400, 14, C[i]); if (p.chg) bar(p.x - 30, 385, 60, 8, p.ch, '#0ea5e9'); }); s.b.forEach(function (b) { circ(b.x, b.y, 8, '#fff', 6); }); } },
+
+    { id: 'treasure', ic: '💎', n: ['الكنز', 'Treasure dig'], d: ['حرّك وأكشن عشان تحفر. اللون بيقولك: أحمر = قريب، أزرق = بعيد.', 'Move and press action to dig. Red = close, blue = far.'],
+      init: function (s) { s.c = [{ x: 0, y: 0 }, { x: 0, y: 0 }]; s.tr = [0, 1].map(function () { return { x: Math.floor(R() * 6), y: Math.floor(R() * 5) }; }); s.dug = [{}, {}]; },
+      step: function (s, dt) {
+        for (var i = 0; i < 2; i++) { var c = s.c[i], d = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] }[I[i].dp]; if (d) { c.x = clamp(c.x + d[0], 0, 5); c.y = clamp(c.y + d[1], 0, 4); }
+          if (I[i].ap && !s.dug[i][c.x + ',' + c.y]) { var t = s.tr[i], dd = Math.abs(t.x - c.x) + Math.abs(t.y - c.y); s.dug[i][c.x + ',' + c.y] = dd; beep(dd ? 200 + 100 / dd : 1200, 0.1); if (!dd) { s.win(i, '💎'); return; } } }
+      },
+      draw: function (s) { field('#a16207', '#713f12'); mid(); for (var i = 0; i < 2; i++) { var L = i * 480 + 30; for (var y = 0; y < 5; y++) for (var x = 0; x < 6; x++) { var d = s.dug[i][x + ',' + y]; rect(L + x * 70 + 3, 80 + y * 84 + 3, 64, 78, d == null ? '#ca8a04' : d === 0 ? '#22d3ee' : d <= 1 ? '#ef4444' : d <= 2 ? '#f97316' : d <= 3 ? '#facc15' : '#60a5fa', 10); } var c = s.c[i]; cx.strokeStyle = C[i]; cx.lineWidth = 5; cx.strokeRect(L + c.x * 70 + 1, 80 + c.y * 84 + 1, 68, 82); } txt(T('أحمر = قريب · أزرق = بعيد', 'Red = close · Blue = far'), W / 2, 45, 22); } },
+
+    { id: 'rhythm', ic: '🥁', n: ['الإيقاع', 'Rhythm'], d: ['دوس الأكشن لما النوتة تيجي على الخط. بالظبط = 2 نقطة.', 'Press action when the note hits the line. Perfect = 2 points.'],
+      init: function (s) { s.notes = []; var t = 1.2; for (var k = 0; k < 28; k++) { t += 0.35 + R() * 0.55; s.notes.push(t); } s.t = 0; s.hit = [{}, {}]; s.sc = [0, 0]; s.fl = [0, 0]; },
+      step: function (s, dt) {
+        s.t += dt; s.fl[0] = Math.max(0, s.fl[0] - dt); s.fl[1] = Math.max(0, s.fl[1] - dt);
+        for (var i = 0; i < 2; i++) if (I[i].ap) { var best = -1, bd = 9; s.notes.forEach(function (n, k) { var d = Math.abs(n - s.t); if (!s.hit[i][k] && d < bd) { bd = d; best = k; } }); if (best >= 0 && bd < 0.16) { s.hit[i][best] = 1; s.sc[i] += bd < 0.06 ? 2 : 1; s.fl[i] = 0.15; beep(bd < 0.06 ? 880 : 660, 0.05); } else { s.sc[i] = Math.max(0, s.sc[i] - 1); beep(120, 0.05); } }
+        if (s.t > s.notes[s.notes.length - 1] + 1) s.win(cmp(s.sc[0], s.sc[1]));
+      },
+      draw: function (s) { lanes('#4c1d95', '#2e1065'); for (var i = 0; i < 2; i++) { var o = i * 270 + 135; rect(140, o - 40, 6, 80, s.fl[i] ? '#fff' : C[i]); s.notes.forEach(function (n, k) { var x = 143 + (n - s.t) * 380; if (x > 100 && x < W + 30 && !s.hit[i][k]) circ(x, o, 20, C[i], 10); }); txt(s.sc[i], 60, o + 12, 36, C[i]); } } },
+
+    { id: 'heli', ic: '🚁', n: ['هليكوبتر الكهف', 'Cave copter'], d: ['اضغط الأكشن عشان تطلع، سيبه عشان تنزل. الكهف بيضيق.', 'Hold action to rise, let go to fall. The cave gets narrower.'],
+      init: function (s) { s.y = [135, 135]; s.v = [0, 0]; s.d = 0; s.t = 0; },
+      step: function (s, dt) {
+        s.t += dt; s.d += (240 + s.t * 6) * dt; var dead = [0, 0];
+        var cave = function (x) { var w = s.d + x; return { c: 135 + 70 * Math.sin(w * 0.004) + 25 * Math.sin(w * 0.013), h: Math.max(48, 115 - s.t * 2.2) }; };
+        for (var i = 0; i < 2; i++) { s.v[i] += (I[i].a ? -900 : 700) * dt; s.v[i] = clamp(s.v[i], -320, 320); s.y[i] += s.v[i] * dt; var c = cave(200); if (s.y[i] < c.c - c.h + 10 || s.y[i] > c.c + c.h - 10) dead[i] = 1; }
+        s.cave = cave; if (dead[0] || dead[1]) s.win(dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0);
+      },
+      draw: function (s) { lanes('#1c1917', '#0c0a09'); for (var i = 0; i < 2; i++) { var o = i * 270; if (s.cave) for (var x = 0; x < W; x += 16) { var c = s.cave(x); rect(x, o, 17, Math.max(0, c.c - c.h), '#57534e'); rect(x, o + c.c + c.h, 17, Math.max(0, 270 - c.c - c.h), '#57534e'); } dino(200, o + s.y[i], 15, C[i], 1); } txt(Math.floor(s.d / 10) + ' m', W / 2, 26, 20); } }
+  ];
+  function pickArr(a) { return a[Math.floor(R() * a.length)]; }
+
+  // ---------- rounds: best of 3 ----------
+  var cur = null, S = null, st = 'menu', rounds = [0, 0], msg = null, tLeft = 0, marathon = false, tot = { w: [0, 0] };
+  try { tot = JSON.parse(localStorage.getItem('vs2_tot') || '{"w":[0,0]}'); } catch (e) {}
+  function newRound() {
+    S = { win: function (i, why) { if (st !== 'play') return; st = 'roundEnd'; tLeft = 1.8; if (i >= 0) rounds[i]++; msg = (i < 0 ? T('تعادل!', 'Draw!') : NAME(i) + T(' كسب الجولة!', ' wins the round!')) + (why ? ' · ' + why : ''); beep(i < 0 ? 300 : 660, 0.3, 'triangle'); } };
+    if (cur.ball) S.ball = function () { S.b = { x: W / 2, y: H / 2, vx: (R() < 0.5 ? -1 : 1) * 360, vy: (R() - 0.5) * 300 }; };
+    if (cur.id === 'hockey') S.reset = function (to) { S.pk = { x: to ? W / 2 + 80 : W / 2 - 80, y: H / 2, vx: 0, vy: 0 }; beep(220, 0.2); if (S.sc[0] >= 5) S.win(0); if (S.sc[1] >= 5) S.win(1); };
+    if (cur.id === 'soccer') S.kick = function () { S.b = { x: W / 2, y: H / 2, vx: 0, vy: 0 }; beep(1000, 0.2); };
+    if (cur.q) S.q = function () { var a = 2 + Math.floor(R() * 12), b = 2 + Math.floor(R() * 12), op = pickArr(['+', '-', '×']), r = op === '+' ? a + b : op === '-' ? a - b : a * b, wrong = r + pickArr([-3, -2, -1, 1, 2, 4, 10]); S.ok = R() < 0.5 ? 0 : 1; S.ans = S.ok ? [wrong, r] : [r, wrong]; S.txt = a + ' ' + op + ' ' + b; };
+    if (cur.add) S.add = function () { S.seq.push(Math.floor(R() * 4)); S.st = 'show'; S.k = -1; S.t = 0.6; S.at = null; };
+    cur.init(S); st = 'ready'; tLeft = 2;
+  }
+  function start(g) { cur = g; rounds = [0, 0]; $('menu').hidden = true; $('res').hidden = true; $('top').hidden = false; newRound(); if (window.DSNet && DSNet.status) try { DSNet.status('play'); } catch (e) {} }
+  function finish() {
+    st = 'res'; var w = rounds[0] > rounds[1] ? 0 : 1; tot.w[w]++; try { localStorage.setItem('vs2_tot', JSON.stringify(tot)); } catch (e) {}
+    $('top').hidden = true; $('res').hidden = false; $('rT').textContent = '🏆 ' + NAME(w); $('rT').style.color = C[w]; $('rS').textContent = T(cur.n[0], cur.n[1]) + ' · ' + rounds[0] + ' - ' + rounds[1] + ' · ' + T('المجموع: ', 'Total: ') + tot.w[0] + ' - ' + tot.w[1];
+    if (window.DSNet && DSNet.status) try { DSNet.status('win'); } catch (e) {}
+    if (marathon) setTimeout(function () { if (st === 'res' && marathon) next(); }, 2500);
+  }
+  function next() { var i = GAMES.indexOf(cur); start(GAMES[(i + 1) % GAMES.length]); }
+  $('rAgain').onclick = function () { start(cur); }; $('rNext').onclick = next; $('rMenu').onclick = menu; $('bMenu').onclick = menu; $('bAgain').onclick = function () { start(cur); };
+  $('bRand').onclick = function () { marathon = false; start(pickArr(GAMES)); };
+  $('bMarathon').onclick = function () { marathon = true; start(GAMES[0]); };
+  function menu() {
+    st = 'menu'; marathon = false; $('menu').hidden = false; $('res').hidden = true; $('top').hidden = true; var q = ($('q').value || '').trim().toLowerCase(), L = $('list'); L.innerHTML = '';
+    GAMES.forEach(function (g) { if (q && (g.n[0] + g.n[1] + g.d[0] + g.d[1]).toLowerCase().indexOf(q) < 0) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'g'; b.innerHTML = '<span class="ic">' + g.ic + '</span><b></b><small></small>'; b.children[1].textContent = T(g.n[0], g.n[1]); b.children[2].textContent = T(g.d[0], g.d[1]); b.onclick = function () { marathon = false; start(g); }; L.appendChild(b); });
+    $('tot').innerHTML = '<span style="background:' + C[0] + '33;color:' + C[0] + '">' + NAME(0) + ' ' + tot.w[0] + '</span><span style="background:' + C[1] + '33;color:' + C[1] + '">' + NAME(1) + ' ' + tot.w[1] + '</span>';
+    $('keys').innerHTML = T('لاعب 1 (البمبي): <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + <kbd>F</kbd> · لاعب 2 (الأزرق): الأسهم + <kbd>Enter</kbd> · على الموبايل: كل واحد نص الشاشة — اسحب للحركة، والزرار المدوّر جنب النص = أكشن.', 'P1 (pink): <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + <kbd>F</kbd> · P2 (blue): arrows + <kbd>Enter</kbd> · Phone: each player has half the screen — drag to move, the round button by the middle = action.');
+  }
+  $('q').oninput = menu;
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.033, (now - last) / 1000); last = now; readInput();
+    if (st === 'ready') { tLeft -= dt; if (tLeft <= 0) st = 'play'; }
+    else if (st === 'play') cur.step(S, dt);
+    else if (st === 'roundEnd') { tLeft -= dt; if (tLeft <= 0) { if (rounds[0] >= 2 || rounds[1] >= 2) finish(); else newRound(); } }
+    endInput(); draw(); requestAnimationFrame(frame);
+  }
+  function draw() {
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#070b18'; cx.fillRect(0, 0, cv.width, cv.height);
+    if (!cur || st === 'menu') return;
+    cx.setTransform(sc, 0, 0, sc, ox, oy); cx.save(); cx.beginPath(); cx.rect(0, 0, W, H); cx.clip();
+    cur.draw(S);
+    // round dots
+    for (var i = 0; i < 2; i++) for (var k = 0; k < 2; k++) circ((i ? W - 30 - k * 22 : 30 + k * 22), H - 20, 7, k < rounds[i] ? C[i] : 'rgba(255,255,255,.2)');
+    if (st === 'ready') { cx.fillStyle = 'rgba(0,0,0,.5)'; cx.fillRect(0, 0, W, H); txt(cur.ic + ' ' + T(cur.n[0], cur.n[1]), W / 2, H / 2 - 50, 46); txt(T(cur.d[0], cur.d[1]), W / 2, H / 2, 20, '#cbd5e1'); txt(Math.ceil(tLeft * 1.5), W / 2, H / 2 + 80, 60, '#facc15'); }
+    if (st === 'roundEnd') { cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(0, H / 2 - 60, W, 100); txt(msg, W / 2, H / 2 + 6, 34); }
+    cx.restore();
+    // phone action buttons (screen space)
+    if (matchMedia('(pointer:coarse)').matches && st !== 'res') { cx.setTransform(dpr, 0, 0, dpr, 0, 0); for (i = 0; i < 2; i++) { var b = btnPos(i); cx.globalAlpha = tch[i].a ? 0.9 : 0.45; circ(b.x, b.y, 44, C[i]); txt('●', b.x, b.y + 9, 26); cx.globalAlpha = 1; } }
+  }
+  function applyLang() { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.querySelectorAll('[data-en]').forEach(function (el) { el.textContent = lang === 'en' ? el.dataset.en : el.dataset.ar; }); }
+  window.DS_GAME = { name: 'VERSUS 2', cmds: [['win1', 'Pink wins the round', 'البمبي يكسب الجولة'], ['win2', 'Blue wins the round', 'الأزرق يكسب الجولة']], run: function (c) { if (S && st === 'play') S.win(c === 'win1' ? 0 : 1); } };
+  window.VS_PEEK = function () { return { GAMES: GAMES, st: st, S: S, rounds: rounds, cur: cur, I: I, start: start, sim: function (n, bot) { for (var k = 0; k < n; k++) { readInput(); if (bot) bot(I); if (st === 'ready') { st = 'play'; } if (st === 'play') cur.step(S, 1 / 60); else if (st === 'roundEnd') { if (rounds[0] >= 2 || rounds[1] >= 2) { finish(); return st; } newRound(); } endInput(); } return st; } }; };
+  applyLang(); menu(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
