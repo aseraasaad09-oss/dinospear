@@ -1,4 +1,4 @@
-# 8 December 2026, 21:00 Cairo (19:00 UTC): the Dino 9/12 site (repo dino-9-12, checked out into next/) becomes the live site, so
+# 8 December 2026, 00:00 Cairo (7 Dec 22:00 UTC): the Dino 9/12 site (repo dino-9-12, checked out into next/) becomes the live site, so
 # phones download it early; it stays locked behind a countdown (DEC9-LOCK) until 9 December 00:00 Cairo.
 # Whatever is in dino-9-12 at that moment is what goes live - keep working there until then.
 # GitHub can start scheduled runs some minutes late, so the live pages also switch to next/ by themselves at
@@ -6,10 +6,11 @@
 name: dec9-launch
 on:
   schedule:
+    - cron: '0 22 7 12 *'
+    - cron: '30 22 7 12 *'
+    - cron: '0 1 8 12 *'
+    - cron: '0 6 8 12 *'
     - cron: '0 19 8 12 *'
-    - cron: '30 19 8 12 *'
-    - cron: '0 21 8 12 *'
-    - cron: '0 22 8 12 *'
     - cron: '0 0 9 12 *'
   workflow_dispatch:
 permissions:

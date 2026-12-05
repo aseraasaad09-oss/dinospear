@@ -7,7 +7,7 @@ import datetime, os, re, shutil, subprocess, sys, tempfile
 
 root = os.path.abspath(sys.argv[1])
 nxt = os.path.join(root, 'next')
-LAUNCH = datetime.datetime(2026, 12, 8, 19, 0, tzinfo=datetime.timezone.utc)   # 2026-12-08 21:00 Cairo: the update is put in place 3 hours early
+LAUNCH = datetime.datetime(2026, 12, 7, 22, 0, tzinfo=datetime.timezone.utc)   # 2026-12-08 00:00 Cairo: the update is put in place a full day early
 # (phones download it), but the pages stay locked behind a countdown until 2026-12-09 00:00 Cairo (DEC9-LOCK in index.html)
 if '--force' not in sys.argv and datetime.datetime.now(datetime.timezone.utc) < LAUNCH:
     sys.exit('not yet')
