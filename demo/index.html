@@ -253,5 +253,12 @@ const t={};function e(e){const o=K.get("ss_demo_unlock",0);let s=Math.min(4,Math
 })();
 </script>
 <script src="../assets/js/mark912.js?v=V01" defer></script><script src="../assets/js/ds_bosses.js?v=V03"></script><script src="../assets/js/ds_bossq.js?v=V04" defer></script>
+<script>/* 9/12: a way OUT of the games list, always on screen — inside the app it goes back to the home zone, alone (opened by itself) it opens the app */
+(function(){var inF=false;try{inF=window.self!==window.top}catch(e){inF=true}
+var b=document.createElement('button');b.id='dsHomeBtn';b.type='button';var en=false;try{en=localStorage.getItem('aser_lang')==='en'}catch(e){}
+b.textContent='🏠 '+(en?'Home':'الرئيسية');
+b.style.cssText='position:fixed;z-index:9400;top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));border:0;border-radius:999px;padding:9px 16px;font:800 15px Cairo,system-ui,sans-serif;background:#2563eb;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer';
+b.onclick=function(){try{if(inF){window.top.location.hash='#home';return}}catch(e){}location.href='../index.html#home'};
+(document.body||document.documentElement).appendChild(b)})();</script>
 </body>
 </html>
