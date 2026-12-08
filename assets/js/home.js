@@ -4,7 +4,7 @@
   // V08: any link ending in ?update (e.g. from the Framer site) clears the old copy first
   if (/[?&]update\b/.test(location.search)) { location.replace('update.html'); return; }
   var S = {
-    n_home: ['Home', 'الرئيسية'], n_art: ['Article', 'المقال'], n_pchat: ['Public chat', 'الشات العام'], n_wa: ['SpearWay', 'سهم'], n_admin: ['Admin', 'لوحة الأدمن'], close: ['Close', 'اقفل'],
+    n_home: ['Home', 'الرئيسية'], n_social: ['Reels · Live', 'ريلز · لايف'], soc_reels: ['Reels & my profile', 'الريلز وبروفايلي'], soc_live: ['Live', 'لايف'], soc_people: ['People', 'الناس'], n_art: ['Article', 'المقال'], n_pchat: ['Public chat', 'الشات العام'], n_wa: ['SpearWay', 'سهم'], n_admin: ['Admin', 'لوحة الأدمن'], close: ['Close', 'اقفل'],
     pc_rules: ['Be respectful. Bad words are hidden automatically (★★★) in every language; 100+ bad messages in a day = automatic 1-day ban.', 'خليك محترم. الشتايم بتتشفّر لوحدها (★★★) بكل اللغات، واللي يبعت أكتر من 100 رسالة فيها شتايم في يوم بيتبند يوم كامل أوتوماتيك.'],
     pc_ph: ['Write to everyone…', 'اكتب للكل…'], pc_send: ['Send', 'ابعت'], pc_banned: ['You are banned until', 'انت متبند لحد'],
     ad_h: ['Admin panel', 'لوحة الأدمن'], ad_user: ['Player name', 'اسم اللاعب'], ad_arg: ['Value (hours / amount / word / message)', 'القيمة (ساعات / عدد / كلمة / رسالة)'],
@@ -118,7 +118,7 @@
   } else show(null);
 
   // ---------- views (one screen at a time) ----------
-  var VIEWS = ['home', 'town3d', 'app', 'wa', 'pchat', 'demo', 'ideas', 'helper', 'admin'];
+  var VIEWS = ['home', 'town3d', 'app', 'wa', 'pchat', 'demo', 'ideas', 'helper', 'admin', 'social'];
   function setHH() { document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px'); }
   addEventListener('resize', setHH);
   function route() {
@@ -157,6 +157,8 @@
     document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { setTimeout(navLabel, 60); }); });
   })();
   addEventListener('hashchange', route);
+  // 9/12: the social zone (main button in the top bar): reels + profile / live / people share one frame
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-soc]'); if (!b) return; var f = document.getElementById('socFrame'); if (!f) return; f.setAttribute('data-src', b.dataset.soc); f.setAttribute('src', b.dataset.soc); document.querySelectorAll('[data-soc]').forEach(function (x) { x.classList.toggle('ghost', x !== b); }); });
   // V04: inner pages grow to their full height, so you scroll the page only
   var FIT_CSS = 'html,body{height:auto!important;min-height:0!important;overflow:visible!important}';
   function fitFrames() {
@@ -223,10 +225,26 @@
       if (landF === f) window.DS_frameLand(false);
       f.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;min-height:0;margin:0;z-index:9500;border:0;border-radius:0;background:#000'.replace(/;/g, '!important;') + '!important';
       document.documentElement.style.overflow = 'hidden';
-    } else focusOff();
+    } else { focusOff(); try { autoNo = f.contentWindow.location.pathname; } catch (er) {} }   // you turned it off yourself: stay off for this game
     try { e.source.postMessage({ ds: 'focusDone', ok: true }, '*'); } catch (er) {}
   });
   addEventListener('hashchange', focusOff);
+  // V74 (9/12): a game takes the WHOLE screen by itself — no top bar, no countdown, no empty strip. Back in the games list everything returns.
+  var autoNo = '', autoF = null, autoX = null;
+  setInterval(function () {
+    var on = true; try { on = localStorage.getItem('ds_autofull') !== '0'; } catch (e) {}
+    var f = autoF && focF === autoF && autoF.isConnected ? autoF : null; if (!f) [].slice.call(document.querySelectorAll('section.full iframe')).forEach(function (x) { if (!f && x.offsetParent) f = x; });   // a fixed frame has no offsetParent: keep the one we filled
+    var path = ''; try { path = f ? f.contentWindow.location.pathname : ''; } catch (e) {}
+    var game = on && /[/]games[/]/.test(path) ? path : '';
+    if (game && game !== autoNo && !focF && !landF) { focF = autoF = f; f.dataset.fcss = f.style.cssText; f.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;min-height:0;margin:0;z-index:9500;border:0;border-radius:0;background:#000'.replace(/;/g, '!important;') + '!important'; document.documentElement.style.overflow = 'hidden';
+      if (!autoX) { autoX = document.createElement('button'); autoX.type = 'button'; autoX.textContent = '✕'; autoX.title = DSA.t('Back to the games', 'رجوع للألعاب'); autoX.setAttribute('aria-label', autoX.title);
+        autoX.style.cssText = 'position:fixed;z-index:9501;top:calc(4px + env(safe-area-inset-top));left:calc(4px + env(safe-area-inset-left));width:30px;height:30px;border-radius:50%;border:0;background:rgba(15,23,42,.55);color:#fff;font:900 14px system-ui;opacity:.6;cursor:pointer';
+        autoX.onclick = function () { var g = autoF; if (g) g.setAttribute('src', g.getAttribute('data-src') || g.getAttribute('src')); }; }
+      document.body.appendChild(autoX); }
+    else if (!game && autoF && focF === autoF) { autoF = null; focusOff(); }
+    if ((!game || focF !== autoF || !autoF) && autoX && autoX.parentNode) autoX.remove();
+    if (!game) autoNo = '';
+  }, 600);
 
   // ---------- day / night + settings ----------
   function themeNow() { var m = 'day'; try { m = localStorage.getItem('ds_theme') || 'day'; } catch (e) {} if (m === 'auto') { var h = new Date().getHours(); return (h >= 19 || h < 6) ? 'night' : 'day'; } return m; }

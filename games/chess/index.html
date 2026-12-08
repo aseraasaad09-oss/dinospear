@@ -183,10 +183,10 @@ textarea{width:100%;min-height:80px;resize:vertical}
   <p class="mute" id="rWait" style="text-align:center"></p></div>
 </div>
 
-<script src="../../assets/js/ds_drop.js?v=V02"></script>
+<script src="../../assets/js/ds_timer.js?v=V01"></script><script src="../../assets/js/ds_drop.js?v=V03"></script>
 <script src="chess.js?v=V01"></script>
 <script src="ui.js?v=V02"></script>
 <script type="module" src="view3d.js?v=V02"></script>
-<script>/* 9/12: CHESS 500 opens at 01:00 Cairo */(function(){if(!window.DSDrop||DSDrop.open('chess'))return;var d=document.createElement('div');d.className='ov';d.innerHTML='<div class="card"><h2>♟️ CHESS 500</h2><p class="mute">'+CHX.T('Opens on 9 December at 1:00','بتفتح يوم 9 ديسمبر الساعة 1')+'</p><b id="lockT" style="font-size:28px"></b><p><a class="b s" href="../../index.html" style="text-decoration:none">‹</a></p></div>';document.body.appendChild(d);var t=DSDrop.DROPS.find(function(x){return x.id==='chess'}).t;setInterval(function(){var s=Math.max(0,Math.floor((t-Date.now())/1000));if(!s)location.reload();document.getElementById('lockT').textContent=Math.floor(s/3600)+':'+('0'+Math.floor(s/60)%60).slice(-2)+':'+('0'+s%60).slice(-2)},1000)})();</script>
+<script>/* 9/12: CHESS 500 opens at 01:00 Cairo */(function(){if(!window.DSDrop||DSDrop.open('chess'))return;var d=document.createElement('div');d.className='ov';d.innerHTML='<div class="card"><h2>♟️ CHESS 500</h2><p class="mute">'+CHX.T('Opens on 9 December at 1:00','بتفتح يوم 9 ديسمبر الساعة 1')+'</p><b id="lockT" style="font-size:28px"></b><p><button class="b" type="button" onclick="DSTimer.open()">⏳ '+CHX.T('Remove the timer — play now','شيل التايمر والعب دلوقتي')+'</button></p><p><a class="b s" href="../../index.html" style="text-decoration:none">‹</a></p></div>';document.body.appendChild(d);var t=DSDrop.DROPS.find(function(x){return x.id==='chess'}).t;setInterval(function(){var s=Math.max(0,Math.floor((t-Date.now())/1000));if(!s)location.reload();document.getElementById('lockT').textContent=Math.floor(s/3600)+':'+('0'+Math.floor(s/60)%60).slice(-2)+':'+('0'+s%60).slice(-2)},1000)})();</script>
 </body>
 </html>

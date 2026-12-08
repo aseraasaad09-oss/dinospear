@@ -26,14 +26,26 @@
     items().forEach(function (el, i) {
       var d = data[keyOf(el, i)]; if (!d) return;
       var s = el.style; s.position = 'fixed'; s.margin = '0'; s.right = 'auto'; s.bottom = 'auto'; s.inset = 'auto';
-      s.left = Math.round(d.x * vw()) + 'px'; s.top = Math.round(d.y * vh()) + 'px'; s.scale = String(d.s || 1); s.opacity = String(d.o == null ? 1 : d.o);
+      s.left = Math.round(d.x * vw()) + 'px'; s.top = Math.round(d.y * vh()) + 'px'; s.transformOrigin = ''; s.scale = String((d.s || 1) * bigVal()); s.opacity = String(d.o == null ? 1 : d.o);
       s.zIndex = '7'; el.dataset.tlOn = '1';
     });
+  }
+  // V65: BIG CONTROLS — one switch (⚙ → "حجم التحكمات") makes every phone button bigger in every game, without opening the editor
+  var GROUPS = '.acts,.pad,.pad2,.pads,#padR', bigOn = [];
+  function bigVal() { var v = 0; try { v = parseFloat(localStorage.getItem('ds_big')); } catch (e) {} if (!(v >= 1 && v <= 1.6)) v = ('ontouchstart' in window || navigator.maxTouchPoints > 0) ? 1.2 : 1; return v; }
+  // V66: every control grows away from its nearest screen corner (one shared point per corner), so neighbours keep their gaps instead of overlapping
+  function corner(el) { var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, wide = r.width > vw() * 0.62; return Math.round(wide ? r.width / 2 : cx < vw() / 2 ? -r.left : vw() - r.left) + 'px ' + Math.round(cy < vh() / 2 ? -r.top : vh() - r.top) + 'px'; }
+  function bigApply() {
+    var b = bigVal(), custom = false, k; for (k in data) { custom = true; break; }
+    if (custom || editing || b === 1) { bigOn.forEach(function (el) { el.style.scale = ''; el.style.transformOrigin = ''; delete el.dataset.tlBig; }); bigOn = []; return; }
+    var roots = [];
+    items().forEach(function (el) { if (!visible(el)) return; var g = el.closest(GROUPS), r = g && g !== el && g.getBoundingClientRect().width / (parseFloat(g.style.scale) || 1) < vw() * 0.62 ? g : el; if (roots.indexOf(r) < 0) roots.push(r); });
+    roots.forEach(function (el) { if (el.dataset.tlBig === String(b)) return; if (!el.dataset.tlBig) el.style.transformOrigin = corner(el); el.style.scale = String(b); el.dataset.tlBig = String(b); if (bigOn.indexOf(el) < 0) bigOn.push(el); });
   }
   function freezeAll() {   // before the first move: pin every control where it is now, so nothing jumps when one leaves its row
     items().forEach(function (el, i) {
       var k = keyOf(el, i); if (data[k] || !visible(el)) return;
-      var r = el.getBoundingClientRect(), s = parseFloat(el.style.scale) || 1, w = r.width / s, h = r.height / s;
+      var r = el.getBoundingClientRect(), w = el.offsetWidth || r.width, h = el.offsetHeight || r.height;
       data[k] = { x: (r.left + r.width / 2 - w / 2) / vw(), y: (r.top + r.height / 2 - h / 2) / vh(), s: 1, o: 1 };
     });
   }
@@ -72,6 +84,7 @@
   }
   function open() {
     editing = true; window.TL_EDITING = true; document.documentElement.classList.add('tl-edit');
+    bigOn.forEach(function (el) { el.style.scale = ''; el.style.transformOrigin = ''; delete el.dataset.tlBig; }); bigOn = [];
     unhide(); freezeAll(); save(data); apply();
     items().forEach(function (el, i) { el.setAttribute('data-tl-item', ''); el.dataset.tlKey = keyOf(el, i); });
     box.style.display = 'block'; btn.style.display = 'none'; select(items()[0] || null);
@@ -116,10 +129,10 @@
   // keep the saved layout on (games rebuild / unhide their controls) and only show ⚙ while controls are on screen
   var last = 0;
   function tick(t) {
-    if (t - last > 500) { last = t; if (!editing) { apply(); var any = items().some(visible); btn.style.display = any && !document.getElementById('dsDock') ? 'flex' : 'none'; } }   // V09: hidden when the side bar (#dsDock) is there — its ⚙ replaces this button
+    if (t - last > 500) { last = t; if (!editing) { apply(); bigApply(); var any = items().some(visible); btn.style.display = any && !document.getElementById('dsDock') ? 'flex' : 'none'; } }   // V09: hidden when the side bar (#dsDock) is there — its ⚙ replaces this button
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
-  addEventListener('resize', apply);
-  window.DS_TL = { open: open, close: close, apply: apply };
+  addEventListener('resize', function () { bigOn.forEach(function (el) { el.style.scale = ''; el.style.transformOrigin = ''; delete el.dataset.tlBig; }); bigOn = []; apply(); bigApply(); });
+  window.DS_TL = { open: open, close: close, apply: apply, big: function () { apply(); bigApply(); } };
 })();

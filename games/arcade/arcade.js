@@ -1,8 +1,9 @@
 // DINOSPEAR ARCADE V01 — one small engine for the 10 new games (canvas 960×540, side view, phone + keyboard, AR/EN)
 // game({ id, title:[en,ar], help:[en,ar], sky:[top,bottom], pads:'lr'|'none', btns:[{k,label:[en,ar],col}], init(G), update(G,dt), draw(G,cx) })
 // V03: move phone controls (touch_layout.js) + change any keyboard key, ⚙ / F2 on computers (ds_keys.js)
-try { if (!window.DS_TL) { const tl = document.createElement('script'); tl.src = new URL('../../assets/js/touch_layout.js?v=V64', import.meta.url).href; document.head.appendChild(tl); } } catch (e) {}
+try { if (!window.DS_TL) { const tl = document.createElement('script'); tl.src = new URL('../../assets/js/touch_layout.js?v=V66', import.meta.url).href; document.head.appendChild(tl); } } catch (e) {}
 try { if (!window.DS_KEYS) { window.DS_KEYS_SRC = [import.meta.url]; const dk = document.createElement('script'); dk.src = new URL('../../assets/js/ds_keys.js?v=V64', import.meta.url).href; document.head.appendChild(dk); } } catch (e) {}
+try { if (!window.DSChar) { const dc = document.createElement('script'); dc.src = new URL('../../assets/js/ds_char2d.js?v=V02', import.meta.url).href; document.head.appendChild(dc); } } catch (e) {}
 let lang = 'ar'; try { lang = localStorage.getItem('aser_lang') || 'ar'; } catch (e) {} if (lang !== 'en') lang = 'ar';
 export const T = (en, ar) => (lang === 'en' ? en : ar);
 export const INK = '#0b0b12';
@@ -17,6 +18,7 @@ export function eye(cx, x, y, r, lx, ly) { blob(cx, x, y, r, r * 1.1, '#fff', 2.
 export function text(cx, s, x, y, size, col, align) { s = String(s); cx.font = '900 ' + size + 'px system-ui,Segoe UI'; cx.direction = /[؀-ۿ]/.test(s) ? 'rtl' : 'ltr'; cx.textAlign = align || 'center'; cx.lineWidth = Math.max(3, size / 6); cx.strokeStyle = INK; cx.strokeText(s, x, y); cx.fillStyle = col || '#fff'; cx.fillText(s, x, y); cx.textAlign = 'start'; }
 // the DINOSPEAR mascot, small (used as the hero in several games)
 export function dino(cx, x, y, s, col, face, t, pose) {
+  if (col === '#22c55e' && window.DSChar && window.DSChar.active() && window.DSChar.draw(cx, x, y, 74 * s, { face: face || 1, walk: pose === 'run' ? t * 18 : 0, shadow: false }) !== false) return;   // V04: your own hero (ds_char2d.js)
   cx.save(); cx.translate(x, y); cx.scale(s * (face || 1), s);
   const run = pose === 'run' ? Math.sin(t * 18) : 0;
   tri(cx, [-10, -26], [-36, -12 + run * 3], [-8, -12], col, 3);

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>CITY STUDIO V01 — DINOSPEAR</title>
+<link rel="icon" href="../favicon.svg">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<style>
+/* CITY STUDIO V01 (9/12) — build your own 3D city by hand (phone or computer), or let it be built from your story, then walk in it.
+   Saved on this phone: localStorage ds_city_studio (3 slots). No server. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;color:#fff;font-family:Cairo,system-ui,Tahoma,sans-serif;touch-action:none;user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.bar{position:fixed;z-index:5;display:flex;gap:6px;background:rgba(15,23,42,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:6px}
+#modes{top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
+#pal{bottom:calc(8px + env(safe-area-inset-bottom));left:8px;right:8px;overflow-x:auto;justify-content:flex-start}
+#side{top:calc(64px + env(safe-area-inset-top));inset-inline-start:8px;flex-direction:column}
+button{font:800 14px inherit;color:#fff;background:#1e293b;border:2px solid transparent;border-radius:12px;padding:8px 10px;cursor:pointer;white-space:nowrap;flex:none}
+button.on{border-color:#22c55e;background:#14532d}#pal button{min-width:62px;font-size:12px;line-height:1.3}#pal button i{display:block;font-size:24px;font-style:normal}
+#tip{position:fixed;z-index:4;top:calc(60px + env(safe-area-inset-top));inset-inline-end:8px;max-width:calc(100vw - 150px);transition:opacity .6s;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;pointer-events:none;text-align:center}
+#dlg{position:fixed;inset:0;z-index:20;background:rgba(5,8,20,.9);display:none;align-items:center;justify-content:center;padding:12px}#dlg.on{display:flex}
+#dlg .card{background:#0f172a;border:1px solid #334155;border-radius:18px;max-width:520px;width:100%;padding:14px;max-height:94vh;overflow:auto;touch-action:auto;user-select:text}
+#dlg h3{margin:0 0 6px}#dlg p{margin:0 0 8px;opacity:.75;font-size:13px}#dlg textarea{width:100%;min-height:130px;border-radius:12px;border:1px solid #334155;background:#020617;color:#fff;font:700 15px inherit;padding:10px}
+#dlg .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#dlg .row button{flex:1}
+#joy{position:fixed;z-index:6;left:calc(22px + env(safe-area-inset-left));bottom:calc(92px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);display:none}
+#joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
+body.walk #joy.t{display:block}body.walk #pal{display:none}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="bar" id="modes"></div><div id="tip"></div>
+<div class="bar" id="side"></div>
+<div class="bar" id="pal"></div>
+<div id="joy"><i></i></div>
+<div id="dlg"><div class="card" id="card"></div></div>
+<script type="module">
+import * as THREE from 'three';
+const EN = (() => { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })(), T = (a, e) => EN ? e : a, $ = id => document.getElementById(id);
+document.documentElement.lang = EN ? 'en' : 'ar'; document.documentElement.dir = EN ? 'ltr' : 'rtl';
+const TOUCH = matchMedia('(pointer:coarse)').matches, N = 40, C = 4, HALF = N * C / 2;   // 40×40 lots of 4 m
+const PIECES = [
+  ['road', '🛣️', 'طريق', 'Road', 0], ['house', '🏠', 'بيت', 'House', 1], ['villa', '🏡', 'فيلا', 'Villa', 1], ['tower', '🏢', 'برج', 'Tower', 1], ['shop', '🏪', 'محل', 'Shop', 1],
+  ['palace', '🏰', 'قصر', 'Palace', 1], ['mosque', '🕌', 'جامع', 'Mosque', 1], ['tree', '🌳', 'شجرة', 'Tree', 1], ['palm', '🌴', 'نخلة', 'Palm', 1], ['lamp', '💡', 'عمود نور', 'Lamp', 0],
+  ['fountain', '⛲', 'نافورة', 'Fountain', 1], ['water', '🌊', 'مية', 'Water', 1], ['wall', '🧱', 'سور', 'Wall', 1], ['park', '🌿', 'جنينة', 'Park', 0], ['sand', '🏜️', 'رمل', 'Sand', 0], ['bench', '🪑', 'دكّة', 'Bench', 0]];
+const SOLID = {}; PIECES.forEach(p => SOLID[p[0]] = p[4]);
+const COLS = [0xf87171, 0x60a5fa, 0xfacc15, 0x4ade80, 0xc084fc, 0xfb923c, 0xf1f5f9, 0x94a3b8];
+
+// ---------- data ----------
+let cells = {}, slot = 0, tool = 'road', mode = 'build', dirty = false;
+const key = (x, z) => x + ',' + z, inb = (x, z) => x >= 0 && z >= 0 && x < N && z < N;
+function load(s) { slot = s; cells = {}; try { const j = JSON.parse(localStorage.getItem('ds_city_studio') || '{}'); cells = (j[s] && j[s].cells) || {}; } catch (e) {} rebuildAll(); }
+function save() { try { const j = JSON.parse(localStorage.getItem('ds_city_studio') || '{}'); j[slot] = { cells, t: Date.now() }; localStorage.setItem('ds_city_studio', JSON.stringify(j)); dirty = false; } catch (e) {} }
+let saveT = 0; function touch() { dirty = true; clearTimeout(saveT); saveT = setTimeout(save, 800); }
+
+// ---------- scene ----------
+const R = new THREE.WebGLRenderer({ canvas: $('cv'), antialias: !TOUCH, powerPreference: 'high-performance' });
+R.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.5 : 2)); R.shadowMap.enabled = !TOUCH; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9bd3ff); scene.fog = new THREE.Fog(0x9bd3ff, 120, 330);
+const cam = new THREE.PerspectiveCamera(55, 1, 0.5, 600);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x6b8f5a, 1.15));
+const sun = new THREE.DirectionalLight(0xfff1d6, 2.1); sun.position.set(60, 110, 40); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 1, far: 320 }); sun.shadow.bias = -0.0006; scene.add(sun);
+const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }), mats = {}; const mat = c => mats[c] || (mats[c] = M(c));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(N * C + 160, N * C + 160), mat(0x7ccf6b)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const grid = new THREE.GridHelper(N * C, N, 0xffffff, 0xffffff); grid.material.transparent = true; grid.material.opacity = 0.16; grid.position.y = 0.03; scene.add(grid);
+const G = { box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(1, 1, 1, 14), cone: new THREE.ConeGeometry(1, 1, 14), sph: new THREE.SphereGeometry(1, 14, 10), pyr: new THREE.ConeGeometry(1, 1, 4) };
+function part(g, geo, c, sx, sy, sz, x, y, z, ry) { const m = new THREE.Mesh(G[geo], mat(c)); m.scale.set(sx, sy, sz); m.position.set(x, y, z); if (ry) m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); return m; }
+function rnd(x, z, k) { const s = Math.sin(x * 127.1 + z * 311.7 + (k || 0) * 74.7) * 43758.5453; return s - Math.floor(s); }
+const isRoad = (x, z) => cells[key(x, z)] && cells[key(x, z)].t === 'road';
+function build(x, z, d) {
+  const g = new THREE.Group(), col = COLS[d.c || 0], r = rnd(x, z);
+  if (d.t === 'road') {
+    part(g, 'box', 0x374151, C, 0.12, C, 0, 0.06, 0).castShadow = false;
+    const ns = isRoad(x, z - 1) || isRoad(x, z + 1), ew = isRoad(x - 1, z) || isRoad(x + 1, z);
+    if (ns || !ew) part(g, 'box', 0xfde68a, 0.18, 0.02, 1.6, 0, 0.13, 0).castShadow = false;
+    if (ew) part(g, 'box', 0xfde68a, 1.6, 0.02, 0.18, 0, 0.13, 0).castShadow = false;
+  } else if (d.t === 'house') { part(g, 'box', col, 3, 2.4, 3, 0, 1.2, 0); const rf = part(g, 'pyr', 0x7c2d12, 2.6, 1.5, 2.6, 0, 3.15, 0, Math.PI / 4); part(g, 'box', 0x422006, 0.7, 1.3, 0.1, 0, 0.65, 1.52); part(g, 'box', 0xbae6fd, 0.7, 0.7, 0.1, -0.9, 1.5, 1.52); part(g, 'box', 0xbae6fd, 0.7, 0.7, 0.1, 0.9, 1.5, 1.52); }
+  else if (d.t === 'villa') { part(g, 'box', 0xf8fafc, 3.4, 2.2, 3, 0, 1.1, 0); part(g, 'box', col, 3.7, 0.25, 3.3, 0, 2.3, 0); part(g, 'box', 0xf8fafc, 2, 1.8, 2, -0.5, 3.3, -0.3); part(g, 'box', col, 2.3, 0.22, 2.3, -0.5, 4.3, -0.3); part(g, 'box', 0x7dd3fc, 1.6, 1.2, 0.1, 0.6, 1.1, 1.52); part(g, 'box', 0x422006, 0.7, 1.4, 0.1, -1, 0.7, 1.52); }
+  else if (d.t === 'tower') { const h = 9 + Math.floor(r * 5) * 2.5; part(g, 'box', col, 3.2, h, 3.2, 0, h / 2, 0); for (let y = 1.6; y < h - 0.8; y += 2.5) { part(g, 'box', 0xbfe9ff, 3.26, 1, 2.4, 0, y, 0); part(g, 'box', 0xbfe9ff, 2.4, 1, 3.26, 0, y, 0); } part(g, 'box', 0x334155, 3.4, 0.3, 3.4, 0, h + 0.15, 0); part(g, 'cyl', 0xef4444, 0.06, 2, 0.06, 0.8, h + 1.2, 0.8); }
+  else if (d.t === 'shop') { part(g, 'box', 0xfef3c7, 3.4, 2.4, 3, 0, 1.2, 0); part(g, 'box', col, 3.7, 0.5, 1.3, 0, 2.35, 1.6).rotation.x = 0.35; part(g, 'box', 0x7dd3fc, 2.2, 1.3, 0.1, 0.4, 1, 1.52); part(g, 'box', 0x422006, 0.7, 1.5, 0.1, -1.15, 0.75, 1.52); part(g, 'box', col, 2.2, 0.6, 0.15, 0, 2.95, 1.4); }
+  else if (d.t === 'palace') { part(g, 'box', 0xe7d3a3, 3.4, 4, 3.4, 0, 2, 0); [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]].forEach(p => { part(g, 'cyl', 0xd6c08a, 0.55, 5.6, 0.55, p[0], 2.8, p[1]); part(g, 'cone', col, 0.75, 1.6, 0.75, p[0], 6.4, p[1]); }); part(g, 'cone', col, 1.5, 2.2, 1.5, 0, 5.1, 0); part(g, 'box', 0x422006, 1, 1.9, 0.1, 0, 0.95, 1.72); }
+  else if (d.t === 'mosque') { part(g, 'box', 0xf5f0e1, 3.2, 2.6, 3.2, 0, 1.3, 0); const dm = part(g, 'sph', col, 1.3, 1.1, 1.3, 0, 2.7, 0); part(g, 'cyl', 0xf5f0e1, 0.28, 6.5, 0.28, 1.45, 3.25, -1.45); part(g, 'cone', col, 0.4, 1, 0.4, 1.45, 7, -1.45); part(g, 'cyl', 0xfacc15, 0.04, 0.8, 0.04, 0, 4.1, 0); part(g, 'box', 0x422006, 0.8, 1.5, 0.1, 0, 0.75, 1.62); }
+  else if (d.t === 'tree') { const s = 0.8 + r * 0.5; part(g, 'cyl', 0x7c4a1e, 0.22 * s, 2 * s, 0.22 * s, 0, s, 0); part(g, 'sph', 0x2f9e44, 1.4 * s, 1.3 * s, 1.4 * s, 0, 2.7 * s, 0); part(g, 'sph', 0x37b24d, 1 * s, 0.9 * s, 1 * s, 0.6 * s, 3.3 * s, 0.3 * s); }
+  else if (d.t === 'palm') { const s = 0.9 + r * 0.4; part(g, 'cyl', 0xa16207, 0.2, 4.4 * s, 0.2, 0, 2.2 * s, 0).rotation.z = 0.08; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, f = part(g, 'box', 0x16a34a, 2.2, 0.08, 0.5, Math.cos(a) * 1, 4.3 * s, Math.sin(a) * 1, -a); f.rotation.z = -0.35; } }
+  else if (d.t === 'lamp') { part(g, 'cyl', 0x1f2937, 0.07, 3.6, 0.07, 1.6, 1.8, 1.6); part(g, 'sph', 0xfef08a, 0.26, 0.26, 0.26, 1.6, 3.7, 1.6).material = lampM; }
+  else if (d.t === 'fountain') { part(g, 'cyl', 0xcbd5e1, 1.7, 0.5, 1.7, 0, 0.25, 0); part(g, 'cyl', 0x38bdf8, 1.5, 0.1, 1.5, 0, 0.52, 0); part(g, 'cyl', 0xcbd5e1, 0.3, 1.5, 0.3, 0, 1.2, 0); part(g, 'cyl', 0xcbd5e1, 0.8, 0.15, 0.8, 0, 1.9, 0); part(g, 'sph', 0x7dd3fc, 0.35, 0.5, 0.35, 0, 2.3, 0); }
+  else if (d.t === 'water') { const w = part(g, 'box', 0x0ea5e9, C, 0.1, C, 0, 0.04, 0); w.castShadow = false; w.material = waterM; }
+  else if (d.t === 'wall') { const ew = cells[key(x - 1, z)]?.t === 'wall' || cells[key(x + 1, z)]?.t === 'wall', ns = cells[key(x, z - 1)]?.t === 'wall' || cells[key(x, z + 1)]?.t === 'wall'; if (ew || !ns) part(g, 'box', 0xb9a27a, C, 2.6, 0.7, 0, 1.3, 0); if (ns) part(g, 'box', 0xb9a27a, 0.7, 2.6, C, 0, 1.3, 0); part(g, 'box', 0xa08a63, 0.9, 0.5, 0.9, 0, 2.85, 0); }
+  else if (d.t === 'park') { part(g, 'box', 0x4ade80, C, 0.1, C, 0, 0.05, 0).castShadow = false; for (let i = 0; i < 5; i++) part(g, 'sph', [0xf472b6, 0xfde047, 0xf87171, 0xffffff][i % 4], 0.13, 0.13, 0.13, (rnd(x, z, i) - 0.5) * 3.2, 0.2, (rnd(x, z, i + 9) - 0.5) * 3.2); }
+  else if (d.t === 'sand') { part(g, 'box', 0xf1d9a0, C, 0.1, C, 0, 0.05, 0).castShadow = false; }
+  else if (d.t === 'bench') { part(g, 'box', 0x92400e, 1.8, 0.12, 0.6, 0, 0.55, 0); part(g, 'box', 0x92400e, 1.8, 0.6, 0.1, 0, 0.95, -0.28); part(g, 'box', 0x1f2937, 0.1, 0.55, 0.5, -0.8, 0.28, 0); part(g, 'box', 0x1f2937, 0.1, 0.55, 0.5, 0.8, 0.28, 0); }
+  g.position.set(x * C - HALF + C / 2, 0, z * C - HALF + C / 2); g.rotation.y = -(d.r || 0) * Math.PI / 2; return g;
+}
+const lampM = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfde047, emissiveIntensity: 1.6 }), waterM = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.15, metalness: 0.3, transparent: true, opacity: 0.88 });
+const world = new THREE.Group(); scene.add(world); const meshes = {};
+function refresh(x, z) { const k = key(x, z); if (meshes[k]) { world.remove(meshes[k]); delete meshes[k]; } if (cells[k]) { meshes[k] = build(x, z, cells[k]); world.add(meshes[k]); } }
+function around(x, z) { refresh(x, z); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(o => { const c = cells[key(x + o[0], z + o[1])]; if (c && (c.t === 'road' || c.t === 'wall')) refresh(x + o[0], z + o[1]); }); }
+function rebuildAll() { Object.keys(meshes).forEach(k => { world.remove(meshes[k]); delete meshes[k]; }); Object.keys(cells).forEach(k => { const p = k.split(','); refresh(+p[0], +p[1]); }); }
+function put(x, z, t) { if (!inb(x, z)) return; const k = key(x, z), o = cells[k]; if (o && o.t === t) return; cells[k] = { t, r: 0, c: Math.floor(rnd(x, z, 5) * COLS.length) }; around(x, z); touch(); }
+function del(x, z) { const k = key(x, z); if (!cells[k]) return; delete cells[k]; around(x, z); touch(); }
+
+// ---------- camera (orbit) + picking ----------
+const view = { yaw: 0.7, pitch: 0.95, dist: 70, tx: 0, tz: 0 };
+function camPlace() { const cp = Math.cos(view.pitch); cam.position.set(view.tx + Math.sin(view.yaw) * cp * view.dist, Math.sin(view.pitch) * view.dist, view.tz + Math.cos(view.yaw) * cp * view.dist); cam.lookAt(view.tx, 0, view.tz); }
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), nd = new THREE.Vector2();
+function cellAt(e) { const r = R.domElement.getBoundingClientRect(); nd.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(nd, cam); if (!ray.ray.intersectPlane(plane, hit)) return null; const x = Math.floor((hit.x + HALF) / C), z = Math.floor((hit.z + HALF) / C); return inb(x, z) ? [x, z] : null; }
+const ghost = new THREE.Mesh(new THREE.BoxGeometry(C, 0.3, C), new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.45 })); ghost.visible = false; scene.add(ghost);
+const ptrs = new Map(); let lastCell = '', pinch = 0, tapStart = null;
+function act(e, first) {
+  const c = cellAt(e); if (!c) return; const k = key(c[0], c[1]); if (!first && k === lastCell) return; lastCell = k;
+  if (mode === 'build') { if (first && cells[k] && cells[k].t === tool && tool !== 'road') { cells[k].r = ((cells[k].r || 0) + 1) % 4; refresh(c[0], c[1]); touch(); } else put(c[0], c[1], tool); }
+  else if (mode === 'erase') del(c[0], c[1]);
+  else if (mode === 'paint' && cells[k]) { cells[k].c = ((cells[k].c || 0) + 1) % COLS.length; refresh(c[0], c[1]); touch(); }
+}
+const cv = R.domElement;
+cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (er) {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); lastCell = ''; if (mode === 'walk') return; if (ptrs.size === 1 && mode !== 'cam' && e.button !== 2) act(e, true); if (ptrs.size === 2) { const a = [...ptrs.values()]; pinch = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); } });
+cv.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId);
+  if (!p) { if (mode !== 'cam' && mode !== 'walk') { const c = cellAt(e); ghost.visible = !!c; if (c) { ghost.position.set(c[0] * C - HALF + C / 2, 0.2, c[1] * C - HALF + C / 2); ghost.material.color.set(mode === 'erase' ? 0xef4444 : 0x22c55e); } } return; }
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 2) { const a = [...ptrs.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); if (pinch) view.dist = Math.max(14, Math.min(210, view.dist * pinch / d)); pinch = d; pan(dx * 0.5, dy * 0.5); return; }
+  if (mode === 'cam' || mode === 'walk' || e.buttons === 2) { view.yaw -= dx * 0.006; view.pitch = Math.max(0.18, Math.min(1.5, view.pitch + dy * 0.005)); }
+  else act(e, false);
+});
+function pan(dx, dy) { const k = view.dist * 0.0022, s = Math.sin(view.yaw), c = Math.cos(view.yaw); view.tx = Math.max(-HALF, Math.min(HALF, view.tx - (dx * c + dy * s) * k)); view.tz = Math.max(-HALF, Math.min(HALF, view.tz - (-dx * s + dy * c) * k)); }
+const up = e => { ptrs.delete(e.pointerId); pinch = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); view.dist = Math.max(14, Math.min(210, view.dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+const keys = {}; addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA') return; keys[e.code] = 1; }); addEventListener('keyup', e => { keys[e.code] = 0; });
+
+// ---------- walk in your city ----------
+const hero = new THREE.Group(); { const b = part(hero, 'box', 0x6366f1, 0.8, 0.9, 0.45, 0, 1.15, 0), h = part(hero, 'box', 0xf2c49b, 0.6, 0.6, 0.6, 0, 1.95, 0); part(hero, 'box', 0x111827, 0.1, 0.1, 0.05, -0.14, 2, 0.31); part(hero, 'box', 0x111827, 0.1, 0.1, 0.05, 0.14, 2, 0.31); hero.userData.L = [part(hero, 'box', 0x1e293b, 0.32, 0.7, 0.36, -0.2, 0.35, 0), part(hero, 'box', 0x1e293b, 0.32, 0.7, 0.36, 0.2, 0.35, 0)]; hero.userData.A = [part(hero, 'box', 0xf2c49b, 0.24, 0.8, 0.28, -0.54, 1.15, 0), part(hero, 'box', 0xf2c49b, 0.24, 0.8, 0.28, 0.54, 1.15, 0)]; } hero.visible = false; scene.add(hero);
+const H = { x: 0, z: 0, y: 0, vy: 0, dir: 0, t: 0 }, joy = { x: 0, y: 0, id: null };
+const blocked = (wx, wz) => { const x = Math.floor((wx + HALF) / C), z = Math.floor((wz + HALF) / C); if (!inb(x, z)) return true; const c = cells[key(x, z)]; if (!c || !SOLID[c.t]) return false; if (c.t === 'tree' || c.t === 'palm' || c.t === 'fountain') { const cx = x * C - HALF + C / 2, cz = z * C - HALF + C / 2; return Math.hypot(wx - cx, wz - cz) < (c.t === 'fountain' ? 1.9 : 0.6); } return true; };
+function startWalk() { let best = null; for (const k in cells) if (cells[k].t === 'road') { best = k; break; } if (best) { const p = best.split(','); H.x = +p[0] * C - HALF + C / 2; H.z = +p[1] * C - HALF + C / 2; } else { H.x = H.z = 0; for (let i = 0; i < 400 && blocked(H.x, H.z); i++) { H.x = (Math.random() - 0.5) * HALF; H.z = (Math.random() - 0.5) * HALF; } } H.y = 0; view.dist = 11; view.pitch = 0.42; }
+function walk(dt) {
+  let ix = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x, iz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.y;
+  const m = Math.min(1, Math.hypot(ix, iz));
+  if (m > 0.08) { const s = Math.sin(view.yaw), c = Math.cos(view.yaw), l = Math.hypot(ix, iz), wx = (ix * c + iz * s) / l, wz = (-ix * s + iz * c) / l, sp = (keys.ShiftLeft ? 9 : 5.5) * m * dt;
+    if (!blocked(H.x + wx * sp + Math.sign(wx) * 0.4, H.z)) H.x += wx * sp; if (!blocked(H.x, H.z + wz * sp + Math.sign(wz) * 0.4)) H.z += wz * sp;
+    let d = Math.atan2(wx, wz) - H.dir; d = Math.atan2(Math.sin(d), Math.cos(d)); H.dir += d * Math.min(1, dt * 12); H.t += dt * 10 * m; }   // the body turns to where it walks
+  if ((keys.Space || joy.jump) && H.y <= 0) { H.vy = 7; joy.jump = 0; } H.vy -= 20 * dt; H.y = Math.max(0, H.y + H.vy * dt); if (H.y === 0) H.vy = 0;
+  hero.position.set(H.x, H.y, H.z); hero.rotation.y = H.dir; const sw = m > 0.08 ? Math.sin(H.t) * 0.7 : 0; hero.userData.L[0].rotation.x = sw; hero.userData.L[1].rotation.x = -sw; hero.userData.A[0].rotation.x = -sw; hero.userData.A[1].rotation.x = sw;
+  view.tx = H.x; view.tz = H.z;
+}
+const jy = $('joy'); if (TOUCH) jy.classList.add('t');
+jy.addEventListener('pointerdown', e => { joy.id = e.pointerId; try { jy.setPointerCapture(e.pointerId); } catch (er) {} jm(e); }); jy.addEventListener('pointermove', e => { if (e.pointerId === joy.id) jm(e); });
+const je = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; jy.firstChild.style.transform = ''; }; jy.addEventListener('pointerup', je); jy.addEventListener('pointercancel', je);
+function jm(e) { const r = jy.getBoundingClientRect(); let x = (e.clientX - r.left - 60) / 45, y = (e.clientY - r.top - 60) / 45; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; jy.firstChild.style.transform = 'translate(' + x * 35 + 'px,' + y * 35 + 'px)'; }
+
+// ---------- the city from your story ----------
+function fromStory(text) {
+  let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } const rng = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; };
+  const has = re => re.test(text), W = { house: 3, tree: 2, park: 1 }, add = (k, n) => W[k] = (W[k] || 0) + n;
+  const sea = has(/بحر|نهر|مية|ميه|ساحل|شاطئ|جزير|sea|river|lake|beach|island|water|ocean/i), desert = has(/صحرا|رمل|واحة|desert|sand|oasis/i);
+  if (has(/قصر|ملك|ملكة|أمير|مملكة|قلعة|سلطان|king|queen|castle|palace|kingdom|prince/i)) W._palace = 1;
+  if (has(/غابة|شجر|أدغال|forest|jungle|tree|woods/i)) add('tree', 9);
+  if (has(/سوق|محل|تاجر|بياع|market|shop|store|merchant|bazaar/i)) add('shop', 4);
+  if (has(/برج|مدينة كبيرة|ناطح|مستقبل|عاصمة|tower|skyscraper|future|capital|big city|metropolis/i)) add('tower', 6);
+  if (has(/قرية|فلاح|مزرعة|village|farm/i)) { add('house', 3); add('park', 3); add('tree', 3); }
+  if (has(/جامع|مسجد|مئذنة|أذان|mosque/i)) W._mosque = 1;
+  if (has(/غني|فيلا|أغنيا|rich|villa|luxury/i)) add('villa', 4);
+  if (has(/جنينة|حديقة|ورد|park|garden|flower/i)) { add('park', 4); add('fountain', 0.5); add('bench', 1); }
+  if (desert) { add('palm', 4); W.tree = 0.3; W.park = 0; }
+  if (has(/سور|حصن|حرب|جيش|wall|fort|war|army/i)) W._wall = 1;
+  const keys2 = Object.keys(W).filter(k => k[0] !== '_'), tot = keys2.reduce((s, k) => s + W[k], 0), pick = () => { let r = rng() * tot; for (const k of keys2) { r -= W[k]; if (r <= 0) return k; } return 'house'; };
+  cells = {}; const a = 8, b = N - 8, size = 2 + Math.min(4, Math.floor(text.length / 60)), gap = 4 + Math.floor(rng() * 2), x0 = Math.max(a, 20 - size * gap), x1 = Math.min(b, 20 + size * gap);
+  const set = (x, z, t) => { if (inb(x, z)) cells[key(x, z)] = { t, r: Math.floor(rng() * 4), c: Math.floor(rng() * COLS.length) }; };
+  if (desert) for (let x = x0 - 3; x <= x1 + 3; x++) for (let z = x0 - 3; z <= x1 + 3; z++) set(x, z, 'sand');
+  for (let x = x0; x <= x1; x++) for (let z = x0; z <= x1; z++) { const rx = (x - x0) % gap === 0, rz = (z - x0) % gap === 0; if (rx || rz) { set(x, z, 'road'); cells[key(x, z)].r = 0; if (rx && rz) { } } else if (rng() < 0.82) { const t = pick(); set(x, z, t); const nearX = (x - x0) % gap, nearZ = (z - x0) % gap; cells[key(x, z)].r = nearZ === 1 ? 2 : nearZ === gap - 1 ? 0 : nearX === 1 ? 1 : 3; } }
+  for (let x = x0; x <= x1; x += gap) for (let z = x0 + 1; z < x1; z += 3) if (cells[key(x + 1, z)] && cells[key(x + 1, z)].t !== 'road' && rng() < 0.4) set(x + 1, z, 'lamp');
+  const mid = x0 + Math.floor(((x1 - x0) / gap) / 2) * gap + 1; if (W._palace) { set(mid, mid, 'palace'); cells[key(mid, mid)].r = 0; } set(mid + 1, mid + 1, 'fountain'); if (W._mosque) { set(mid + gap, mid, 'mosque'); cells[key(mid + gap, mid)].r = 0; }
+  if (W._wall) for (let i = x0 - 2; i <= x1 + 2; i++) { [[i, x0 - 2], [i, x1 + 2], [x0 - 2, i], [x1 + 2, i]].forEach(p => { if ((p[0] - x0) % gap !== 0 && (p[1] - x0) % gap !== 0 || Math.abs(i - 20) > 1) set(p[0], p[1], 'wall'); }); }
+  if (sea) { const side = Math.floor(rng() * 4); for (let i = 0; i < N; i++) for (let d = 0; d < 5 + Math.floor(Math.sin(i * 0.5) * 1.5 + 1.5); d++) { const p = side === 0 ? [i, d] : side === 1 ? [i, N - 1 - d] : side === 2 ? [d, i] : [N - 1 - d, i]; set(p[0], p[1], 'water'); } }
+  for (let i = 0; i < 70; i++) { const x = Math.floor(rng() * N), z = Math.floor(rng() * N); if (!cells[key(x, z)]) set(x, z, desert ? 'palm' : 'tree'); }
+  ground.material = mat(desert ? 0xe9cf95 : 0x7ccf6b); rebuildAll(); save(); view.tx = view.tz = 0; view.dist = 95;
+}
+
+// ---------- UI ----------
+const MODES = [['build', '🧱', 'ابني', 'Build'], ['erase', '🧽', 'امسح', 'Erase'], ['paint', '🎨', 'لوّن', 'Colour'], ['cam', '🎥', 'الكاميرا', 'Camera'], ['walk', '🚶', 'اتمشى', 'Walk']];
+const TIPS = { build: T('دوس أو اسحب عشان تبني · دوس تاني على نفس القطعة تلفّها · صباعين (أو كليك يمين) تحرّك الكاميرا', 'Tap or drag to build · tap the same piece again to turn it · two fingers (or right click) move the camera'), erase: T('دوس أو اسحب عشان تمسح', 'Tap or drag to erase'), paint: T('دوس على مبنى عشان تغيّر لونه', 'Tap a building to change its colour'), cam: T('اسحب تلف · قرّب وبعّد بصباعين أو بالعجلة', 'Drag to turn · pinch or wheel to zoom'), walk: TOUCH ? T('العصاية تمشي · اسحب الشاشة تلف', 'Stick to walk · drag the screen to look') : T('WASD مشي · SHIFT جري · SPACE نط · اسحب تلف', 'WASD walk · SHIFT run · SPACE jump · drag to look') };
+function setMode(m) { if (m === 'walk' && mode !== 'walk') { camSave = { ...view }; startWalk(); } if (m !== 'walk' && mode === 'walk' && camSave) Object.assign(view, camSave); mode = m; document.body.classList.toggle('walk', m === 'walk'); hero.visible = m === 'walk'; grid.visible = m !== 'walk'; ghost.visible = false; ui(); }
+let camSave = null;
+function ui() {
+  $('modes').innerHTML = MODES.map(m => '<button data-m="' + m[0] + '" class="' + (mode === m[0] ? 'on' : '') + '">' + m[1] + ' ' + T(m[2], m[3]) + '</button>').join('');
+  $('pal').innerHTML = PIECES.map(p => '<button data-p="' + p[0] + '" class="' + (tool === p[0] && mode === 'build' ? 'on' : '') + '"><i>' + p[1] + '</i>' + T(p[2], p[3]) + '</button>').join('');
+  $('side').innerHTML = '<button data-a="story">📖 ' + T('من قصتي', 'From my story') + '</button><button data-a="slot">💾 ' + T('خانة ', 'Slot ') + (slot + 1) + '</button><button data-a="clear">🗑</button><button data-a="back">←</button>';
+  $('tip').textContent = TIPS[mode]; $('tip').style.opacity = 1; clearTimeout(ui.t); ui.t = setTimeout(() => { $('tip').style.opacity = 0; }, 6000);   // the hint fades so it never sits on the city
+}
+$('modes').onclick = e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); };
+$('pal').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { tool = b.dataset.p; if (mode !== 'build') setMode('build'); else ui(); } };
+function dlg(html) { $('card').innerHTML = html; $('dlg').classList.add('on'); } function dlgX() { $('dlg').classList.remove('on'); }
+$('side').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+  if (a === 'story') dlg('<h3>📖 ' + T('مدينة من قصتك', 'A city from your story') + '</h3><p>' + T('اكتب قصتك أو وصف المدينة (بحر، غابة، قصر وملك، سوق، أبراج، صحرا، قرية، سور…) والمدينة هتتبني منها. هتتمسح المدينة اللي في الخانة دي.', 'Write your story or describe the city (sea, forest, palace and king, market, towers, desert, village, wall…) and the city is built from it. It replaces the city in this slot.') + '</p><textarea id="stx" dir="auto"></textarea><div class="row"><button data-d="x">' + T('إلغاء', 'Cancel') + '</button><button data-d="go" class="on">✨ ' + T('ابني المدينة', 'Build the city') + '</button></div>');
+  else if (a === 'slot') { save(); load((slot + 1) % 3); ui(); }
+  else if (a === 'clear') dlg('<h3>🗑 ' + T('تمسح المدينة كلها؟', 'Erase the whole city?') + '</h3><div class="row"><button data-d="x">' + T('لأ', 'No') + '</button><button data-d="clr" style="background:#b91c1c">' + T('امسح', 'Erase') + '</button></div>');
+  else if (a === 'back') { save(); if (history.length > 1) history.back(); else location.href = '../index.html'; } };
+$('dlg').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) { if (e.target === $('dlg')) dlgX(); return; } if (b.dataset.d === 'go') { const t = ($('stx').value || '').trim(); if (t.length < 3) return; fromStory(t); setMode('cam'); } if (b.dataset.d === 'clr') { cells = {}; rebuildAll(); save(); } dlgX(); };
+function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } addEventListener('resize', size); size();
+addEventListener('pagehide', () => { if (dirty) save(); });
+let last = performance.now(); function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; if (document.hidden) return;
+  if (mode === 'walk') walk(dt); else { const px = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), pz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0); if (px || pz) pan(-px * 900 * dt, -pz * 900 * dt); }
+  waterM.opacity = 0.82 + Math.sin(now / 600) * 0.06; camPlace(); R.render(scene, cam); }
+load(0); ui(); requestAnimationFrame(frame);
+window.DS_STUDIO = { put, del, fromStory, setMode, cells: () => cells, hero: H, view, keys, count: () => Object.keys(cells).length };
+</script>
+</body>
+</html>

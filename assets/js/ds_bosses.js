@@ -32,7 +32,7 @@
     return { i: i, id: id, kind: kind.k, ic: kind.ic, c: kind.c, c2: kind.c2, atk: kind.atk, lvl: lvl, platinum: i === 0,
       name: [tag[0] + kind.n[0] + (lv ? ' ' + lv : ''), tag[1] + kind.n[1] + (lv ? ' ' + lv : '')], s: s, e: e };
   }
-  function forced() { try { return localStorage.getItem('ds_dec9_force') === '1' || localStorage.getItem('ds_boss_force') === '1'; } catch (e) { return false; } }
+  function forced() { try { return localStorage.getItem('ds_dec9_force') === '1' || localStorage.getItem('ds_boss_force') === '1' || localStorage.getItem('ds_timer_off') === '1'; } catch (e) { return false; } }
   // the boss whose event is on now, or null
   function live(now) {
     now = now || Date.now();

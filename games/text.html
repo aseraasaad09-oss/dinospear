@@ -9,7 +9,7 @@
 <script src="../assets/js/ds_howto.js?v=V68" defer></script>
 <link rel="stylesheet" href="ui.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-<script src="../assets/js/rotate.js?v=V912b" data-noask defer></script>
+<script src="../assets/js/rotate.js?v=V912e" data-noask defer></script>
 <script src="tt_wizard.js?v=V02" defer></script>
 <script src="tt_design.js?v=V01" defer></script>
 <style>
@@ -132,7 +132,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
 
 <script src="../assets/vendor/supabase-2.45.4.js"></script>
 <script src="../key.js"></script>
-<script src="../assets/js/ds_draw.js?v=V02"></script>
+<script src="../assets/js/ds_draw.js?v=V02"></script><script src="../assets/js/ds_char2d.js?v=V02" defer></script>
 <script>
 (function () {
   'use strict';
@@ -245,7 +245,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     { k: 'w_extra1', t: 1, en: 'One more thing in the world', ar: 'حاجة كمان في العالم' }, { k: 'w_extra2', t: 1, en: 'Another thing', ar: 'حاجة تانية' }, { k: 'w_extra3', t: 1, en: 'Another thing', ar: 'حاجة تالتة' }, { k: 'w_goal', t: 1, en: 'What must the hero do in the end?', ar: 'البطل لازم يعمل إيه في الآخر؟' }
   ];
   var draft = null, qOpen = { 'Hero': false }, sqCache = null;
-  import('./tt_world.js?v=V912e').then(function (m) { window.TT_SQ = m.storyQuestions; window.TT_IV = m.interview; window.TT_AN = m.analyse; window.TT_MN = m.MODE_NAMES; window.TT_BRAIN = m.brain; window.TT_TRAITS = m.TRAITS; if (!$('pAsk').hidden) renderQs(); }).catch(function (e) { console.error(e); });
+  import('./tt_world.js?v=V912g').then(function (m) { window.TT_SQ = m.storyQuestions; window.TT_IV = m.interview; window.TT_AN = m.analyse; window.TT_MN = m.MODE_NAMES; window.TT_BRAIN = m.brain; window.TT_TRAITS = m.TRAITS; if (!$('pAsk').hidden) renderQs(); }).catch(function (e) { console.error(e); });
   function newDraft() { return { id: 'g' + Date.now(), title: '', story: '', ans: { genre: 'story', view: '3d', type: 'adv', shape: 'circle', color: '#22c55e', attack: 'sword', enemy: 'auto', map: 'auto', time: 'auto', weather: 'auto', cam: '3rd', level: '2', goal: 'stars', hand: 'r', joy: 'm', keys: 'both', dash: 'yes', djump: 'no', about: '' }, v: 1, remote: null }; }
   // ---------- V07: the interview — "found in your story" (no question) · basic (must) · optional (more exact) ----------
   var ivCache = null;
@@ -599,7 +599,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     window.TT_CUR = g;
     if (g.big && g.cut) { full(g).then(function (g2) { if (!g2.cut) play(g2); else alertMsg(T('The full story was not found on this device', 'القصة الكاملة مش موجودة على الجهاز ده')); }); return; }
     var a0 = Object.assign(newDraft().ans, g.ans || {});
-    if (a0.view !== '2d') { $('pHome').hidden = $('pWrite').hidden = $('pAsk').hidden = true; import('./tt_world.js?v=V912e').then(function (m) { m.playWorld(Object.assign({}, g, { ans: a0 }), { onExit: function () { home(); } }); }).catch(function (e) { alertMsg(T('Could not load the 3D game. Check the internet.', 'اللعبة 3D ما اتحملتش. اتأكد من النت.')); home(); }); return; }
+    if (a0.view !== '2d') { $('pHome').hidden = $('pWrite').hidden = $('pAsk').hidden = true; import('./tt_world.js?v=V912g').then(function (m) { m.playWorld(Object.assign({}, g, { ans: a0 }), { onExit: function () { home(); } }); }).catch(function (e) { alertMsg(T('Could not load the 3D game. Check the internet.', 'اللعبة 3D ما اتحملتش. اتأكد من النت.')); home(); }); return; }
     var spec = g.spec || readStory(g.story, g.title), ans = Object.assign(newDraft().ans, g.ans || {});
     ans.type = 'plat';  // 2D is always seen from the side, never from the top
     G = { g: g, spec: spec, ans: ans, ch: 0, hp: 3, L: null, hero: null, inv: 0, cool: 0, shots: [], key: false, got: 0, shake: 0 };
@@ -736,7 +736,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     L.stars.forEach(function (s) { cx.save(); cx.translate(s.x, s.y + Math.sin(tt + s.x) * 3); cx.rotate(tt * 0.5); cx.fillStyle = '#facc15'; cx.beginPath(); for (var k = 0; k < 10; k++) { var r = k % 2 ? 6 : 13, a = k * Math.PI / 5; cx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } cx.closePath(); cx.fill(); cx.restore(); });
     L.enemies.forEach(function (e) { if (!e.alive) return; shape(e.boss ? 'triangle' : G.ans.enemy, e.x, e.y, e.r, e.boss ? '#7f1d1d' : '#ef4444', 0); if (e.boss) { cx.fillStyle = '#fff'; cx.font = 'bold 13px system-ui'; cx.textAlign = 'center'; cx.fillText(G.spec.villain + ' ' + '♥'.repeat(e.hp), e.x, e.y - e.r - 10); } });
     G.shots.forEach(function (s) { cx.fillStyle = '#fde047'; cx.beginPath(); cx.arc(s.x, s.y, 6, 0, 7); cx.fill(); });
-    if (!h.hid) { cx.globalAlpha = G.inv > 0 && Math.floor(G.inv * 10) % 2 ? 0.4 : 1; if (window.TTH_IMG && TTH_IMG.complete && TTH_IMG.naturalWidth) { var hs = h.r * 2.9; cx.save(); cx.translate(h.x, h.y); if (h.face < 0) cx.scale(-1, 1); cx.drawImage(TTH_IMG, -hs / 2, -hs * 0.62, hs, hs); cx.restore(); } else shape(G.ans.shape, h.x, h.y, h.r, G.ans.color, L.plat ? 0 : 0); cx.globalAlpha = 1; }
+    if (!h.hid) { cx.globalAlpha = G.inv > 0 && Math.floor(G.inv * 10) % 2 ? 0.4 : 1; if (window.TTH_IMG && TTH_IMG.complete && TTH_IMG.naturalWidth) { var hs = h.r * 2.9; cx.save(); cx.translate(h.x, h.y); if (h.face < 0) cx.scale(-1, 1); cx.drawImage(TTH_IMG, -hs / 2, -hs * 0.62, hs, hs); cx.restore(); } else if (window.DSChar && DSChar.draw(cx, h.x, h.y + h.r, h.r * 2.7, { face: h.face, walk: (h.vx || h.vy) ? performance.now() / 80 : 0 })) { /* the hero picked in 🎭 */ } else shape(G.ans.shape, h.x, h.y, h.r, G.ans.color, L.plat ? 0 : 0); cx.globalAlpha = 1; }
     else { cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.setLineDash([4, 4]); cx.beginPath(); cx.arc(h.x, h.y, h.r + 4, 0, 7); cx.stroke(); cx.setLineDash([]); }
     if (G.swing) { cx.strokeStyle = 'rgba(255,255,255,.8)'; cx.lineWidth = 6; cx.beginPath(); cx.arc(h.x, h.y, 50, h.face > 0 ? -1 : Math.PI - 1, h.face > 0 ? 1 : Math.PI + 1); cx.stroke(); }
     cx.fillStyle = '#fff'; cx.font = 'bold 12px system-ui'; cx.textAlign = 'center'; cx.fillText(G.spec.hero, h.x, h.y - h.r - 8);
@@ -921,21 +921,22 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
    (a wide line from the front + a thin line from the side = a flat, wide part). Or a paper cut-out, or just colours. Saved on this phone (localStorage tt_hero). */
 (function () {
   var EN = (function () { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })(), T = function (e, a) { return EN ? e : a; };
-  var VIEWS = [['draw', T('Front', 'قدّام'), '🧍'], ['side', T('Side (looking right)', 'جنب (باصص يمين)'), '🚶'], ['back', T('Back', 'ضهر'), '🔙']];
+  var VIEWS = [['draw', T('Front', 'قدّام'), '🧍'], ['side', T('Side (looking right)', 'جنب (باصص يمين)'), '🚶'], ['back', T('Back', 'ضهر'), '🔙'], ['left', T('Side (looking left)', 'جنب (باصص شمال)'), '🚶']];
+  var OPTS = [['depth', T('Thickness (front to back)', 'التخانة (من قدّام لورا)'), 100, 40, 220], ['fat', T('Width', 'العرض'), 100, 40, 220], ['tall', T('Height', 'الطول'), 100, 60, 160], ['shine', T('Shine (metal)', 'اللمعة (معدن)'), 0, 0, 100], ['glow', T('Glow in the dark', 'نور في الضلمة'), 0, 0, 100]];
   function get() { try { return JSON.parse(localStorage.getItem('tt_hero') || '{}') || {}; } catch (e) { return {}; } }
   function put(o) { try { localStorage.setItem('tt_hero', JSON.stringify(o)); } catch (e) { alert(T('No space on this phone for the drawing', 'مفيش مساحة على الجهاز للرسمة')); } load(); }
   function img(src) { if (!src) return null; var im = new Image(); im.src = src; return im; }
-  function load() { var h = get(); window.TTH = h; window.TTH_IMG = img(h.draw); window.TTH_SIDE = img(h.side); window.TTH_BACK = img(h.back); }
+  function load() { var h = get(); window.TTH = h; window.TTH_IMG = img(h.draw); window.TTH_SIDE = img(h.side); window.TTH_BACK = img(h.back); window.TTH_LEFT = img(h.left); }
   load();
   var LINES = function () { return [[0.06, T('top of the head', 'أعلى الراس')], [0.3, T('neck', 'الرقبة')], [0.58, T('waist', 'الوسط')], [0.96, T('feet', 'الرجلين')]]; };
   function preview(h, box) {   // a small turning 3D preview of the carved hero
     if (!h.draw) { box.innerHTML = '<div style="opacity:.6;padding:30px 8px">' + T('No drawing yet — the 3D body uses the colours below', 'لسه مفيش رسمة — الجسم الـ3D هياخد الألوان اللي تحت') + '</div>'; return; }
     if (h.mode === 'paper') { box.innerHTML = '<img src="' + h.draw + '" style="max-width:150px;max-height:150px">'; return; }
     box.innerHTML = '<div style="opacity:.6;padding:30px 0">⏳</div>';
-    Promise.all([import('three'), import('./tt_hero3d.js?v=V01')]).then(function (m) {
-      var THREE = m[0], ims = [img(h.draw), img(h.side), img(h.back)];
+    Promise.all([import('three'), import('./tt_hero3d.js?v=V03')]).then(function (m) {
+      var THREE = m[0], ims = [img(h.draw), img(h.side), img(h.back), img(h.left)];
       return Promise.all(ims.map(function (i) { return !i ? null : i.complete ? i : new Promise(function (r) { i.onload = function () { r(i); }; i.onerror = function () { r(null); }; }); })).then(function (L) {
-        var hero = m[1].buildHero3D(THREE, { front: L[0], side: L[1], back: L[2] }); if (!hero) { box.textContent = '—'; return; }
+        var hero = m[1].buildHero3D(THREE, { front: L[0], side: L[1], back: L[2], left: L[3] }, h.o || {}); if (!hero) { box.textContent = '—'; return; }
         var r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setSize(220, 220); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.outputColorSpace = THREE.SRGBColorSpace;
         var sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, 0.1, 50); cam.position.set(0, 1.3, 5.2); cam.lookAt(0, 1, 0);
         sc.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.2)); var d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(3, 5, 4); sc.add(d); sc.add(hero);
@@ -952,27 +953,34 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     var B = 'border:0;border-radius:12px;padding:9px;font:800 14px inherit;color:#fff;cursor:pointer;';
     bg.innerHTML = '<div style="background:#0f172a;color:#fff;border-radius:20px;padding:16px;width:min(400px,100%);max-height:92vh;overflow:auto;font-family:Cairo,system-ui" dir="' + (EN ? 'ltr' : 'rtl') + '">' +
       '<h3 style="margin:0 0 6px">🎨 ' + T('My hero', 'شخصيتي') + '</h3>' +
-      '<div style="opacity:.75;font-size:13px;margin-bottom:8px">' + T('Draw it from the front, the side and the back. The 3D body follows your lines: wide from the front + thin from the side = flat and wide.', 'ارسمه من قدّام ومن الجنب ومن ضهره. الجسم الـ3D بيمشي على خطوطك: عريض من قدّام + رفيع من الجنب = حتة مفلطحة وعريضة.') + '</div>' +
+      '<div style="opacity:.75;font-size:13px;margin-bottom:8px">' + T('Draw it from 4 sides: front, right side, back, left side. The 3D body follows your lines: wide from the front + thin from the side = flat and wide.', 'ارسمه من 4 جهات: قدّام، جنب يمين، ضهر، جنب شمال. الجسم الـ3D بيمشي على خطوطك: عريض من قدّام + رفيع من الجنب = حتة مفلطحة وعريضة.') + '</div>' +
       '<div data-pv style="display:grid;place-items:center;background:#1e293b;border-radius:14px;padding:6px;min-height:150px"></div>' +
-      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0">' + VIEWS.map(function (v) { return '<button type="button" data-v="' + v[0] + '" style="' + B + 'background:' + (h[v[0]] ? '#15803d' : '#334155') + ';display:flex;flex-direction:column;align-items:center;gap:4px">' + (h[v[0]] ? '<img src="' + h[v[0]] + '" style="width:54px;height:54px;object-fit:contain;background:#0b1020;border-radius:8px">' : '<span style="font-size:30px">' + v[2] + '</span>') + '<span>✏️ ' + v[1] + '</span></button>'; }).join('') + '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0;font-size:12px">' + VIEWS.map(function (v) { return '<button type="button" data-v="' + v[0] + '" style="' + B + 'background:' + (h[v[0]] ? '#15803d' : '#334155') + ';display:flex;flex-direction:column;align-items:center;gap:4px">' + (h[v[0]] ? '<img src="' + h[v[0]] + '" style="width:54px;height:54px;object-fit:contain;background:#0b1020;border-radius:8px">' : '<span style="font-size:30px">' + v[2] + '</span>') + '<span>✏️ ' + v[1] + '</span></button>'; }).join('') + '</div>' +
       (h.draw ? '<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" data-mode="3d" style="' + B + 'flex:1;background:' + (h.mode !== 'paper' ? '#7c3aed' : '#334155') + '">🧊 ' + T('3D body', 'مجسّم 3D') + '</button><button type="button" data-mode="paper" style="' + B + 'flex:1;background:' + (h.mode === 'paper' ? '#7c3aed' : '#334155') + '">📄 ' + T('Paper cut-out', 'ورقة مقصوصة') + '</button></div>' +
         '<button type="button" data-clear style="' + B + 'width:100%;margin:0 0 8px;background:#7f1d1d">🗑️ ' + T('Remove the drawings', 'امسح الرسومات') + '</button>' : '') +
+      (h.draw ? '<button type="button" data-a3 style="' + B + 'width:100%;margin:0 0 8px;background:#0e7490">🎞 ' + T('Animate it (walk, jump, idle)', 'اعمل له أنيميشن (مشي، نط، وقوف)') + '</button>' : '') +
+      (h.draw && h.mode !== 'paper' ? '<details open style="background:#1e293b;border-radius:12px;padding:8px 10px;margin:0 0 8px"><summary style="font-weight:800;cursor:pointer">🧊 ' + T('3D settings', 'تظبيطات الـ3D') + '</summary>' + OPTS.map(function (o) { var v = (h.o && h.o[o[0]] != null) ? h.o[o[0]] : o[2]; return '<label style="display:block;margin:7px 0 0;font-size:13px;font-weight:700">' + o[1] + ' <b data-ov="' + o[0] + '">' + v + '</b><input type="range" data-o="' + o[0] + '" min="' + o[3] + '" max="' + o[4] + '" value="' + v + '" style="width:100%"></label>'; }).join('') + '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;font-weight:700"><input type="checkbox" data-legs ' + (h.o && h.o.legs === false ? '' : 'checked') + '>' + T('Legs that walk', 'رجلين بتمشي') + '</label><button type="button" data-oreset style="' + B + 'width:100%;margin-top:8px;background:#334155">↺ ' + T('Back to normal', 'رجّع العادي') + '</button></details>' : '') +
       '<div style="opacity:.75;font-size:13px;margin:6px 0">' + T('3D body colours (used when there is no drawing):', 'ألوان الجسم الـ3D (لو مفيش رسمة):') + '</div>' +
       row('skin', T('Skin', 'البشرة'), '#f2c49b') + row('shirt', T('Shirt', 'التيشيرت'), '#2563eb') + row('pants', T('Trousers', 'البنطلون'), '#1e293b') + row('hair', T('Hair', 'الشعر'), '#3b2314') +
       '<button type="button" data-ok style="' + B + 'width:100%;margin-top:8px;padding:10px;font-size:16px;background:#3b82f6">' + T('Save', 'حفظ') + '</button></div>';
     document.body.appendChild(bg);
     preview(h, bg.querySelector('[data-pv]'));
-    var keep = function () { bg.querySelectorAll('[data-c]').forEach(function (i) { h[i.getAttribute('data-c')] = i.value; }); };
+    var keep = function () { bg.querySelectorAll('[data-c]').forEach(function (i) { h[i.getAttribute('data-c')] = i.value; }); var os = bg.querySelectorAll('[data-o]'); if (os.length) { h.o = h.o || {}; os.forEach(function (i) { h.o[i.getAttribute('data-o')] = +i.value; }); var lg = bg.querySelector('[data-legs]'); h.o.legs = !lg || lg.checked; } };
+    var pvT = 0, repv = function () { clearTimeout(pvT); pvT = setTimeout(function () { keep(); preview(h, bg.querySelector('[data-pv]')); }, 180); };
+    bg.querySelectorAll('[data-o]').forEach(function (i) { i.oninput = function () { bg.querySelector('[data-ov="' + i.getAttribute('data-o') + '"]').textContent = i.value; repv(); }; });
+    var lgE = bg.querySelector('[data-legs]'); if (lgE) lgE.onchange = repv;
+    var orE = bg.querySelector('[data-oreset]'); if (orE) orE.onclick = function () { keep(); delete h.o; put(h); bg.remove(); panel(); };
     bg.onclick = function (e) { if (e.target === bg) bg.remove(); };
     bg.querySelector('[data-ok]').onclick = function () { keep(); put(h); bg.remove(); };
     bg.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { keep(); h.mode = b.getAttribute('data-mode'); put(h); bg.remove(); panel(); }; });
-    var cl = bg.querySelector('[data-clear]'); if (cl) cl.onclick = function () { delete h.draw; delete h.side; delete h.back; put(h); bg.remove(); panel(); };
+    var a3 = bg.querySelector('[data-a3]'); if (a3) a3.onclick = function () { var go = function () { DSAnim3D.open(); }; if (window.DSAnim3D) return go(); var s = document.createElement('script'); s.src = '../assets/js/ds_anim3d.js?v=V01'; s.onload = go; document.head.appendChild(s); };
+    var cl = bg.querySelector('[data-clear]'); if (cl) cl.onclick = function () { delete h.draw; delete h.side; delete h.back; delete h.left; put(h); bg.remove(); panel(); };
     bg.querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () {
       if (!window.DSDraw) return alert(T('The drawing tool did not load', 'أداة الرسم ما اتحملتش'));
       keep(); var k = b.getAttribute('data-v'), v = VIEWS.filter(function (x) { return x[0] === k; })[0]; bg.remove();
-      var start = img(h[k]), front = k !== 'draw' ? img(h.draw) : null;
-      var go = function () { DSDraw.open({ w: 512, h: 512, bg: null, start: start && start.complete ? start : null, mirror: k !== 'side', guide: k === 'back' ? front : k === 'side' ? null : null, guideFlip: k === 'back', lines: LINES(),
-        title: T('Draw your hero', 'ارسم بطلك') + ' — ' + v[1] + (k === 'side' ? ' · ' + T('keep the yellow lines', 'خليك على الخطوط الصفرا') : ''),
+      var start = img(h[k]), front = k === 'back' ? img(h.draw) : k === 'left' ? img(h.side) : null;
+      var go = function () { DSDraw.open({ w: 512, h: 512, bg: null, start: start && start.complete ? start : null, mirror: k === 'draw' || k === 'back', guide: front, guideFlip: true, lines: LINES(),
+        title: T('Draw your hero', 'ارسم بطلك') + ' — ' + v[1] + (k === 'side' || k === 'left' ? ' · ' + T('keep the yellow lines', 'خليك على الخطوط الصفرا') : ''),
         onDone: function (cv) { var c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(cv, 0, 0, 256, 256); h[k] = c.toDataURL('image/png'); if (!h.mode) h.mode = '3d'; put(h); panel(); }, onCancel: panel }); };
       var waits = [start, front].filter(function (i) { return i && !i.complete; }); if (waits.length) Promise.all(waits.map(function (i) { return new Promise(function (r) { i.onload = i.onerror = r; }); })).then(go); else go();
     }; });
@@ -980,6 +988,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
   function wire() { var b = document.getElementById('bHero'); if (b) { if (!b.textContent) b.textContent = EN ? b.getAttribute('data-en') : b.getAttribute('data-ar'); b.onclick = panel; } }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
   window.TTHero = { open: panel };
+  if (/[?&]hero=1/.test(location.search)) setTimeout(panel, 600);   // opened from the Character Lab
 })();
 </script>
 

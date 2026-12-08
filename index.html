@@ -118,7 +118,7 @@ footer{padding:36px 0 60px;color:var(--muted);text-align:center;font-size:14px}
 
 /* views: one screen at a time, iframes fill the screen (no double scrolling) */
 section[data-v]{display:none}body.v-home section[data-v="home"]{display:block}
-body.v-pchat #pchat,body.v-wa #wa,body.v-admin #admin,body.v-town3d #town3d,body.v-app #app,body.v-demo #demo,body.v-ideas #ideas,body.v-helper #helper{display:block}
+body.v-social #social,body.v-pchat #pchat,body.v-wa #wa,body.v-admin #admin,body.v-town3d #town3d,body.v-app #app,body.v-demo #demo,body.v-ideas #ideas,body.v-helper #helper{display:block}
 section.full{padding:8px 0 0}section.full .wrap{max-width:none;padding:0 8px}
 section.full .kicker,section.full h2,section.full .lead{display:none}#admin h2{display:block!important}
 section.full .frame{margin-top:0;border-radius:16px}
@@ -186,12 +186,12 @@ body.v-app #app,body.v-wa #wa,body.v-ideas #ideas,body.v-helper #helper,body.v-p
   <div class="acct">
    <div class="lang"><button type="button" data-l="ar">ع</button><button type="button" data-l="en">EN</button></div>
    <span class="who" id="who"></span><button class="iconbtn" type="button" id="themeBtn" title="Day / Night"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button class="iconbtn" type="button" id="setBtn" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-   <button class="btn sm ghost" type="button" id="accBtn" hidden title="My account">⚙️👤</button><button class="btn sm ghost" type="button" id="outBtn" hidden data-i="signout"></button>
+   <a class="btn sm" id="socialBtn" href="#social" style="background:linear-gradient(135deg,#ef4444,#db2777);color:#fff;border:0;white-space:nowrap;text-decoration:none">🎬 <span data-i="n_social"></span></a><button class="btn sm ghost" type="button" id="accBtn" hidden title="My account">⚙️👤</button><button class="btn sm ghost" type="button" id="outBtn" hidden data-i="signout"></button>
   </div>
  </div>
  <div id="navDrop">
   <nav class="main" id="nav" hidden>
-   <a href="#home" data-i="n_home"></a><a href="#dec9z">🎂 9/12</a><a href="games/chess/index.html">♟️ CHESS 500</a><a href="#town3d" data-i="n_town"></a><a href="#app" data-i="n_app"></a><a href="#pchat" data-i="n_pchat"></a><a href="#wa" data-i="n_wa"></a><a href="#demo" data-i="n_demo"></a><a href="#ideas" data-i="n_ideas"></a><a href="#helper" data-i="n_helper"></a><a href="#video" data-i="n_video"></a><a href="article.html" data-i="n_art"></a><a href="#roadmap" data-i="n_road"></a><a href="#community" data-i="n_comm"></a><a href="#admin" id="navAdmin" hidden data-i="n_admin"></a>
+   <a href="#home" data-i="n_home"></a><a href="#dec9z">🎂 9/12</a><a href="games/chess/index.html">♟️ CHESS 500</a><a href="town/studio.html">🏗️ CITY STUDIO</a><a href="#town3d" data-i="n_town"></a><a href="#app" data-i="n_app"></a><a href="#pchat" data-i="n_pchat"></a><a href="#wa" data-i="n_wa"></a><a href="#demo" data-i="n_demo"></a><a href="#ideas" data-i="n_ideas"></a><a href="#helper" data-i="n_helper"></a><a href="#video" data-i="n_video"></a><a href="article.html" data-i="n_art"></a><a href="#roadmap" data-i="n_road"></a><a href="#community" data-i="n_comm"></a><a href="#admin" id="navAdmin" hidden data-i="n_admin"></a>
   </nav>
   <button type="button" id="navTog" hidden aria-expanded="false" aria-controls="nav"><span id="navCur"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
  </div>
@@ -248,7 +248,7 @@ body.v-app #app,body.v-wa #wa,body.v-ideas #ideas,body.v-helper #helper,body.v-p
 <p class="lead" id="d9L">يوم 9 ديسمبر الساعة 12 بالليل الموقع الجديد بيفتح، وبعدين كل ساعة من 1 لـ 12 بتنزل حاجة جديدة. إيفنت الفيروس العملاق يومين كاملين 9 و10/12 (الميدالية البلاتينيوم موجودة اليومين دول بس!)، وإيفنتات زيادة يوم 11 و12/12.</p>
 <figure style="margin:14px 0 6px"><canvas data-coder912 style="width:100%;aspect-ratio:16/9;border-radius:18px;display:block;background:#0f172a"></canvas><figcaption id="d9Cap" style="text-align:center;font-weight:800;margin-top:8px;opacity:.85">💻 ورا الكواليس: الديناصور قاعد على مكتبه بيبرمج التحديث ده (والكرواسون بيتخبز جنبه 🥐)</figcaption></figure>
 <div id="d9List"></div><div data-mark912></div></div></div></section>
-<script src="assets/js/ds_drop.js?v=V02"></script><script src="assets/js/coder912.js?v=V02" defer></script><script src="assets/js/mark912.js?v=V01" defer></script>
+<script src="assets/js/ds_timer.js?v=V01" data-btn></script><script src="assets/js/ds_drop.js?v=V03"></script><script src="assets/js/coder912.js?v=V03" defer></script><script src="assets/js/mark912.js?v=V01" defer></script>
 <script>(function(){var en=(localStorage.getItem('aser_lang')||'ar')==='en';if(en){document.getElementById('d9H').textContent='The biggest update in DINOSPEAR history';document.getElementById('d9L').textContent='9 December at midnight the new site opens, then one new part every hour from 1 to 12. The giant virus event runs two full days, 9 and 10 Dec (platinum medals exist only on those two days!), with extra events on 11 and 12 Dec.';document.getElementById('d9Cap').textContent='💻 Behind the scenes: the dino at its desk coding this update (with a croissant baking 🥐)'}DSDrop.list(document.getElementById('d9List'))})();</script><!--/DEC9-ZONE--><script src="assets/js/movie912.js?v=V02"></script>
 <section id="video" data-v="home"><div class="wrap">
   <span class="kicker" data-i="v_k"></span><h2 data-i="v_h"></h2>
@@ -282,6 +282,12 @@ body.v-app #app,body.v-wa #wa,body.v-ideas #ideas,body.v-helper #helper,body.v-p
 
  <section id="demo" data-v="demo" class="full"><div class="wrap">
   <div class="frame"><iframe data-src="demo/index.html" title="ASER demos" allow="fullscreen; autoplay" allowfullscreen></iframe></div>
+ </div></section>
+
+ <!-- 9/12: the social zone is a MAIN zone with its own button in the top bar (not inside the zones list): reels + my profile + live -->
+ <section id="social" data-v="social" class="full"><div class="wrap">
+  <div id="socTabs" style="display:flex;gap:8px;justify-content:center;padding:0 0 8px"><button type="button" class="btn sm" data-soc="app/profile.html">🎬 <span data-i="soc_reels"></span></button><button type="button" class="btn sm ghost" data-soc="app/live.html">🔴 <span data-i="soc_live"></span></button><button type="button" class="btn sm ghost" data-soc="app/people.html">👥 <span data-i="soc_people"></span></button></div>
+  <div class="frame"><iframe id="socFrame" data-src="app/profile.html" title="Reels, profile and live" allow="camera; microphone; display-capture; fullscreen; autoplay; clipboard-write" allowfullscreen></iframe></div>
  </div></section>
 
  <section id="wa" data-v="wa" class="full"><div class="wrap">
@@ -347,9 +353,9 @@ body.v-app #app,body.v-wa #wa,body.v-ideas #ideas,body.v-helper #helper,body.v-p
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="key.js"></script>
-<script src="assets/js/rotate.js?v=V912b" data-noask></script>
+<script src="assets/js/rotate.js?v=V912e" data-noask></script>
 <script src="assets/js/ds_auth.js?v=V67"></script><script src="assets/js/ds_account.js?v=V67"></script>
-<script src="assets/js/home.js?v=V73"></script><script src="assets/js/ds_playmode.js?v=V70"></script><script src="assets/js/events.js?v=V66" defer></script><script src="assets/js/changes.js?v=V64" defer></script><script src="assets/js/translate.js?v=V64" defer></script>
+<script src="assets/js/home.js?v=V74"></script><script src="assets/js/ds_playmode.js?v=V70"></script><script src="assets/js/events.js?v=V66" defer></script><script src="assets/js/changes.js?v=V64" defer></script><script src="assets/js/translate.js?v=V64" defer></script>
 <div class="sheet" id="offSheet" hidden><div class="box" style="text-align:center">
 <h3 id="offH">مفيش نت</h3><p id="offP" style="line-height:1.8;color:var(--muted)">تحب تدخل الوضع الأوفلاين؟ فيه الألعاب اللي بتشتغل من غير نت والمقال عن اللعبة.</p>
 <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px"><a class="btn" id="offGo" href="offline.html">أيوه، ادخل الأوفلاين</a><button class="btn ghost" id="offNo" type="button">لأ، استنى النت</button></div></div></div>
@@ -358,6 +364,6 @@ function ask(){var sh=document.getElementById('offSheet');if(!sh||!sh.hidden)ret
 document.getElementById('offNo').onclick=function(){document.getElementById('offSheet').hidden=true};
 if(!navigator.onLine)ask();addEventListener('offline',ask);addEventListener('online',function(){document.getElementById('offSheet').hidden=true});
 setTimeout(function(){if(!window.supabase&&!navigator.onLine)ask()},2500)})();</script>
-<script src="assets/js/ds_bosses.js?v=V02"></script><script src="assets/js/ds_bossq.js?v=V04" defer></script>
+<script src="assets/js/ds_bosses.js?v=V03"></script><script src="assets/js/ds_bossq.js?v=V04" defer></script>
 </body>
 </html>

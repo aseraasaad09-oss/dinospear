@@ -5,7 +5,7 @@
   var touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   var me = document.currentScript, noAsk = me && me.hasAttribute('data-noask'), inFrame = window.top !== window;
   // V04: every game also gets the ⚙ "move / resize controls" editor (touch_layout.js next to this file)
-  try { if (me && me.src && !window.DS_TL) { var tl = document.createElement('script'); tl.src = me.src.replace(/rotate\.js(\?.*)?$/, 'touch_layout.js?v=V02'); tl.defer = true; document.head.appendChild(tl); } } catch (e) {}
+  try { if (me && me.src && !window.DS_TL) { var tl = document.createElement('script'); tl.src = me.src.replace(/rotate\.js(\?.*)?$/, 'touch_layout.js?v=V66'); tl.defer = true; document.head.appendChild(tl); } } catch (e) {}
   // V08: change any keyboard key in every game + ⚙ / F2 on computers (ds_keys.js next to this file)
   try { if (me && me.src && !window.DS_KEYS) { var dk = document.createElement('script'); dk.src = me.src.split('rotate.js')[0] + 'ds_keys.js?v=V02'; document.head.appendChild(dk); } } catch (e) {}
   // V05: Back button + offline mode for every game (ds_mode.js next to this file)
@@ -72,6 +72,8 @@
     if (window.DS_TL && window.DS_TL.open && (touch || location.search.indexOf('tl=1') >= 0)) tiles.push({ id: 'tl', ic: '✋', l: t('أماكن التحكم', 'Control layout'), v: t('حرّك وكبّر الزراير', 'move & resize buttons'), c: '#a78bfa', run: function () { window.DS_TL.open(); } });
     if (window.DS_DESIGN) tiles.push({ id: 'design', ic: '🎨', l: t('ديزاين اللعبة', 'Game design'), v: t('عدّل الشكل', 'edit the look'), c: '#f59e0b', run: function () { window.DS_DESIGN(); } });
     tiles.push({ id: 'focus', ic: '🎯', l: t('اللعبة بس', 'Only the game'), v: focusOn ? t('شغّال', 'on') : t('يخبّي الرئيسية', 'hides the home'), on: focusOn, run: function () { window.DS_focus(); } });
+    tiles.push({ id: 'tm', ic: '⏳', l: t('تايمر الإيفنت', 'Event timer'), v: g('ds_timer_off', '0') === '1' ? t('متشال — كله مفتوح', 'off — all open') : t('شغّال · دوس تشيله', 'on · tap to remove'), on: g('ds_timer_off', '0') === '1', run: function () { if (window.DSTimer) return window.DSTimer.open(); var sc = document.createElement('script'); sc.src = BASE + 'assets/js/ds_timer.js?v=V01'; sc.onload = function () { window.DSTimer && window.DSTimer.open(); }; document.head.appendChild(sc); } });
+    tiles.push({ id: 'cal', ic: '📅', l: t('مواعيد الإيفنتات', 'Event dates'), v: t('إمتى الإيفنت الجاي', 'when is the next one'), c: '#f472b6', run: function () { window.DS_calendar(); } });
     tiles.push({ id: 'rg', ic: '↺', l: t('ريستارت اللعبة', 'Restart game'), v: t('من الأول', 'from the start'), run: function () { location.reload(); } });
     tiles.push({ id: 'rs', ic: '🔄', l: t('ريستارت الموقع', 'Restart site'), v: t('يمسح النسخة القديمة', 'clears the old copy'), run: restartSite });
     tiles.push({ id: 'prof', ic: '👤', l: t('البروفايل', 'Profile'), v: t('صفحتك', 'your page'), run: function () { goTop(BASE + 'app/profile.html'); } });
@@ -89,6 +91,9 @@
       ['ds_fx', '✨', t('الجرافيك السينمائي (3D)', 'Cinema graphics (3D)'), [['1', t('شغّال', 'On')], ['0', t('مقفول (أسرع)', 'Off (faster)')]], '1'],
       ['ds_motion', '🎞️', t('الحركة والأنيميشن', 'Motion & animation'), [['full', t('كاملة', 'Full')], ['less', t('قليلة (أريح)', 'Less (calmer)')]], 'full', function () { location.reload(); }],
       ['ds_bday', '🎂', t('تأثيرات عيد الميلاد', 'Birthday effects'), [['on', t('شغّالة', 'On')], ['off', t('مقفولة', 'Off')]], 'on', function () { location.reload(); }],
+      ['ds_vol_fx', '🔊', t('صوت المؤثرات', 'Sound effects'), [['1', t('عالي', 'Loud')], ['0.5', t('واطي', 'Low')], ['0', t('مقفول', 'Off')]], '1'],
+      ['ds_vol_mu', '🎵', t('صوت المزيكا والفيديو', 'Music & video sound'), [['1', t('عالي', 'Loud')], ['0.5', t('واطي', 'Low')], ['0', t('مقفول', 'Off')]], '1'],
+      ['ds_big', '🔘', t('حجم التحكمات', 'Control size'), [['1', t('عادي', 'Normal')], ['1.2', t('كبير', 'Big')], ['1.4', t('كبير جدًا', 'Very big')]], touch ? '1.2' : '1'],
       ['ds_rot_btn', '📱', t('زرار لف الشاشة', 'Turn-screen button'), [['on', t('في الشريط', 'In the bar')], ['off', t('مخفي', 'Hidden')]], 'on'],
       ['ds_dock_side', '📐', t('تنسيق: مكان الشريط', 'Layout: bar side'), [['right', t('يمين', 'Right')], ['left', t('شمال', 'Left')]], 'right'],
       ['ds_keep_city', '🏙', t('المدينة 3D ورا اللعبة', '3D city behind games'), [['0', t('لأ (أسرع)', 'No (faster)')], ['1', t('أيوه', 'Yes')]], '0'],
@@ -99,6 +104,8 @@
       tiles.push({ id: r[0], ic: r[1], l: r[2], v: r[3][i][1], keep: true, run: function (redraw) {
         var nx = r[3][(i + 1) % r[3].length][0]; st(r[0], nx);
         if (r[0] === 'ds_rot_btn' || r[0] === 'ds_dock_side') dockBuild();
+        if (r[0] === 'ds_vol_fx' || r[0] === 'ds_vol_mu') { try { window.DS_SND.apply(); } catch (er) {} }
+        if (r[0] === 'ds_big') { try { window.DS_TL && window.DS_TL.big && window.DS_TL.big(); } catch (er) {} }
         if (r[0] === 'ds_events') { try { window.DS_EVENTS && window.DS_EVENTS.apply(); } catch (er) {} }
         if (r[0] === 'ds_q' && window.DS_QUALITY) { try { window.DS_QUALITY.level = +nx; window.DS_QUALITY.apply && window.DS_QUALITY.apply(); } catch (er) {} }
         if (r[5]) { r[5](); return; }
@@ -338,4 +345,52 @@
   window.DS_rotBtn = function () { if (window.DS_dock) window.DS_dock(); };
   function boot() { var sv = ''; try { sv = sessionStorage.getItem('ds_soft' + location.pathname); } catch (e) {} if (sv && portrait()) soft(true); }   // V04: never pops up a question — the side bar turns the screen any time
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+// ---------- V912e: sound settings (effects / music) + event dates ----------
+// Effects = everything made with WebAudio (every game makes its own AudioContext): each context gets one master gain
+// in front of its speakers. Music & video = <audio>/<video> tags. Saved in ds_vol_fx / ds_vol_mu (1, 0.5, 0).
+(function () {
+  'use strict';
+  var val = function (k) { var v = 1; try { v = parseFloat(localStorage.getItem(k)); } catch (e) {} return isNaN(v) ? 1 : Math.max(0, Math.min(1, v)); };
+  var gains = [], BA = window.BaseAudioContext || window.AudioContext || window.webkitAudioContext;
+  try {
+    var d = BA && Object.getOwnPropertyDescriptor(BA.prototype, 'destination');
+    if (d && d.get && d.configurable) Object.defineProperty(BA.prototype, 'destination', { configurable: true, enumerable: true, get: function () {
+      if (this.__dsM) return this.__dsM;
+      var real = d.get.call(this);
+      try { if (typeof OfflineAudioContext !== 'undefined' && this instanceof OfflineAudioContext) return real; var g = this.createGain(); g.gain.value = val('ds_vol_fx'); g.connect(real); g.maxChannelCount = real.maxChannelCount; this.__dsM = g; gains.push(g); return g; } catch (e) { return real; }
+    } });
+  } catch (e) {}
+  function media() { var v = val('ds_vol_mu'); document.querySelectorAll('audio,video').forEach(function (m) { if (m.dataset.dsV0 == null) m.dataset.dsV0 = m.volume; try { m.volume = Math.max(0, Math.min(1, (+m.dataset.dsV0 || 0) * v)); } catch (e) {} }); }
+  function apply() { var v = val('ds_vol_fx'); gains.forEach(function (g) { try { g.gain.value = v; } catch (e) {} }); media(); }
+  window.DS_SND = { apply: apply, fx: function () { return val('ds_vol_fx'); }, music: function () { return val('ds_vol_mu'); } };
+  if (val('ds_vol_mu') < 1) { document.addEventListener('play', media, true); setInterval(media, 3000); }
+  else document.addEventListener('play', function () { if (val('ds_vol_mu') < 1) media(); }, true);
+
+  // event dates: what is on now and how long until the next ones
+  window.DS_calendar = function () {
+    var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+    var T = function (a, e) { return EN ? e : a; }, now = new Date(), Y = now.getFullYear(), day = 864e5;
+    var nextMD = function (m, dd) { var x = new Date(Y, m, dd); if (x < now - day) x = new Date(Y + 1, m, dd); return x; };
+    var first = function (list) { for (var i = 0; i < list.length; i++) { var a = new Date(list[i][0] + 'T00:00:00'), b = new Date(list[i][1] + 'T23:59:59'); if (b >= now) return [a, b]; } return null; };
+    var n4 = new Date(Y, now.getMonth(), 4); if (now > new Date(Y, now.getMonth(), 4, 23, 59)) n4 = new Date(Y, now.getMonth() + 1, 4);
+    var bd = [new Date(Y, 11, 9), new Date(Y, 11, 12, 23, 59)]; if (now > bd[1]) bd = [new Date(Y + 1, 11, 9), new Date(Y + 1, 11, 12, 23, 59)];
+    var xm = [new Date(Y, 11, 20), new Date(Y + 1, 0, 2, 23, 59)]; if (now.getMonth() === 0 && now.getDate() <= 2) xm = [new Date(Y - 1, 11, 20), new Date(Y, 0, 2, 23, 59)];
+    var hw = [new Date(Y, 9, 24), new Date(Y, 10, 1, 23, 59)]; if (now > hw[1]) hw = [new Date(Y + 1, 9, 24), new Date(Y + 1, 10, 1, 23, 59)];
+    var ram = first([['2026-02-18', '2026-03-19'], ['2027-02-08', '2027-03-09'], ['2028-01-28', '2028-02-25']]), fitr = first([['2026-03-20', '2026-03-22'], ['2027-03-10', '2027-03-12'], ['2028-02-26', '2028-02-28']]);
+    var L = [['🎂', T('عيد ميلاد DINOSPEAR (البلاتينيوم)', 'DINOSPEAR birthday (platinum)'), bd], ['👾', T('يوم الزعيم (ميدالية دهب)', 'Boss day (gold medal)'), [n4, new Date(n4.getFullYear(), n4.getMonth(), 4, 23, 59)]], ['🎄', T('الكريسماس وراس السنة', 'Christmas & New Year'), xm], ['🎃', T('الهالوين', 'Halloween'), hw]];
+    if (ram) L.push(['🌙', T('رمضان', 'Ramadan'), ram]); if (fitr) L.push(['🕌', T('عيد الفطر', 'Eid al-Fitr'), fitr]);
+    L.sort(function (a, b) { return a[2][0] - b[2][0]; });
+    var fmt = function (x) { return x.getDate() + '/' + (x.getMonth() + 1) + '/' + x.getFullYear(); };
+    var left = function (r) { if (now >= r[0] && now <= r[1]) return '<b style="color:#4ade80">' + T('شغّال دلوقتي · فاضل ', 'On now · ') + Math.max(1, Math.ceil((r[1] - now) / day)) + T(' يوم', ' days left') + '</b>'; var n = Math.ceil((r[0] - now) / day); return n <= 1 ? T('بكرة', 'tomorrow') : T('بعد ', 'in ') + n + T(' يوم', ' days'); };
+    var old = document.getElementById('dsCal'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'dsCal'; w.dir = EN ? 'ltr' : 'rtl';
+    w.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(2,6,23,.78);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Cairo,system-ui,sans-serif';
+    w.innerHTML = '<div style="background:#0f172a;color:#fff;border-radius:20px;padding:16px;width:min(420px,100%);max-height:90vh;overflow:auto"><h3 style="margin:0 0 10px">📅 ' + T('مواعيد الإيفنتات', 'Event dates') + '</h3>' +
+      L.map(function (x) { return '<div style="display:flex;gap:10px;align-items:center;background:#1e293b;border-radius:14px;padding:10px 12px;margin:6px 0"><span style="font-size:28px">' + x[0] + '</span><div style="flex:1"><b>' + x[1] + '</b><div style="font-size:12px;opacity:.75">' + fmt(x[2][0]) + (x[2][1] - x[2][0] > day ? ' → ' + fmt(x[2][1]) : '') + '</div></div><div style="font-size:13px;font-weight:800;text-align:end">' + left(x[2]) + '</div></div>'; }).join('') +
+      '<button type="button" style="width:100%;margin-top:8px;border:0;border-radius:12px;padding:10px;font:800 15px inherit;background:#3b82f6;color:#fff;cursor:pointer">' + T('تمام', 'OK') + '</button></div>';
+    w.onclick = function (e) { if (e.target === w || e.target.tagName === 'BUTTON') w.remove(); };
+    document.body.appendChild(w);
+  };
 })();

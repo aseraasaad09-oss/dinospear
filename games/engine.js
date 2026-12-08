@@ -281,17 +281,19 @@ addEventListener('wheel', e => { if (!e.target || e.target.tagName !== 'CANVAS')
 // drag on the screen (finger or mouse) to turn the camera; walking is always "forward = where the camera looks"
 // V04: ?view=2d (picked on the games hub) = flat top-down 2D view; the 🎥 button can still switch back to 3D
 const VIEW2D = /[?&]view=2d/.test(location.search);
-view.mode = VIEW2D ? 3 : Math.min(2, store.get('ds_cam3', 0)); view.yaw = 0;
-const CAM_NAMES = [['3rd person', 'شخص تالت'], ['Shoulder', 'ورا الكتف'], ['1st person', 'من عينيك'], ['2D', '2D من فوق']];
+{ const sv = store.get('ds_cam3', 0); view.mode = VIEW2D ? 3 : sv === 4 ? 4 : Math.min(2, sv); } view.yaw = 0;
+const CAM_NAMES = [['3rd person', 'شخص تالت'], ['Shoulder', 'ورا الكتف'], ['1st person', 'من عينيك'], ['2D', '2D من فوق'], ['2.5D', '2.5D كاميرا ثابتة']];
+export { CAM_NAMES };
 let camBtn = null;
 export function cycleView() {
-  view.mode = (view.mode + 1) % (VIEW2D ? 4 : 3); if (view.mode < 3) store.set('ds_cam3', view.mode);
+  // 9/12: 2.5D = the 3D world seen from the side like a 2D game (mode 4); the flat 2D map (mode 3) only when the game was opened as 2D
+  let n = view.mode + 1; if (n === 3 && !VIEW2D) n = 4; if (n > 4) n = 0; view.mode = n; if (n !== 3) store.set('ds_cam3', n);
   if (camBtn) camBtn.textContent = '🎥 ' + T(CAM_NAMES[view.mode][0], CAM_NAMES[view.mode][1]);
 }
 {
   let drag = null, nPts = 0;
   addEventListener('pointerdown', e => { if (e.target.tagName !== 'CANVAS') return; nPts++; drag = nPts === 1 ? { id: e.pointerId, x: e.clientX } : null; });
-  addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id || view.mode === 3) return; view.yaw -= (e.clientX - drag.x) * 0.008; drag.x = e.clientX; });
+  addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id || view.mode >= 3) return; view.yaw -= (e.clientX - drag.x) * 0.008; drag.x = e.clientX; });
   const up = e => { if (e.target.tagName === 'CANVAS' || drag) { nPts = Math.max(0, nPts - 1); if (drag && e.pointerId === drag.id) drag = null; } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   addEventListener('keydown', e => { if (e.code === 'KeyQ') view.yaw += 0.12; if (e.code === 'KeyR') view.yaw -= 0.12; });
@@ -320,7 +322,12 @@ export function follow(camera, target, dt, height, back, mesh) {
     _cw.set(target.x, 30 * z, target.z + 0.01); camera.position.lerp(_cw, 1 - Math.pow(0.0005, dt));
     camera.lookAt(target.x, 0, target.z); return;
   }
-  if (camera.fov === 26) { camera.fov = 55; camera.updateProjectionMatrix(); }
+  if (m === 4) {   // 2.5D: from the side through a long lens; left/right on the screen = left/right in the world, up = deeper
+    view.yaw = 0; if (camera.fov !== 30) { camera.fov = 30; camera.updateProjectionMatrix(); }
+    _cw.set(target.x, 4.2, target.z + 15 * z); camera.position.lerp(_cw, 1 - Math.pow(0.0005, dt));
+    camera.lookAt(target.x, 1.2, target.z); return;
+  }
+  if (camera.fov === 26 || camera.fov === 30) { camera.fov = 55; camera.updateProjectionMatrix(); }
   if (m === 2) {   // first person: eyes at head height, look where the camera faces
     camera.position.set(target.x, 1.65, target.z);
     camera.lookAt(target.x - s * 10, 1.45, target.z - c * 10); return;

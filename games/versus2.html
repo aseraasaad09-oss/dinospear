@@ -7,7 +7,8 @@
 <title>VERSUS 2 — DINOSPEAR</title>
 <meta property="og:title" content="VERSUS 2 — DINOSPEAR"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
 <script src="../assets/js/ds_howto.js?v=V68" defer></script>
-<script src="../assets/js/rotate.js?v=V912b" defer></script>
+<script src="../assets/js/rotate.js?v=V912e" defer></script>
+<script src="../assets/js/ds_char2d.js?v=V02" defer></script>
 <style>
 /* VERSUS 2 V01 — 26 NEW quick games (VERSUS 29 has the other 29) for TWO players on one device. Keyboard: P1 = W A S D + F · P2 = arrows + Enter. Phone: each player gets half the screen (drag = move, round button = action). Best of 3. */
 html,body{margin:0;height:100%;background:#070b18;color:#fff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -88,7 +89,7 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
   function circ(x, y, r, c, glow) { cx.save(); if (glow) { cx.shadowColor = c; cx.shadowBlur = glow; } cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.fillStyle = c; cx.fill(); cx.restore(); }
   function rect(x, y, w, h, c, r) { cx.beginPath(); if (cx.roundRect) cx.roundRect(x, y, w, h, r || 0); else cx.rect(x, y, w, h); cx.fillStyle = c; cx.fill(); }
   function txt(s, x, y, sz, c, al) { cx.font = '900 ' + (sz || 24) + 'px system-ui'; cx.textAlign = al || 'center'; cx.fillStyle = c || '#fff'; cx.fillText(s, x, y); cx.textAlign = 'start'; }
-  function dino(x, y, r, c, face, a) { cx.save(); cx.translate(x, y); if (a) cx.rotate(a); circ(0, 0, r, c, 14); circ(r * 0.35 * (face || 1), -r * 0.3, r * 0.3, '#fff'); circ(r * 0.45 * (face || 1), -r * 0.3, r * 0.14, '#0b0718'); cx.restore(); }
+  function dino(x, y, r, c, face, a) { if (c === C[0] && !a && window.DSChar && DSChar.active()) { circ(x, y + r * 0.92, r * 0.5, 'rgba(244,114,182,.55)', 10); if (DSChar.draw(cx, x, y + r, r * 2.5, { face: face || 1, walk: performance.now() / 110, shadow: false }) !== false) return; } cx.save(); cx.translate(x, y); if (a) cx.rotate(a); circ(0, 0, r, c, 14); circ(r * 0.35 * (face || 1), -r * 0.3, r * 0.3, '#fff'); circ(r * 0.45 * (face || 1), -r * 0.3, r * 0.14, '#0b0718'); cx.restore(); }
   function bar(x, y, w, h, v, c) { rect(x, y, w, h, 'rgba(255,255,255,.12)', h / 2); rect(x, y, Math.max(h, w * clamp(v, 0, 1)), h, c, h / 2); }
   function field(c1, c2) { var g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, c1 || '#111a33'); g.addColorStop(1, c2 || '#070b18'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
   function mid() { cx.fillStyle = 'rgba(255,255,255,.08)'; cx.fillRect(W / 2 - 2, 0, 4, H); }

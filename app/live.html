@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DINO LIVE V01</title>
+<link rel="icon" href="../favicon.svg">
+<style>
+/* DINO LIVE V01 (9/12) — go live with your camera or your screen, people watch and chat.
+   The video goes phone-to-phone (WebRTC). The server only carries the small "who is live" list, the hand-shake and the chat (Supabase Realtime, no tables, no SQL). */
+:root{--bg:#0b1020;--card:#141b2f;--ink:#f1f5f9;--mut:#94a3b8;--line:#233049;--acc:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,Tahoma,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:12px}
+h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+button{font:800 15px inherit;border:0;border-radius:12px;padding:10px 14px;cursor:pointer;color:#fff;background:#334155}
+button.red{background:linear-gradient(135deg,#ef4444,#db2777)}button.ghost{background:transparent;border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input{font:700 15px inherit;border-radius:12px;border:1px solid var(--line);background:#0f172a;color:#fff;padding:10px 12px;min-width:0;flex:1}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+.lv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;text-align:start;color:var(--ink)}
+.lv b{display:block;font-size:16px;margin:6px 0 2px}.lv small{color:var(--mut)}
+.dot{display:inline-block;background:var(--acc);color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:900;animation:pu 1.2s infinite}@keyframes pu{50%{opacity:.55}}
+.empty{color:var(--mut);padding:26px 8px;text-align:center;border:1px dashed var(--line);border-radius:16px;margin-top:12px}
+#room{display:none}#room.on{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:820px){#room.on{grid-template-columns:1fr 300px}}
+.stage{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:16/9}
+.stage video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.stage .tag{position:absolute;top:10px;inset-inline-start:10px;display:flex;gap:6px;align-items:center}
+.stage .tag span.n{background:rgba(0,0,0,.6);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;min-height:240px;max-height:62vh}
+.msgs{flex:1;overflow:auto;padding:10px;font-size:14px;line-height:1.6}.msgs i{color:var(--mut);font-style:normal}.msgs b{color:#93c5fd}
+.chat form{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+#st{color:var(--mut);font-size:13px;min-height:20px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div id="lobby">
+  <h1>🔴 <span data-t="لايف" data-e="Live"></span></h1>
+  <p class="sub" data-t="افتح لايف بالكاميرا أو بشاشتك، والناس تتفرج وتكتب في الشات." data-e="Go live with your camera or your screen; people watch and chat."></p>
+  <div class="row"><input id="ttl" maxlength="40"><button class="red" id="bCam">📷 <span data-t="لايف بالكاميرا" data-e="Camera live"></span></button><button class="red" id="bScr">🖥️ <span data-t="لايف بالشاشة" data-e="Screen live"></span></button></div>
+  <div id="st"></div>
+  <div class="list" id="list"></div>
+  <div class="empty" id="none" data-t="مفيش حد فاتح لايف دلوقتي — افتح انت أول واحد." data-e="Nobody is live right now — be the first."></div>
+ </div>
+ <div id="room">
+  <div><div class="stage"><video id="vid" autoplay playsinline></video><div class="tag"><span class="dot">LIVE</span><span class="n" id="rName"></span><span class="n">👁 <span id="rN">0</span></span></div></div>
+   <div class="row" style="margin-top:8px"><button class="ghost" id="bLeave"></button><button class="ghost" id="bMute" hidden>🎤</button><button class="ghost" id="bShare">🔗 <span data-t="انسخ لينك اللايف" data-e="Copy the live link"></span></button></div></div>
+  <div class="chat"><div class="msgs" id="msgs"></div><form id="cf"><input id="ci" maxlength="140" autocomplete="off"><button type="submit">➤</button></form></div>
+ </div>
+</div>
+<script src="../assets/vendor/supabase-2.45.4.js"></script><script src="../key.js"></script>
+<script>
+(function () {
+  var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  var T = function (a, e) { return EN ? e : a; }, $ = function (id) { return document.getElementById(id); };
+  document.documentElement.lang = EN ? 'en' : 'ar'; document.documentElement.dir = EN ? 'ltr' : 'rtl';
+  document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = EN ? el.dataset.e : el.dataset.t; });
+  $('ttl').placeholder = T('عنوان اللايف (اختياري)', 'Live title (optional)'); $('ci').placeholder = T('اكتب رسالة…', 'Write a message…');
+  var SB_URL = 'https://djpgranztcqxyfehynux.supabase.co', ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
+  var myId = Math.random().toString(36).slice(2, 10);
+  function myName() { try { var k = Object.keys(localStorage).find(function (x) { return /^sb-.*-auth-token$/.test(x); }), j = k && JSON.parse(localStorage.getItem(k)); var u = j && j.user && j.user.user_metadata && j.user.user_metadata.username; return String(u || localStorage.getItem('ds_name') || T('ضيف ', 'Guest ') + myId.slice(0, 3).toUpperCase()).slice(0, 16); } catch (e) { return 'Guest'; } }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function st(m) { $('st').textContent = m || ''; }
+  var sb = null, lobby = null, room = null, role = null, stream = null, peers = {}, hostId = null, liveKey = null;
+  try { if (window.supabase && window.ASER_KEY && !/__ANON_KEY__/.test(window.ASER_KEY)) sb = window.supabase.createClient(SB_URL, window.ASER_KEY, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 20 } } }); } catch (e) {}
+  if (!sb) { st(T('اللايف محتاج نت.', 'Live needs the internet.')); return; }
+
+  // ---------- who is live (presence) ----------
+  function paintList() {
+    var s = lobby.presenceState(), L = []; Object.keys(s).forEach(function (k) { (s[k] || []).forEach(function (p) { if (p.live) L.push(p); }); });
+    $('none').style.display = L.length ? 'none' : 'block';
+    $('list').innerHTML = L.map(function (p) { return '<button class="lv" data-id="' + esc(p.id) + '" data-n="' + esc(p.name) + '"><span class="dot">LIVE</span> ' + (p.kind === 'screen' ? '🖥️' : '📷') + '<b>' + esc(p.title || p.name) + '</b><small>' + esc(p.name) + '</small></button>'; }).join('');
+    var want = (location.hash.match(/live=([a-z0-9]+)/) || [])[1]; if (want && !role) { var hit = L.filter(function (p) { return p.id === want; })[0]; if (hit) { location.hash = ''; watch(hit.id, hit.name); } }
+  }
+  lobby = sb.channel('ds-lives', { config: { presence: { key: myId } } });
+  lobby.on('presence', { event: 'sync' }, paintList).subscribe(function (s) { if (s === 'SUBSCRIBED') lobby.track({ id: myId, live: false }); });
+  $('list').addEventListener('click', function (e) { var b = e.target.closest('.lv'); if (b) watch(b.dataset.id, b.dataset.n); });
+
+  // ---------- the room ----------
+  function say(n, t, sys) { var d = document.createElement('div'); d.innerHTML = sys ? '<i>' + esc(t) + '</i>' : '<b>' + esc(n) + ':</b> ' + esc(t); $('msgs').appendChild(d); $('msgs').scrollTop = 1e9; while ($('msgs').children.length > 200) $('msgs').firstChild.remove(); }
+  function count() { var n = 0; try { var s = room.presenceState(); n = Object.keys(s).length - 1; } catch (e) {} $('rN').textContent = Math.max(0, n); }
+  function enter(id, name) {
+    hostId = id; liveKey = id; $('lobby').style.display = 'none'; $('room').classList.add('on'); $('rName').textContent = name; $('msgs').innerHTML = '';
+    $('bLeave').textContent = role === 'host' ? '⏹ ' + T('اقفل اللايف', 'End the live') : '← ' + T('اخرج', 'Leave'); $('bMute').hidden = role !== 'host';
+    room = sb.channel('ds-live-' + id, { config: { broadcast: { self: false }, presence: { key: myId } } });
+    room.on('presence', { event: 'sync' }, count)
+      .on('presence', { event: 'leave' }, function (p) { if (role === 'host') drop(p.key); else if (p.key === hostId) { say('', T('اللايف خلص.', 'The live ended.'), 1); setTimeout(leave, 1500); } })
+      .on('broadcast', { event: 'chat' }, function (m) { say(m.payload.n, m.payload.t); })
+      .on('broadcast', { event: 'sig' }, function (m) { sig(m.payload); })
+      .subscribe(function (s) { if (s !== 'SUBSCRIBED') return; room.track({ id: myId, name: myName(), host: role === 'host' });
+        if (role === 'view') { say('', T('بنوصّلك باللايف…', 'Connecting you to the live…'), 1); send({ k: 'join', from: myId, to: hostId, n: myName() }); viewRetry = setInterval(function () { if ($('vid').srcObject) return clearInterval(viewRetry); send({ k: 'join', from: myId, to: hostId, n: myName() }); }, 4000); }
+        else say('', T('انت لايف دلوقتي! ابعت اللينك لصحابك.', 'You are live! Send the link to your friends.'), 1); });
+  }
+  var viewRetry = 0;
+  function send(p) { if (room) room.send({ type: 'broadcast', event: 'sig', payload: p }); }
+  function drop(id) { if (peers[id]) { try { peers[id].close(); } catch (e) {} delete peers[id]; } }
+  function pc(id) {
+    drop(id); var c = peers[id] = new RTCPeerConnection(ICE);
+    c.onicecandidate = function (e) { if (e.candidate) send({ k: 'ice', from: myId, to: id, c: e.candidate }); };
+    if (role === 'view') c.ontrack = function (e) { $('vid').srcObject = e.streams[0]; $('vid').muted = false; var p = $('vid').play(); if (p && p.catch) p.catch(function () { $('vid').muted = true; $('vid').play(); say('', T('دوس على الفيديو عشان الصوت.', 'Tap the video for sound.'), 1); }); };
+    return c;
+  }
+  function sig(p) {
+    if (p.to !== myId) return;
+    if (role === 'host' && p.k === 'join') { var c = pc(p.from); stream.getTracks().forEach(function (t) { c.addTrack(t, stream); }); c.createOffer().then(function (o) { return c.setLocalDescription(o); }).then(function () { send({ k: 'offer', from: myId, to: p.from, d: c.localDescription }); }); say('', p.n + ' ' + T('دخل', 'joined'), 1); }
+    else if (role === 'view' && p.k === 'offer') { var v = pc(p.from); v.setRemoteDescription(p.d).then(function () { return v.createAnswer(); }).then(function (a) { return v.setLocalDescription(a); }).then(function () { send({ k: 'answer', from: myId, to: p.from, d: v.localDescription }); }); }
+    else if (role === 'host' && p.k === 'answer' && peers[p.from]) peers[p.from].setRemoteDescription(p.d);
+    else if (p.k === 'ice' && peers[p.from]) peers[p.from].addIceCandidate(p.c).catch(function () {});
+  }
+  function go(kind) {
+    var md = navigator.mediaDevices; if (!md) return st(T('المتصفح ده مش بيدعم اللايف.', 'This browser cannot go live.'));
+    var p = window.DS_LIVE_FAKE ? Promise.resolve(window.DS_LIVE_FAKE()) : kind === 'screen' ? (md.getDisplayMedia ? md.getDisplayMedia({ video: true, audio: true }) : Promise.reject(new Error('noscreen'))) : md.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true });
+    st(T('بنجهّز…', 'Getting ready…'));
+    p.then(function (s) {
+      stream = s; role = 'host'; st(''); $('vid').srcObject = s; $('vid').muted = true;
+      var title = $('ttl').value.trim().slice(0, 40);
+      lobby.track({ id: myId, live: true, name: myName(), title: title, kind: kind, t: Date.now() });
+      s.getVideoTracks()[0].addEventListener('ended', leave);
+      enter(myId, myName());
+    }).catch(function (e) { st(e && e.message === 'noscreen' ? T('مشاركة الشاشة مش متاحة على التليفون ده — جرّب الكاميرا.', 'Screen sharing is not available on this phone — try the camera.') : T('لازم تسمح بالكاميرا والمايك عشان تفتح لايف.', 'Allow the camera and the microphone to go live.')); });
+  }
+  function watch(id, name) { if (role) return; role = 'view'; enter(id, name); }
+  function leave() {
+    clearInterval(viewRetry); Object.keys(peers).forEach(drop);
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    if (room) { try { sb.removeChannel(room); } catch (e) {} room = null; }
+    if (role === 'host') lobby.track({ id: myId, live: false });
+    role = null; $('vid').srcObject = null; $('room').classList.remove('on'); $('lobby').style.display = '';
+  }
+  $('bCam').onclick = function () { go('cam'); }; $('bScr').onclick = function () { go('screen'); }; $('bLeave').onclick = leave;
+  $('bMute').onclick = function () { if (!stream) return; var a = stream.getAudioTracks()[0]; if (a) { a.enabled = !a.enabled; this.textContent = a.enabled ? '🎤' : '🔇'; } };
+  $('bShare').onclick = function () { var u = location.href.split('#')[0] + '#live=' + liveKey; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { say('', T('اللينك اتنسخ ✅', 'Link copied ✅'), 1); }, function () { prompt('', u); }); };
+  $('vid').onclick = function () { this.muted = role === 'host'; };
+  $('cf').onsubmit = function (e) { e.preventDefault(); var t = $('ci').value.trim(); if (!t || !room) return; $('ci').value = ''; var n = myName(); say(n, t); room.send({ type: 'broadcast', event: 'chat', payload: { n: n, t: t.slice(0, 140) } }); };
+  addEventListener('pagehide', leave);
+  window.DS_LIVE = { state: function () { return { role: role, peers: Object.keys(peers).length, id: myId, playing: !!($('vid').srcObject) && $('vid').videoWidth }; }, watch: watch, go: go, leave: leave };
+})();
+</script>
+</body>
+</html>

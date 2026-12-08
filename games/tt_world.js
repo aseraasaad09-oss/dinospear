@@ -3,7 +3,7 @@
 // The story decides the places, the things in the world, the enemies, the friends and the quests of every chapter;
 // the choices decide the map shape, time of day, weather, enemies, attack, difficulty and controls.
 import { makeMonster } from './tt_monsters.js?v=V01';
-import { buildHero3D } from './tt_hero3d.js?v=V01';
+import { buildHero3D } from './tt_hero3d.js?v=V03';
 import { THREE, preload, model, hasModel, makeChar, beep as beep0, T, store, view, cycleView, camDir, IS_PHONE, autoQuality } from './engine.js';
 let SND = 1; const beep = (f, d, t, v) => { if (SND > 0) beep0(f, d, t, (v || 0.05) * SND); };
 const COLORS = { red: '#ef4444', 'أحمر': '#ef4444', 'احمر': '#ef4444', blue: '#3b82f6', 'أزرق': '#3b82f6', 'ازرق': '#3b82f6', green: '#22c55e', 'أخضر': '#22c55e', 'اخضر': '#22c55e', yellow: '#facc15', 'أصفر': '#facc15', 'اصفر': '#facc15', black: '#111827', 'أسود': '#111827', 'اسود': '#111827', white: '#f8fafc', 'أبيض': '#f8fafc', 'ابيض': '#f8fafc', purple: '#a855f7', 'بنفسجي': '#a855f7', 'موف': '#a855f7', orange: '#f97316', 'برتقالي': '#f97316', pink: '#ec4899', 'بمبي': '#ec4899', 'وردي': '#ec4899', gold: '#eab308', 'دهبي': '#eab308', 'ذهبي': '#eab308', grey: '#9ca3af', gray: '#9ca3af', 'رمادي': '#9ca3af', brown: '#92400e', 'بني': '#92400e' };
@@ -318,7 +318,8 @@ export async function playWorld(g, opts) {
   B('use').textContent = T('Use', 'استخدم'); B('dash').textContent = T('Dash', 'اندفع'); if (ans.dash !== 'yes') B('dash').style.visibility = 'hidden';
   $('keys').textContent = T('WASD/arrows move · mouse drag turns · Space jump · F/click hit · E use · Shift dash · V camera', 'WASD/الأسهم للحركة · اسحب بالماوس تلف · Space نط · F/كليك اضرب · E استخدم · Shift اندفاع · V الكاميرا');
 
-  const camNames = [['3rd person', 'شخص تالت'], ['Shoulder', 'ورا الكتف'], ['1st person', 'من عينيك']];
+  const camNames = [['3rd person', 'شخص تالت'], ['Shoulder', 'ورا الكتف'], ['1st person', 'من عينيك'], ['2D', '2D من فوق'], ['2.5D', '2.5D كاميرا ثابتة']];
+  if (view.mode === 3) view.mode = 0;
   if (ans.cam === '1st' && view.mode !== 2) view.mode = 2;
   const camLbl = () => { $('cam').textContent = '🎥 ' + T(camNames[view.mode][0], camNames[view.mode][1]); };
   $('cam').onclick = () => { cycleView(); camLbl(); }; camLbl();
@@ -488,7 +489,7 @@ export async function playWorld(g, opts) {
     const TH = (typeof window !== 'undefined' && window.TTH) || {}, hx = v => v ? parseInt(String(v).slice(1), 16) : undefined;
     hero.mesh = (!TH.draw && heroDino && makeDinoHero()) || makeChar({ shirt: hx(TH.shirt) ?? col, pants: hx(TH.pants) ?? 0x1e293b, hair: hx(TH.hair) ?? 0x3b2314, skin: hx(TH.skin) ?? 0xf2c49b });
     // 9/12: your own drawing is your hero — a paper cut-out that always faces the camera, standing on the ground
-    const carved = TH.draw && TH.mode !== 'paper' && window.TTH_IMG && window.TTH_IMG.naturalWidth ? buildHero3D(THREE, { front: window.TTH_IMG, side: window.TTH_SIDE, back: window.TTH_BACK }) : null;   // 9/12 V02: carved from your front/side/back drawings
+    const carved = TH.draw && TH.mode !== 'paper' && window.TTH_IMG && window.TTH_IMG.naturalWidth ? buildHero3D(THREE, { front: window.TTH_IMG, side: window.TTH_SIDE, back: window.TTH_BACK, left: window.TTH_LEFT }, TH.o || {}) : null;   // 9/12 V02: carved from your front/side/back drawings
     if (carved) hero.mesh = carved;
     else if (TH.draw && window.TTH_IMG && window.TTH_IMG.naturalWidth) {
       hero.mesh.traverse(o => { if (o.isMesh && !/shadow/i.test(o.name)) o.visible = false; });
@@ -780,7 +781,11 @@ export async function playWorld(g, opts) {
     if (state === 'play') { step(dt); lookTick(dt); }
     // camera: 3rd person / shoulder / 1st person, never from the top
     const m = view.mode || 0, s = Math.sin(view.yaw), c = Math.cos(view.yaw), z = (view.zoom || 1) * X.camd;
-    if (m === 2) { camera.position.set(hero.pos.x, hero.pos.y + 1.65, hero.pos.z); camera.lookAt(hero.pos.x - s * 10, hero.pos.y + 1.65 - pitch * 8, hero.pos.z - c * 10); }
+    if (m !== 4 && camera.fov === 30 && camera.userData.f0) { camera.fov = camera.userData.f0; camera.updateProjectionMatrix(); }
+    if (m === 4) {   // 9/12: 2.5D — the 3D world from the side, like a 2D game with depth
+      view.yaw = 0; if (camera.fov !== 30) { camera.userData.f0 = camera.fov; camera.fov = 30; camera.updateProjectionMatrix(); }
+      tmp.set(hero.pos.x, hero.pos.y + 4.2, hero.pos.z + 15 * z); camera.position.lerp(tmp, 1 - Math.pow(0.0004, dt)); camera.lookAt(hero.pos.x, hero.pos.y + 1.2, hero.pos.z); }
+    else if (m === 2) { camera.position.set(hero.pos.x, hero.pos.y + 1.65, hero.pos.z); camera.lookAt(hero.pos.x - s * 10, hero.pos.y + 1.65 - pitch * 8, hero.pos.z - c * 10); }
     else { let bk = (m === 1 ? 3 : 6) * z; const hgt = (m === 1 ? 2.2 : 3) + pitch * 5;
       for (let k = 0; k < 8 && bk > 1.2; k++) { const cx = hero.pos.x + s * bk, cz = hero.pos.z + c * bk; if (!solids.some(o => o.box && cx > o.x0 && cx < o.x1 && cz > o.z0 && cz < o.z1 && hero.pos.y + hgt < o.h + 0.5)) break; bk *= 0.75; }
       tmp.set(hero.pos.x + s * bk + (m === 1 ? c * 0.8 : 0), hero.pos.y + hgt, hero.pos.z + c * bk - (m === 1 ? s * 0.8 : 0));

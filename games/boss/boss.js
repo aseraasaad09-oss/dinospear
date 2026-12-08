@@ -39,10 +39,16 @@
     goSeed = seed; rnd = rng(seed); startN = n;
     me = { id: DSNet.id, n: DSNet.name(), x: (Math.random() - 0.5) * 300, y: 420, hp: 100, a: true, dash: 0, dcd: 0, fire: 0, inv: 0, c: COLS[0] };
     others = {}; bullets = []; shots = []; mines = []; beams = []; emit = []; tele = []; pops = []; revive = {};
-    boss = { x: 0, y: -250, tx: 0, ty: -250, hp: maxHp, max: maxHp, ph: 1, r: 86 + 6 * (B.lvl - 1), vx: 0, vy: 0, charge: null };
+    boss = { x: 0, y: -250, tx: 0, ty: -250, hp: maxHp, max: maxHp, ph: 1, r: 86 + 6 * (B.lvl - 1), r0: 86 + 6 * (B.lvl - 1), vx: 0, vy: 0, charge: null, vm: '' };
     tNow = 0; atkT = 2.2; moveT = 0; dmgAcc = 0; over = false; playing = true;
     $('bossName').textContent = B.ic + ' ' + B.name[EN ? 1 : 0]; hud();
   }
+  // V04 the virus: it sits in its thick forest and grows and grows, then bursts out and chases the players until the clock ends
+  var VIR = B.kind === 'virus', GROW = 75, CLOCK = 240, LAIR = { x: 0, y: -250, r: 360 }, TREES = [];
+  (function () { var r = rng(912); for (var i = 0; i < 90; i++) { var a = r() * 6.283, d = Math.sqrt(r()) * LAIR.r; TREES.push({ x: LAIR.x + Math.cos(a) * d, y: LAIR.y + Math.sin(a) * d * 0.9, s: 34 + r() * 34, c: r() }); } TREES.sort(function (p, q) { return p.y - q.y; }); })();
+  function vmode() { return !VIR ? '' : tNow < GROW ? 'grow' : tNow < CLOCK ? 'chase' : 'tired'; }
+  function nearest() { var L = [me].concat(Object.keys(others).map(function (k) { return others[k]; })).filter(function (p) { return p.a; }), best = null, bd = 1e12; L.forEach(function (p) { var d = d2(p.x, p.y, boss.x, boss.y); if (d < bd) { bd = d; best = p; } }); return best; }
+  function clockTxt() { var s = Math.max(0, Math.ceil(CLOCK - tNow)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + s % 60; }
   function maxHpFor(n) { return Math.round((4000 + 3200 * n) * (1 + 0.35 * (B.lvl - 1))); }
 
   // ---------- attacks (same on every phone) ----------
@@ -63,6 +69,10 @@
     // move: wander between points, or charge
     if (boss.charge) {
       var c = boss.charge; if (tNow >= c.go) { boss.x += c.vx * dt; boss.y += c.vy * dt; if (tNow > c.go + c.len) boss.charge = null; }
+    } else if (vmode() === 'grow') {
+      var gx = LAIR.x - boss.x, gy = LAIR.y - boss.y, gl = Math.hypot(gx, gy) || 1; if (gl > 4) { boss.x += gx / gl * Math.min(gl, 90 * dt); boss.y += gy / gl * Math.min(gl, 90 * dt); }
+    } else if (vmode() === 'chase' && nearest()) {
+      var nt = nearest(), cs = 150 + 12 * ph, qx = nt.x - boss.x, qy = nt.y - boss.y, ql = Math.hypot(qx, qy) || 1; boss.x += qx / ql * Math.min(ql, cs * dt); boss.y += qy / ql * Math.min(ql, cs * dt);
     } else {
       moveT -= dt; if (moveT <= 0) { var a = rnd() * Math.PI * 2, d = rnd() * 380; boss.tx = Math.cos(a) * d; boss.ty = Math.sin(a) * d - 80; moveT = 2.5 + rnd() * 2; }
       var sp = 70 + 25 * ph; var dx = boss.tx - boss.x, dy = boss.ty - boss.y, L = Math.hypot(dx, dy) || 1; if (L > 4) { boss.x += dx / L * Math.min(L, sp * dt); boss.y += dy / L * Math.min(L, sp * dt); }
@@ -114,10 +124,13 @@
   $('dash').addEventListener('pointerdown', function (e) { e.preventDefault(); doDash(); });
   function doDash() { if (!playing || !me.a || me.dcd > 0) return; me.dash = 0.22; me.dcd = 1.1; me.inv = Math.max(me.inv, 0.3); tone(300, 0.12, 0.03, 'sawtooth'); }
 
-  function hurt(v) { if (me.inv > 0 || !me.a || over) return; me.hp -= v; me.inv = 0.6; buzz(40); tone(110, 0.2, 0.06); pops.push({ x: me.x, y: me.y - 30, t: tNow, s: '-' + v, c: '#f87171' }); if (me.hp <= 0) { me.hp = 0; me.a = false; msg(T('وقعت! استنى صاحبك يقوّمك', 'You are down! Wait for a friend'), 2); } }
+  function hurt(v) { if (me.inv > 0 || !me.a || over) return; me.hp -= v; me.inv = 0.6; buzz(40); tone(110, 0.2, 0.06); pops.push({ x: me.x, y: me.y - 30, t: tNow, s: '-' + v, c: '#f87171' }); if (me.hp <= 0 && !me.again && !Object.keys(others).length) { me.again = 1; me.hp = 40; me.inv = 2.5; msg(T('فرصة أخيرة! 💚', 'Last chance! 💚'), 1.6); tone(660, 0.3, 0.05, 'sine'); }   // alone there is no friend to get you up: one second chance
+    else if (me.hp <= 0) { me.hp = 0; me.a = false; msg(T('وقعت! استنى صاحبك يقوّمك', 'You are down! Wait for a friend'), 2); } }
 
   function step(dt) {
     tNow += dt;
+    if (VIR && boss) { var vm = vmode(), want = boss.r0 * (vm === 'grow' ? 1 + 0.9 * tNow / GROW : vm === 'chase' ? 1.9 : 1.25); boss.r += (want - boss.r) * Math.min(1, dt * 3);
+      if (vm !== boss.vm) { if (vm === 'chase') { msg(T('🦠 الفيروس خرج من الغابة — اجري!', '🦠 The virus is out of the forest — run!'), 2.6); tone(70, 0.8, 0.09, 'sawtooth'); buzz([120, 60, 220]); } if (vm === 'tired') { msg(T('⏱ المؤقت خلص — الفيروس تعب وبطّل يطاردك!', '⏱ Time is up — the virus is tired and stopped chasing!'), 2.6); tone(520, 0.4, 0.06, 'sine'); } boss.vm = vm; } }
     // my movement
     var mx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), my = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
     if (joy) { var jx = joy.x - joy.x0, jy = joy.y - joy.y0, jl = Math.hypot(jx, jy); if (jl > 8) { mx = jx / Math.max(jl, 50); my = jy / Math.max(jl, 50); } }
@@ -165,11 +178,13 @@
   function hud() {
     if (!boss) return; $('bossFill').style.width = Math.max(0, 100 * boss.hp / boss.max) + '%';
     if (tNow - hudT < 0.3) return; hudT = tNow;
+    if (VIR) { var vm = vmode(); $('bossName').textContent = B.ic + ' ' + B.name[EN ? 1 : 0] + (vm === 'tired' ? '' : '  ·  ⏱ ' + clockTxt() + '  ·  ' + (vm === 'grow' ? T('بيكبر في الغابة…', 'growing in the forest…') : T('بيطاردك!', 'chasing you!'))); $('bossName').style.color = vm === 'chase' ? '#fca5a5' : ''; }
     var L = [me].concat(Object.keys(others).map(function (k) { return others[k]; }));
     $('team').innerHTML = ''; L.forEach(function (p) { var s = document.createElement('span'); s.style.borderBottom = '3px solid ' + p.c; s.textContent = (p.a ? '❤️ ' + Math.max(0, p.hp | 0) : '💤') + ' ' + p.n; $('team').appendChild(s); });
   }
   var msgT = 0; function msg(s, sec) { $('msg').textContent = s; clearTimeout(msgT); msgT = setTimeout(function () { $('msg').textContent = ''; }, (sec || 1.5) * 1000); }
-  function phaseFx(ph) { msg(ph === 2 ? T('البوس اتعصّب! 😠', 'The boss is angry! 😠') : T('آخر مرحلة! 🔥', 'Last phase! 🔥'), 1.6); buzz(120); tone(90, 0.6, 0.07, 'sawtooth'); }
+  function phaseFx(ph) { if (me && me.a) { me.hp = Math.min(100, me.hp + 30); pops.push({ x: me.x, y: me.y - 30, t: tNow, s: '+30', c: '#4ade80' }); }   // hard but possible: a breath at every new phase
+    msg(ph === 2 ? T('البوس اتعصّب! 😠', 'The boss is angry! 😠') : T('آخر مرحلة! 🔥', 'Last phase! 🔥'), 1.6); buzz(120); tone(90, 0.6, 0.07, 'sawtooth'); }
 
   // ---------- drawing ----------
   function draw() {
@@ -182,6 +197,13 @@
     g.fillStyle = grd; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.strokeStyle = B.c; g.lineWidth = 6; g.globalAlpha = 0.5; g.stroke(); g.globalAlpha = 0.08; g.lineWidth = 2;
     for (var i = -R; i <= R; i += 90) { g.beginPath(); g.moveTo(i, -R); g.lineTo(i, R); g.moveTo(-R, i); g.lineTo(R, i); g.stroke(); }
     g.globalAlpha = 1;
+    if (VIR) {   // the thick forest where the virus lives
+      var fg = g.createRadialGradient(LAIR.x, LAIR.y, 40, LAIR.x, LAIR.y, LAIR.r + 60); fg.addColorStop(0, 'rgba(5,46,22,.95)'); fg.addColorStop(0.75, 'rgba(6,78,59,.6)'); fg.addColorStop(1, 'rgba(6,78,59,0)'); g.fillStyle = fg; g.beginPath(); g.arc(LAIR.x, LAIR.y, LAIR.r + 60, 0, 7); g.fill();
+      TREES.forEach(function (t) { if (d2(t.x, t.y, boss.x, boss.y) < (boss.r + t.s * 0.6) * (boss.r + t.s * 0.6)) return;   // the growing virus flattens the trees it touches
+        g.fillStyle = '#3f2a14'; g.fillRect(t.x - 4, t.y - 4, 8, t.s * 0.55); var sw = Math.sin(tNow * 1.3 + t.c * 9) * 3;
+        g.fillStyle = t.c < 0.33 ? '#14532d' : t.c < 0.66 ? '#166534' : '#15803d'; g.beginPath(); g.arc(t.x + sw, t.y - t.s * 0.35, t.s * 0.62, 0, 7); g.fill();
+        g.fillStyle = 'rgba(74,222,128,.22)'; g.beginPath(); g.arc(t.x + sw - t.s * 0.18, t.y - t.s * 0.52, t.s * 0.3, 0, 7); g.fill(); });
+    }
     // telegraphs
     tele.forEach(function (t) { g.strokeStyle = 'rgba(239,68,68,' + (0.35 + 0.3 * Math.sin(tNow * 30)) + ')'; g.lineWidth = boss.r * 1.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(t.x0, t.y0); g.lineTo(t.x1, t.y1); g.stroke(); });
     mines.forEach(function (m) { var k = Math.max(0, Math.min(1, 1 - (m.boom - tNow) / 1.3)); if (!m.hit) { g.fillStyle = 'rgba(239,68,68,' + (0.12 + 0.25 * k) + ')'; g.beginPath(); g.arc(m.x, m.y, m.r, 0, 7); g.fill(); g.strokeStyle = '#ef4444'; g.lineWidth = 3; g.beginPath(); g.arc(m.x, m.y, m.r * k, 0, 7); g.stroke(); } else { g.fillStyle = 'rgba(253,186,116,' + Math.max(0, 1 - (tNow - m.boom) / 0.35) + ')'; g.beginPath(); g.arc(m.x, m.y, m.r * 1.1, 0, 7); g.fill(); } });
@@ -228,6 +250,7 @@
   }
   var TEST = q.get('debug') === '1';
   if (TEST) setInterval(function () { frame(performance.now()); }, 16); else requestAnimationFrame(frame);
+  if (q.get('debug') === '1') window.__bossT = function (v) { tNow = v; me.hp = 100; return [Math.round(boss.x), Math.round(boss.y), Math.round(boss.r), Math.round(me.x), Math.round(me.y), vmode()]; };
   if (q.get('debug') === '1') window.__boss = function () { return { t: +tNow.toFixed(1), hp: boss && Math.round(boss.hp), max: boss && boss.max, shots: shots && shots.length, bullets: bullets && bullets.length, me: me && { hp: me.hp, a: me.a }, over: over }; };   // tests only
 
   // ---------- end ----------
@@ -275,7 +298,8 @@
     var st = $('mSt');
     if (OPEN === 'live') { st.textContent = T('🔴 الإيفنت شغال دلوقتي', '🔴 EVENT LIVE NOW'); st.style.background = '#dc2626'; $('mInfo').textContent = Date.now() < 1796940000000 ? T('بوس قوي جداً. اهزموه مع بعض: أول فريق ياخد ميدالية بلاتينيوم (موجودة يوم 9 و10/12 بس!)، التاني ذهبية، واللي بعدهم مصدية.', 'A very strong boss. Beat it together: the first team gets platinum (only on 9 and 10 Dec!), the second gold, everyone after rusty.') : T('بوس قوي جداً. اهزموه مع بعض: أول فريق ياخد ميدالية ذهبية، واللي بعده مصدية. (البلاتينيوم كانت يوم 9 و10/12 بس)', 'A very strong boss. Beat it together: the first team gets gold, everyone after rusty. (Platinum was only on 9 and 10 Dec)'); }
     else if (OPEN === 'replay') { st.textContent = T('🔁 يوم 4 — تقدر تلعبه تاني', '🔁 The 4th — play it again'); st.style.background = '#2563eb'; $('mInfo').textContent = T('ألعاب الإيفنتات بترجع يوم 4 من كل شهر بس.', 'Event games come back only on the 4th of every month.'); }
-    else { st.textContent = T('🔒 مقفول دلوقتي', '🔒 Locked now'); st.style.background = '#475569'; var nx = DSBoss.next(), nr = DSBoss.nextReplay(); $('mInfo').textContent = T('بيرجع يوم 4: ', 'Comes back on the 4th: ') + fmtDay(nr) + (nx ? T(' · البوس الجاي: ', ' · Next boss: ') + nx.ic + ' ' + nx.name[EN ? 1 : 0] + ' — ' + fmtDay(nx.s) : ''); }
+    else { st.textContent = T('🔒 مقفول دلوقتي', '🔒 Locked now'); st.style.background = '#475569'; var nx = DSBoss.next(), nr = DSBoss.nextReplay(); $('mInfo').textContent = T('بيرجع يوم 4: ', 'Comes back on the 4th: ') + fmtDay(nr) + (nx ? T(' · البوس الجاي: ', ' · Next boss: ') + nx.ic + ' ' + nx.name[EN ? 1 : 0] + ' — ' + fmtDay(nx.s) : '');
+      if (window.DSTimer && !$('mTm')) { var tb = document.createElement('button'); tb.id = 'mTm'; tb.className = 'btn'; tb.type = 'button'; tb.textContent = '⏳ ' + T('شيل التايمر والعب دلوقتي', 'Remove the timer and play now'); tb.onclick = function () { DSTimer.open(); }; $('mInfo').parentNode.insertBefore(tb, $('mInfo').nextSibling); } }
     var M = ls(KEY_MED) || {}; $('mMed').innerHTML = ''; if (M[B.id]) $('mMed').appendChild(badge(M[B.id].t));
     $('bRand').textContent = '🎲 ' + T('العب مع لاعيبة عشوائيين (5)', 'Play with random players (5)');
     $('bFr').textContent = '👥 ' + T('العب مع صحابك', 'Play with your friends');

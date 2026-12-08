@@ -124,6 +124,7 @@ export function play2D(G) {
     const im = G.heroImgs && G.heroImgs() && G.heroImgs()[0];
     cx.save(); cx.translate(hero.x, hero.y); cx.scale(hero.face, 1);
     if (im) cx.drawImage(im, -55, -110, 110, 110);
+    else if (window.DSChar && DSChar.draw(cx, 0, 0, 108, { walk: hero.ground && Math.abs(hero.vx) > 20 ? performance.now() / 70 : 0, air: !hero.ground })) { /* the hero picked in 🎭 */ }
     else { const t = performance.now() / 120, a = hero.ground ? Math.sin(t) * Math.min(1, Math.abs(hero.vx) / 200) * 10 : 0;
       cx.fillStyle = '#1e293b'; cx.fillRect(-12 + a, -40, 10, 40); cx.fillRect(2 - a, -40, 10, 40); cx.fillStyle = '#6366f1'; cx.fillRect(-16, -80, 32, 42); cx.fillStyle = '#f2c49b'; cx.beginPath(); cx.arc(0, -96, 17, 0, 7); cx.fill(); cx.fillStyle = '#111'; cx.fillRect(6, -100, 5, 5); }
     const C = COLS.find(c => c.id === me.col) || COLS[0]; cx.strokeStyle = '#92400e'; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(12, -60); cx.lineTo(36, -84); cx.stroke(); cx.fillStyle = C.css; cx.beginPath(); cx.arc(38, -87, 8, 0, 7); cx.fill();

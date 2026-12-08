@@ -1,4 +1,4 @@
-// THE TEXT · hero from drawings V01 (9/12)
+// THE TEXT · hero from drawings V03 (9/12) — 4 sides (front, right side, back, left side) + settings (depth, width, height, shine, glow, legs)
 // You draw your hero from the FRONT, the SIDE and the BACK. The 3D body is carved from those drawings,
 // like a sculptor who looks from each side: a thick line from the front + a thin line from the side = a flat, wide part.
 //   buildHero3D(THREE, { front, side, back }, opts) → Group facing +z, feet at y=0, ~2 units tall, userData.anim(dt, speed)
@@ -15,9 +15,13 @@ function cells(img, N) {
 }
 
 export function buildHero3D(THREE, views, opts) {
-  opts = opts || {}; const N = HERO_GRID, H = opts.height || 2.0;
+  opts = opts || {}; const N = HERO_GRID, pc = (v, d) => (v == null || isNaN(v) ? d : Math.max(40, Math.min(220, +v))) / 100;
+  const H = (opts.height || 2.0) * pc(opts.tall, 100), KX = pc(opts.fat, 100), KZ = pc(opts.depth, 100);
   const F = cells(views.front, N); if (!F) return null;
-  const S = cells(views.side, N), B = cells(views.back, N);
+  const B = cells(views.back, N), SR = cells(views.side, N), SL = cells(views.left, N);
+  // the left drawing looks the other way: mirror it so both sides use the same depth axis
+  const flip = V => { if (!V) return null; const on = new Uint8Array(N * N), d = new Uint8ClampedArray(N * N * 4); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const a = y * N + x, b = y * N + (N - 1 - x); on[a] = V.on[b]; for (let k = 0; k < 4; k++) d[a * 4 + k] = V.d[b * 4 + k]; } return { on, d }; };
+  const SLm = flip(SL), S = SR || SLm, SX = SLm || SR;   // S: the hero's right side (also the shape) · SX: its left side
   // rows / bounds of the front drawing
   let y0 = N, y1 = -1, x0 = N, x1 = -1; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (F.on[y * N + x]) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
   const cx = (x0 + x1) / 2;
@@ -44,11 +48,11 @@ export function buildHero3D(THREE, views, opts) {
       const nb = nx >= 0 && ny >= 0 && nz >= 0 && nx < N && ny < N && nz < N && vox[id(nx, ny, nz)] && part(nx, ny) === pt;
       if (nb) continue;
       const fi = y * N + x, front = col(F, fi, avg);
-      let c = k === 0 || k >= 4 ? front : k === 1 ? col(B, y * N + (N - 1 - x), front) : col(S, y * N + z, front);
+      let c = k === 0 || k >= 4 ? front : k === 1 ? col(B, y * N + (N - 1 - x), front) : col(k === 2 ? SX : S, y * N + z, front);
       if (k >= 4) c = c.map(v => v * (k === 5 ? 0.78 : 1.0));
       tmpC.setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
       // quad corners in world units (z of the grid: bigger = more to the front)
-      const W = (gx, gy, gz) => [(gx - cx - 0.5) * vs, (y1 + 1 - gy) * vs, (gz - cz - 0.5) * vs];
+      const W = (gx, gy, gz) => [(gx - cx - 0.5) * vs * KX, (y1 + 1 - gy) * vs, (gz - cz - 0.5) * vs * KZ];
       let q;
       if (k === 0) q = [W(x, y + 1, z + 1), W(x + 1, y + 1, z + 1), W(x + 1, y, z + 1), W(x, y, z + 1)];
       else if (k === 1) q = [W(x + 1, y + 1, z), W(x, y + 1, z), W(x, y, z), W(x + 1, y, z)];
@@ -61,7 +65,9 @@ export function buildHero3D(THREE, views, opts) {
       b.i.push(base, base + 1, base + 2, base, base + 2, base + 3);
     }
   }
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.02, flatShading: true });
+  const shine = Math.max(0, Math.min(100, +opts.shine || 0)) / 100, glow = Math.max(0, Math.min(100, +opts.glow || 0)) / 100;
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 - shine * 0.6, metalness: 0.02 + shine * 0.55, flatShading: true });
+  if (glow > 0) { mat.emissive = new THREE.Color(avg[0], avg[1], avg[2]); mat.emissiveIntensity = glow * 0.9; }
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const hipY = (y1 + 1 - hip) * vs;
   const pieces = buf.map((b, k) => {
@@ -74,10 +80,21 @@ export function buildHero3D(THREE, views, opts) {
   const sh = new THREE.Mesh(new THREE.CircleGeometry(0.45, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.25, depthWrite: false })); sh.name = 'shadow'; sh.rotation.x = -Math.PI / 2; sh.position.y = 0.02; g.add(sh);
   const head = new THREE.Group(); head.name = 'Head'; head.position.y = H * 0.92; g.add(head);   // hats sit here
   const L = pieces[1], R = pieces[2]; let t = 0, lastY = null, land = 0, wasAir = false;
+  // your own animation (assets/js/ds_anim3d.js): frames for standing, walking and jumping
+  let CA = null, ct = 0; try { CA = JSON.parse(localStorage.getItem('ds_hero3d_anim') || 'null'); } catch (e) {}
+  const DEG = Math.PI / 180, headY = head.position.y;
+  const custom = (dt, speed, air) => {
+    const A = CA && CA[air ? 'jump' : speed > 0.1 ? 'walk' : 'idle']; if (!A || !A.f || !A.f.length) return false;
+    ct += dt; const f = A.f[Math.floor(ct * (A.fps || 8)) % A.f.length], up = (f.hop || 0) / 100 * H * 0.45;
+    if (L) { L.rotation.x = -(f.l || 0) * DEG; L.position.y = hipY + up; } if (R) { R.rotation.x = -(f.r || 0) * DEG; R.position.y = hipY + up; }
+    body.position.y = up; head.position.y = headY + up; body.scale.y = (f.sq || 100) / 100;
+    body.rotation.set((f.lean || 0) * DEG, (f.turn || 0) * DEG, (f.tilt || 0) * DEG); return true;
+  };
   g.userData.anim = (dt, speed) => {
     t += dt * (3 + speed * 2.5);
     const y = g.position.y, vy = lastY == null || dt <= 0 ? 0 : (y - lastY) / dt; lastY = y;
     const air = Math.abs(vy) > 1.2; if (wasAir && !air) land = 0.18; wasAir = air; land = Math.max(0, land - dt);
+    if (custom(dt, speed, air)) return;
     let a = Math.sin(t) * Math.min(1, speed) * 0.6, sy = 1 + Math.abs(Math.sin(t)) * 0.03 * Math.min(1, speed);
     if (air && vy > 0) { a = 0; sy = 1.08; if (L) L.rotation.x = -0.7; if (R) R.rotation.x = -0.5; }       // going up: knees up
     else if (air) { a = 0; sy = 1.02; if (L) L.rotation.x = 0.25; if (R) R.rotation.x = 0.35; }          // falling: legs reach down

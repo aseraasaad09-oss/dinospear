@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>معمل الشخصيات · CHARACTER LAB V01 — DINOSPEAR</title>
+<script src="../assets/js/rotate.js?v=V912e" defer></script>
+<script src="../assets/js/ds_draw.js?v=V02"></script>
+<script src="../assets/js/ds_char2d.js?v=V02" defer></script>
+<style>
+/* CHARACTER LAB V01 (9/12) — one zone for your hero: draw it and animate it, in 2D and in 3D, and pick the 2.5D view. */
+html,body{margin:0;background:#0b1020;color:#f8fafc;font-family:Cairo,system-ui,Tahoma,sans-serif}
+.wrap{max-width:980px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 14px 40px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.top a{color:#fff;text-decoration:none;background:#1e293b;border-radius:999px;padding:8px 14px;font-weight:800}
+h1{font-size:clamp(22px,5vw,34px);margin:0}
+.sub{opacity:.75;margin:2px 0 16px}
+h2{font-size:18px;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+h2 span{background:#fde047;color:#0b1020;border-radius:8px;padding:2px 10px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{border:0;text-align:start;color:#fff;font:inherit;cursor:pointer;border-radius:20px;padding:16px;min-height:150px;display:flex;flex-direction:column;gap:6px;box-shadow:0 14px 36px rgba(0,0,0,.4);text-decoration:none;transition:transform .15s}
+.card:active{transform:scale(.97)}
+.card i{font-style:normal;font-size:44px;line-height:1}
+.card b{font-size:18px}
+.card small{opacity:.85;font-size:13px;line-height:1.5}
+.c1{background:linear-gradient(135deg,#16a34a,#065f46)}.c2{background:linear-gradient(135deg,#0ea5e9,#1e3a8a)}
+.c3{background:linear-gradient(135deg,#a855f7,#4c1d95)}.c4{background:linear-gradient(135deg,#f97316,#7c2d12)}
+.c5{background:linear-gradient(135deg,#eab308,#854d0e)}
+.cam{display:flex;flex-wrap:wrap;gap:8px}
+.cam button{border:2px solid transparent;border-radius:14px;padding:10px 14px;font:800 14px inherit;color:#fff;background:#1e293b;cursor:pointer}
+.cam button[aria-pressed=true]{border-color:#fde047;background:#334155}
+.note{background:#111a33;border-radius:14px;padding:10px 14px;font-size:13px;opacity:.9;margin-top:10px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../demo/index.html" data-en="‹ Games" data-ar="‹ الألعاب">‹ الألعاب</a><h1 data-en="🎭 Character Lab" data-ar="🎭 معمل الشخصيات">🎭 معمل الشخصيات</h1></div>
+  <p class="sub" data-en="Draw your hero and make it move — in 2D and in 3D. It is saved on this device and shows up in the games." data-ar="ارسم بطلك وحرّكه — 2D و3D. بيتحفظ على الجهاز ده وبيظهر في الألعاب.">ارسم بطلك وحرّكه — 2D و3D. بيتحفظ على الجهاز ده وبيظهر في الألعاب.</p>
+
+  <h2><span>2D</span><b data-en="Flat games" data-ar="الألعاب المسطّحة">الألعاب المسطّحة</b></h2>
+  <div class="grid">
+    <button class="card c1" id="b2d"><i>🦖</i><b data-en="My 2D hero" data-ar="شخصيتي 2D">شخصيتي 2D</b><small data-en="Dino, Cat, Honey badger or Lion with skins — or draw your own in pixels." data-ar="داينو، قطة، غرير العسل أو أسد بسكنات — أو ارسم شخصيتك بالبكسلات.">داينو، قطة، غرير العسل أو أسد بسكنات — أو ارسم شخصيتك بالبكسلات.</small></button>
+    <button class="card c2" id="a2d"><i>🎞</i><b data-en="2D animation" data-ar="أنيميشن 2D">أنيميشن 2D</b><small data-en="Frames for standing, walking and jumping. 12, 30, 60 or any speed. Copy and paste." data-ar="فريمات للوقوف والمشي والنط. 12 أو 30 أو 60 أو أي سرعة. نسخ ولصق.">فريمات للوقوف والمشي والنط. 12 أو 30 أو 60 أو أي سرعة. نسخ ولصق.</small></button>
+  </div>
+
+  <h2><span>3D</span><b data-en="3D games" data-ar="الألعاب المجسّمة">الألعاب المجسّمة</b></h2>
+  <div class="grid">
+    <a class="card c3" href="text.html?hero=1"><i>🧊</i><b data-en="My 3D hero from 4 sides" data-ar="شخصيتي 3D من 4 جهات">شخصيتي 3D من 4 جهات</b><small data-en="Draw the front, the right side, the back and the left side. The body is carved from your lines. Settings: thickness, width, height, shine, glow, legs." data-ar="ارسم قدّام، جنب يمين، ضهر، جنب شمال. الجسم بيتنحت من خطوطك. تظبيطات: التخانة، العرض، الطول، اللمعة، النور، الرجلين.">ارسم قدّام، جنب يمين، ضهر، جنب شمال. الجسم بيتنحت من خطوطك. تظبيطات: التخانة، العرض، الطول، اللمعة، النور، الرجلين.</small></a>
+    <button class="card c4" id="a3d"><i>🎬</i><b data-en="3D animation" data-ar="أنيميشن 3D">أنيميشن 3D</b><small data-en="Pose the legs, lean, twist, squash and hop with sliders. Smooth up to 200 frames." data-ar="حرّك الرجلين والميل واللفّة والمط والنطّة بسلايدرز. تنعيم لحد 200 فريم.">حرّك الرجلين والميل واللفّة والمط والنطّة بسلايدرز. تنعيم لحد 200 فريم.</small></button>
+  </div>
+
+  <h2><span>2.5D</span><b data-en="Camera for the 3D games" data-ar="كاميرا ألعاب الـ3D">كاميرا ألعاب الـ3D</b></h2>
+  <div class="cam" id="cam"></div>
+  <div class="note" data-en="2.5D = a 3D world with a fixed, far camera like a 2D game: it never turns, left and right move along the screen, up goes deeper. You can also switch inside any 3D game with the 🎥 button or the V key." data-ar="2.5D = عالم 3D بكاميرا ثابتة وبعيدة زي لعبة 2D: ما بتلفّش، يمين وشمال على الشاشة، وفوق بتدخل لجوّه. تقدر تغيّرها كمان جوّه أي لعبة 3D من زرار 🎥 أو حرف V.">2.5D = عالم 3D بكاميرا ثابتة وبعيدة زي لعبة 2D: ما بتلفّش، يمين وشمال على الشاشة، وفوق بتدخل لجوّه. تقدر تغيّرها كمان جوّه أي لعبة 3D من زرار 🎥 أو حرف V.</div>
+</div>
+<script>
+(function () {
+  var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  if (EN) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+  document.querySelectorAll('[data-en]').forEach(function (e) { e.textContent = e.getAttribute(EN ? 'data-en' : 'data-ar'); });
+  function need(src, name, go) { if (window[name]) return go(); var s = document.createElement('script'); s.src = src; s.onload = go; document.head.appendChild(s); }
+  document.getElementById('b2d').onclick = function () { if (window.DSChar) DSChar.open(); };
+  document.getElementById('a2d').onclick = function () { need('../assets/js/ds_anim.js?v=V02', 'DSAnim', function () { DSAnim.open(); }); };
+  document.getElementById('a3d').onclick = function () { need('../assets/js/ds_anim3d.js?v=V01', 'DSAnim3D', function () { DSAnim3D.open(); }); };
+  // camera choice shared by every 3D game (games/engine.js reads ds_cam3)
+  var CAMS = [[0, '🎥', 'Behind the hero', 'ورا البطل'], [1, '🎯', 'Over the shoulder', 'ورا الكتف'], [2, '👁', 'From your eyes', 'من عينيك'], [4, '↔️', '2.5D fixed camera', '2.5D كاميرا ثابتة']];
+  var box = document.getElementById('cam');
+  function cur() { try { return JSON.parse(localStorage.getItem('ds_cam3') || '0') || 0; } catch (e) { return 0; } }
+  function paint() { var c = cur(); box.innerHTML = ''; CAMS.forEach(function (m) { var b = document.createElement('button'); b.type = 'button'; b.textContent = m[1] + ' ' + (EN ? m[2] : m[3]); b.setAttribute('aria-pressed', c === m[0]); b.onclick = function () { try { localStorage.setItem('ds_cam3', JSON.stringify(m[0])); } catch (e) {} paint(); }; box.appendChild(b); }); }
+  paint();
+})();
+</script>
+</body>
+</html>

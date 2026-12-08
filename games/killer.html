@@ -52,7 +52,8 @@ ul.ends li{padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06);
 .muted{opacity:.75;font-size:14px;line-height:1.7}
 </style>
 <script src="../assets/js/ds_keys.js?v=V64"></script>
-<script src="../assets/js/touch_layout.js?v=V64" defer></script>
+<script src="../assets/js/touch_layout.js?v=V66" defer></script>
+<script src="../assets/js/ds_char2d.js?v=V02" defer></script>
 </head>
 <body>
 <canvas id="g"></canvas>
@@ -857,7 +858,7 @@ function render(t) {
   const cones = [];
   for (const h of HUM) { if (!h.alive) continue; const range = visRange(h), pts = conePoly(h, range, 0.62); cones.push(pts); if (WORLD === 'mars') { ctx.fillStyle = h.state === 'hunt' ? 'rgba(239,68,68,.18)' : h.see > 0 ? 'rgba(249,115,22,.2)' : 'rgba(253,224,71,.12)'; ctx.beginPath(); ctx.moveTo(h.x, h.y); for (const q of pts) ctx.lineTo(q[0], q[1]); ctx.closePath(); ctx.fill(); } }
   for (const h of HUM) { if (!h.alive) { ctx.globalAlpha = Math.max(0, 1 - h.t / 3); drawChar(h.x, h.y, h.a + 1.5, 0, { coat: '#991b1b' }); ctx.globalAlpha = 1; continue; } const o = h.kind === 'sci' ? { coat: '#f8fafc' } : h.kind === 'guard' ? { coat: '#1e40af', cap: '#1e3a8a' } : h.kind === 'police' ? { coat: '#1e3a8a', cap: '#0f172a' } : { coat: ['#f97316', '#10b981', '#e11d48', '#eab308'][(h.x * 7 | 0) % 4] }; drawChar(h.x, h.y, h.a, h.walk, o); }
-  if (P.disg > 0) drawDisguise(P.x, P.y, P.kind); else { if (G.mind < 35 && G.protect <= 0) glowDot(P.x, P.y, 0.35, 'rgba(168,85,247,.45)'); drawChar(P.x, P.y, P.a, P.walk, { coat: '#4c3a5e', skin: '#b8a2c9', hair: '#2e1065', hand: '#9333ea', mut: 1, eye: '#facc15' }); if (P.attackT > 0) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 0.07; ctx.beginPath(); ctx.arc(P.x, P.y, 0.75, P.a - 0.9 + (0.25 - P.attackT) * 6, P.a - 0.3 + (0.25 - P.attackT) * 6); ctx.stroke(); } }
+  if (P.disg > 0) drawDisguise(P.x, P.y, P.kind); else { if (G.mind < 35 && G.protect <= 0) glowDot(P.x, P.y, 0.35, 'rgba(168,85,247,.45)'); if (!(window.DSChar && DSChar.active() && DSChar.draw(ctx, P.x, P.y + 0.42, 1.05, { face: Math.cos(P.a) < 0 ? -1 : 1, walk: Math.hypot(P.vx || 0, P.vy || 0) > 0.3 || P.gt ? P.walk * 1.6 : 0, shadow: false }) !== false)) drawChar(P.x, P.y, P.a, P.walk, { coat: '#4c3a5e', skin: '#b8a2c9', hair: '#2e1065', hand: '#9333ea', mut: 1, eye: '#facc15' }); if (P.attackT > 0) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 0.07; ctx.beginPath(); ctx.arc(P.x, P.y, 0.75, P.a - 0.9 + (0.25 - P.attackT) * 6, P.a - 0.3 + (0.25 - P.attackT) * 6); ctx.stroke(); } }
   if (childEv && WORLD === 'earth') { const k = 1 - childEv.t / 5.5; ctx.fillStyle = `rgba(0,0,0,${0.2 + k * 0.4})`; ctx.beginPath(); ctx.ellipse(CHILDMARK.x, CHILDMARK.y, 0.2 + k * 0.4, 0.1 + k * 0.2, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 0.08; ctx.beginPath(); ctx.arc(CHILDMARK.x, CHILDMARK.y, 0.9, 0, TAU); ctx.stroke(); drawChar(CHILDMARK.x, CHILDMARK.y - 2.2 * (1 - k) - 0.4, Math.PI / 2, t * 20, { coat: '#f472b6' }); }
   if (WORLD === 'earth' && G.ei >= 200 && !G.escape) glowDot(LABDOOR.x, LABDOOR.y, 0.4, 'rgba(34,197,94,.7)');
   ctx.restore();

@@ -31,9 +31,11 @@
   var END = Date.parse('2026-12-13T00:00:00+02:00');   // the 4-day event ends; everything stays open after it
   function now() { return Date.now(); }
   function forced() { try { return localStorage.getItem('ds_dec9_force') === '1'; } catch (e) { return false; } }
+  function timerOff() { try { return localStorage.getItem('ds_timer_off') === '1'; } catch (e) { return false; } }
   function inNext() { return !!window.DS_NEXT; }
   function open(id) {
     var d = DROPS.find(function (x) { return x.id === id; }); if (!d) return true;
+    if (timerOff()) return true;   // the timer menu (ds_timer.js): the player removed the timers on this device
     if (inNext() && (forced() || now() < DROPS[0].t)) return true;   // test site before launch: everything open for testing
     return now() >= d.t;
   }
