@@ -80,9 +80,12 @@ export function createWorld(opt = {}) {
     const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new m.RoomEnvironment(), 0.04).texture;
     scene.environmentIntensity = opt.env ?? 0.45; pm.dispose();
   }).catch(() => {});
-  // bloom glow (HD only)
+  // graphics: the shared DINOSPEAR cinema pass (HDR bloom, soft shadows, AO, god-rays, colour grade) — same as the main games.
+  // If it cannot load, fall back to the old bloom.
   let composer = null, bloom = null;
-  if (opt.bloom && Q <= 1) {
+  const oldBloom = () => { if (opt.bloom && Q <= 1) buildBloom(); };
+  if (Q <= 2) import('../games/ds_gfx3d.js?v=V04').then(m => { if (!m.install(renderer, scene, sun, { level: Q })) oldBloom(); }).catch(oldBloom); else oldBloom();
+  function buildBloom() {
     Promise.all([
       import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'),
       import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/OutputPass.js')
@@ -145,15 +148,26 @@ export function makeChar(c = {}) {
   const head = box(0.55, 0.55, 0.55, skin, 0, 1.9, 0); g.add(head);
   const eyeM = c.eyes ? glow(c.eyes, 3) : mat(0x111111);
   const e1 = box(0.1, 0.1, 0.05, eyeM, -0.13, 1.95, 0.28, false), e2 = box(0.1, 0.1, 0.05, eyeM, 0.13, 1.95, 0.28, false); g.add(e1, e2);
-  const mk = (x, y, w, h, m) => { const p = new THREE.Group(); p.position.set(x, y, 0); const b = box(w, h, w, m, 0, -h / 2, 0); p.add(b); g.add(p); return p; };
+  // V2: jointed limbs (knee / elbow) — upper part + lower part on a hinge
+  const mk = (x, y, w, h, m) => { const p = new THREE.Group(); p.position.set(x, y, 0); p.add(box(w, h / 2, w, m, 0, -h / 4, 0)); const k = new THREE.Group(); k.position.y = -h / 2; k.add(box(w * 0.96, h / 2, w * 0.96, m, 0, -h / 4, 0)); p.add(k); p.userData.k = k; g.add(p); return p; };
   const aL = mk(-0.48, 1.58, 0.22, 0.75, c.arms ? mat(c.arms) : skin), aR = mk(0.48, 1.58, 0.22, 0.75, c.arms ? mat(c.arms) : skin);
   const lL = mk(-0.18, 0.8, 0.28, 0.8, pants), lR = mk(0.18, 0.8, 0.28, 0.8, pants);
   g.userData = { aL, aR, lL, lR, head, body, phase: 0 };
+  // V2: knees and elbows bend when you walk; a jump tucks the knees going up, reaches the legs down falling, and crouches on landing.
+  // Works by itself: the height change of the character tells if it is in the air (no game changes needed).
   g.anim = (dt, speed) => {
     const u = g.userData; u.phase += dt * (4 + speed * 2.2);
-    const a = Math.min(1, speed / 3) * 0.9, s = Math.sin(u.phase) * a;
-    u.lL.rotation.x = s; u.lR.rotation.x = -s; u.aL.rotation.x = -s * 0.9; u.aR.rotation.x = s * 0.9;
-    u.body.position.y = 1.2 + Math.abs(Math.cos(u.phase)) * a * 0.06;
+    const a = Math.min(1, speed / 3) * 0.9, sn = Math.sin(u.phase), s = sn * a;
+    const y = g.position.y, vy = u.py == null || dt <= 0 ? 0 : (y - u.py) / dt; u.py = y;
+    const air = Math.abs(vy) > 1.2; if (air) u.air = 0.08; else if (u.air > 0) { u.air -= dt; if (u.air <= 0) u.land = 0.22; }
+    if (u.land > 0) u.land -= dt;
+    let q;
+    if (u.air > 0) q = vy > 2 ? [-1.35, 1.95, -0.35, 0.7, -2.6, -2.4, -0.3, -0.3, 1.2] : vy > -2 ? [-1, 1.5, -0.55, 1.1, -2.2, -2, -0.5, -0.5, 1.2] : [-0.4, 0.55, 0.05, 0.3, -1.2, -1.3, -0.45, -0.4, 1.2];
+    else if (u.land > 0) q = [-0.6, 1.1, -0.6, 1.1, -0.7, -0.7, -0.7, -0.7, 1.16];
+    else q = [s, Math.max(0, -sn) * 1.2 * a + 0.05, -s, Math.max(0, sn) * 1.2 * a + 0.05, -s * 0.9, s * 0.9, -0.12 - 0.4 * a, -0.12 - 0.4 * a, 1.2 + Math.abs(Math.cos(u.phase)) * a * 0.06];
+    const P = [u.lL, u.lL.userData.k, u.lR, u.lR.userData.k, u.aL, u.aR, u.aL.userData.k, u.aR.userData.k], f = Math.min(1, dt * 18);
+    for (let i = 0; i < 8; i++) P[i].rotation.x += (q[i] - P[i].rotation.x) * f;
+    u.body.position.y += (q[8] - u.body.position.y) * f;
   };
   g.scale.setScalar(c.scale || 1);
   return g;

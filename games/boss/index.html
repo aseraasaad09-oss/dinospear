@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>BOSS EVENT · DINOSPEAR</title>
+<meta property="og:title" content="BOSS EVENT · DINOSPEAR"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/favicon-64.png" type="image/png">
+<meta name="theme-color" content="#0b1020">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1020;color:#fff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;direction:ltr}
+.scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 30%,#1e1b4b,#0b1020 70%);overflow:auto;z-index:5}
+.scr[hidden]{display:none}
+.card{width:min(460px,100%);display:grid;gap:12px;text-align:center}
+.card h1{margin:0;font-size:28px}.mute{opacity:.75;font-size:14px;line-height:1.6}
+.bi{font-size:84px;filter:drop-shadow(0 10px 30px var(--bc,#84cc16))}
+.st{display:inline-block;border-radius:999px;padding:5px 12px;font-weight:900;font-size:13px}
+.btn{border:0;border-radius:16px;padding:15px;font:900 16px inherit;cursor:pointer;color:#fff;background:#1e293b;width:100%}
+.btn.go{background:linear-gradient(135deg,#7c3aed,#db2777)}.btn.fr{background:linear-gradient(135deg,#2563eb,#0891b2)}.btn[disabled]{opacity:.4}
+.med{display:inline-flex;align-items:center;gap:8px;border-radius:14px;padding:8px 14px;font-weight:900}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 0;pointer-events:none;z-index:3;direction:ltr}
+#bossBar{height:16px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden;border:2px solid rgba(0,0,0,.4)}
+#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ef4444,#f59e0b);transition:width .15s}
+#bossName{text-align:center;font-weight:900;margin-bottom:4px;text-shadow:0 2px 6px #000}
+#team{display:flex;gap:6px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+#team span{font-size:12px;font-weight:800;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 8px}
+#dash{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;border:3px solid rgba(255,255,255,.5);background:rgba(124,58,237,.55);color:#fff;font:900 15px inherit;z-index:4;touch-action:none}
+#msg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:900 30px inherit;text-shadow:0 4px 16px #000;z-index:4;pointer-events:none;text-align:center}
+#back{position:fixed;top:calc(env(safe-area-inset-top) + 8px);inset-inline-start:10px;z-index:6;color:#fff;text-decoration:none;background:rgba(0,0,0,.45);border-radius:12px;padding:6px 10px;font-weight:800}
+@media (pointer:fine){#dash{display:none}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<a id="back" href="../../index.html">→ <span data-t="home">الرئيسية</span></a>
+<div id="hud" hidden><div id="bossName"></div><div id="bossBar"><div id="bossFill"></div></div><div id="team"></div></div>
+<button id="dash" hidden>DASH</button>
+<div id="msg"></div>
+
+<div class="scr" id="menu"><div class="card">
+  <div class="bi" id="mIc">🦠</div>
+  <h1 id="mName"></h1>
+  <div><span class="st" id="mSt"></span></div>
+  <div class="mute" id="mInfo"></div>
+  <div id="mMed"></div>
+  <button class="btn go" id="bRand"></button>
+  <button class="btn fr" id="bFr"></button>
+  <button class="btn" id="bSolo"></button>
+  <div class="mute" id="mHow"></div>
+</div></div>
+
+<div class="scr" id="wait" hidden><div class="card">
+  <div class="bi" id="wIc">🦠</div><h1 id="wT"></h1>
+  <div class="mute" id="wPpl"></div>
+  <button class="btn go" id="wGo" hidden></button>
+  <button class="btn" id="wLeave"></button>
+</div></div>
+
+<div class="scr" id="end" hidden><div class="card">
+  <div class="bi" id="eIc">🏆</div><h1 id="eT"></h1>
+  <div id="eMed"></div><div class="mute" id="eInfo"></div>
+  <button class="btn go" id="eAgain"></button>
+  <a class="btn" href="../../app/profile.html" id="eProf" style="text-decoration:none"></a>
+</div></div>
+
+<script src="../../key.js"></script>
+<script src="../../assets/vendor/supabase-2.45.4.js"></script>
+<script src="../../assets/js/ds_bosses.js?v=V02"></script>
+<script src="../../assets/js/ds_net.js?v=V03"></script>
+<script src="boss.js?v=V02"></script>
+</body>
+</html>

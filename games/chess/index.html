@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>CHESS 500 V01 — DINOSPEAR</title>
+<meta property="og:title" content="CHESS 500 V01 — DINOSPEAR"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
+<style>
+:root{--bg:#0b1020;--card:#131a33;--line:rgba(255,255,255,.12);--ink:#f1f5f9;--mute:#94a3b8;--acc:#a78bfa;--light:#e8d9b5;--dark:#a47a52}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(circle at 50% 0,#24164a,#0b1020 60%);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100%}
+button,input,select,textarea{font-family:inherit}
+[hidden]{display:none!important}
+.scr{max-width:980px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px 24px}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.top h1{margin:0;font-size:clamp(24px,5vw,38px);background:linear-gradient(90deg,#f472b6,#a78bfa,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent;flex:1}
+.b{border:0;border-radius:14px;padding:10px 14px;font-weight:900;font-size:15px;background:var(--acc);color:#160b33;cursor:pointer}
+.b.s{background:rgba(255,255,255,.1);color:var(--ink)}
+.b.g{background:#22c55e;color:#052e14}.b.y{background:#facc15;color:#2b1d00}.b.r{background:#ef4444;color:#fff}
+.b.on{outline:3px solid #facc15}
+.b:active{transform:scale(.96)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin:10px 0}
+.card h2{margin:0 0 8px;font-size:19px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.big{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.big .b{padding:16px;font-size:17px;text-align:start;display:flex;flex-direction:column;gap:4px}
+.big .b small{font-weight:600;opacity:.8;font-size:12px}
+.seg{display:inline-flex;background:rgba(255,255,255,.07);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:none;color:var(--ink);padding:7px 11px;border-radius:9px;font-weight:800;cursor:pointer}
+.seg button.on{background:var(--acc);color:#160b33}
+.mute{color:var(--mute);font-size:13px;line-height:1.7}
+#vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;max-height:62vh;overflow:auto}
+#vlist button{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);border-radius:12px;padding:8px;text-align:start;cursor:pointer;font-weight:700;font-size:13px}
+#vlist button.done{border-color:#22c55e}
+#vlist button small{display:block;color:var(--mute);font-weight:500}
+input[type=text],input[type=search],select,textarea{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 10px;font-size:15px}
+textarea{width:100%;min-height:80px;resize:vertical}
+/* board */
+#gwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+#gbar{display:flex;align-items:center;gap:8px;width:100%;flex-wrap:wrap}
+#gname{font-weight:900;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#turn{display:flex;align-items:center;gap:6px;font-weight:900;background:rgba(255,255,255,.08);border-radius:999px;padding:6px 12px}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid #fff;display:inline-block}
+.bd{direction:ltr;display:grid;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);border:4px solid #3b2a1a;touch-action:manipulation;transition:transform .4s}
+.sq{position:relative;display:grid;place-items:center;cursor:pointer;user-select:none}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.hole{background:#0b1020!important;background-image:radial-gradient(circle,#000 30%,#1e1b2e 70%)!important;cursor:default}
+.sq.fog{background:#334155!important}.sq.fog .pc{display:none}
+.sq.sel{box-shadow:inset 0 0 0 4px #facc15}
+.sq.last{box-shadow:inset 0 0 0 3px rgba(56,189,248,.8)}
+.sq.mv:after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(34,197,94,.75)}
+.sq.cap:after{content:"";position:absolute;inset:6%;border-radius:50%;border:4px solid rgba(239,68,68,.85)}
+.sq.sw:after{content:"😋";position:absolute;inset:0;display:grid;place-items:center;font-size:60%;background:rgba(250,204,21,.35)}
+.sq.boom{animation:boom .5s}
+@keyframes boom{0%{background:#f97316}100%{}}
+.pc{width:86%;height:86%;border-radius:50%;display:grid;place-items:center;font-size:var(--fs,26px);line-height:1;box-shadow:0 3px 6px rgba(0,0,0,.45),inset 0 -3px 0 rgba(0,0,0,.2);transition:transform .4s;overflow:hidden}
+.pc img{width:100%;height:100%;object-fit:cover}
+.coord{font-size:11px;color:var(--mute)}
+#info{min-height:22px;font-weight:700;text-align:center}
+#plist{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#plist span{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:800;font-size:13px;display:flex;gap:5px;align-items:center}
+#plist span.out{opacity:.35;text-decoration:line-through}
+#plist span.now{outline:2px solid #facc15}
+.ov{position:fixed;inset:0;background:rgba(5,8,20,.75);display:grid;place-items:center;z-index:50;padding:16px}
+.ov .card{max-width:420px;width:100%;text-align:center}
+/* builder + maker */
+#pal{display:flex;flex-wrap:wrap;gap:4px;max-height:150px;overflow:auto}
+#pal button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:rgba(255,255,255,.06);font-size:22px;cursor:pointer;padding:0;overflow:hidden}
+#pal button.on{border-color:#facc15;background:rgba(250,204,21,.2)}
+#pal button img{width:100%;height:100%;object-fit:cover}
+#mgrid{direction:ltr;display:grid;grid-template-columns:repeat(15,1fr);gap:2px;width:min(100%,420px);aspect-ratio:1;margin:auto}
+#mgrid div{border-radius:4px;background:rgba(255,255,255,.07);display:grid;place-items:center;font-size:12px;cursor:pointer;user-select:none}
+#mgrid div.c{background:#facc15;color:#000;font-size:16px}
+#mgrid div.j{background:#22c55e}#mgrid div.s{background:#38bdf8}#mgrid div.r{background:rgba(56,189,248,.35)}
+#mgrid div.m{outline:2px dashed #fff;outline-offset:-3px}#mgrid div.x{outline:2px solid #ef4444;outline-offset:-3px}
+#cv{width:160px;height:160px;border-radius:50%;background:#fff;touch-action:none;border:3px solid var(--line)}
+.lab{display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips label{background:rgba(255,255,255,.07);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;display:flex;gap:5px;align-items:center;cursor:pointer}
+#aiSay{background:rgba(167,139,250,.12);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.8;margin-top:6px}
+#mylist .row{justify-content:space-between;background:rgba(255,255,255,.05);border-radius:12px;padding:6px 8px;margin:4px 0}
+</style>
+</head>
+<body>
+
+<!-- ============ MENU ============ -->
+<div class="scr" id="menu">
+ <div class="top"><a class="b s" href="../../index.html" style="text-decoration:none" id="tBack">‹</a><h1>♟️ CHESS 500</h1></div>
+ <div class="card">
+  <div class="row" style="justify-content:space-between">
+   <div class="row"><b id="tPl"></b><div class="seg" id="segPl"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div></div>
+   <div class="row"><b id="tVs"></b><div class="seg" id="segVs"><button data-m="ai"></button><button data-m="local"></button></div></div>
+  </div>
+  <p class="mute" id="tPlNote"></p>
+ </div>
+ <div class="big">
+  <button class="b" id="goNormal"><span id="tNormal"></span><small id="tNormalS"></small></button>
+  <button class="b g" id="goNext"><span id="tNext"></span><small id="tNextS"></small></button>
+  <button class="b" id="goFloors" style="background:#c084fc"><span id="tFloors"></span><small id="tFloorsS"></small></button>
+  <button class="b y" id="goRand"><span id="tRand"></span><small id="tRandS"></small></button>
+  <button class="b s" id="goList"><span id="tList"></span><small id="tListS"></small></button>
+  <button class="b s" id="goBuild"><span id="tBuild"></span><small id="tBuildS"></small></button>
+  <button class="b s" id="goMaker"><span id="tMaker"></span><small id="tMakerS"></small></button>
+  <button class="b" id="goNet" style="background:#38bdf8"><span id="tNet"></span><small id="tNetS"></small></button>
+ </div>
+ <p class="mute" id="tCredit" style="margin-top:14px"></p>
+</div>
+
+<!-- ============ LIST OF 500 ============ -->
+<div class="scr" id="list" hidden>
+ <div class="top"><button class="b s" data-back>‹</button><h1 id="tListH"></h1></div>
+ <div class="row" style="margin-bottom:8px"><input type="search" id="vq" style="flex:1"><select id="vRule"></select><select id="vArmy"></select></div>
+ <div id="vlist"></div>
+</div>
+
+<!-- ============ GAME ============ -->
+<div class="scr" id="game" hidden>
+ <div id="gwrap">
+  <div id="gbar"><button class="b s" id="gBack">‹</button><span id="gname"></span><span id="turn"><i class="dot" id="tdot"></i><span id="ttxt"></span></span><button class="b s" id="g3d">🧊 3D</button><button class="b s" id="gHelp">ℹ️</button></div>
+  <div id="plist"></div>
+  <div class="bd" id="bd"></div>
+  <div id="info"></div>
+ </div>
+</div>
+<div class="ov" id="end" hidden><div class="card"><h2 id="eT" style="font-size:26px"></h2><p class="mute" id="eS"></p><div class="row" style="justify-content:center"><button class="b g" id="eNext"></button><button class="b" id="eAgain"></button><button class="b s" id="eMenu"></button></div></div></div>
+<div class="ov" id="help" hidden><div class="card" style="text-align:start"><h2 id="hT"></h2><div id="hB" class="mute" style="max-height:60vh;overflow:auto"></div><div class="row" style="justify-content:center;margin-top:10px"><button class="b" id="hX">OK</button></div></div></div>
+
+<!-- ============ MY CHESS (builder) ============ -->
+<div class="scr" id="build" hidden>
+ <div class="top"><button class="b s" data-back>‹</button><h1 id="tBuildH"></h1></div>
+ <div class="card">
+  <div class="row"><input type="text" id="bName" maxlength="30" style="flex:1"><button class="b g" id="bSave"></button></div>
+  <div class="row" style="margin-top:8px"><span class="lab"><span id="tW"></span> <b id="bWv"></b></span><input type="range" id="bW" min="4" max="20" style="flex:1"><span class="lab"><span id="tH"></span> <b id="bHv"></b></span><input type="range" id="bH" min="4" max="20" style="flex:1"></div>
+  <div class="row" style="margin-top:8px"><b id="tPl2"></b><div class="seg" id="bPl"></div><span class="mute" id="bPlNote"></span></div>
+  <div class="chips" id="bRules" style="margin-top:8px"></div>
+ </div>
+ <div class="card">
+  <div class="row"><b id="tTool"></b><div class="seg" id="bTool"><button data-t="put"></button><button data-t="del"></button><button data-t="hole"></button></div><b id="tOwner"></b><div class="seg" id="bOwn"></div></div>
+  <div id="pal" style="margin-top:8px"></div>
+  <div class="row" style="margin-top:8px"><button class="b s" id="bFill"></button><button class="b s" id="bClear"></button><button class="b" id="bPlay"></button><button class="b" id="bOnline" style="background:#38bdf8"></button></div>
+ </div>
+ <div style="display:flex;justify-content:center"><div class="bd" id="bbd"></div></div>
+ <div class="card" id="mylist"><h2 id="tMine"></h2><div id="bList"></div></div>
+</div>
+
+<!-- ============ PIECE MAKER ============ -->
+<div class="scr" id="maker" hidden>
+ <div class="top"><button class="b s" data-back>‹</button><h1 id="tMakerH"></h1></div>
+ <div class="card">
+  <h2 id="tAi"></h2>
+  <textarea id="aiP"></textarea>
+  <div class="row" style="margin-top:6px"><button class="b y" id="aiGo"></button></div>
+  <div id="aiSay" hidden></div>
+ </div>
+ <div class="card">
+  <div class="row"><input type="text" id="mName" maxlength="16" style="flex:1"><input type="text" id="mEmoji" maxlength="4" style="width:70px;text-align:center"></div>
+  <div class="row" style="margin-top:10px;align-items:flex-start">
+   <canvas id="cv" width="160" height="160"></canvas>
+   <div style="display:grid;gap:6px">
+    <div class="row"><input type="color" id="mCol" value="#7c3aed"><input type="range" id="mSize" min="2" max="24" value="8"><button class="b s" id="mErase">🧽</button><button class="b s" id="mClear">🗑️</button></div>
+    <label class="b s" style="text-align:center"><span id="tUp"></span><input type="file" id="mFile" accept="image/*" hidden></label>
+   </div>
+  </div>
+ </div>
+ <div class="card">
+  <h2 id="tMoves"></h2>
+  <div class="row" style="margin-bottom:6px"><div class="seg" id="mMode"><button data-k="j"></button><button data-k="s"></button></div><div class="seg" id="mKind"><button data-k="b"></button><button data-k="m"></button><button data-k="c"></button></div><label class="lab"><input type="checkbox" id="mMirror" checked><span id="tMirror"></span></label><button class="b s" id="mReset"></button></div>
+  <div id="mgrid"></div>
+  <p class="mute" id="tMovesHelp"></p>
+  <div class="chips" id="mAb"></div>
+  <div class="row" style="margin-top:10px"><button class="b g" id="mSave"></button></div>
+ </div>
+ <div class="card"><h2 id="tMyPieces"></h2><div id="mList"></div></div>
+</div>
+
+<!-- ============ ONLINE ROOM ============ -->
+<div class="scr" id="room" hidden>
+ <div class="top"><button class="b s" id="rLeave">‹</button><h1 id="tRoom"></h1></div>
+ <div class="card"><div style="font-size:34px;font-weight:900;letter-spacing:6px;text-align:center" id="rCode"></div><p class="mute" id="rWhat" style="text-align:center"></p><div id="rPpl"></div>
+  <div class="row" id="rHost" style="justify-content:center;margin-top:8px"><label class="lab"><input type="checkbox" id="rBots"><span id="tBots"></span></label><button class="b g" id="rStart"></button></div>
+  <p class="mute" id="rWait" style="text-align:center"></p></div>
+</div>
+
+<script src="../../assets/js/ds_drop.js?v=V02"></script>
+<script src="chess.js?v=V01"></script>
+<script src="ui.js?v=V02"></script>
+<script type="module" src="view3d.js?v=V02"></script>
+<script>/* 9/12: CHESS 500 opens at 01:00 Cairo */(function(){if(!window.DSDrop||DSDrop.open('chess'))return;var d=document.createElement('div');d.className='ov';d.innerHTML='<div class="card"><h2>♟️ CHESS 500</h2><p class="mute">'+CHX.T('Opens on 9 December at 1:00','بتفتح يوم 9 ديسمبر الساعة 1')+'</p><b id="lockT" style="font-size:28px"></b><p><a class="b s" href="../../index.html" style="text-decoration:none">‹</a></p></div>';document.body.appendChild(d);var t=DSDrop.DROPS.find(function(x){return x.id==='chess'}).t;setInterval(function(){var s=Math.max(0,Math.floor((t-Date.now())/1000));if(!s)location.reload();document.getElementById('lockT').textContent=Math.floor(s/3600)+':'+('0'+Math.floor(s/60)%60).slice(-2)+':'+('0'+s%60).slice(-2)},1000)})();</script>
+</body>
+</html>

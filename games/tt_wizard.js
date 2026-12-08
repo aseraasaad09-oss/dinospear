@@ -128,7 +128,8 @@
     if (q.hint) h += '<p class="hint">' + esc(T(q.hint[0], q.hint[1])) + '</p>';
     if (q.type === 'one') {
       h += '<div class="ops">' + q.o.map(function (o, i) { var note = T(o[3], o[4]); return '<button type="button" class="op' + (ans[q.k] === o[0] ? ' on' : '') + '" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span><b>' + esc(T(o[1], o[2])) + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</span></button>'; }).join('') + '</div>';
-      h += '<div class="own"><input type="text" maxlength="40" dir="auto" placeholder="' + esc(T('✍️ غير كده — اكتب إجابتك', '✍️ Something else — write it')) + '"><button type="button" class="go" data-own>' + T('التالي', 'Next') + '</button></div>';
+      h += '<div class="own"><input type="text" maxlength="40" dir="auto" placeholder="' + esc(T('✍️ غير كده — اكتب إجابتك', '✍️ Something else — write it')) + '"><button type="button" class="go" data-own>' + T('التالي', 'Next') + '</button></div>' +
+        '<div class="row2"><button type="button" data-pick>🎲 ' + T('مش عارف — اختار انت', 'Not sure — you pick') + '</button></div>';
     } else {
       if (q.chips) h += '<div class="chips">' + q.chips.map(function (c, i) { return '<button type="button" data-c="' + i + '">' + esc(T(c[0], c[1])) + '</button>'; }).join('') + '</div>';
       if (q.suggest) h += '<div class="chips"><button type="button" data-sug>✨ ' + T('اقترح اسم', 'Suggest a name') + '</button></div>';
@@ -141,9 +142,11 @@
       box.querySelectorAll('[data-i]').forEach(function (b) { b.onclick = function () { next(q.o[+b.dataset.i][0]); }; });
       box.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { inp.value = T(q.chips[+b.dataset.c][0], q.chips[+b.dataset.c][1]); if (q.short) next(inp.value.trim()); else inp.focus(); }; });
       var sg = box.querySelector('[data-sug]'); if (sg) sg.onclick = function () { inp.value = suggestTitle(ans); };
-      var go = box.querySelector('[data-go]'); if (go) go.onclick = function () { var v = inp.value.replace(/[<>]/g, '').trim(); if (!v && q.k === 'title') v = suggestTitle(ans); if (!v && q.short) { inp.focus(); return; } next(v); };
+      var go = box.querySelector('[data-go]'); if (go) go.onclick = function () { var v = inp.value.replace(/[<>]/g, '').trim(); if (!v && q.k === 'title') v = suggestTitle(ans); if (!v && q.short && q.chips) { var ch = q.chips[Math.floor(Math.random() * q.chips.length)]; v = T(ch[0], ch[1]); } if (!v && q.short) { inp.focus(); return; } next(v); };
       var sk = box.querySelector('[data-skip]'); if (sk) sk.onclick = function () { next(''); };
-      var ow = box.querySelector('[data-own]'); if (ow) ow.onclick = function () { var v = inp.value.replace(/[<>]/g, '').trim(); if (!v) { inp.focus(); return; } next(v); };
+      // 9/12 fix: "Next" with nothing typed used to do nothing (it looked stuck). Now it keeps your earlier pick, or picks one for you.
+      var ow = box.querySelector('[data-own]'); if (ow) ow.onclick = function () { var v = inp.value.replace(/[<>]/g, '').trim(); if (!v) v = ans[q.k] || q.o[Math.floor(Math.random() * q.o.length)][0]; next(v); };
+      var pk = box.querySelector('[data-pick]'); if (pk) pk.onclick = function () { next(q.o[Math.floor(Math.random() * q.o.length)][0]); };
       if (inp && q.type === 'one') inp.onkeydown = function (e) { if (e.key === 'Enter') ow.onclick(); };
       if (inp && q.short) inp.onkeydown = function (e) { if (e.key === 'Enter') go.onclick(); };
       if (inp && !q.short && q.type === 'text') inp.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go.onclick(); } };

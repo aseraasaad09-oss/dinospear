@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DINO CLIPS V02</title>
 <meta property="og:title" content="DINO CLIPS V02"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
@@ -101,7 +101,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 <div class="wrap">
   <div class="top">
     <a href="../demo/index.html" id="back">→ <span data-t="back"></span></a>
-    <span style="display:flex;gap:8px"><a href="people.html" id="peopleL" style="padding:8px 12px;border-radius:12px;background:var(--card,#f1f5f9);text-decoration:none;font-weight:800">👥 <span id="peopleT"></span></a><button id="theme" title="theme">🌓</button></span>
+    <span style="display:flex;gap:8px"><button type="button" id="nearB" onclick="(function(){function g(){DSNear.radar()}if(window.DSNear)return g();var s=document.createElement('script');s.src='../assets/js/ds_nearby.js?v=V02';s.onload=g;document.head.appendChild(s)})()" style="padding:8px 12px;border-radius:12px;font-weight:800">📡</button><a href="people.html" id="peopleL" style="padding:8px 12px;border-radius:12px;background:var(--card,#f1f5f9);text-decoration:none;font-weight:800">👥 <span id="peopleT"></span></a><button id="theme" title="theme">🌓</button></span>
   </div>
   <div class="head">
     <div class="avw"><button class="av" id="av">?</button><button class="avE" id="avE" title="avatar" hidden>📷</button></div>
@@ -165,6 +165,10 @@ textarea{width:100%;min-height:90px;resize:vertical}
         <div id="txts"></div>
         <button id="addT">➕ <span data-t="addtext"></span></button>
       </div>
+      <div class="panel"><h3>🖍️ <span id="drwH"></span></h3>
+        <div id="drws"></div>
+        <button id="addD">🎨 <span id="addDT"></span></button>
+      </div>
       <div class="panel"><h3>💬 <span data-t="caption"></span></h3>
         <div class="row"><input type="text" id="capIn" maxlength="150"></div>
         <h3 style="margin-top:12px">👁 <span data-t="whoSee"></span></h3>
@@ -179,6 +183,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 <div id="avS" class="sheet"><div class="panel"><div class="top"><b data-t="avT"></b><button data-x>✕</button></div>
   <div class="opts">
     <button id="avCam">📷 <span id="avCamT"></span><small id="avCamS"></small></button><button id="avUp">⬆ <span data-t="avUp"></span><small data-t="avUpS"></small></button>
+    <button id="avDraw">🎨 <span id="avDrawT"></span><small id="avDrawS"></small></button>
     <button id="avShots">🎮 <span data-t="avShots"></span><small data-t="avShotsS"></small></button>
     <button id="avGame">📸 <span data-t="avGame"></span><small data-t="avGameS"></small></button>
     <button id="avDel">🗑 <span data-t="avDel"></span></button>
@@ -203,7 +208,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 <canvas id="rc" width="540" height="960"></canvas>
 <div id="toast"></div>
 
-<script src="../key.js"></script>
+<script src="../key.js"></script><script src="../assets/js/ds_draw.js?v=V02"></script>
 <script src="../assets/vendor/supabase-2.45.4.js"></script>
 <script src="../assets/js/ds_auth.js?v=V67"></script><script src="../assets/js/ds_account.js?v=V67"></script>
 <script src="../assets/js/clips_db.js?v=V02"></script>
@@ -381,6 +386,12 @@ function Player(cv, onTick) {
     if (tr === 'fade' && local < 0.3) { g.fillStyle = 'rgba(0,0,0,' + (1 - k) + ')'; g.fillRect(0, 0, W, H); }
   }
   function drawText() {
+    // 9/12: drawings on the video (arrows, shapes, barrel...) made with DSDraw
+    (P.draws || []).forEach(function (d) {
+      if (T < d.start || T > d.end || !d.img) return;
+      var im = DRAWIMG[d.img]; if (!im) { im = DRAWIMG[d.img] = new Image(); im.src = d.img; }
+      if (im.complete && im.naturalWidth) g.drawImage(im, 0, 0, 540, 960);
+    });
     (P.texts || []).forEach(function (x) {
       if (T < x.start || T > x.end || !x.text) return;
       var y = x.pos === 'top' ? 150 : x.pos === 'bot' ? 800 : 480, sz = x.size || 44, an = x.anim || 'none', p = Math.min(1, (T - x.start) / 0.35), txt = String(x.text);
@@ -469,6 +480,8 @@ function dataBlob(d) { var p = d.split(','), b = atob(p[1]), u = new Uint8Array(
 
 /* ---------- profile state ---------- */
 var own = true, prof = null, tab = 'public', sel = [], cloudRows = [], others = false, rowsOk = false;
+// 9/12: the wide cover (assets/js/ds_cover.js) reads these, read-only
+window.DS_PROFILE = { get own() { return own; }, get prof() { return prof; }, get me() { return me; }, get cloud() { return cloud; }, get sb() { return sb; }, toast: toast, pickFrom: function (a, b, c) { return pickFrom(a, b, c); }, dataBlob: function (d) { return dataBlob(d); } };
 function avatarPaint(src, name) {
   var a = $('#av');
   if (src) { a.style.backgroundImage = 'url("' + src + '")'; a.textContent = ''; }
@@ -485,6 +498,7 @@ function paintHead() {
   else avatarPaint(src, name);
   $('#frB').innerHTML = !own ? '<span class="badge">' + (prof && prof.is_friend ? t('isFr') : t('youView')) + '</span>' : '';
   $('#note').innerHTML = !own ? '' : cloud ? t('cloudOn') : me ? t('cloudNo') : t('cloudGuest');
+  if (window.DSCover) window.DSCover.head(); if (window.DSMedals) window.DSMedals.head();
 }
 function boot() {
   var sess = sb ? sb.auth.getSession().then(function (r) { var u = r.data && r.data.session && r.data.session.user; if (u) me = { id: u.id, username: (u.user_metadata && u.user_metadata.username) || '' }; }).catch(function () {}) : Promise.resolve();
@@ -691,6 +705,7 @@ function setVis(e, v) {
 
 /* ---------- editor ---------- */
 var E = null, eSel = 0, kfDrag = false;
+var DRAWIMG = {};
 var edPl = new Player($('#pvc'), function (tt) { $('#pvT').textContent = tt.toFixed(1) + 's'; var l = edPl.len(); $('#pvSeek').value = l ? Math.round(1000 * tt / l) : 0; if (E && !kfDrag) kfSync(); });
 edPl.onEnd = function () { $('#pvPlay').textContent = '▶'; };
 function newClip(it) {
@@ -698,7 +713,7 @@ function newClip(it) {
   return it.type === 'image' ? { id: it.id, type: 'image', dur: 2.5, fit: 'fill', kf: [] } : { id: it.id, type: 'video', in: 0, out: Math.min(d, 120), max: d, speed: 1, fit: (it.w || 9) > (it.h || 16) ? 'whole' : 'fill', kf: [] };
 }
 function openEditor(post, ids) {
-  var base = post ? Object.assign(JSON.parse(JSON.stringify(Object.assign({}, post, { media: null }))), { _orig: post.media || {} }) : { id: null, clips: [], texts: [], filter: 'none', trans: 'fade', caption: '', vis: 'public' };
+  var base = post ? Object.assign(JSON.parse(JSON.stringify(Object.assign({}, post, { media: null }))), { _orig: post.media || {} }) : { id: null, clips: [], texts: [], draws: [], filter: 'none', trans: 'fade', caption: '', vis: 'public' };
   var need = post ? prep(post).then(function (pr) { base.clips = pr.clips; }) : Promise.all(ids.map(function (id) { return DSClips.get('items', id); })).then(function (its) {
     return Promise.all(its.filter(Boolean).map(loadItem)).then(function () { base.clips = its.filter(Boolean).map(newClip); });
   });
@@ -711,7 +726,32 @@ function openEditor(post, ids) {
 function closeEditor() { edPl.stop(); $('#pvPlay').textContent = '▶'; $('#ed').classList.remove('on'); document.body.style.overflow = ''; E = null; }
 function clipStart(i) { var a = 0; for (var k = 0; k < i; k++) a += clipLen(E.clips[k]); return a; }
 function changed(keepT) { var tt = edPl.time(); edPl.set(E); if (!keepT) tt = clipStart(eSel); edPl.seek(tt); marks(); }
-function drawAll() { drawTL(); drawOpt(); drawKf(); drawLook(); drawTexts(); drawVis(); marks(); }
+function drawAll() { drawTL(); drawOpt(); drawKf(); drawLook(); drawTexts(); drawDraws(); drawVis(); marks(); }
+function drawDraws() {
+  var box = $('#drws'); box.innerHTML = ''; E.draws = E.draws || [];
+  E.draws.forEach(function (x, i) {
+    var d = document.createElement('div'); d.className = 'txt';
+    d.innerHTML = '<div class="row"><img src="' + x.img + '" style="width:44px;height:78px;object-fit:contain;background:#000;border-radius:6px"><button class="ed">✏️</button><button class="x">🗑</button></div>' +
+      '<div class="row"><label>' + t('start') + '</label><input type="number" class="s" step="0.1" min="0" value="' + x.start + '"><label>' + t('end') + '</label><input type="number" class="e" step="0.1" min="0" value="' + x.end + '"></div>';
+    var q = function (s) { return d.querySelector(s); };
+    q('.s').oninput = function () { x.start = Math.max(0, +this.value || 0); edPl.redraw(); };
+    q('.e').oninput = function () { x.end = Math.max(x.start, +this.value || 0); edPl.redraw(); };
+    q('.x').onclick = function () { E.draws.splice(i, 1); drawDraws(); edPl.redraw(); };
+    q('.ed').onclick = function () { var im = new Image(); im.onload = function () { drawOnVideo(x, im); }; im.src = x.img; };
+    box.appendChild(d);
+  });
+}
+function drawOnVideo(item, start) {
+  if (!window.DSDraw) return;
+  edPl.pause(); $('#pvPlay').textContent = '▶';
+  DSDraw.open({ w: 540, h: 960, bg: null, under: $('#pvc'), start: start, title: T2('ارسم على الفيديو', 'Draw on the video'), onDone: function (c) {
+    var url = c.toDataURL('image/png');
+    if (item) item.img = url;
+    else { var s = +edPl.time().toFixed(1), l = edPl.len(); E.draws = E.draws || []; E.draws.push({ img: url, start: s, end: +Math.min(l || 3, s + 3).toFixed(1) || 3 }); }
+    drawDraws(); edPl.redraw();
+  } });
+}
+$('#addD').onclick = function () { drawOnVideo(null, null); };
 function drawTL() {
   var tl = $('#tl'); tl.innerHTML = '';
   E.clips.forEach(function (c, i) {
@@ -899,6 +939,10 @@ addEventListener('keydown', function (e) { if ($('#ed').classList.contains('on')
 $('#av').onclick = function () { if (own) $('#avS').classList.add('on'); };
 $('#avE').onclick = $('#av').onclick;
 $('#avUp').onclick = function () { $('#avF').click(); };
+$('#avDraw').onclick = function () {   // 9/12: draw your own profile picture
+  if (!window.DSDraw) return; $('#avS').classList.remove('on');
+  DSDraw.open({ w: 640, h: 640, bg: '#fde68a', title: T2('ارسم صورة البروفايل', 'Draw your profile picture'), onDone: function (c) { c.toBlob(function (b) { if (b) cropOpen(b); }, 'image/png'); } });
+};
 $('#avF').onchange = function () { var f = this.files && this.files[0]; this.value = ''; if (f && /^image\//.test(f.type)) { $('#avS').classList.remove('on'); cropOpen(f); } };
 $('#avShots').onclick = function () {
   $('#avS').classList.remove('on');
@@ -961,6 +1005,7 @@ $('#bioOk').onclick = function () {
 var T2 = function (ar, en) { return L === 'ar' ? ar : en; };
 $('#peopleT').textContent = T2('البروفايلات', 'Profiles'); $('#accT').textContent = T2('حسابي', 'My account');
 $('#upVT').textContent = T2('ارفع من جهازك', 'Upload from device'); $('#aiMkT').textContent = T2('مونتاج بالذكاء', 'AI montage'); $('#edAIT').textContent = T2('مونتاج تلقائي', 'Auto edit');
+$('#avDrawT').textContent = T2('ارسم صورتك', 'Draw it yourself'); $('#avDrawS').textContent = T2('بالقلم والألوان والأشكال', 'pen, colours and shapes'); $('#drwH').textContent = T2('رسم على الفيديو', 'Drawing on the video'); $('#addDT').textContent = T2('ارسم (أسهم، أشكال، برميل…)', 'Draw (arrows, shapes, barrel…)');
 $('#avCamT').textContent = T2('صوّر دلوقتي', 'Take a photo now'); $('#avCamS').textContent = T2('بكاميرا التليفون أو اللابتوب', 'with your phone or laptop camera'); $('#camTi').textContent = T2('📷 صورة البروفايل', '📷 Profile photo');
 function paintPriv() {
   var p = !!(prof && prof.is_private);
@@ -1127,5 +1172,6 @@ boot().then(loadCloud).then(function () {
 </script>
 <script src="../assets/js/prof_board_V01.js?v=V01"></script>
 <script src="../assets/js/prof_style_V01.js?v=V01"></script>
+<script src="../assets/js/ds_cover.js?v=V01"></script><script src="../assets/js/ds_bosses.js?v=V02"></script><script src="../assets/js/ds_medals.js?v=V01"></script>
 </body>
 </html>

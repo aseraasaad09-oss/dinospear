@@ -16,6 +16,8 @@
   // V02 (player idea "events every week or month"): when the admin has no event on, a built-in
   // challenge runs by itself — a new one every week (Mon→Mon) and a bigger one on the first
   // weekend of each month. Only real goals inside the games, no fake prizes or numbers.
+  // 9/12: the weekly challenge never repeats back to back — 30 challenges × 6 twists, walked in an order where the
+  // same challenge comes back only after 30 weeks and the same pair after ~4.5 years.
   var WEEKLY = [
     ['moto', 'Fuel master', 'سيد البنزين', 'Finish 3 MOTOR BIKE levels without running out of fuel.', 'خلّص 3 مراحل في MOTOR BIKE من غير ما البنزين يخلص.'],
     ['zombie', 'Mars survivor', 'الناجي من المريخ', 'Survive 3 nights in ZOMBIE MARS.', 'اعدّي 3 ليالي في ZOMBIE MARS.'],
@@ -24,8 +26,31 @@
     ['world', 'Farmer week', 'أسبوع الفلاح', 'Plant and harvest 20 crops in ASER WORLD.', 'ازرع واحصد 20 زرعة في ASER WORLD.'],
     ['', 'Arcade week', 'أسبوع الأركيد', 'Beat your best score in 3 DINOSPEAR ARCADE games.', 'اكسر أعلى سكور ليك في 3 ألعاب من DINOSPEAR ARCADE.'],
     ['text', 'Story week', 'أسبوع الحكاية', 'Play a whole THE TEXT story to the end.', 'العب حكاية كاملة في THE TEXT لحد النهاية.'],
-    ['', 'Play with a friend', 'العب مع صاحبك', 'Play any game online with a friend (🌐 button).', 'العب أي لعبة أونلاين مع صاحبك (زرار 🌐).']
+    ['', 'Play with a friend', 'العب مع صاحبك', 'Play any game online with a friend (🌐 button).', 'العب أي لعبة أونلاين مع صاحبك (زرار 🌐).'],
+    ['', 'Chess explorer', 'مستكشف الشطرنج', 'Play 5 different kinds of CHESS 500.', 'العب 5 أنواع مختلفة من CHESS 500.'],
+    ['', 'Two floors', 'الدورين', 'Win a two-floor chess game.', 'اكسب ماتش شطرنج بالدورين.'],
+    ['', 'Brilliant!', 'عبقرية!', 'Make a brilliant move in chess (!!).', 'اعمل نقلة عبقرية في الشطرنج (!!).'],
+    ['', 'Chess maker', 'صانع الشطرنج', 'Make your own chess piece and win with it.', 'اعمل قطعة شطرنج بتاعتك واكسب بيها.'],
+    ['moto', 'Long ride', 'المشوار الطويل', 'Ride 5 km in MOTOR BIKE in one go.', 'اطلع 5 كيلو في MOTOR BIKE مرة واحدة.'],
+    ['zombie', 'Builder', 'البنّا', 'Build a base with 10 walls in ZOMBIE MARS.', 'ابني قاعدة فيها 10 حيطان في ZOMBIE MARS.'],
+    ['hide', 'Seeker', 'الصياد', 'Find everyone in 3 Hide & Seek rounds.', 'لاقي الكل في 3 جولات استغماية.'],
+    ['killer', 'Clean run', 'اللعبة النضيفة', 'Finish 3 missions in THE KILLER WINNER without getting hit.', 'خلّص 3 مهمات في THE KILLER WINNER من غير ما تتضرب.'],
+    ['world', 'Fisher', 'الصياد البحري', 'Catch 15 fish in ASER WORLD.', 'اصطاد 15 سمكة في ASER WORLD.'],
+    ['world', 'Explorer', 'المستكشف', 'Visit every area of ASER WORLD in one day.', 'زور كل أماكن ASER WORLD في يوم واحد.'],
+    ['town', 'City life', 'حياة المدينة', 'Visit 5 houses in the 3D city.', 'زور 5 بيوت في المدينة 3D.'],
+    ['text', 'Writer', 'الكاتب', 'Make your own THE TEXT story and let a friend play it.', 'اعمل حكاية THE TEXT بتاعتك وخلّي صاحبك يلعبها.'],
+    ['', 'Clip maker', 'صانع الكليبات', 'Make a clip from your game and post it.', 'اعمل كليب من لعبتك وانشره.'],
+    ['', 'Arcade marathon', 'ماراثون الأركيد', 'Play 10 different arcade games.', 'العب 10 ألعاب أركيد مختلفة.'],
+    ['', 'Fighter', 'المقاتل', 'Win 5 fights in the fight arena.', 'اكسب 5 خناقات في ساحة النزال.'],
+    ['', '3D week', 'أسبوع الـ3D', 'Play 3 games in their 3D version.', 'العب 3 ألعاب بنسخة الـ3D.'],
+    ['', 'Offline hero', 'بطل الأوفلاين', 'Play 3 games with the internet off.', 'العب 3 ألعاب والنت مقفول.'],
+    ['', 'Helper', 'المساعد', 'Teach a new player one game online.', 'علّم لاعب جديد لعبة أونلاين.'],
+    ['', 'Table games', 'ألعاب الترابيزة', 'Win 3 table games (ludo, dominoes…).', 'اكسب 3 ألعاب ترابيزة (لودو، دومينو…).'],
+    ['moto', 'No brakes', 'من غير فرامل', 'Finish a MOTOR BIKE level without braking.', 'خلّص مرحلة MOTOR BIKE من غير فرامل.'],
+    ['zombie', 'Night shift', 'وردية الليل', 'Survive one night in ZOMBIE MARS without a base.', 'اعدّي ليلة في ZOMBIE MARS من غير قاعدة.'],
+    ['', 'Boss hunter', 'صياد البوسات', 'Beat a boss from a past event on the 4th.', 'اهزم بوس من إيفنت فات يوم 4.']
   ];
+  var TWIST = [['', ''], [' — with a friend', ' — مع صاحبك'], [' — in one day', ' — في يوم واحد'], [' — at night only', ' — بالليل بس'], [' — on your phone', ' — من الموبايل'], [' — without losing once', ' — من غير ما تخسر ولا مرة']];
   var MONTHLY = [
     ['', 'Big month weekend', 'ويك إند الشهر الكبير', 'This weekend: show your best run in any game on Discord.', 'الويك إند ده: ورّينا أحسن لعبة ليك في أي لعبة على Discord.']
   ];
@@ -35,8 +60,9 @@
     var f = new Date(d.getFullYear(), d.getMonth(), 1); while (f.getDay() !== 5) f.setDate(f.getDate() + 1);
     var fe = new Date(f); fe.setDate(f.getDate() + 3);
     if (now >= f.getTime() && now < fe.getTime()) { var m = MONTHLY[d.getMonth() % MONTHLY.length]; return [{ game: m[0], title_en: m[1], title_ar: m[2], body_en: m[3], body_ar: m[4] }, { s: f.getTime(), e: fe.getTime() }]; }
-    var wk = Math.floor(mon.getTime() / (7 * 864e5)), c = WEEKLY[((wk % WEEKLY.length) + WEEKLY.length) % WEEKLY.length];
-    return [{ game: c[0], title_en: 'Weekly challenge: ' + c[1], title_ar: 'تحدي الأسبوع: ' + c[2], body_en: c[3], body_ar: c[4], auto: true }, { s: mon.getTime(), e: mon.getTime() + 7 * 864e5 }];
+    var wk = Math.floor(mon.getTime() / (7 * 864e5)), N = WEEKLY.length, k = ((wk % (N * TWIST.length)) + N * TWIST.length) % (N * TWIST.length);
+    var c = WEEKLY[(k * 7) % N], tw = TWIST[Math.floor(k / N) % TWIST.length];   // 7 and 30 share no factor, so all 30 come before any repeats
+    return [{ game: c[0], title_en: 'Weekly challenge: ' + c[1] + tw[0], title_ar: 'تحدي الأسبوع: ' + c[2] + tw[1], body_en: c[3], body_ar: c[4], auto: true }, { s: mon.getTime(), e: mon.getTime() + 7 * 864e5 }];
   }
   function fmt(t) { try { return new Date(t).toLocaleString(en() ? 'en-GB' : 'ar-EG', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return new Date(t).toISOString(); } }
   function banner(list) {
@@ -44,6 +70,8 @@
     var now = Date.now(), live = [], next = [];
     list.forEach(function (ev) { var w = windowOf(ev, now); if (w.s <= now && now < w.e) live.push([ev, w]); else if (w.s > now) next.push([ev, w]); });
     next.sort(function (a, b) { return a[1].s - b[1].s; });
+    var boss = window.DSBoss && (DSBoss.live(now) || (DSBoss.isReplayDay(now) && DSBoss.past(now).pop()));
+    if (boss && !live.length) { var rp = !DSBoss.live(now); live.push([{ game: '', boss: boss, title_en: (rp ? 'The 4th: ' : 'BOSS EVENT: ') + boss.ic + ' ' + boss.name[1], title_ar: (rp ? 'يوم 4: ' : 'إيفنت البوس: ') + boss.ic + ' ' + boss.name[0], body_en: rp ? 'Event games are back today only.' : (Date.now() < 1796940000000 ? 'Beat it with 5 players: the first team gets platinum 💠 (only 9–10 Dec), the second gold 🥇, the rest rusty.' : 'Beat it with 5 players: the first team gets gold 🥇, the rest rusty.'), body_ar: rp ? 'ألعاب الإيفنتات راجعة النهارده بس.' : (Date.now() < 1796940000000 ? 'اهزموه 5 مع بعض: أول فريق بلاتينيوم 💠 (يوم 9 و10/12 بس)، التاني ذهبية 🥇، والباقي مصدية.' : 'اهزموه 5 مع بعض: أول فريق ذهبية 🥇، والباقي مصدية.') }, rp ? { s: now - 1, e: now + 864e5 } : { s: boss.s, e: boss.e }]); }
     var show = live[0] || next[0]; if (!show) show = autoEvent(now);
     var ev = show[0], w = show[1], isLive = w.s <= now && now < w.e;
     var b = document.createElement('div'); b.id = 'evBanner';
@@ -56,6 +84,7 @@
     var when = document.createElement('span'); when.style.cssText = 'margin-inline-start:auto;font-size:13px;opacity:.9';
     when.textContent = isLive ? T('ends ', 'بيخلص ') + fmt(w.e) : T('starts ', 'بيبدأ ') + fmt(w.s);
     b.appendChild(tag); b.appendChild(tt); b.appendChild(gg); b.appendChild(when); if (body.textContent) b.appendChild(body);
+    if (ev.boss) { var bb = document.createElement('a'); bb.href = 'games/boss/index.html?boss=' + encodeURIComponent(ev.boss.id); bb.textContent = '⚔️ ' + T('العب', 'Play'); bb.style.cssText = 'background:#fff;color:#7c3aed;border-radius:12px;padding:8px 16px;font-weight:900;text-decoration:none'; b.appendChild(bb); }
     var host = document.getElementById('home'); if (host) host.parentNode.insertBefore(b, host);
   }
   function load() { sb.from('site_events').select('*').eq('hidden', false).order('starts_at').limit(50).then(function (r) { if (!r.error) { window.DS_EVENTS = r.data; banner(r.data); } }); }

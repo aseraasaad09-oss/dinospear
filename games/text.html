@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
-<title>THE TEXT — DINOSPEAR V08</title>
+<title>صانع الحكايات · STORY FORGE — DINOSPEAR V09</title>
 <meta property="og:title" content="THE TEXT — DINOSPEAR V08"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
 <script src="../assets/js/ds_howto.js?v=V68" defer></script>
 <link rel="stylesheet" href="ui.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-<script src="../assets/js/rotate.js?v=V71b" data-noask defer></script>
-<script src="tt_wizard.js?v=V01" defer></script>
+<script src="../assets/js/rotate.js?v=V912b" data-noask defer></script>
+<script src="tt_wizard.js?v=V02" defer></script>
 <script src="tt_design.js?v=V01" defer></script>
 <style>
 /* THE TEXT V01 — write a story, answer a few questions, get your own game */
@@ -75,11 +75,11 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
 
 <!-- HOME -->
 <section class="page" id="pHome">
- <div class="top"><h1>THE TEXT</h1><span class="sp"></span><a class="tbtn" href="../demo/index.html" style="text-decoration:none" data-en="All games" data-ar="كل الألعاب"></a></div>
+ <div class="top"><h1>STORY FORGE</h1><span class="sp"></span><a class="tbtn" href="../demo/index.html" style="text-decoration:none" data-en="All games" data-ar="كل الألعاب"></a></div>
  <div class="hero">
   <div>
    <p class="lead" data-en="Write a story in Arabic or English. Answer a few questions: how your hero looks, how they attack, the controls, the world. Then THE TEXT turns your story into a game you can play, update and share." data-ar="اكتب قصة بالعربي أو بالإنجليزي، وجاوب على كام سؤال: شكل البطل، بيضرب إزاي، التحكم، والعالم. وبعدها THE TEXT بيحوّل قصتك للعبة تلعبها وتحدّثها وتنشرها."></p>
-   <div class="cta"><button class="big" id="bNew" type="button" data-en="✨ Make a new game (step by step)" data-ar="✨ اعمل لعبة جديدة (خطوة بخطوة)"></button><button class="big sec" id="bOwn" type="button" data-en="✍️ Write the story myself" data-ar="✍️ هكتب القصة بنفسي"></button><button class="big sec" id="bSample" type="button" data-en="👥 Try the example: Two Pages (2 players)" data-ar="👥 جرّب المثال: صفحتين (لاعبين)"></button><button class="big sec" id="bSample2" type="button" data-en="🦖 Example: The Dino Key (1 player)" data-ar="🦖 مثال: مفتاح الداينو (لاعب واحد)"></button><a class="big sec" href="duo.html" style="text-decoration:none;text-align:center" data-en="🎮 TWO PAGES — the full 2-player game" data-ar="🎮 صفحتين — لعبة اللاعبين الكاملة"></a></div>
+   <div class="cta"><button class="big sec" id="bHero" type="button" data-en="🎨 My hero (draw or colour)" data-ar="🎨 شخصيتي (ارسمها أو لوّنها)"></button><button class="big" id="bNew" type="button" data-en="✨ Make a new game (step by step)" data-ar="✨ اعمل لعبة جديدة (خطوة بخطوة)"></button><button class="big sec" id="bOwn" type="button" data-en="✍️ Write the story myself" data-ar="✍️ هكتب القصة بنفسي"></button><button class="big sec" id="bSample" type="button" data-en="👥 Try the example: Two Pages (2 players)" data-ar="👥 جرّب المثال: صفحتين (لاعبين)"></button><button class="big sec" id="bSample2" type="button" data-en="🦖 Example: The Dino Key (1 player)" data-ar="🦖 مثال: مفتاح الداينو (لاعب واحد)"></button><a class="big sec" href="duo.html" style="text-decoration:none;text-align:center" data-en="🎮 TWO PAGES — the full 2-player game" data-ar="🎮 صفحتين — لعبة اللاعبين الكاملة"></a></div>
   </div>
   <svg viewBox="0 0 320 190" aria-hidden="true"><rect width="320" height="190" fill="#1e1b4b"/>
    <rect x="20" y="24" width="120" height="142" rx="10" fill="#f8fafc"/><g fill="#94a3b8"><rect x="34" y="42" width="90" height="6" rx="3"/><rect x="34" y="58" width="76" height="6" rx="3"/><rect x="34" y="74" width="86" height="6" rx="3"/><rect x="34" y="90" width="60" height="6" rx="3"/></g>
@@ -132,6 +132,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
 
 <script src="../assets/vendor/supabase-2.45.4.js"></script>
 <script src="../key.js"></script>
+<script src="../assets/js/ds_draw.js?v=V02"></script>
 <script>
 (function () {
   'use strict';
@@ -244,7 +245,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     { k: 'w_extra1', t: 1, en: 'One more thing in the world', ar: 'حاجة كمان في العالم' }, { k: 'w_extra2', t: 1, en: 'Another thing', ar: 'حاجة تانية' }, { k: 'w_extra3', t: 1, en: 'Another thing', ar: 'حاجة تالتة' }, { k: 'w_goal', t: 1, en: 'What must the hero do in the end?', ar: 'البطل لازم يعمل إيه في الآخر؟' }
   ];
   var draft = null, qOpen = { 'Hero': false }, sqCache = null;
-  import('./tt_world.js').then(function (m) { window.TT_SQ = m.storyQuestions; window.TT_IV = m.interview; window.TT_AN = m.analyse; window.TT_MN = m.MODE_NAMES; window.TT_BRAIN = m.brain; window.TT_TRAITS = m.TRAITS; if (!$('pAsk').hidden) renderQs(); }).catch(function (e) { console.error(e); });
+  import('./tt_world.js?v=V912e').then(function (m) { window.TT_SQ = m.storyQuestions; window.TT_IV = m.interview; window.TT_AN = m.analyse; window.TT_MN = m.MODE_NAMES; window.TT_BRAIN = m.brain; window.TT_TRAITS = m.TRAITS; if (!$('pAsk').hidden) renderQs(); }).catch(function (e) { console.error(e); });
   function newDraft() { return { id: 'g' + Date.now(), title: '', story: '', ans: { genre: 'story', view: '3d', type: 'adv', shape: 'circle', color: '#22c55e', attack: 'sword', enemy: 'auto', map: 'auto', time: 'auto', weather: 'auto', cam: '3rd', level: '2', goal: 'stars', hand: 'r', joy: 'm', keys: 'both', dash: 'yes', djump: 'no', about: '' }, v: 1, remote: null }; }
   // ---------- V07: the interview — "found in your story" (no question) · basic (must) · optional (more exact) ----------
   var ivCache = null;
@@ -598,7 +599,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     window.TT_CUR = g;
     if (g.big && g.cut) { full(g).then(function (g2) { if (!g2.cut) play(g2); else alertMsg(T('The full story was not found on this device', 'القصة الكاملة مش موجودة على الجهاز ده')); }); return; }
     var a0 = Object.assign(newDraft().ans, g.ans || {});
-    if (a0.view !== '2d') { $('pHome').hidden = $('pWrite').hidden = $('pAsk').hidden = true; import('./tt_world.js').then(function (m) { m.playWorld(Object.assign({}, g, { ans: a0 }), { onExit: function () { home(); } }); }).catch(function (e) { alertMsg(T('Could not load the 3D game. Check the internet.', 'اللعبة 3D ما اتحملتش. اتأكد من النت.')); home(); }); return; }
+    if (a0.view !== '2d') { $('pHome').hidden = $('pWrite').hidden = $('pAsk').hidden = true; import('./tt_world.js?v=V912e').then(function (m) { m.playWorld(Object.assign({}, g, { ans: a0 }), { onExit: function () { home(); } }); }).catch(function (e) { alertMsg(T('Could not load the 3D game. Check the internet.', 'اللعبة 3D ما اتحملتش. اتأكد من النت.')); home(); }); return; }
     var spec = g.spec || readStory(g.story, g.title), ans = Object.assign(newDraft().ans, g.ans || {});
     ans.type = 'plat';  // 2D is always seen from the side, never from the top
     G = { g: g, spec: spec, ans: ans, ch: 0, hp: 3, L: null, hero: null, inv: 0, cool: 0, shots: [], key: false, got: 0, shake: 0 };
@@ -735,7 +736,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     L.stars.forEach(function (s) { cx.save(); cx.translate(s.x, s.y + Math.sin(tt + s.x) * 3); cx.rotate(tt * 0.5); cx.fillStyle = '#facc15'; cx.beginPath(); for (var k = 0; k < 10; k++) { var r = k % 2 ? 6 : 13, a = k * Math.PI / 5; cx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } cx.closePath(); cx.fill(); cx.restore(); });
     L.enemies.forEach(function (e) { if (!e.alive) return; shape(e.boss ? 'triangle' : G.ans.enemy, e.x, e.y, e.r, e.boss ? '#7f1d1d' : '#ef4444', 0); if (e.boss) { cx.fillStyle = '#fff'; cx.font = 'bold 13px system-ui'; cx.textAlign = 'center'; cx.fillText(G.spec.villain + ' ' + '♥'.repeat(e.hp), e.x, e.y - e.r - 10); } });
     G.shots.forEach(function (s) { cx.fillStyle = '#fde047'; cx.beginPath(); cx.arc(s.x, s.y, 6, 0, 7); cx.fill(); });
-    if (!h.hid) { cx.globalAlpha = G.inv > 0 && Math.floor(G.inv * 10) % 2 ? 0.4 : 1; shape(G.ans.shape, h.x, h.y, h.r, G.ans.color, L.plat ? 0 : 0); cx.globalAlpha = 1; }
+    if (!h.hid) { cx.globalAlpha = G.inv > 0 && Math.floor(G.inv * 10) % 2 ? 0.4 : 1; if (window.TTH_IMG && TTH_IMG.complete && TTH_IMG.naturalWidth) { var hs = h.r * 2.9; cx.save(); cx.translate(h.x, h.y); if (h.face < 0) cx.scale(-1, 1); cx.drawImage(TTH_IMG, -hs / 2, -hs * 0.62, hs, hs); cx.restore(); } else shape(G.ans.shape, h.x, h.y, h.r, G.ans.color, L.plat ? 0 : 0); cx.globalAlpha = 1; }
     else { cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.setLineDash([4, 4]); cx.beginPath(); cx.arc(h.x, h.y, h.r + 4, 0, 7); cx.stroke(); cx.setLineDash([]); }
     if (G.swing) { cx.strokeStyle = 'rgba(255,255,255,.8)'; cx.lineWidth = 6; cx.beginPath(); cx.arc(h.x, h.y, 50, h.face > 0 ? -1 : Math.PI - 1, h.face > 0 ? 1 : Math.PI + 1); cx.stroke(); }
     cx.fillStyle = '#fff'; cx.font = 'bold 12px system-ui'; cx.textAlign = 'center'; cx.fillText(G.spec.hero, h.x, h.y - h.r - 8);
@@ -791,7 +792,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     var door = new THREE.Group(), dm = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.1, 0.3), M(0x22c55e, { roughness: 0.4 })); dm.position.y = 1.05; door.add(dm);
     var knob = new THREE.Mesh(new THREE.SphereGeometry(0.1), M(0xfde68a, { metalness: 0.8 })); knob.position.set(0.4, 1.0, 0.18); door.add(knob);
     door.position.copy(P(L.exit.x, L.exit.y + (L.plat ? TS * 0.55 : 0))); w.add(door); R.door = dm;
-    R.hero = body3(G.ans.shape, G.ans.color, 0.75); w.add(R.hero);
+    R.hero = window.TTH_IMG && TTH_IMG.naturalWidth ? (function () { var tx = new THREE.CanvasTexture(TTH_IMG); tx.colorSpace = THREE.SRGBColorSpace; var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true })); sp.scale.set(2.2, 2.2, 1); sp.position.y = 0.5; var gg = new THREE.Group(); gg.add(sp); return gg; })() : body3(G.ans.shape, G.ans.color, 0.75); w.add(R.hero);
     if (L.keyAt) { var kg = new THREE.Group(), km = M(0xfacc15, { metalness: 0.7, roughness: 0.25 }); var ring = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.08, 8, 18), km); ring.position.x = -0.3; kg.add(ring); var sh2 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.1, 0.1), km); sh2.position.x = 0.15; kg.add(sh2); w.add(kg); R.key = kg; } else R.key = null;
     R.shots = []; R.snap = true;
   }
@@ -915,5 +916,72 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
 })();
 </script>
 <script src="../assets/js/game_admin.js?v=V64" defer></script>
+<script>
+/* THE TEXT · my hero V02 (9/12): draw your hero from the FRONT, the SIDE and the BACK — the 3D body is carved from the three drawings
+   (a wide line from the front + a thin line from the side = a flat, wide part). Or a paper cut-out, or just colours. Saved on this phone (localStorage tt_hero). */
+(function () {
+  var EN = (function () { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })(), T = function (e, a) { return EN ? e : a; };
+  var VIEWS = [['draw', T('Front', 'قدّام'), '🧍'], ['side', T('Side (looking right)', 'جنب (باصص يمين)'), '🚶'], ['back', T('Back', 'ضهر'), '🔙']];
+  function get() { try { return JSON.parse(localStorage.getItem('tt_hero') || '{}') || {}; } catch (e) { return {}; } }
+  function put(o) { try { localStorage.setItem('tt_hero', JSON.stringify(o)); } catch (e) { alert(T('No space on this phone for the drawing', 'مفيش مساحة على الجهاز للرسمة')); } load(); }
+  function img(src) { if (!src) return null; var im = new Image(); im.src = src; return im; }
+  function load() { var h = get(); window.TTH = h; window.TTH_IMG = img(h.draw); window.TTH_SIDE = img(h.side); window.TTH_BACK = img(h.back); }
+  load();
+  var LINES = function () { return [[0.06, T('top of the head', 'أعلى الراس')], [0.3, T('neck', 'الرقبة')], [0.58, T('waist', 'الوسط')], [0.96, T('feet', 'الرجلين')]]; };
+  function preview(h, box) {   // a small turning 3D preview of the carved hero
+    if (!h.draw) { box.innerHTML = '<div style="opacity:.6;padding:30px 8px">' + T('No drawing yet — the 3D body uses the colours below', 'لسه مفيش رسمة — الجسم الـ3D هياخد الألوان اللي تحت') + '</div>'; return; }
+    if (h.mode === 'paper') { box.innerHTML = '<img src="' + h.draw + '" style="max-width:150px;max-height:150px">'; return; }
+    box.innerHTML = '<div style="opacity:.6;padding:30px 0">⏳</div>';
+    Promise.all([import('three'), import('./tt_hero3d.js?v=V01')]).then(function (m) {
+      var THREE = m[0], ims = [img(h.draw), img(h.side), img(h.back)];
+      return Promise.all(ims.map(function (i) { return !i ? null : i.complete ? i : new Promise(function (r) { i.onload = function () { r(i); }; i.onerror = function () { r(null); }; }); })).then(function (L) {
+        var hero = m[1].buildHero3D(THREE, { front: L[0], side: L[1], back: L[2] }); if (!hero) { box.textContent = '—'; return; }
+        var r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setSize(220, 220); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.outputColorSpace = THREE.SRGBColorSpace;
+        var sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, 0.1, 50); cam.position.set(0, 1.3, 5.2); cam.lookAt(0, 1, 0);
+        sc.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.2)); var d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(3, 5, 4); sc.add(d); sc.add(hero);
+        box.innerHTML = ''; box.appendChild(r.domElement); var drag = null, ry = 0.5, t0 = performance.now();
+        r.domElement.style.touchAction = 'none'; r.domElement.onpointerdown = function (e) { drag = e.clientX; }; r.domElement.onpointermove = function (e) { if (drag != null) { ry += (e.clientX - drag) * 0.02; drag = e.clientX; } }; r.domElement.onpointerup = function () { drag = null; };
+        (function loop() { if (!r.domElement.isConnected) { r.dispose(); return; } var now = performance.now(); if (drag == null) ry += 0.012; hero.rotation.y = ry; hero.userData.anim(0.016, Math.sin(now / 900) > 0 ? 1 : 0); r.render(sc, cam); requestAnimationFrame(loop); })();
+      });
+    }).catch(function () { box.innerHTML = '<img src="' + h.draw + '" style="max-width:150px;max-height:150px">'; });
+  }
+  function panel() {
+    var h = get(), bg = document.createElement('div');
+    bg.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(2,6,23,.7);display:flex;align-items:center;justify-content:center;padding:14px';
+    var row = function (k, lab, def) { return '<label style="display:flex;justify-content:space-between;align-items:center;margin:6px 0;font-weight:800">' + lab + '<input type="color" data-c="' + k + '" value="' + (h[k] || def) + '" style="width:54px;height:36px;border:0;background:none"></label>'; };
+    var B = 'border:0;border-radius:12px;padding:9px;font:800 14px inherit;color:#fff;cursor:pointer;';
+    bg.innerHTML = '<div style="background:#0f172a;color:#fff;border-radius:20px;padding:16px;width:min(400px,100%);max-height:92vh;overflow:auto;font-family:Cairo,system-ui" dir="' + (EN ? 'ltr' : 'rtl') + '">' +
+      '<h3 style="margin:0 0 6px">🎨 ' + T('My hero', 'شخصيتي') + '</h3>' +
+      '<div style="opacity:.75;font-size:13px;margin-bottom:8px">' + T('Draw it from the front, the side and the back. The 3D body follows your lines: wide from the front + thin from the side = flat and wide.', 'ارسمه من قدّام ومن الجنب ومن ضهره. الجسم الـ3D بيمشي على خطوطك: عريض من قدّام + رفيع من الجنب = حتة مفلطحة وعريضة.') + '</div>' +
+      '<div data-pv style="display:grid;place-items:center;background:#1e293b;border-radius:14px;padding:6px;min-height:150px"></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0">' + VIEWS.map(function (v) { return '<button type="button" data-v="' + v[0] + '" style="' + B + 'background:' + (h[v[0]] ? '#15803d' : '#334155') + ';display:flex;flex-direction:column;align-items:center;gap:4px">' + (h[v[0]] ? '<img src="' + h[v[0]] + '" style="width:54px;height:54px;object-fit:contain;background:#0b1020;border-radius:8px">' : '<span style="font-size:30px">' + v[2] + '</span>') + '<span>✏️ ' + v[1] + '</span></button>'; }).join('') + '</div>' +
+      (h.draw ? '<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" data-mode="3d" style="' + B + 'flex:1;background:' + (h.mode !== 'paper' ? '#7c3aed' : '#334155') + '">🧊 ' + T('3D body', 'مجسّم 3D') + '</button><button type="button" data-mode="paper" style="' + B + 'flex:1;background:' + (h.mode === 'paper' ? '#7c3aed' : '#334155') + '">📄 ' + T('Paper cut-out', 'ورقة مقصوصة') + '</button></div>' +
+        '<button type="button" data-clear style="' + B + 'width:100%;margin:0 0 8px;background:#7f1d1d">🗑️ ' + T('Remove the drawings', 'امسح الرسومات') + '</button>' : '') +
+      '<div style="opacity:.75;font-size:13px;margin:6px 0">' + T('3D body colours (used when there is no drawing):', 'ألوان الجسم الـ3D (لو مفيش رسمة):') + '</div>' +
+      row('skin', T('Skin', 'البشرة'), '#f2c49b') + row('shirt', T('Shirt', 'التيشيرت'), '#2563eb') + row('pants', T('Trousers', 'البنطلون'), '#1e293b') + row('hair', T('Hair', 'الشعر'), '#3b2314') +
+      '<button type="button" data-ok style="' + B + 'width:100%;margin-top:8px;padding:10px;font-size:16px;background:#3b82f6">' + T('Save', 'حفظ') + '</button></div>';
+    document.body.appendChild(bg);
+    preview(h, bg.querySelector('[data-pv]'));
+    var keep = function () { bg.querySelectorAll('[data-c]').forEach(function (i) { h[i.getAttribute('data-c')] = i.value; }); };
+    bg.onclick = function (e) { if (e.target === bg) bg.remove(); };
+    bg.querySelector('[data-ok]').onclick = function () { keep(); put(h); bg.remove(); };
+    bg.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { keep(); h.mode = b.getAttribute('data-mode'); put(h); bg.remove(); panel(); }; });
+    var cl = bg.querySelector('[data-clear]'); if (cl) cl.onclick = function () { delete h.draw; delete h.side; delete h.back; put(h); bg.remove(); panel(); };
+    bg.querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () {
+      if (!window.DSDraw) return alert(T('The drawing tool did not load', 'أداة الرسم ما اتحملتش'));
+      keep(); var k = b.getAttribute('data-v'), v = VIEWS.filter(function (x) { return x[0] === k; })[0]; bg.remove();
+      var start = img(h[k]), front = k !== 'draw' ? img(h.draw) : null;
+      var go = function () { DSDraw.open({ w: 512, h: 512, bg: null, start: start && start.complete ? start : null, mirror: k !== 'side', guide: k === 'back' ? front : k === 'side' ? null : null, guideFlip: k === 'back', lines: LINES(),
+        title: T('Draw your hero', 'ارسم بطلك') + ' — ' + v[1] + (k === 'side' ? ' · ' + T('keep the yellow lines', 'خليك على الخطوط الصفرا') : ''),
+        onDone: function (cv) { var c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(cv, 0, 0, 256, 256); h[k] = c.toDataURL('image/png'); if (!h.mode) h.mode = '3d'; put(h); panel(); }, onCancel: panel }); };
+      var waits = [start, front].filter(function (i) { return i && !i.complete; }); if (waits.length) Promise.all(waits.map(function (i) { return new Promise(function (r) { i.onload = i.onerror = r; }); })).then(go); else go();
+    }; });
+  }
+  function wire() { var b = document.getElementById('bHero'); if (b) { if (!b.textContent) b.textContent = EN ? b.getAttribute('data-en') : b.getAttribute('data-ar'); b.onclick = panel; } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
+  window.TTHero = { open: panel };
+})();
+</script>
+
 </body>
 </html>

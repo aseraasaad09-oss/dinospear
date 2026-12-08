@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0f1f">
 <title>SILENT SLIPPER HD — DINOSPEAR V01</title>
 <meta property="og:title" content="SILENT SLIPPER HD — DINOSPEAR V01"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
 <script src="../assets/js/ds_howto.js?v=V68" defer></script>
 <link rel="stylesheet" href="fg.css">
-<script src="../assets/js/rotate.js?v=V71b" defer></script>
+<script src="../assets/js/rotate.js?v=V912b" defer></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -274,6 +274,7 @@ W.update = dt => {
 window.FG_DEBUG = { P, me, get targets() { return targets; } };
 W.always = () => { if (W.paused) { const t = performance.now() / 4000; camera.position.set(Math.sin(t) * 22, 12, Math.cos(t) * 22); camera.lookAt(0, 0, 0); } };
 
+window.DS_LUCK = { item: ['شبشب', 'slipper', '👡'], give: n => { P.ammo = Math.min(3, P.ammo + n); }, take: n => { if (P.ammo < n) return false; P.ammo -= n; return true; } };
 game(W, U, {
   id: 'fg_ss', title: 'SILENT SLIPPER HD', levels: LEVELS.map(l => l.n),
   story: () => T('The targets in the lab started throwing slippers! Run on the table, dodge the slippers and throw shoes at the targets until they are done.', 'الأهداف في المعمل بقت بترمي شباشب! اهرب على الترابيزة، اتفادى الشباشب، واحدف الكوتشي على الأهداف لحد ما تخلص عليها.'),

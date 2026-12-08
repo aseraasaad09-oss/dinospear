@@ -1,4 +1,4 @@
-/* DINOSPEAR 9/12 drops V01 — the birthday update does not land all at once:
+/* DINOSPEAR 9/12 drops V02 — 4 event days, 9–12 Dec (days 1–2 = 3/4 of everything, days 3–4 = small extras). Older note:
    00:00 the new site opens, then one new part every hour from 01:00 to 12:00 (Cairo, 9 December 2026),
    and on 10 December a wave of fixes with a message that new tweaks are coming.
    DSDrop.open(id)   -> true once that part's hour has come (the admin test switch opens everything)
@@ -9,22 +9,26 @@
   var ar = function () { try { return (localStorage.getItem('aser_lang') || 'ar') !== 'en'; } catch (e) { return true; } };
   var T = function (en, a) { return ar() ? a : en; };
   var at = function (d, h) { return Date.parse('2026-12-' + d + 'T' + (h < 10 ? '0' : '') + h + ':00:00+02:00'); };
+  // 4 event days (9–12 Dec). Days 1–2 bring 3/4 of everything (big parts, one per hour); days 3–4 bring the small extras.
   var DROPS = [
-    { id: 'site', t: at('09', 0), i: '🎂', en: 'The new DINOSPEAR opens + the birthday movie', ar: 'DINOSPEAR الجديد يفتح + فيلم عيد الميلاد' },
-    { id: 'chess', t: at('09', 1), i: '♟️', en: 'CHESS 500: 500 kinds, 33 pieces, 2–4 players, make your own pieces', ar: 'شطرنج 500: 500 نوع، 33 قطعة، من 2 لـ 4 لاعيبة، واعمل قطعك بنفسك' },
-    { id: 'zones', t: at('09', 2), i: '🗂️', en: 'Every part in its own zone + new game sections', ar: 'كل حاجة في منطقة لوحدها + تقسيمات ألعاب جديدة' },
-    { id: 'chat', t: at('09', 3), i: '💬', en: 'The chat gets its new name and look', ar: 'الشات باسمه وشكله الجديد' },
-    { id: 'games', t: at('09', 4), i: '🎮', en: '25+ new games', ar: 'أكتر من 25 لعبة جديدة' },
-    { id: 'city', t: at('09', 5), i: '🏙️', en: 'The new 3D city: houses with floors, 10 cities, your own city', ar: 'المدينة 3D الجديدة: بيوت بأدوار، 10 مدن، ومدينتك الخاصة' },
-    { id: 'text', t: at('09', 6), i: '📝', en: 'THE TEXT fixed + its 3D is back', ar: 'THE TEXT متظبطة + الـ 3D راجع' },
-    { id: 'killer', t: at('09', 7), i: '🗡️', en: 'THE KILLER WINNER in 2D and 3D', ar: 'THE KILLER WINNER 2D و 3D' },
-    { id: 'offline', t: at('09', 8), i: '📴', en: 'Full offline from the first visit + play together nearby without internet', ar: 'أوفلاين كامل من أول مرة + العبوا مع بعض من غير نت وانتوا جنب بعض' },
-    { id: 'studio', t: at('09', 9), i: '🎬', en: 'Video editor with your own videos + lives', ar: 'برنامج المونتاج بفيديوهاتك + اللايفات' },
-    { id: 'stickers', t: at('09', 10), i: '🏷️', en: 'Stickers (with your voice) + mention videos', ar: 'الاستيكرات (بصوتك) + منشن للفيديوهات' },
-    { id: 'light', t: at('09', 11), i: '🌗', en: 'New game: THE LIGHT OF THE SHADOW', ar: 'لعبة جديدة: THE LIGHT OF THE SHADOW' },
-    { id: 'event', t: at('09', 12), i: '✈️', en: 'December event: planes drop gifts on the city + charms', ar: 'حدث ديسمبر: طيارات بترمي هدايا على المدينة + الشارمز' },
-    { id: 'tweaks', t: at('10', 12), i: '🔧', en: '10/12: a wave of fixes and tweaks', ar: '10/12: موجة تظبيطات وتصليحات' }
+    { id: 'site', t: at('09', 0), i: '🎂', en: 'Day 1 — the new DINOSPEAR opens + the birthday movie', ar: 'اليوم 1 — DINOSPEAR الجديد يفتح + فيلم عيد الميلاد' },
+    { id: 'chess', t: at('09', 1), i: '♟️', en: 'CHESS 500: 500 kinds, 33 pieces, 2–4 players', ar: 'شطرنج 500: 500 نوع، 33 قطعة، من 2 لـ 4 لاعيبة' },
+    { id: 'zones', t: at('09', 2), i: '🗂️', en: 'Every part in its own zone + the memories zone', ar: 'كل حاجة في منطقة لوحدها + منطقة الذكريات' },
+    { id: 'games', t: at('09', 3), i: '🎮', en: 'New games: DINO RUSH 3D + AYYUBID AGE', ar: 'ألعاب جديدة: جري الديناصور 3D + عصر الأيوبيين' },
+    { id: 'city', t: at('09', 4), i: '🏙️', en: 'The 3D city: real players only, your house and its path', ar: 'المدينة 3D: لاعيبة حقيقيين بس، بيتك ومسار تطوره' },
+    { id: 'life', t: at('09', 5), i: '🪪', en: 'City life: ID card, Visa, jobs, law, court, travel', ar: 'حياة المدينة: البطاقة والفيزا والشغل والقانون والمحكمة والسفر' },
+    { id: 'text', t: at('09', 6), i: '📝', en: 'STORY FORGE (was THE TEXT) fixed', ar: 'صانع الحكايات (THE TEXT) متظبطة' },
+    { id: 'event', t: at('09', 7), i: '🦠', en: 'The giant virus boss — platinum medals (only 9–10 Dec)', ar: 'زعيم الفيروس العملاق — ميداليات بلاتينيوم (9 و10 بس)' },
+    { id: 'citywars', t: at('10', 0), i: '👑', en: 'Day 2 — CITY WARS: wars, safe, heists, coups', ar: 'اليوم 2 — حرب المدن: الحروب والخزنة والسرقة والانقلاب' },
+    { id: 'offline', t: at('10', 2), i: '📡', en: 'Play with someone nearby', ar: 'العب مع اللي جنبك' },
+    { id: 'studio', t: at('10', 4), i: '🎬', en: 'Video editor + drawing + lives', ar: 'المونتاج + الرسم + اللايفات' },
+    { id: 'killer', t: at('10', 6), i: '🗡️', en: 'THE KILLER WINNER in 2D and 3D', ar: 'القاتل المنتصر 2D و 3D' },
+    { id: 'could', t: at('11', 0), i: '💡', en: 'Day 3 — 25 could-be games: vote for the next one', ar: 'اليوم 3 — 25 لعبة ممكن تتعمل: صوّت للجاية' },
+    { id: 'kraken', t: at('11', 12), i: '🐙', en: '11/12 event boss', ar: 'زعيم حدث 11/12' },
+    { id: 'dragon', t: at('12', 0), i: '🐉', en: 'Day 4 — the dragon boss', ar: 'اليوم 4 — زعيم التنين' },
+    { id: 'tweaks', t: at('12', 12), i: '🔧', en: '12/12: a wave of fixes and tweaks', ar: '12/12: موجة تظبيطات وتصليحات' }
   ];
+  var END = Date.parse('2026-12-13T00:00:00+02:00');   // the 4-day event ends; everything stays open after it
   function now() { return Date.now(); }
   function forced() { try { return localStorage.getItem('ds_dec9_force') === '1'; } catch (e) { return false; } }
   function inNext() { return !!window.DS_NEXT; }
@@ -63,5 +67,5 @@
       seen[d.id] = o;
     });
   }, 5000);
-  window.DSDrop = { DROPS: DROPS, open: open, list: list, count: DROPS.length - 2 };
+  window.DSDrop = { DROPS: DROPS, open: open, list: list, count: DROPS.length - 2, END: END, live: function () { return now() >= DROPS[0].t && now() < END; } };
 })();

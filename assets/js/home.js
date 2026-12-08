@@ -4,7 +4,7 @@
   // V08: any link ending in ?update (e.g. from the Framer site) clears the old copy first
   if (/[?&]update\b/.test(location.search)) { location.replace('update.html'); return; }
   var S = {
-    n_home: ['Home', 'الرئيسية'], n_art: ['Article', 'المقال'], n_pchat: ['Public chat', 'الشات العام'], n_wa: ['WhatsApp', 'واتساب'], n_admin: ['Admin', 'لوحة الأدمن'], close: ['Close', 'اقفل'],
+    n_home: ['Home', 'الرئيسية'], n_art: ['Article', 'المقال'], n_pchat: ['Public chat', 'الشات العام'], n_wa: ['SpearWay', 'سهم'], n_admin: ['Admin', 'لوحة الأدمن'], close: ['Close', 'اقفل'],
     pc_rules: ['Be respectful. Bad words are hidden automatically (★★★) in every language; 100+ bad messages in a day = automatic 1-day ban.', 'خليك محترم. الشتايم بتتشفّر لوحدها (★★★) بكل اللغات، واللي يبعت أكتر من 100 رسالة فيها شتايم في يوم بيتبند يوم كامل أوتوماتيك.'],
     pc_ph: ['Write to everyone…', 'اكتب للكل…'], pc_send: ['Send', 'ابعت'], pc_banned: ['You are banned until', 'انت متبند لحد'],
     ad_h: ['Admin panel', 'لوحة الأدمن'], ad_user: ['Player name', 'اسم اللاعب'], ad_arg: ['Value (hours / amount / word / message)', 'القيمة (ساعات / عدد / كلمة / رسالة)'],
@@ -15,7 +15,7 @@
     g_note: ['Same account as the 3D town. Never share your password.', 'نفس حساب المدينة 3D. ما تقولش الباسورد بتاعك لحد.'],
     h_pill: ['In development', 'قيد التطوير'], h_lead: ['An online world of blocks: eat power fruits, learn fighting styles, drive cars, rob the bank and explore the sea with your friends.', 'عالم أونلاين من المكعبات: كُل فواكه القوة، واتعلّم أساليب القتال، وسوق العربيات، واسرق البنك، واكتشف البحر مع صحابك.'],
     h_by: ['Made by Aser Amro Ahmed', 'صناعة أسر عمرو أحمد'], c_town: ['Enter the 3D town', 'ادخل المدينة 3D'], c_demo: ['Try the demos', 'جرّب الديمو'], install: ['Install the app', 'نزّل التطبيق'],
-    a_k: ['Your account', 'حسابك'], a_h: ['Streak, chat and chess', 'الستريك والشات والشطرنج'], a_p: ['Your streak, the WhatsApp-style chat with your 7-digit ID, chess and the guide — all in one place.', 'الستريك بتاعك، والشات زي واتساب بالـ ID بتاعك (7 أرقام)، والشطرنج، والشرح — في مكان واحد.'],
+    a_k: ['Your account', 'حسابك'], a_h: ['Streak, chat and chess', 'الستريك والشات والشطرنج'], a_p: ['Your streak, the SpearWay chat with your 7-digit ID, chess and the guide — all in one place.', 'الستريك بتاعك، والشات اسمه سهم 🏹 بالـ ID بتاعك (7 أرقام)، والشطرنج، والشرح — في مكان واحد.'],
     i_k: ['Vote', 'صوّت'], i_h: ['Your ideas and game names', 'أفكاركم وأسامي اللعبة'],
     r_k: ['The road to release', 'الطريق لنزول اللعبة'], r_h: ['The game is coming', 'اللعبة جاية'], r_p: ['of development done', 'اكتمل من التطوير'],
     f_k: ['The game', 'اللعبة'], f_h: ['A whole world waiting for you', 'عالم كامل مستنّيك'],
@@ -142,7 +142,15 @@
   function navLabel() { var c = document.getElementById('navCur'), a = document.querySelector('nav.main a.on'); if (c) c.textContent = a ? a.textContent.trim() : DSA.t('Zones', 'المناطق'); }
   (function () {
     var t = document.getElementById('navTog'); if (!t) return;
-    t.addEventListener('click', function (e) { e.stopPropagation(); navLabel(); navOpen(!document.body.classList.contains('nav-open')); });
+    // 9/12: the arrow tab can be dragged left/right and stays where you put it (double tap = back to the middle)
+    var nx = 0; try { nx = +localStorage.getItem('ds_navtab_x') || 0; } catch (e) {}
+    var place = function () { t.style.transform = nx ? 'translateX(' + nx + 'px)' : ''; }; place();
+    var dg = null, moved = false;
+    t.addEventListener('pointerdown', function (e) { dg = { x: e.clientX, x0: nx }; moved = false; });
+    addEventListener('pointermove', function (e) { if (!dg) return; var d = e.clientX - dg.x; if (Math.abs(d) > 10) moved = true; if (moved) { var lim = innerWidth / 2 - 50; nx = Math.max(-lim, Math.min(lim, dg.x0 + d)); place(); } });
+    addEventListener('pointerup', function () { if (dg && moved) { try { localStorage.setItem('ds_navtab_x', String(Math.round(nx))); } catch (e) {} } dg = null; });
+    t.addEventListener('dblclick', function () { nx = 0; place(); try { localStorage.removeItem('ds_navtab_x'); } catch (e) {} });
+    t.addEventListener('click', function (e) { e.stopPropagation(); if (moved) { moved = false; return; } navLabel(); navOpen(!document.body.classList.contains('nav-open')); });
     document.addEventListener('click', function (e) { if (!document.body.classList.contains('nav-open')) return; if (e.target.closest('#nav a') || !e.target.closest('#navDrop')) navOpen(false); });
     addEventListener('keydown', function (e) { if (e.key === 'Escape') navOpen(false); });
     addEventListener('blur', function () { navOpen(false); });   // a tap inside a game / iframe folds it too

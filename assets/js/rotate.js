@@ -1,4 +1,6 @@
 // DINOSPEAR rotate V10 (corner arrow bar + settings tiles + only-the-game) — on phones, every game asks once: turn the screen sideways, or keep it as it is
+// motion setting (⚙ → 🎞️): 'less' stops CSS animations and the falling particles for people whose screens struggle
+(function () { try { if (localStorage.getItem('ds_motion') === 'less') { window.DS_LESS_MOTION = true; var st = document.createElement('style'); st.textContent = '*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}'; (document.head || document.documentElement).appendChild(st); } } catch (e) {} })();
 (function () {
   var touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   var me = document.currentScript, noAsk = me && me.hasAttribute('data-noask'), inFrame = window.top !== window;
@@ -13,9 +15,12 @@
   // graphics V03: WebGL glow + colour light spill + grade for 2D canvas games (ds_fx2d.js finds the 2D canvas itself, skips three.js)
   try { if (me && me.src && !window.DS_FX2D) { var fx = document.createElement("script"); fx.src = me.src.split("rotate.js")[0] + "ds_fx2d.js?v=V03"; fx.defer = true; document.head.appendChild(fx); } } catch (e) {}
   // V07: holiday themes everywhere (season.js next to this file): birthday 9/12, Christmas, Halloween, Ramadan, Eid
-  try { if (me && me.src && !window.DS_EVENTS) { var se = document.createElement('script'); se.src = me.src.split('rotate.js')[0] + 'season.js?v=V02'; se.defer = true; document.head.appendChild(se); } } catch (e) {}
+  try { if (me && me.src && !window.DS_EVENTS) { var se = document.createElement('script'); se.src = me.src.split('rotate.js')[0] + 'season.js?v=V04'; se.defer = true; document.head.appendChild(se); } } catch (e) {}
+  // 9/12: random luck events inside every game (ds_luck.js next to this file; runs on the phone only, no server)
+  try { if (me && me.src && !window.DS_LUCK_ON && !inFrame && !(/\/(index\.html)?$/.test(location.pathname) && !/\/games\//.test(location.pathname))) { var lk = document.createElement('script'); lk.src = me.src.split('rotate.js')[0] + 'ds_luck.js?v=V01'; lk.defer = true; document.head.appendChild(lk); } } catch (e) {}
   // V06: ONLINE for every game — race your friends in a room (ds_net.js next to this file). Games with their own online (hide, mm, killer, duel) skip it.
-  try { var pg = (location.pathname.split("/").pop() || "").replace(/.html$/, ""); if (me && me.src && !/^(hide|mm|killer|duel)$/.test(pg)) { var dn = document.createElement("script"); dn.src = me.src.split("rotate.js")[0] + "ds_net.js?v=V02"; dn.onload = function () { if (window.DSNet && !window.DS_NO_RACE) DSNet.race({ game: "g-" + pg, title: document.title, autoTime: true }); }; document.head.appendChild(dn); } } catch (e) {}
+  try { var pg = (location.pathname.split("/").pop() || "").replace(/.html$/, ""); var home = me && me.src && location.href.split(/[?#]/)[0].replace(/[^\/]*$/, "") === me.src.split("assets/js/")[0];   // 9/12: the home page is not a game, so no floating 🌐 race button over the logo
+  if (me && me.src && !home && !/^(hide|mm|killer|duel)$/.test(pg)) { var dn = document.createElement("script"); dn.src = me.src.split("rotate.js")[0] + "ds_net.js?v=V03"; dn.onload = function () { if (window.DSNet && !window.DS_NO_RACE) DSNet.race({ game: "g-" + pg, title: document.title, autoTime: true }); }; document.head.appendChild(dn); } } catch (e) {}
   window.DS_rotBtn = function () {};
   window.DS_KEYS_NOBTN = true;   // V09: the side dock has the ⚙ now — ds_keys.js does not add its own button
   var BASE = (me && me.src) ? me.src.split('assets/js/')[0] : '../';
@@ -81,7 +86,9 @@
     var cyc = [
       ['aser_lang', '🌐', t('اللغة', 'Language'), [['ar', 'عربي'], ['en', 'English']], 'ar', function () { try { if (inFrame) window.top.location.reload(); else location.reload(); } catch (e) { location.reload(); } }],
       ['ds_q', '📊', t('الجودة', 'Quality'), [['0', t('عالية', 'High')], ['1', t('متوسطة', 'Medium')], ['2', t('خفيفة (أسرع)', 'Light (faster)')]], touch ? '1' : '0'],
-      ['ds_fx', '✨', t('الإفكتات', 'Effects'), [['1', t('شغّالة', 'On')], ['0', t('مقفولة', 'Off')]], '1'],
+      ['ds_fx', '✨', t('الجرافيك السينمائي (3D)', 'Cinema graphics (3D)'), [['1', t('شغّال', 'On')], ['0', t('مقفول (أسرع)', 'Off (faster)')]], '1'],
+      ['ds_motion', '🎞️', t('الحركة والأنيميشن', 'Motion & animation'), [['full', t('كاملة', 'Full')], ['less', t('قليلة (أريح)', 'Less (calmer)')]], 'full', function () { location.reload(); }],
+      ['ds_bday', '🎂', t('تأثيرات عيد الميلاد', 'Birthday effects'), [['on', t('شغّالة', 'On')], ['off', t('مقفولة', 'Off')]], 'on', function () { location.reload(); }],
       ['ds_rot_btn', '📱', t('زرار لف الشاشة', 'Turn-screen button'), [['on', t('في الشريط', 'In the bar')], ['off', t('مخفي', 'Hidden')]], 'on'],
       ['ds_dock_side', '📐', t('تنسيق: مكان الشريط', 'Layout: bar side'), [['right', t('يمين', 'Right')], ['left', t('شمال', 'Left')]], 'right'],
       ['ds_keep_city', '🏙', t('المدينة 3D ورا اللعبة', '3D city behind games'), [['0', t('لأ (أسرع)', 'No (faster)')], ['1', t('أيوه', 'Yes')]], '0'],

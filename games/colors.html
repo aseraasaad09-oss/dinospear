@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>بطل الألوان · HUE HERO — DINOSPEAR V01</title>
+<script src="../assets/js/rotate.js?v=V912b" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<style>
+/* HUE HERO · بطل الألوان V01 (9/12) — 3D and 2D, 47 bosses + the Colour Thief.
+   (was: STOLEN COLOURS) — the Colour Thief stole every colour. You have a brush. Paint the grey bosses to beat them;
+   each one gives you a charm: a new colour + a new power. Alone, or with friends (online room, up to 4). */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#111;color:#fff;font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;z-index:5;pointer-events:none}
+#top{top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.chip{pointer-events:auto;background:rgba(0,0,0,.45);border-radius:999px;padding:5px 10px;font-weight:900;font-size:14px;display:flex;gap:6px;align-items:center}
+#cols{display:flex;gap:6px}#cols i{pointer-events:auto;width:32px;height:32px;border-radius:50%;border:3px solid rgba(255,255,255,.25);cursor:pointer;display:grid;place-items:center;font-style:normal;font-size:12px}#cols i.on{border-color:#fff;transform:scale(1.15)}#cols i.lock{opacity:.25;filter:grayscale(1)}
+#bossBar{top:58px;left:50%;transform:translateX(-50%);width:min(420px,80vw);display:none;text-align:center;font-weight:900;text-shadow:0 2px 4px #000}
+#bossBar .b{height:12px;background:rgba(0,0,0,.5);border-radius:8px;overflow:hidden;margin-top:4px;display:flex;gap:2px}#bossBar .b i{display:block;height:100%;flex:1;background:#333}#bossBar .b i u{display:block;height:100%;width:0}
+#cross{left:50%;top:45%;width:26px;height:26px;margin:-13px;border:3px solid rgba(255,255,255,.8);border-radius:50%}
+#msg{left:50%;top:22%;transform:translateX(-50%);font-weight:900;font-size:20px;text-align:center;text-shadow:0 3px 8px #000;opacity:0;transition:opacity .3s;max-width:90vw}
+#tank{bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:160px;height:14px;background:rgba(0,0,0,.5);border-radius:8px;overflow:hidden;border:2px solid rgba(255,255,255,.3)}#tank u{display:block;height:100%;width:100%;background:#ef4444}
+.ctl{position:fixed;z-index:6;touch-action:none;display:none}
+body.touch .ctl{display:block}
+#joy{left:20px;bottom:max(26px,env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.3)}#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.6)}
+.btn{width:76px;height:76px;border-radius:50%;border:3px solid #000;font-size:30px;display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+#bPaint{right:22px;bottom:max(40px,env(safe-area-inset-bottom));background:#ef4444}#bJump{right:110px;bottom:max(24px,env(safe-area-inset-bottom));width:62px;height:62px;font-size:24px;background:#334155}
+.screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 30%,rgba(120,120,120,.35),rgba(10,10,10,.95));overflow:auto}
+.screen[hidden],[hidden]{display:none!important}
+.card{background:#18181b;border:2px solid #3f3f46;border-radius:22px;padding:18px;width:min(460px,100%);text-align:center}
+.card h1{margin:0 0 6px;font-size:28px;background:linear-gradient(90deg,#ef4444,#f97316,#facc15,#22c55e,#3b82f6,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card p{opacity:.85;line-height:1.7;margin:6px 0}
+.big{display:block;width:100%;margin:8px 0;border:0;border-radius:14px;padding:12px;font:900 18px inherit;cursor:pointer;color:#fff;background:#3f3f46}
+.big.go{background:linear-gradient(90deg,#ef4444,#f97316,#facc15,#22c55e,#3b82f6,#a855f7)}
+.charms{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}.charms span{background:#27272a;border-radius:12px;padding:4px 8px;font-size:13px}
+a.back{position:fixed;z-index:30;top:max(8px,env(safe-area-inset-top));right:8px;background:rgba(0,0,0,.5);color:#fff;text-decoration:none;border-radius:12px;padding:6px 10px;font-weight:900}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><canvas id="c2" hidden style="position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none"></canvas>
+<a class="back" href="../demo/index.html" id="bBack">✕</a>
+<div class="hud" id="top"><div class="chip" id="world">🌈 0%</div><div id="cols"></div><div class="chip" id="hearts">❤️❤️❤️❤️❤️</div><div class="chip" id="ppl" hidden>👥 1</div></div>
+<div class="hud" id="bossBar"><span id="bossName"></span><div class="b" id="bossB"></div></div>
+<div class="hud" id="cross"></div>
+<div class="hud" id="msg"></div>
+<div class="hud" id="tank"><u></u></div>
+<div class="ctl" id="joy"><i></i></div>
+<button class="ctl btn" id="bPaint" type="button">🖌️</button>
+<button class="ctl btn" id="bJump" type="button">⤴</button>
+<div class="screen" id="menu"><div class="card">
+  <h1 id="hTitle">HUE HERO · بطل الألوان</h1><div id="prog" style="font-weight:900;opacity:.8"></div>
+  <p id="story"></p>
+  <div class="charms" id="mCharms"></div>
+  <button class="big go" id="bSolo" type="button"></button><button class="big" id="b2d" type="button" style="background:linear-gradient(90deg,#0ea5e9,#a855f7)"></button>
+  <button class="big" id="bNet" type="button" data-online="1" style="background:#2563eb"></button>
+  <button class="big" id="bReset" type="button" style="background:#7f1d1d;font-size:14px"></button>
+  <p id="help" style="font-size:13px"></p>
+</div></div>
+<script src="../assets/vendor/supabase-2.45.4.js"></script><script src="../key.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { makeMonster } from './tt_monsters.js?v=V01';
+import { buildHero3D } from './tt_hero3d.js?v=V01';
+const $ = id => document.getElementById(id);
+const EN = (() => { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })();
+const T = (a, e) => EN ? e : a;
+document.documentElement.dir = EN ? 'ltr' : 'rtl';
+
+// ---------- colours, charms, save ----------
+const COLS = [
+  { id: 'red', hex: 0xef4444, css: '#ef4444', name: T('أحمر', 'Red'), power: T('فرشة عادية', 'Normal brush') },
+  { id: 'blue', hex: 0x3b82f6, css: '#3b82f6', name: T('أزرق', 'Blue'), power: T('🌊 موجة: البقعة بتكبر', '🌊 Wave: bigger splash') },
+  { id: 'yellow', hex: 0xfacc15, css: '#facc15', name: T('أصفر', 'Yellow'), power: T('⚡ برق: بتجري أسرع', '⚡ Lightning: run faster') },
+  { id: 'green', hex: 0x22c55e, css: '#22c55e', name: T('أخضر', 'Green'), power: T('🌿 نطّة تانية في الهوا', '🌿 Double jump') },
+  { id: 'purple', hex: 0xa855f7, css: '#a855f7', name: T('بنفسجي', 'Purple'), power: T('🔮 رشاش: بترسم أسرع', '🔮 Rapid paint') },
+  { id: 'orange', hex: 0xf97316, css: '#f97316', name: T('برتقاني', 'Orange'), power: T('🔥 نار: الزعيم بيتلوّن الضعف', '🔥 Fire: bosses take double paint') },
+  { id: 'pink', hex: 0xec4899, css: '#ec4899', name: T('بمبي', 'Pink'), power: T('💗 كل 10 ضربات في زعيم = قلب', '💗 Every 10 boss hits = a heart') },
+  { id: 'cyan', hex: 0x06b6d4, css: '#06b6d4', name: T('لبني', 'Cyan'), power: T('❄️ تلج: الزعما بيرموا أبطأ', '❄️ Ice: bosses throw slower') }
+];
+const KINDS = ['creature', 'robot', 'ghost', 'dragon'];
+const NOUN = { creature: ['الوحش', 'Beast'], robot: ['الروبوت', 'Robot'], ghost: ['الشبح', 'Ghost'], dragon: ['التنين', 'Dragon'] };
+const ADJ = [['الرمادي', 'Grey'], ['الباهت', 'Faded'], ['الضبابي', 'Foggy'], ['الفحمي', 'Coal'], ['الرصاصي', 'Lead'], ['الحجري', 'Stone'], ['الدخاني', 'Smoky'], ['الترابي', 'Dusty'], ['الشاحب', 'Pale'], ['الصامت', 'Silent'], ['العملاق', 'Giant'], ['الحديدي', 'Iron']];
+const UPG = [['tank', T('🪣 جردل أكبر', '🪣 Bigger bucket')], ['heart', T('❤️ قلب زيادة', '❤️ One more heart')], ['refill', T('⏩ الألوان بترجع أسرع', '⏩ Faster refill')], ['splash', T('💥 بقعة أكبر', '💥 Bigger splash')], ['power', T('💪 فرشة أقوى', '💪 Stronger brush')]];
+const NB = 47;   // 47 bosses + the Colour Thief = 48
+const TRUE = [0xef4444, 0x3b82f6, 0xfacc15, 0x22c55e, 0xa855f7, 0xf97316, 0xec4899, 0x06b6d4];
+function BOSS(i) {
+  const kind = KINDS[i % 4], a = ADJ[Math.floor(i / 4) % ADJ.length];
+  return { i, kind, name: (EN ? a[1] + ' ' + NOUN[kind][1] : NOUN[kind][0] + ' ' + a[0]) + ' #' + (i + 1), hp: Math.round(50 + i * 9), gives: i < 7 ? COLS[i + 1].id : null, up: i >= 7 ? UPG[(i - 7) % UPG.length] : null, scale: 1 + i / NB * 0.6, tc: TRUE[i % TRUE.length] };
+}
+const SAVE_K = 'hue_save';
+let save = (() => { try { return JSON.parse(localStorage.getItem(SAVE_K)) || null; } catch (e) { return null; } })() || { have: ['red'], beat: [], won: false, up: {} };
+save.up = save.up || {}; save.beat = (save.beat || []).filter(x => typeof x === 'number');
+const keep = () => { try { localStorage.setItem(SAVE_K, JSON.stringify(save)); } catch (e) {} };
+const has = id => save.have.includes(id);
+const beaten = i => save.beat.includes(i);
+const U = k => save.up[k] || 0;
+const maxHp = () => Math.min(10, 5 + U('heart')), maxTank = () => 100 + 15 * U('tank');
+const firstLeft = () => { for (let i = 0; i < NB; i++) if (!beaten(i)) return i; return -1; };
+// the shared part of beating a boss (3D and 2D): save, charm, message
+function reward(i) {
+  if (beaten(i)) return; const B = BOSS(i); save.beat.push(i);
+  let txt = '';
+  if (B.gives && !has(B.gives)) { save.have.push(B.gives); const C = COLS.find(c => c.id === B.gives); txt = T('تميمة: لون ', 'Charm: ') + C.name + ' — ' + C.power; }
+  else if (B.up) { save.up[B.up[0]] = U(B.up[0]) + 1; txt = T('تميمة: ', 'Charm: ') + B.up[1]; }
+  keep(); chips(); hearts();
+  say('✨ ' + T('هزمت ', 'You beat ') + B.name + '!<br>' + txt + '<br><small>' + save.beat.length + ' / ' + NB + '</small>', 4200); sfx(880, 0.3); sfx(1320, 0.4);
+}
+
+// ---------- renderer / scene ----------
+const R = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true });
+R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, 0.1, 400);
+const SKY_G = new THREE.Color(0x8a8a8a), SKY_C = new THREE.Color(0x7dd3fc); scene.background = SKY_G.clone(); scene.fog = new THREE.Fog(0x8a8a8a, 40, 150);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x666666, 1.4); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(30, 60, 20); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, far: 160 }); scene.add(sun, sun.target);
+function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', size); size();
+
+const CORNERS = [[-42, -42], [42, -42], [-42, 42], [42, 42]];
+// seeded random (same world for every friend in a room)
+let seed = 912; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const grey = c => { const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; return new THREE.Color(l, l, l); };
+const paintables = [];   // { mesh(es), mats:[{m,true,grey}], k(0..1), pos, r }
+function paintable(obj, r) {
+  const mats = []; obj.traverse(o => { if (o.isMesh && o.material && o.material.color && !o.material.isMeshBasicMaterial) { o.material = o.material.clone(); const tc = o.material.color.clone(); mats.push({ m: o.material, t: tc, g: grey(tc) }); o.material.color.copy(mats[mats.length - 1].g); o.castShadow = o.receiveShadow = true; } });
+  const p = { obj, mats, k: 0, pos: obj.position, r }; paintables.push(p); return p;
+}
+function tint(p) { p.mats.forEach(x => x.m.color.copy(x.g).lerp(x.t, Math.min(1, p.k))); }
+const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8, flatShading: true }, o || {}));
+
+// ground: a big grey meadow that gets its green back under every splash
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260, 1, 1), std(0x4ade80, { flatShading: false })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const gp = paintable(ground, 0); paintables.pop(); // the ground follows the world %
+// props
+function tree(x, z) { const g = new THREE.Group(); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2, 7), std(0x92400e)); t.position.y = 1; g.add(t); const s = 1 + rnd() * 0.6;
+  [0, 1, 2].forEach(i => { const c = new THREE.Mesh(new THREE.ConeGeometry(1.6 * s - i * 0.35, 1.8, 8), std([0x16a34a, 0x15803d, 0x22c55e][i])); c.position.y = 2.3 + i * 0.9; g.add(c); }); g.position.set(x, 0, z); scene.add(g); return paintable(g, 2.2); }
+function house(x, z) { const g = new THREE.Group(), w = 4 + rnd() * 3, h = 3 + rnd() * 2, cols = [0xfde68a, 0xfca5a5, 0xa5b4fc, 0x99f6e4, 0xfdba74];
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), std(cols[Math.floor(rnd() * 5)])); b.position.y = h / 2; g.add(b);
+  const r = new THREE.Mesh(new THREE.ConeGeometry(w * 0.78, 2.2, 4), std([0xb91c1c, 0x1d4ed8, 0x7c3aed][Math.floor(rnd() * 3)])); r.position.y = h + 1.1; r.rotation.y = Math.PI / 4; g.add(r);
+  const d = new THREE.Mesh(new THREE.BoxGeometry(1, 1.8, 0.1), std(0x78350f)); d.position.set(0, 0.9, w / 2 + 0.05); g.add(d);
+  g.position.set(x, 0, z); g.rotation.y = Math.floor(rnd() * 4) * Math.PI / 2; scene.add(g); return paintable(g, w * 0.75); }
+function flower(x, z) { const g = new THREE.Group(); const s = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.6), std(0x22c55e)); s.position.y = 0.3; g.add(s); const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 0), std([0xf472b6, 0xfacc15, 0xf97316, 0x60a5fa][Math.floor(rnd() * 4)])); f.position.y = 0.65; g.add(f); g.position.set(x, 0, z); scene.add(g); return paintable(g, 0.7); }
+function rock(x, z) { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8 + rnd() * 1.2, 0), std([0x94a3b8, 0xa8a29e][Math.floor(rnd() * 2)])); m.position.set(x, 0.5, z); m.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); scene.add(m); return paintable(m, 1.5); }
+function world() {
+  seed = 912;
+  for (let i = 0; i < 90; i++) { const x = (rnd() - 0.5) * 200, z = (rnd() - 0.5) * 200; if (Math.hypot(x, z) < 10 || CORNERS.some(b => Math.hypot(x - b[0], z - b[1]) < 14)) continue; tree(x, z); }
+  for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, r = 22 + rnd() * 6; house(Math.cos(a) * r, Math.sin(a) * r); }
+  for (let i = 0; i < 160; i++) flower((rnd() - 0.5) * 180, (rnd() - 0.5) * 180);
+  for (let i = 0; i < 40; i++) { const x = (rnd() - 0.5) * 200, z = (rnd() - 0.5) * 200; if (Math.hypot(x, z) > 12) rock(x, z); }
+  // a fountain in the middle (the final boss comes out of it)
+  const f = new THREE.Group(); const base = new THREE.Mesh(new THREE.CylinderGeometry(5, 5.4, 1, 24), std(0xe2e8f0)); base.position.y = 0.5; f.add(base);
+  const w = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.4, 0.2, 24), std(0x38bdf8, { roughness: 0.1, metalness: 0.2 })); w.position.y = 1.0; f.add(w); scene.add(f); paintable(f, 5);
+}
+world();
+
+// ---------- hero: your drawn hero from THE TEXT, or a jointed figure ----------
+function figure(col) {
+  const g = new THREE.Group(), m = c => std(c, { flatShading: false, roughness: 0.6 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.75, 0.36), m(col)); body.position.y = 1.1; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), m(0xf2c49b)); head.position.y = 1.75; g.add(head);
+  [-0.11, 0.11].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0x111111 })); e.position.set(x, 1.8, 0.27); g.add(e); });
+  const limb = (x, y, c, len) => { const p = new THREE.Group(); p.position.set(x, y, 0); const l = new THREE.Mesh(new THREE.BoxGeometry(0.2, len, 0.22), m(c)); l.position.y = -len / 2; p.add(l); g.add(p); return p; };
+  const aL = limb(-0.42, 1.45, 0xf2c49b, 0.65), aR = limb(0.42, 1.45, 0xf2c49b, 0.65), lL = limb(-0.16, 0.72, 0x1e293b, 0.72), lR = limb(0.16, 0.72, 0x1e293b, 0.72);
+  const brush = new THREE.Group(); const st = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9), m(0x92400e)); st.position.y = -0.45; brush.add(st); const tip = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.4 })); tip.position.y = -1.0; tip.rotation.x = Math.PI; brush.add(tip); brush.position.y = -0.6; brush.rotation.x = 0.9; aR.add(brush); g.userData.tip = tip;
+  let t = 0; g.userData.anim = (dt, sp, air) => { t += dt * (4 + sp * 5); const a = air ? 0 : Math.sin(t) * Math.min(1, sp) * 0.7; lL.rotation.x = air ? -0.8 : a; lR.rotation.x = air ? 0.3 : -a; aL.rotation.x = -a; aR.rotation.x = -0.6 + a * 0.3; };
+  return g;
+}
+function makeHero() {
+  let h = null;
+  try { if (HERO_IMGS && HERO_IMGS[0]) h = buildHero3D(THREE, { front: HERO_IMGS[0], side: HERO_IMGS[1], back: HERO_IMGS[2] }); } catch (e) {}
+  if (h) { const tip = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.5 })); tip.position.set(0.7, 1.2, 0.4); h.add(tip); h.userData.tip = tip; return h; }
+  return figure(0x6366f1);
+}
+const me = { pos: new THREE.Vector3(0, 0, 6), vy: 0, yaw: Math.PI, pitch: 0.25, jumps: 0, hp: 5, tank: 100, col: 'red', cd: 0, mesh: null, ground: true };
+// your THE TEXT hero (front / side / back drawings): wait until the pictures are decoded
+let HERO_IMGS = null;
+(() => { let H = {}; try { H = JSON.parse(localStorage.getItem('tt_hero') || '{}') || {}; } catch (e) {}
+  const im = s => !s ? Promise.resolve(null) : new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s; });
+  return H.draw && H.mode !== 'paper' ? Promise.all([im(H.draw), im(H.side), im(H.back)]) : Promise.resolve(null); })()
+  .then(L => { HERO_IMGS = L; me.mesh = makeHero(); me.mesh.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(me.mesh); pick(me.col); });
+
+// ---------- bosses (3D): one boss waits in each corner; beat it and the next one of that corner comes ----------
+const bosses = [];
+function nextFor(c) { for (let i = c; i < NB; i += 4) if (!beaten(i)) return i; return -1; }
+function spawnBoss(c) {
+  const i = nextFor(c); if (i < 0) return null; const B = BOSS(i), pos = CORNERS[c];
+  const m = makeMonster(THREE, B.kind); m.scale.setScalar((B.kind === 'dragon' ? 1.5 : 2.4) * B.scale); m.position.set(pos[0], 0, pos[1]); scene.add(m);
+  const p = paintable(m, B.kind === 'dragon' ? 4 : 3); paintables.pop();
+  const b = Object.assign({}, B, { c, m, p, paint: 0, done: false, cd: 2, t: Math.random() * 6, home: new THREE.Vector3(pos[0], 0, pos[1]), hits: 0 }); bosses.push(b); return b;
+}
+function spawnAll() { bosses.splice(0).forEach(b => scene.remove(b.m)); for (let c = 0; c < 4; c++) spawnBoss(c); }
+let thief = null;   // the final boss: needs all five colours
+function spawnThief() {
+  if (thief) return; const m = makeMonster(THREE, 'ghost'); m.scale.setScalar(3.6); m.position.set(0, 1, 0); m.traverse(o => { if (o.isMesh && o.material && !o.material.isMeshBasicMaterial) { o.material = o.material.clone(); o.material.color.set(0x18181b); o.material.emissive && o.material.emissive.set(0x000000); o.material.opacity = 0.92; } }); scene.add(m);
+  thief = { m, bars: Object.fromEntries(COLS.map(c => [c.id, 0])), need: 22, cd: 2, t: 0, home: new THREE.Vector3(0, 0, 0), name: T('سارق الألوان', 'The Colour Thief') };
+  say(T('سارق الألوان طلع! لوّنه بكل لون عندك 🌈', 'The Colour Thief is here! Paint him with every colour 🌈'), 3500);
+}
+
+// ---------- shots, splats, goo ----------
+const shots = [], goos = [], splats = [];
+const splatGeo = new THREE.CircleGeometry(1, 14);
+function splat(x, y, z, hex, r) { const s = new THREE.Mesh(splatGeo, new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.9, depthWrite: false })); s.rotation.x = -Math.PI / 2; s.position.set(x, 0.03 + splats.length * 0.0002, z); s.scale.setScalar(r * (0.7 + Math.random() * 0.5)); scene.add(s); splats.push(s); if (splats.length > 180) { const o = splats.shift(); scene.remove(o); o.material.dispose(); } }
+const shotGeo = new THREE.SphereGeometry(0.22, 10, 8);
+function fire(from, dir, colId, mine) {
+  const C = COLS.find(c => c.id === colId) || COLS[0];
+  const s = new THREE.Mesh(shotGeo, new THREE.MeshStandardMaterial({ color: C.hex, emissive: C.hex, emissiveIntensity: 0.6 })); s.position.copy(from); scene.add(s);
+  shots.push({ s, v: dir.clone().multiplyScalar(28).add(new THREE.Vector3(0, 3, 0)), col: C, life: 2.2, mine, big: colId === 'blue', sp: 1 + 0.15 * U('splash') });
+}
+function hitPaint(at, sh) {
+  const r = (sh.big ? 4.5 : 2.4) * (sh.sp || 1); splat(at.x, 0, at.z, sh.col.hex, (sh.big ? 2.2 : 1.2) * (sh.sp || 1));
+  paintables.forEach(p => { const d = Math.hypot(p.pos.x - at.x, p.pos.z - at.z); if (d < p.r + r && p.k < 1) { p.k = Math.min(1, p.k + (sh.big ? 0.5 : 0.34)); tint(p); } });
+}
+function bossDmg(colId) { return (colId === 'purple' ? 1.4 : 2) * (colId === 'orange' ? 2 : 1) * (1 + 0.15 * U('power')); }
+function pinkHeal(b, colId) { if (colId !== 'pink') return; b.hits = (b.hits || 0) + 1; if (b.hits % 10 === 0 && me.hp < maxHp()) { me.hp++; hearts(); } }
+function bossHit(b, sh) {
+  if (b.done) return; b.paint = Math.min(b.hp, b.paint + bossDmg(sh.col.id)); b.p.k = b.paint / b.hp; tint(b.p); if (sh.mine) pinkHeal(b, sh.col.id);
+  if (b.paint >= b.hp) { b.done = true; if (NET && NET.host) NET.room.send('beat', { i: b.i }); beat(b); }
+}
+function beat(b) {
+  b.done = true; b.paint = b.hp; b.p.k = 1; tint(b.p); burst(b.m.position); reward(b.i);
+  setTimeout(() => { scene.remove(b.m); const k = bosses.indexOf(b); if (k >= 0) bosses.splice(k, 1); const nb = spawnBoss(b.c); if (nb) say('⚠️ ' + nb.name + T(' طلع في الركن!', ' appeared in the corner!'), 2500);
+    if (save.beat.length >= NB && !save.won) setTimeout(spawnThief, 1500); }, 3000);
+}
+function thiefHit(sh) {
+  const k = sh.col.id; if (thief.bars[k] >= thief.need) return; thief.bars[k] = Math.min(thief.need, thief.bars[k] + 1);
+  if (COLS.every(c => thief.bars[c.id] >= thief.need)) { if (NET && NET.host) NET.room.send('win', {}); win(); }
+}
+function win() {
+  if (!thief) return; burst(thief.m.position); scene.remove(thief.m); thief = null; save.won = true; keep();
+  paintables.forEach(p => { p.k = 1; tint(p); }); worldK = 1;
+  say('🏆 ' + T('رجّعت كل الألوان للعالم!', 'You brought every colour back!'), 6000); sfx(523, 0.3); setTimeout(() => sfx(659, 0.3), 200); setTimeout(() => sfx(784, 0.5), 400);
+}
+const parts = [];
+function burst(p) { for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(shotGeo, new THREE.MeshBasicMaterial({ color: COLS[i % COLS.length].hex })); m.position.copy(p).add(new THREE.Vector3(0, 2, 0)); m.scale.setScalar(0.6); scene.add(m); parts.push({ m, v: new THREE.Vector3((Math.random() - 0.5) * 16, Math.random() * 14, (Math.random() - 0.5) * 16), life: 1.6 }); } }
+function goo(from, to) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 8), std(0x27272a, { roughness: 0.2 })); m.position.copy(from); scene.add(m); const d = to.clone().sub(from); d.y = 0; const t = Math.max(0.6, d.length() / 16); goos.push({ m, v: new THREE.Vector3(d.x / t, 9, d.z / t), life: 4 }); }
+
+// ---------- sound ----------
+let AC = null; function sfx(f, d, type) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'triangle'; o.frequency.value = f; g.gain.value = 0.06; g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {} }
+
+// ---------- HUD ----------
+let msgT = 0; function say(h, ms) { const m = $('msg'); m.innerHTML = h; m.style.opacity = 1; clearTimeout(msgT); msgT = setTimeout(() => m.style.opacity = 0, ms || 2200); }
+function chips() {
+  $('cols').innerHTML = COLS.map((c, i) => '<i data-c="' + c.id + '" class="' + (c.id === me.col ? 'on ' : '') + (has(c.id) ? '' : 'lock') + '" style="background:' + c.css + '">' + (i + 1) + '</i>').join('');
+  $('cols').querySelectorAll('i').forEach(el => el.onclick = e => { e.stopPropagation(); pick(el.dataset.c); });
+  $('tank').firstChild.style.background = (COLS.find(c => c.id === me.col) || COLS[0]).css;
+  $('bPaint').style.background = (COLS.find(c => c.id === me.col) || COLS[0]).css;
+}
+function pick(id) { if (!has(id)) { say(T('اللون ده لسه مسروق — اهزم زعيمه', 'That colour is still stolen — beat its boss')); return; } me.col = id; chips(); const C = COLS.find(c => c.id === id); if (me.mesh && me.mesh.userData.tip) { me.mesh.userData.tip.material.color.set(C.hex); me.mesh.userData.tip.material.emissive.set(C.hex); } }
+function hearts() { $('hearts').textContent = '❤️'.repeat(Math.max(0, me.hp)) + '🖤'.repeat(Math.max(0, maxHp() - me.hp)); }
+let worldK = 0;
+
+// ---------- input ----------
+const keys = new Set(); let paintHeld = false, jumpQ = false;
+addEventListener('keydown', e => { keys.add(e.code); if (e.code === 'Space') jumpQ = true; const n = +e.key; if (n >= 1 && n <= COLS.length) pick(COLS[n - 1].id); });
+addEventListener('keyup', e => keys.delete(e.code));
+const isTouch = matchMedia('(pointer:coarse)').matches; if (isTouch) document.body.classList.add('touch');
+const gl = $('gl'); let look = null;
+gl.addEventListener('pointerdown', e => { if (!isTouch && e.button === 0) paintHeld = true; look = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { gl.setPointerCapture(e.pointerId); } catch (x) {} });
+gl.addEventListener('pointermove', e => { if (!look || look.id !== e.pointerId) return; me.yaw -= (e.clientX - look.x) * 0.006; me.pitch = Math.max(-0.2, Math.min(0.9, me.pitch + (e.clientY - look.y) * 0.004)); look.x = e.clientX; look.y = e.clientY; });
+const lookEnd = e => { if (look && look.id === e.pointerId) look = null; if (!isTouch) paintHeld = false; }; gl.addEventListener('pointerup', lookEnd); gl.addEventListener('pointercancel', lookEnd);
+const joy = { x: 0, y: 0, id: null }; const jEl = $('joy');
+jEl.addEventListener('pointerdown', e => { joy.id = e.pointerId; jEl.setPointerCapture(e.pointerId); jm(e); });
+jEl.addEventListener('pointermove', e => { if (joy.id === e.pointerId) jm(e); });
+const jEnd = () => { joy.id = null; joy.x = joy.y = 0; jEl.firstChild.style.transform = ''; }; jEl.addEventListener('pointerup', jEnd); jEl.addEventListener('pointercancel', jEnd);
+function jm(e) { const r = jEl.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; jEl.firstChild.style.transform = 'translate(' + x * 38 + 'px,' + y * 38 + 'px)'; }
+const bP = $('bPaint'); bP.addEventListener('pointerdown', e => { e.preventDefault(); paintHeld = true; }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => bP.addEventListener(k, () => paintHeld = false));
+$('bJump').addEventListener('pointerdown', e => { e.preventDefault(); jumpQ = true; });
+
+// ---------- online (friends) ----------
+let NET = null; const others = new Map();
+function otherMesh(id, name) { let o = others.get(id); if (o) return o; const m = figure([0xf97316, 0x14b8a6, 0xec4899, 0x84cc16][others.size % 4]); scene.add(m);
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const g = cv.getContext('2d'); g.font = '900 34px Cairo,system-ui'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 6; g.strokeText(name, 128, 44); g.fillText(name, 128, 44);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false })); sp.scale.set(2.4, 0.6, 1); sp.position.y = 2.5; m.add(sp);
+  o = { m, to: new THREE.Vector3(), yaw: 0, sp: 0, last: performance.now() }; others.set(id, o); return o; }
+function netLoad(cb) { if (window.DSNet) return cb(); const s = document.createElement('script'); s.src = '../assets/js/ds_net.js?v=V03'; s.onload = cb; document.head.appendChild(s); }
+function online() {
+  netLoad(() => DSNet.lobby({ game: 'colors', title: 'HUE HERO', max: 4, onJoin: room => {
+    const begin = host => { NET = { room, host, lastP: 0, lastB: 0 }; $('ppl').hidden = false; start(); };
+    const w = DSNet.waiting(room, { title: 'HUE HERO', onStart: () => { w.close(); room.send('start', {}); begin(true); } });
+    room.on('start', () => { w.close(); begin(false); });
+    room.on('p', (d, from) => { const id = (d && d.id) || from; if (!id || id === room.me) return; const o = otherMesh(id, d.n || '?'); o.to.set(d.x, d.y, d.z); o.yaw = d.yw; o.sp = d.sp; o.last = performance.now(); });
+    room.on('f', d => { if (d.id === room.me) return; fire(new THREE.Vector3(d.x, d.y, d.z), new THREE.Vector3(d.dx, d.dy, d.dz), d.c, false); });
+    room.on('b', d => { if (NET && !NET.host) d.b.forEach(([i, v]) => { const b = bosses.find(x => x.i === i); if (b && !b.done && v > b.paint) { b.paint = v; b.p.k = v / b.hp; tint(b.p); } }); if (d.t && thief) COLS.forEach((c, i) => thief.bars[c.id] = Math.max(thief.bars[c.id], d.t[i])); });
+    room.on('beat', d => { const b = bosses.find(x => x.i === d.i); if (b && !b.done) beat(b); else reward(d.i); });
+    room.on('win', () => { if (!thief) spawnThief(); win(); });
+    room.onPeople(ppl => { $('ppl').textContent = '👥 ' + ppl.length; [...others.keys()].forEach(id => { if (!ppl.some(p => p.id === id)) { scene.remove(others.get(id).m); others.delete(id); } }); });
+  } }));
+}
+function myName() { try { return (localStorage.getItem('ds_name') || T('أنا', 'Me')).slice(0, 12); } catch (e) { return 'Me'; } }
+
+// ---------- luck events (ds_luck.js): the item here is a paint bucket ----------
+window.DS_LUCK = { item: [T('جردل ألوان', 'paint bucket'), 'paint', '🪣'], give: n => { me.tank = Math.min(100, me.tank + 25 * n); }, take: n => { if (me.tank < 25 * n) return false; me.tank -= 25 * n; return true; } };
+
+// ---------- loop ----------
+let state = 'menu', last = performance.now();
+const tmp = new THREE.Vector3(), fwd = new THREE.Vector3();
+function step(dt) {
+  if (!me.mesh) return;
+  // move
+  let ix = 0, iz = 0; if (keys.has('KeyW') || keys.has('ArrowUp')) iz -= 1; if (keys.has('KeyS') || keys.has('ArrowDown')) iz += 1; if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1; if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1;
+  if (joy.id != null) { ix = joy.x; iz = joy.y; } const mag = Math.min(1, Math.hypot(ix, iz));
+  const sp = (has('yellow') && me.col === 'yellow' ? 11 : 7.5) * mag;
+  if (mag > 0.05) { const c = Math.cos(me.yaw), s = Math.sin(me.yaw), nx = ix / (Math.hypot(ix, iz) || 1), nz = iz / (Math.hypot(ix, iz) || 1);
+    const dx = nx * c + nz * s, dz = -nx * s + nz * c; me.pos.x += dx * sp * dt; me.pos.z += dz * sp * dt; me.face = Math.atan2(dx, dz); }
+  me.pos.x = Math.max(-115, Math.min(115, me.pos.x)); me.pos.z = Math.max(-115, Math.min(115, me.pos.z));
+  if (jumpQ && (me.ground || (has('green') && me.jumps < 2))) { me.vy = 10; me.ground = false; me.jumps++; sfx(520, 0.1, 'sine'); } jumpQ = false;
+  me.vy -= 26 * dt; me.pos.y += me.vy * dt; if (me.pos.y <= 0) { me.pos.y = 0; me.vy = 0; me.ground = true; me.jumps = 0; }
+  me.mesh.position.copy(me.pos); if (me.face != null) { let d = me.face - me.mesh.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); me.mesh.rotation.y += d * Math.min(1, dt * 12); }
+  me.mesh.userData.anim && me.mesh.userData.anim(dt, mag, !me.ground);
+  // camera (third person behind, looking where you aim)
+  const cd = 7.5; cam.position.set(me.pos.x + Math.sin(me.yaw) * cd * Math.cos(me.pitch), me.pos.y + 2.2 + Math.sin(me.pitch) * cd, me.pos.z + Math.cos(me.yaw) * cd * Math.cos(me.pitch));
+  cam.lookAt(me.pos.x, me.pos.y + 1.8, me.pos.z);
+  sun.position.set(me.pos.x + 30, 60, me.pos.z + 20); sun.target.position.copy(me.pos);
+  // paint
+  me.cd -= dt; me.tank = Math.min(maxTank(), me.tank + dt * 9 * (1 + 0.3 * U('refill')));
+  if (paintHeld && me.cd <= 0 && me.tank >= 3) {
+    me.cd = me.col === 'purple' ? 0.07 : 0.16; me.tank -= 3;
+    cam.getWorldDirection(fwd); fwd.y += 0.32; fwd.normalize(); const from = me.pos.clone().add(new THREE.Vector3(0, 1.4, 0)).addScaledVector(fwd, 0.8);
+    fire(from, fwd, me.col, true); sfx(300 + Math.random() * 200, 0.06, 'sine');
+    if (NET) NET.room.send('f', { id: NET.room.me, x: +from.x.toFixed(2), y: +from.y.toFixed(2), z: +from.z.toFixed(2), dx: +fwd.x.toFixed(3), dy: +fwd.y.toFixed(3), dz: +fwd.z.toFixed(3), c: me.col });
+  }
+  $('tank').firstChild.style.width = (me.tank / maxTank() * 100) + '%';
+  for (let i = shots.length - 1; i >= 0; i--) { const s = shots[i]; s.v.y -= 22 * dt; s.s.position.addScaledVector(s.v, dt); s.life -= dt; let gone = s.life <= 0;
+    for (const b of bosses) if (!gone && !b.done && s.s.position.distanceTo(tmp.copy(b.m.position).setY(b.m.position.y + 2.2)) < (b.kind === 'dragon' ? 3.6 : 2.6)) { bossHit(b, s); splat(s.s.position.x, 0, s.s.position.z, s.col.hex, 0.8); gone = true; }
+    if (!gone && thief && s.s.position.distanceTo(tmp.copy(thief.m.position).setY(thief.m.position.y + 3.5)) < 3.6) { thiefHit(s); gone = true; }
+    if (!gone) for (const p of paintables) if (p.r > 0.8 && s.s.position.y < p.r * 2.2 && Math.hypot(p.pos.x - s.s.position.x, p.pos.z - s.s.position.z) < p.r * 0.8) { hitPaint(s.s.position, s); gone = true; break; }
+    if (!gone && s.s.position.y <= 0.1) { hitPaint(s.s.position, s); gone = true; }
+    if (gone) { scene.remove(s.s); s.s.material.dispose(); shots.splice(i, 1); } }
+  // bosses
+  let near = null, nd = 1e9;
+  bosses.forEach(b => { b.t += dt; b.m.userData.anim && b.m.userData.anim(dt, b.done ? 0.2 : 0.8);
+    if (b.done) { b.m.rotation.y += dt * 0.6; return; }
+    b.m.position.set(b.home.x + Math.sin(b.t * 0.5) * 5, b.kind === 'ghost' ? 1 + Math.sin(b.t * 2) * 0.4 : 0, b.home.z + Math.cos(b.t * 0.4) * 5);
+    const d = b.m.position.distanceTo(me.pos); if (d < nd) { nd = d; near = b; }
+    if (d < 30) { b.m.rotation.y = Math.atan2(me.pos.x - b.m.position.x, me.pos.z - b.m.position.z); b.cd -= dt; if (b.cd <= 0) { b.cd = (1.4 + Math.random()) * (me.col === 'cyan' ? 1.8 : 1) * Math.max(0.55, 1 - b.i / 120); goo(b.m.position.clone().setY(3), me.pos); } } });
+  if (thief) { thief.t += dt; thief.m.userData.anim(dt, 1); thief.m.position.set(Math.sin(thief.t * 0.6) * 8, 1.5 + Math.sin(thief.t * 2) * 0.5, Math.cos(thief.t * 0.5) * 8); thief.m.rotation.y = Math.atan2(me.pos.x - thief.m.position.x, me.pos.z - thief.m.position.z);
+    thief.cd -= dt; if (thief.cd <= 0) { thief.cd = 0.8; goo(thief.m.position.clone().setY(5), me.pos); } }
+  // boss bar
+  const bb = $('bossBar');
+  if (thief) { bb.style.display = 'block'; $('bossName').textContent = thief.name; $('bossB').innerHTML = COLS.map(c => '<i><u style="width:' + (thief.bars[c.id] / thief.need * 100) + '%;background:' + c.css + '"></u></i>').join(''); }
+  else if (near && nd < 34) { bb.style.display = 'block'; $('bossName').textContent = near.name + ' · ' + (save.beat.length + 1) + '/' + NB; $('bossB').innerHTML = '<i><u style="width:' + (near.paint / near.hp * 100) + '%;background:linear-gradient(90deg,#ef4444,#facc15,#22c55e,#3b82f6,#a855f7)"></u></i>'; }
+  else bb.style.display = 'none';
+  // goo hurts you (only on your own phone)
+  for (let i = goos.length - 1; i >= 0; i--) { const g = goos[i]; g.v.y -= 18 * dt; g.m.position.addScaledVector(g.v, dt); g.life -= dt; let gone = g.life <= 0;
+    if (!gone && g.m.position.distanceTo(tmp.copy(me.pos).setY(me.pos.y + 1)) < 1.3) { gone = true; hurt(); }
+    if (!gone && g.m.position.y < 0.2) { gone = true; splat(g.m.position.x, 0, g.m.position.z, 0x27272a, 1.4); }
+    if (gone) { scene.remove(g.m); goos.splice(i, 1); } }
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.v.y -= 20 * dt; p.m.position.addScaledVector(p.v, dt); p.life -= dt; if (p.life <= 0) { scene.remove(p.m); parts.splice(i, 1); } }
+  // the world gets its colour back
+  const tot = paintables.reduce((a, p) => a + p.k, 0) / paintables.length; worldK += (Math.max(tot, save.won ? 1 : 0) - worldK) * Math.min(1, dt);
+  const wk = Math.min(1, worldK * 1.4 + save.beat.length / NB * 0.6); scene.background.copy(SKY_G).lerp(SKY_C, wk); scene.fog.color.copy(scene.background); gp.k = wk; tint(gp);
+  $('world').textContent = '🌈 ' + Math.round(tot * 100) + '%';
+  // friends
+  others.forEach(o => { o.m.position.lerp(o.to, Math.min(1, dt * 10)); o.m.rotation.y = o.yaw; o.m.userData.anim(dt, o.sp, o.to.y > 0.2); });
+  if (NET) { const now = performance.now(); if (now - NET.lastP > 90) { NET.lastP = now; NET.room.send('p', { id: NET.room.me, n: myName(), x: +me.pos.x.toFixed(2), y: +me.pos.y.toFixed(2), z: +me.pos.z.toFixed(2), yw: +(me.mesh.rotation.y).toFixed(2), sp: +mag.toFixed(1) }); }
+    if (NET.host && now - NET.lastB > 600) { NET.lastB = now; NET.room.send('b', { b: bosses.map(b => [b.i, Math.round(b.paint)]), t: thief ? COLS.map(c => thief.bars[c.id]) : null }); } }
+}
+function hurt() {
+  me.hp--; hearts(); sfx(140, 0.25, 'sawtooth'); say(T('الرمادي بيسحب ألوانك!', 'The grey drains your colours!'), 1200);
+  if (me.hp <= 0) { me.hp = maxHp(); hearts(); me.pos.set(0, 0, 6); say(T('رجعت للنافورة — كمّل!', 'Back to the fountain — go on!'), 2000); bosses.forEach(b => { if (!b.done) { b.paint = Math.max(0, b.paint - b.hp * 0.3); b.p.k = b.paint / b.hp; tint(b.p); } }); }
+}
+function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (state === '2d') { requestAnimationFrame(frame); return; } if (state === 'play' && !document.hidden) step(dt); else if (me.mesh) { cam.position.set(Math.sin(now / 6000) * 30, 14, Math.cos(now / 6000) * 30); cam.lookAt(0, 2, 0); } R.render(scene, cam); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+
+// ---------- menu ----------
+function menuText() {
+  $('story').innerHTML = T('في يوم صحينا لقينا العالم كله رمادي… <b>سارق الألوان</b> سرق كل لون في الدنيا وادّاه لـ47 زعيم.<br>معاك فرشة واحدة باللون الأحمر. <b>لوّن الزعيم لحد ما يرجع بألوانه</b> — وهيديك تميمة: لون جديد وقدرة جديدة.',
+    'One morning the whole world was grey… <b>the Colour Thief</b> stole every colour and gave them to 47 bosses.<br>You have one brush, in red. <b>Paint a boss until its colours come back</b> — it gives you a charm: a new colour and a new power.');
+  $('mCharms').innerHTML = COLS.map(c => '<span style="' + (has(c.id) ? 'color:' + c.css : 'opacity:.35') + '">' + (has(c.id) ? '●' : '🔒') + ' ' + c.name + ' · ' + c.power + '</span>').join('');
+  $('bSolo').textContent = '🧊 3D — ' + (save.beat.length ? T('كمّل ▶', 'Continue ▶') : T('ابدأ ▶', 'Play ▶'));
+  $('b2d').textContent = '🖼️ 2D — ' + T('مراحل من الجنب ▶', 'side-view levels ▶');
+  $('prog').textContent = T('الزعما: ', 'Bosses: ') + save.beat.length + ' / ' + NB + (save.won ? ' · 🏆' : '') + ' · ' + T('تمائم زيادة: ', 'extra charms: ') + Object.values(save.up).reduce((a, b) => a + b, 0);
+  $('bNet').textContent = T('👥 العب مع صحابك (لحد 4)', '👥 Play with friends (up to 4)');
+  $('bReset').textContent = T('ابدأ من الأول (امسح التمائم)', 'Start over (clear the charms)');
+  $('help').innerHTML = isTouch ? T('العصاية تحت شمال للمشي · اسحب على الشاشة تلف · 🖌️ لوّن · ⤴ نط · دوس على الألوان فوق', 'Stick to walk · drag the screen to look · 🖌️ paint · ⤴ jump · tap the colours on top')
+    : T('WASD مشي · اسحب بالماوس تلف · اضغط كليك وسيبه للتلوين · Space نط · 1-8 الألوان', 'WASD walk · drag the mouse to look · hold click to paint · Space jump · 1-8 colours');
+}
+function start() { $('menu').hidden = true; state = 'play'; me.hp = maxHp(); me.tank = maxTank(); spawnAll(); chips(); hearts(); say(T('في كل ركن زعيم رمادي — لوّنه!', 'A grey boss waits in each corner — paint it!'), 3000); if (save.beat.length >= NB && !save.won) spawnThief(); }
+$('bSolo').onclick = start; $('b2d').onclick = () => import('./hue2d.js?v=V01').then(m => m.play2D({ THREE, $, T, EN, COLS, NB, BOSS, save, keep, has, beaten, U, maxHp, maxTank, firstLeft, reward, say, sfx, chips, hearts, me, keys, joy, isTouch, pick, inp: { paint: () => paintHeld, jump: () => { const j = jumpQ; jumpQ = false; return j; } }, heroImgs: () => HERO_IMGS, onExit: () => { state = 'menu'; $('menu').hidden = false; menuText(); } })).then(() => { $('menu').hidden = true; state = '2d'; }); $('bNet').onclick = online;
+$('bReset').onclick = () => { if (!confirm(T('تمسح كل التمائم وتبدأ من الأول؟', 'Clear every charm and start over?'))) return; localStorage.removeItem(SAVE_K); location.reload(); };
+menuText(); chips(); hearts();
+// "play with someone near you": guard.js presses the [data-online] button by itself when the link has #near=CODE
+</script>
+</body>
+</html>

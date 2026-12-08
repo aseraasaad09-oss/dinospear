@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>ألعاب ممكن تتعمل · COULD-BE GAMES V01 — DINOSPEAR</title>
+<script src="../assets/js/rotate.js?v=V912b" defer></script>
+<style>
+/* COULD-BE GAMES V01 (9/12) — 25 new game ideas, each one already a tiny playable prototype (5 mechanics × 25 themes).
+   Play it, then vote 👍 — the most loved ideas become full DINOSPEAR games. Votes: this device + the ideas board when online. */
+html,body{margin:0;background:#0b1020;color:#f8fafc;font-family:Cairo,system-ui,Tahoma,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+header{padding:14px;text-align:center}header h1{margin:4px 0;font-size:26px}header p{opacity:.8;margin:0;line-height:1.6}
+header a{color:#fde68a;font-weight:800;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding:10px;max-width:980px;margin:0 auto 40px}
+.g{border-radius:18px;padding:12px;background:#16203a;border:1px solid #2b3a63;display:flex;flex-direction:column;gap:6px}
+.g .e{font-size:40px}.g b{font-size:15px}.g small{opacity:.75;line-height:1.5;flex:1}
+.g .r{display:flex;gap:6px}.g button{flex:1;border:0;border-radius:10px;padding:8px;font:800 13px inherit;cursor:pointer;color:#fff;background:#7c3aed}
+.g button.v{background:#334155}.g button.v.on{background:#16a34a}
+#play{position:fixed;inset:0;background:#000;z-index:50;touch-action:none}
+#cv{width:100%;height:100%;display:block}
+#bar{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;font-weight:900;font-size:17px;pointer-events:none;direction:ltr}
+#x{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border:0;border-radius:12px;padding:10px 18px;font:800 15px inherit;background:rgba(255,255,255,.18);color:#fff}
+#msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:900;font-size:22px;pointer-events:none;padding:20px;text-shadow:0 2px 8px #000}
+</style>
+</head>
+<body>
+<header><a href="../demo/index.html" id="back"></a><h1 id="h"></h1><p id="hp"></p></header>
+<div class="grid" id="grid"></div>
+<div id="play" hidden><canvas id="cv"></canvas><div id="bar"><span id="sc">0</span><span id="nm"></span><span id="lv">❤️❤️❤️</span></div><div id="msg"></div><button id="x" type="button"></button></div>
+<script>
+(function () {
+  var EN = (function () { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })();
+  var T = function (a, e) { return EN ? e : a; };
+  document.documentElement.dir = EN ? 'ltr' : 'rtl';
+  var $ = function (id) { return document.getElementById(id); };
+  $('back').textContent = T('↩ كل الألعاب', '↩ All games'); $('h').textContent = T('💡 ألعاب ممكن تتعمل', '💡 Games that could be made');
+  $('hp').textContent = T('25 فكرة لعبة جديدة — كل واحدة نسخة صغيرة تتلعب دلوقتي. جرّبها وادّيها 👍 — الأكتر حب هتبقى لعبة كاملة.', '25 new game ideas — each is a small playable prototype. Try it and give it 👍 — the most loved become full games.');
+  $('x').textContent = T('✕ خروج', '✕ Exit');
+  // [id, emoji, ar, en, mechanic, player, good, bad, bg1, bg2, ar note, en note]
+  var G = [
+    ['ful', '🫘', 'سبّاق الفول', 'Fava Rush', 'catch', '🥣', '🫘', '🪨', '#78350f', '#fbbf24', 'لم الفول في الطبق وابعد عن الحصى.', 'Catch the beans, dodge the pebbles.'],
+    ['nile', '🛶', 'فلوكة النيل', 'Nile Felucca', 'dodge', '⛵', '', '🐊', '#0c4a6e', '#38bdf8', 'سوق الفلوكة وابعد عن التماسيح.', 'Sail and dodge the crocodiles.'],
+    ['pyr', '🔺', 'نطّاط الهرم', 'Pyramid Hopper', 'jump', '🦖', '', '🧱', '#92400e', '#fde68a', 'نط فوق الطوب وانت طالع الهرم.', 'Jump the blocks up the pyramid.'],
+    ['ibis', '🕊️', 'طيران أبو قردان', 'Ibis Flight', 'flap', '🕊️', '', '🌴', '#14532d', '#86efac', 'طير بين النخل من غير ما تخبط.', 'Fly between the palms.'],
+    ['mosq', '🦟', 'صايد الناموس', 'Mosquito Swatter', 'tap', '', '🦟', '🐝', '#1e1b4b', '#6366f1', 'اضرب الناموس وسيب النحل في حاله.', 'Swat mosquitoes, leave the bees.'],
+    ['metro', '🚇', 'مترو الذروة', 'Rush Hour Metro', 'dodge', '🧍', '', '🧳', '#334155', '#94a3b8', 'عدّي في زحمة المترو.', 'Squeeze through the metro crowd.'],
+    ['kunafa', '🍯', 'برج الكنافة', 'Kunafa Tower', 'catch', '🍽️', '🍯', '🌶️', '#7c2d12', '#fb923c', 'لم الكنافة وابعد عن الشطة.', 'Catch kunafa, avoid chili.'],
+    ['sand', '🌪️', 'عاصفة رملية', 'Sandstorm', 'dodge', '🐪', '', '🌪️', '#a16207', '#fde047', 'الجمل لازم يعدّي العاصفة.', 'Lead the camel through the storm.'],
+    ['star', '⭐', 'صياد النجوم', 'Star Catcher', 'catch', '🧺', '⭐', '☄️', '#020617', '#4338ca', 'النجوم بتقع — لمّها كلها.', 'Stars are falling — catch them.'],
+    ['virus', '🦠', 'حارس المناعة', 'Immune Guard', 'tap', '', '🦠', '💊', '#450a0a', '#ef4444', 'دوس على الفيروسات قبل ما تكتر.', 'Tap viruses before they spread.'],
+    ['roof', '🏠', 'جري على السطوح', 'Rooftop Run', 'jump', '🏃', '', '📡', '#1e293b', '#f59e0b', 'اجري على السطوح ونط الدش.', 'Run the roofs, jump the dishes.'],
+    ['kite', '🪁', 'طيارة الورق', 'Paper Kite', 'flap', '🪁', '', '🏢', '#0369a1', '#bae6fd', 'طيّر الطيارة بين العماير.', 'Fly the kite between towers.'],
+    ['fish', '🐟', 'صياد بحيرة قارون', 'Lake Fisher', 'catch', '🪣', '🐟', '🥾', '#164e63', '#22d3ee', 'لم السمك وارمي الجزم القديمة.', 'Catch fish, not old boots.'],
+    ['egg', '🥚', 'بيض الفرخة', 'Egg Saver', 'catch', '🧺', '🥚', '💣', '#365314', '#a3e635', 'ما توقعش ولا بيضة.', 'Don\'t drop a single egg.'],
+    ['space', '🚀', 'دينو في الفضاء', 'Dino in Space', 'dodge', '🚀', '', '🪨', '#030712', '#312e81', 'اهرب من النيازك.', 'Dodge the meteors.'],
+    ['mole', '🐹', 'اضرب الفار', 'Bop the Rat', 'tap', '', '🐀', '🐱', '#3f2a14', '#a16207', 'الفيران طالعة من الأرض — اضربها.', 'Rats pop up — bop them.'],
+    ['bal', '🎈', 'بالونات العيد', 'Eid Balloons', 'tap', '', '🎈', '💥', '#831843', '#f472b6', 'فرقع البالونات قبل ما تطير.', 'Pop balloons before they fly off.'],
+    ['ninja', '🥷', 'نينجا السطح', 'Roof Ninja', 'jump', '🥷', '', '🗡️', '#111827', '#7c3aed', 'نط فوق السيوف.', 'Jump over the blades.'],
+    ['bee', '🐝', 'نحلة العسل', 'Honey Bee', 'flap', '🐝', '', '🕸️', '#713f12', '#facc15', 'طيري بين خيوط العنكبوت.', 'Fly through the webs.'],
+    ['snow', '❄️', 'تلج في مصر', 'Snow in Egypt', 'catch', '⛄', '❄️', '🔥', '#0f172a', '#e0f2fe', 'لم التلج قبل ما يسيح.', 'Catch the snow before it melts.'],
+    ['car', '🚕', 'تاكسي القاهرة', 'Cairo Taxi', 'dodge', '🚕', '', '🚌', '#1c1917', '#facc15', 'سوق في زحمة القاهرة.', 'Drive through Cairo traffic.'],
+    ['ghost', '👻', 'بيت الأشباح', 'Ghost House', 'tap', '', '👻', '🕯️', '#0a0a0a', '#4c1d95', 'اطرد الأشباح وسيب الشمع.', 'Banish ghosts, spare the candles.'],
+    ['dragon', '🐉', 'تنين الصحرا', 'Desert Dragon', 'flap', '🐉', '', '🗿', '#7c2d12', '#fdba74', 'طير بين التماثيل.', 'Fly between the statues.'],
+    ['skate', '🛹', 'سكيت الكورنيش', 'Corniche Skate', 'jump', '🛹', '', '🚧', '#155e75', '#67e8f9', 'نط فوق الحواجز على الكورنيش.', 'Jump barriers on the Corniche.'],
+    ['coin', '🪙', 'مطر العملات', 'Coin Rain', 'catch', '👛', '🪙', '🧨', '#422006', '#eab308', 'لم العملات وابعد عن الصواريخ.', 'Catch coins, dodge firecrackers.']
+  ];
+  var VK = 'ds_could_votes';
+  var votes = {}; try { votes = JSON.parse(localStorage.getItem(VK)) || {}; } catch (e) {}
+  $('grid').innerHTML = G.map(function (g) {
+    return '<div class="g" style="background:linear-gradient(160deg,' + g[8] + 'cc,#16203a)"><span class="e">' + g[1] + '</span><b>' + T(g[2], g[3]) + '</b><small>' + T(g[10], g[11]) + '</small><div class="r"><button type="button" data-p="' + g[0] + '">▶ ' + T('جرّب', 'Try') + '</button><button type="button" class="v' + (votes[g[0]] ? ' on' : '') + '" data-v="' + g[0] + '">👍</button></div></div>';
+  }).join('');
+  $('grid').querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () {
+    var id = b.getAttribute('data-v'); votes[id] = !votes[id]; b.classList.toggle('on', !!votes[id]); try { localStorage.setItem(VK, JSON.stringify(votes)); } catch (e) {}
+    if (votes[id] && window.supabase && window.ASER_KEY) { try { var g = G.find(function (x) { return x[0] === id; }); var c = window.DS_SB || (window.DS_SB = window.supabase.createClient('https://djpgranztcqxyfehynux.supabase.co', window.ASER_KEY)); c.rpc('add_post', { p_kind: 'idea', p_body: '💡 [could-be] 👍 ' + g[3] }); } catch (e) {} }
+  }; });
+  $('grid').querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { start(G.find(function (x) { return x[0] === b.getAttribute('data-p'); })); }; });
+
+  // ---------- the tiny engine ----------
+  var cv = $('cv'), g2 = cv.getContext('2d'), W, H, DPR, run = null;
+  function fit() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g2.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  addEventListener('resize', fit);
+  var ptr = { x: 0, down: false };
+  cv.addEventListener('pointerdown', function (e) { ptr.down = true; ptr.x = e.clientX; if (run) run.tap(e.clientX, e.clientY); });
+  cv.addEventListener('pointermove', function (e) { ptr.x = e.clientX; });
+  addEventListener('pointerup', function () { ptr.down = false; });
+  addEventListener('keydown', function (e) { if (!run) return; if (e.key === 'ArrowLeft') ptr.x = Math.max(0, ptr.x - 40); if (e.key === 'ArrowRight') ptr.x = Math.min(W, ptr.x + 40); if (e.key === ' ' || e.key === 'ArrowUp') run.tap(ptr.x, H / 2); });
+  $('x').onclick = function () { run = null; $('play').hidden = true; };
+  function start(g) {
+    $('play').hidden = false; fit(); ptr.x = W / 2;
+    var S = { sc: 0, life: 3, t: 0, items: [], px: W / 2, py: H - 90, vy: 0, over: false, spawn: 0 };
+    var m = g[4]; $('nm').textContent = T(g[2], g[3]);
+    $('msg').textContent = T({ catch: 'حرّك يمين وشمال', dodge: 'حرّك يمين وشمال', jump: 'دوس علشان تنط', flap: 'دوس علشان تطير', tap: 'دوس على ' + g[6] }[m], { catch: 'Move left / right', dodge: 'Move left / right', jump: 'Tap to jump', flap: 'Tap to fly', tap: 'Tap the ' + g[6] }[m]);
+    setTimeout(function () { if (!S.over) $('msg').textContent = ''; }, 1600);
+    if (m === 'flap') { S.px = W * .3; S.py = H / 2; }
+    if (m === 'jump') { S.px = W * .25; S.py = H - 120; }
+    var last = performance.now();
+    run = {
+      tap: function (x, y) {
+        if (S.over) { start(g); return; }
+        if (m === 'jump' && S.py >= H - 120) S.vy = -13;
+        if (m === 'flap') S.vy = -7.5;
+        if (m === 'tap') { for (var i = S.items.length - 1; i >= 0; i--) { var it = S.items[i]; if (Math.hypot(it.x - x, it.y - y) < 42) { if (it.good) S.sc += 1; else S.life--; S.items.splice(i, 1); break; } } }
+      }
+    };
+    var me = run;
+    function emoji(e, x, y, s) { g2.font = s + 'px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText(e, x, y); }
+    (function loop(now) {
+      if (run !== me) return; requestAnimationFrame(loop);
+      var dt = Math.min(.05, (now - last) / 1000); last = now; if (!S.over) S.t += dt;
+      var sp = 1 + S.t / 25;
+      var bg = g2.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, g[8]); bg.addColorStop(1, g[9]); g2.fillStyle = bg; g2.fillRect(0, 0, W, H);
+      if (!S.over) {
+        S.spawn -= dt;
+        if (S.spawn <= 0) {
+          if (m === 'catch') { S.items.push({ x: 30 + Math.random() * (W - 60), y: -30, v: 160 + Math.random() * 120, good: Math.random() < .72 }); S.spawn = .55 / sp; }
+          if (m === 'dodge') { S.items.push({ x: 30 + Math.random() * (W - 60), y: -30, v: 220 + Math.random() * 160, good: false }); S.spawn = .45 / sp; }
+          if (m === 'jump') { S.items.push({ x: W + 30, y: H - 120, v: 280, good: false }); S.spawn = 1.1 + Math.random() * 1.2 / sp; }
+          if (m === 'flap') { var gap = Math.max(150, 230 - S.t * 2), gy = 120 + Math.random() * (H - 240); S.items.push({ x: W + 40, y: gy, gap: gap, v: 170, good: false, pass: false }); S.spawn = 2 / sp; }
+          if (m === 'tap') { S.items.push({ x: 40 + Math.random() * (W - 80), y: 120 + Math.random() * (H - 240), v: 0, ttl: 1.4 / Math.sqrt(sp), good: Math.random() < .75 }); S.spawn = .6 / sp; }
+        }
+        if (m === 'catch' || m === 'dodge') S.px += (ptr.x - S.px) * Math.min(1, dt * 12);
+        if (m === 'jump') { S.vy += 32 * dt; S.py = Math.min(H - 120, S.py + S.vy * 60 * dt); if (S.py >= H - 120) S.vy = 0; }
+        if (m === 'flap') { S.vy += 22 * dt; S.py += S.vy * 60 * dt; if (S.py > H - 20 || S.py < 10) { S.life = 0; } }
+        for (var i = S.items.length - 1; i >= 0; i--) {
+          var it = S.items[i];
+          if (m === 'catch' || m === 'dodge') { it.y += it.v * sp * dt; if (Math.abs(it.x - S.px) < 38 && Math.abs(it.y - S.py) < 34) { if (it.good) S.sc++; else S.life--; S.items.splice(i, 1); continue; } if (it.y > H + 30) { if (m === 'dodge') S.sc++; S.items.splice(i, 1); } }
+          else if (m === 'jump') { it.x -= it.v * sp * dt; if (Math.abs(it.x - S.px) < 30 && S.py > H - 150) { S.life--; S.items.splice(i, 1); continue; } if (it.x < -30) { S.sc++; S.items.splice(i, 1); } }
+          else if (m === 'flap') { it.x -= it.v * sp * dt; if (Math.abs(it.x - S.px) < 34 && (S.py < it.y - it.gap / 2 || S.py > it.y + it.gap / 2)) { S.life--; S.items.splice(i, 1); continue; } if (!it.pass && it.x < S.px) { it.pass = true; S.sc++; } if (it.x < -60) S.items.splice(i, 1); }
+          else if (m === 'tap') { it.ttl -= dt; if (it.ttl <= 0) { if (it.good) S.life--; S.items.splice(i, 1); } }
+        }
+        if (S.life <= 0) { S.over = true; var bk = 'ds_could_best_' + g[0], b = +localStorage.getItem(bk) || 0; if (S.sc > b) localStorage.setItem(bk, S.sc); $('msg').textContent = T('خلصت! ', 'Over! ') + S.sc + ' · ' + T('أحسن ', 'best ') + Math.max(b, S.sc) + T(' — دوس تلعب تاني', ' — tap to replay'); }
+      }
+      // draw
+      if (m === 'jump') { g2.fillStyle = 'rgba(0,0,0,.25)'; g2.fillRect(0, H - 96, W, 96); }
+      S.items.forEach(function (it) {
+        if (m === 'flap') { g2.font = '44px sans-serif'; for (var y = 20; y < H; y += 46) if (y < it.y - it.gap / 2 - 10 || y > it.y + it.gap / 2 + 10) emoji(g[7], it.x, y, 40); }
+        else emoji(it.good ? g[6] : g[7], it.x, it.y, m === 'tap' ? 48 : 40);
+      });
+      if (m !== 'tap') emoji(g[5], S.px, S.py, 50);
+      $('sc').textContent = '⭐ ' + S.sc; $('lv').textContent = '❤️'.repeat(Math.max(0, S.life));
+    })(last);
+  }
+})();
+</script>
+</body>
+</html>

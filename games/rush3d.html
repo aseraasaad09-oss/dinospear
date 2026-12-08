@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>DINO RUSH 3D V01 — DINOSPEAR</title>
+<meta property="og:title" content="DINO RUSH 3D — DINOSPEAR"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
+<script src="../assets/js/rotate.js?v=V912b" defer></script>
+<script src="../assets/js/ds_nearby.js?v=V02" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<style>
+/* DINO RUSH 3D V01 (9/12) — an original 3-lane runner: the dino runs down the night street of the DINOSPEAR city.
+   Swipe or arrows: left/right = lane, up = jump, down = slide. Coins, magnet, shield, speed goes up.
+   Offline by default; with a nearby friend (ds_nearby.js) you race live and see each other's distance. */
+html,body{margin:0;background:#05070f;overflow:hidden;font-family:Cairo,system-ui,Tahoma,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:5;pointer-events:none;direction:ltr}
+.pill{background:rgba(15,23,42,.72);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:6px 12px;font-weight:900;font-size:16px}
+#rival{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:5;font-weight:800;font-size:13px}
+.screen{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:radial-gradient(circle at 50% 25%,rgba(34,197,94,.3),rgba(5,8,20,.93));padding:16px}
+[hidden]{display:none!important}
+.card{background:rgba(15,23,42,.9);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:22px;max-width:460px;width:100%;text-align:center}
+.card h1{margin:0 0 6px;font-size:40px;background:linear-gradient(90deg,#4ade80,#facc15,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card p{opacity:.85;line-height:1.7;margin:6px 0}
+.big{border:0;border-radius:14px;padding:12px 20px;font-weight:900;font-size:16px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-family:inherit;margin:4px;text-decoration:none;display:inline-block}
+.big.go{background:linear-gradient(90deg,#22c55e,#4ade80);color:#052e16;font-size:20px;padding:14px 34px}
+#pause{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:12px;z-index:6;border:0;border-radius:12px;background:rgba(15,23,42,.7);color:#fff;font-size:20px;padding:8px 12px}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="hud"><span class="pill" id="hDist">0 m</span><span class="pill" id="hCoin">🪙 0</span><span class="pill" id="hPow"></span></div>
+<div id="rival" class="pill" hidden></div>
+<button id="pause" type="button" aria-label="pause">⏸</button>
+<div class="screen" id="menu"><div class="card">
+  <h1>DINO RUSH 3D</h1>
+  <p id="mTxt"></p>
+  <p id="mBest" style="font-weight:800"></p>
+  <button class="big go" id="play" type="button"></button><br>
+  <button class="big" id="near" type="button"></button>
+  <a class="big" href="../demo/index.html" id="back"></a>
+</div></div>
+<div class="screen" id="over" hidden><div class="card">
+  <h1 id="oT"></h1><p id="oTxt"></p>
+  <button class="big go" id="again" type="button"></button>
+  <a class="big" href="../demo/index.html" id="back2"></a>
+</div></div>
+<script type="module">
+import * as THREE from 'three';
+const EN = (()=>{try{return localStorage.getItem('aser_lang')==='en'}catch(e){return false}})();
+const T=(a,e)=>EN?e:a;
+document.documentElement.dir=EN?'ltr':'rtl';
+const $=id=>document.getElementById(id);
+$('mTxt').textContent=T('الديناصور بيجري في شارع المدينة بالليل. اسحب يمين وشمال تغيّر الحارة، لفوق تنط، لتحت تزحلق. لمّ العملات واهرب من التكاتك والحواجز.','The dino runs down the city street at night. Swipe left/right to change lane, up to jump, down to slide. Grab coins, dodge tuk-tuks and barriers.');
+$('play').textContent=T('▶ ابدأ','▶ Play'); $('again').textContent=T('🔁 تاني','🔁 Again');
+$('back').textContent=$('back2').textContent=T('↩ الألعاب','↩ Games');
+$('near').textContent=T('📡 سابق صاحبك اللي جنبك','📡 Race a friend nearby');
+const BK='ds_rush3d_best'; let best=+localStorage.getItem(BK)||0;
+$('mBest').textContent=best?T('أحسن مسافة: ','Best: ')+best+' m':'';
+
+// ---------- scene ----------
+const Q=(()=>{try{return localStorage.getItem('ds_q')||'high'}catch(e){return 'high'}})();
+const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:Q!=='low',powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,Q==='low'?1:2));
+renderer.shadowMap.enabled=Q!=='low'; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b1430); scene.fog=new THREE.Fog(0x0b1430,30,120);
+const cam=new THREE.PerspectiveCamera(62,1,.1,300);
+scene.add(new THREE.HemisphereLight(0x8ab4ff,0x1a1020,.9));
+const sun=new THREE.DirectionalLight(0xffe2b0,1.6); sun.position.set(-8,20,10); sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-14,right:14,top:20,bottom:-10,far:60});
+scene.add(sun,sun.target);
+import('./ds_gfx3d.js?v=V04').then(g=>g.install(renderer,scene,sun)).catch(()=>{});
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix();}
+addEventListener('resize',size); size();
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o));
+const LANE=2.4, SEG=40;
+// road
+const road=new THREE.Mesh(new THREE.PlaneGeometry(9,400),M(0x22262f,{roughness:.9})); road.rotation.x=-Math.PI/2; road.position.z=-150; road.receiveShadow=true; scene.add(road);
+const walkL=new THREE.Mesh(new THREE.BoxGeometry(4,.3,400),M(0x6b7280)); walkL.position.set(-6.5,.15,-150); walkL.receiveShadow=true;
+const walkR=walkL.clone(); walkR.position.x=6.5; scene.add(walkL,walkR);
+// lane stripes (moving)
+const stripes=[]; const sGeo=new THREE.PlaneGeometry(.18,2.4), sMat=new THREE.MeshBasicMaterial({color:0xf8fafc});
+for(let i=0;i<60;i++){for(const x of[-LANE/2,LANE/2]){const s=new THREE.Mesh(sGeo,sMat);s.rotation.x=-Math.PI/2;s.position.set(x,.02,-i*5);scene.add(s);stripes.push(s);}}
+// buildings (recycled)
+const bCols=[0x1e293b,0x312e81,0x3f1d38,0x134e4a,0x422006,0x1f2937];
+const blds=[]; const winTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');g.fillStyle='#111827';g.fillRect(0,0,64,128);for(let y=6;y<128;y+=14)for(let x=6;x<64;x+=14){g.fillStyle=Math.random()<.45?'#fde68a':'#1f2937';g.fillRect(x,y,8,9);}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;})();
+for(let i=0;i<28;i++){for(const side of[-1,1]){const h=6+Math.random()*16,w=4+Math.random()*3;const tex=winTex.clone();tex.repeat.set(w/4,h/6);tex.needsUpdate=true;
+ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,6),[M(bCols[i%6]),M(bCols[i%6]),M(bCols[i%6]),M(bCols[i%6]),new THREE.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.6}),M(bCols[i%6])]);
+ b.position.set(side*(10+w/2),h/2,-i*8);b.rotation.y=side>0?-Math.PI/2:Math.PI/2;b.castShadow=Q!=='low';scene.add(b);blds.push(b);}}
+// street lamps
+const lamps=[];for(let i=0;i<14;i++){const g=new THREE.Group();const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,5),M(0x374151));p.position.y=2.5;const l=new THREE.Mesh(new THREE.SphereGeometry(.28),new THREE.MeshBasicMaterial({color:0xffd58a}));l.position.y=5.1;g.add(p,l);g.position.set(i%2?5:-5,0,-i*16);scene.add(g);lamps.push(g);}
+// stars
+{const n=400,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*300;p[i*3+1]=30+Math.random()*80;p[i*3+2]=-Math.random()*250;}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.5})));}
+
+// ---------- the dino ----------
+const dino=new THREE.Group(); const green=M(0x22c55e,{roughness:.5}), belly=M(0xbbf7d0), dark=M(0x14532d);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,.9,6,12),green); body.rotation.x=Math.PI/2.4; body.position.y=1.25;
+const head=new THREE.Mesh(new THREE.BoxGeometry(.75,.6,.95),green); head.position.set(0,2.05,-.55);
+const jaw=new THREE.Mesh(new THREE.BoxGeometry(.7,.18,.8),belly); jaw.position.set(0,1.78,-.6);
+const eyeM=new THREE.MeshBasicMaterial({color:0xffffff}), pupM=new THREE.MeshBasicMaterial({color:0x000000});
+for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.1),eyeM);e.position.set(s*.3,2.2,-.85);const p=new THREE.Mesh(new THREE.SphereGeometry(.05),pupM);p.position.set(s*.32,2.2,-.94);dino.add(e,p);}
+const tail=new THREE.Mesh(new THREE.ConeGeometry(.35,1.6,10),green); tail.rotation.x=-Math.PI/2.3; tail.position.set(0,1.1,1.1);
+for(let i=0;i<5;i++){const sp=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,4),dark);sp.position.set(0,1.75-i*.12,-.2+i*.32);dino.add(sp);}
+const legs=[];for(const s of[-1,1]){const l=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.55,4,8),green);l.position.set(s*.32,.5,.1);dino.add(l);legs.push(l);}
+dino.add(body,head,jaw,tail); dino.traverse(o=>{if(o.isMesh)o.castShadow=true}); scene.add(dino);
+const shieldM=new THREE.Mesh(new THREE.SphereGeometry(1.5,20,14),new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.22})); shieldM.position.y=1.3; shieldM.visible=false; dino.add(shieldM);
+
+// ---------- obstacles & coins ----------
+const things=[];
+function mk(kind,lane,z){let m;
+ if(kind==='bar'){m=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(2,.35,.25),M(0xf97316));b.position.y=.9;const s1=new THREE.Mesh(new THREE.BoxGeometry(.15,.9,.15),M(0xe5e7eb));s1.position.set(-.85,.45,0);const s2=s1.clone();s2.position.x=.85;m.add(b,s1,s2);}
+ else if(kind==='high'){m=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(2.1,.5,.3),M(0xdc2626,{emissive:0x7f1d1d}));b.position.y=2.1;const s1=new THREE.Mesh(new THREE.BoxGeometry(.15,2.4,.15),M(0x9ca3af));s1.position.set(-1,1.2,0);const s2=s1.clone();s2.position.x=1;m.add(b,s1,s2);}
+ else if(kind==='tuk'){m=new THREE.Group();const c=[0xfacc15,0x22d3ee,0xa855f7,0xef4444][Math.random()*4|0];const b=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.6,2.6),M(c,{metalness:.3,roughness:.4}));b.position.y=1.05;const r=new THREE.Mesh(new THREE.BoxGeometry(1.9,.15,2.8),M(0x111827));r.position.y=1.95;const g=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.7),new THREE.MeshBasicMaterial({color:0x93c5fd}));g.position.set(0,1.4,1.31);
+   const hl=new THREE.Mesh(new THREE.CircleGeometry(.16),new THREE.MeshBasicMaterial({color:0xfffbeb}));hl.position.set(0,.7,1.32);m.add(b,r,g,hl);for(const[x,z]of[[-.8,.9],[.8,.9],[0,-1]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.2,12),M(0x0f172a));w.rotation.z=Math.PI/2;w.position.set(x,.3,z);m.add(w);}m.userData.v=4;}
+ else if(kind==='coin'){m=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.08,18),M(0xfacc15,{metalness:.8,roughness:.25,emissive:0x78350f}));m.rotation.x=Math.PI/2;m.position.y=1;}
+ else if(kind==='mag'){m=new THREE.Mesh(new THREE.TorusGeometry(.35,.12,8,16,Math.PI),M(0xef4444,{emissive:0x7f1d1d}));m.position.y=1.1;}
+ else if(kind==='shd'){m=new THREE.Mesh(new THREE.OctahedronGeometry(.45),M(0x38bdf8,{emissive:0x0c4a6e}));m.position.y=1.1;}
+ m.position.x=(lane-1)*LANE; m.position.z=z; m.traverse(o=>{if(o.isMesh)o.castShadow=true});
+ m.userData.kind=kind; m.userData.lane=lane; scene.add(m); things.push(m); return m;}
+let nextZ=-30;
+function spawnRow(){const z=nextZ; nextZ-=Math.max(9,16-st.speed*.25);
+ const free=[0,1,2].sort(()=>Math.random()-.5); const nOb=Math.random()<.35?2:1;
+ for(let i=0;i<nOb;i++){const r=Math.random();mk(r<.4?'bar':r<.65?'high':'tuk',free[i],z);}
+ const cl=free[2]; if(Math.random()<.7) for(let k=0;k<5;k++) mk('coin',cl,z+4-k*1.6);
+ else if(Math.random()<.25) mk(Math.random()<.5?'mag':'shd',cl,z);
+}
+
+// ---------- state & input ----------
+const st={run:false,speed:14,dist:0,coins:0,lane:1,x:0,y:0,vy:0,slide:0,mag:0,shield:0,t:0};
+function reset(){for(const t of things)scene.remove(t);things.length=0;Object.assign(st,{run:true,speed:14,dist:0,coins:0,lane:1,x:0,y:0,vy:0,slide:0,mag:0,shield:0});nextZ=-30;for(let i=0;i<8;i++)spawnRow();}
+const act=a=>{if(!st.run)return;if(a==='l')st.lane=Math.max(0,st.lane-1);if(a==='r')st.lane=Math.min(2,st.lane+1);if(a==='u'&&st.y<=0.01){st.vy=11;st.slide=0;}if(a==='d'){st.slide=.7;if(st.y>0)st.vy=-18;}};
+addEventListener('keydown',e=>{const k={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',' ':'u',ArrowDown:'d',s:'d'}[e.key];if(k){e.preventDefault();act(k);}});
+let sx=0,sy=0,sw=false;
+addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;sw=true;});
+addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>34||Math.abs(dy)>34){sw=false;act(Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'d'));}});
+addEventListener('pointerup',()=>{sw=false;});
+let paused=false; $('pause').onclick=()=>{if(!st.run)return;paused=!paused;$('pause').textContent=paused?'▶':'⏸';};
+$('play').onclick=$('again').onclick=()=>{$('menu').hidden=$('over').hidden=true;reset();};
+
+// nearby race (optional)
+let rival=null;
+$('near').onclick=()=>{ if(window.DSNear) DSNear.open({game:'rush3d',title:'DINO RUSH 3D',onMsg:m=>{rival=m;},onStart:()=>{$('menu').hidden=true;reset();}}); };
+setInterval(()=>{ if(window.DSNear&&DSNear.live()){ DSNear.send({d:Math.floor(st.dist),alive:st.run}); $('rival').hidden=!rival; if(rival)$('rival').textContent='📡 '+(DSNear.peerName()||'?')+': '+rival.d+' m'+(rival.alive?'':' 💥'); }},400);
+
+function die(){st.run=false;const d=Math.floor(st.dist);if(d>best){best=d;localStorage.setItem(BK,best);}
+ try{const w=+localStorage.getItem('ds_coins_bonus')||0;localStorage.setItem('ds_coins_bonus',w+st.coins);}catch(e){}
+ $('oT').textContent=T('💥 خبطت!','💥 Crash!'); $('oTxt').textContent=d+' m · 🪙 '+st.coins+' · '+T('أحسن: ','Best: ')+best+' m'+(rival?' · 📡 '+rival.d+' m':''); $('over').hidden=false;}
+
+// ---------- loop ----------
+const clk=new THREE.Clock();
+function frame(){requestAnimationFrame(frame);let dt=Math.min(clk.getDelta(),.05);if(paused)dt=0;
+ if(st.run&&dt){st.t+=dt;st.speed=Math.min(40,st.speed+dt*.35);const mv=st.speed*dt;st.dist+=mv;
+  // world scroll
+  for(const s of stripes){s.position.z+=mv;if(s.position.z>6)s.position.z-=300;}
+  for(const b of blds){b.position.z+=mv;if(b.position.z>12)b.position.z-=224;}
+  for(const l of lamps){l.position.z+=mv;if(l.position.z>12)l.position.z-=224;}
+  nextZ+=mv; while(nextZ>-110)spawnRow();
+  // player
+  st.x+=((st.lane-1)*LANE-st.x)*Math.min(1,dt*14);
+  st.vy-=34*dt; st.y=Math.max(0,st.y+st.vy*dt); if(st.y===0)st.vy=Math.max(0,st.vy);
+  st.slide=Math.max(0,st.slide-dt); st.mag=Math.max(0,st.mag-dt); st.shield=Math.max(0,st.shield-dt);
+  // things
+  for(let i=things.length-1;i>=0;i--){const t=things[i];t.position.z+=mv+(t.userData.v||0)*dt;const k=t.userData.kind;
+   if(k==='coin'){t.rotation.z+=dt*4;if(st.mag>0&&t.position.z>-14&&t.position.z<2){t.position.x+=(st.x-t.position.x)*dt*8;t.position.y+=(st.y+1-t.position.y)*dt*8;}}
+   const dz=Math.abs(t.position.z), dx=Math.abs(t.position.x-st.x);
+   if(dz<.9&&dx<1){
+    if(k==='coin'){st.coins++;scene.remove(t);things.splice(i,1);continue;}
+    if(k==='mag'){st.mag=10;scene.remove(t);things.splice(i,1);continue;}
+    if(k==='shd'){st.shield=10;scene.remove(t);things.splice(i,1);continue;}
+    const hit=k==='bar'?st.y<1.15:k==='high'?st.slide<=0:true;
+    if(hit){if(st.shield>0){st.shield=0;scene.remove(t);things.splice(i,1);continue;}die();}
+   }
+   if(t.position.z>8){scene.remove(t);things.splice(i,1);}
+  }
+ }
+ // pose
+ const run=st.run?st.t*st.speed*.55:0;
+ dino.position.set(st.x,st.y,0); dino.scale.y=st.slide>0?.55:1; dino.rotation.z=(st.x-(st.lane-1)*LANE)*.12;
+ legs[0].rotation.x=Math.sin(run)*.9; legs[1].rotation.x=-Math.sin(run)*.9; tail.rotation.y=Math.sin(run*.5)*.25;
+ shieldM.visible=st.shield>0;
+ cam.position.set(st.x*.55,5.2+st.y*.3,8.4); cam.lookAt(st.x*.4,1.2,-8);
+ sun.position.set(st.x-8,20,10); sun.target.position.set(st.x,0,-4);
+ $('hDist').textContent=Math.floor(st.dist)+' m'; $('hCoin').textContent='🪙 '+st.coins;
+ $('hPow').textContent=(st.mag>0?'🧲'+Math.ceil(st.mag)+' ':'')+(st.shield>0?'🛡️'+Math.ceil(st.shield):'');
+ renderer.render(scene,cam);
+}
+frame();
+</script>
+</body>
+</html>

@@ -140,6 +140,9 @@
     $('dsnMake').onclick = function () { go(code4(), true); };
     $('dsnJoin').onclick = function () { go($('dsnCode').value, false); };
     $('dsnCode').onkeydown = function (e) { if (e.key === 'Enter') go($('dsnCode').value, false); };
+    // V03: invited from the 📡 nearby radar (page opened with #near=CODE) -> both phones go straight into the same private room
+    var nh = /[#&]near=([A-Z]{4})/.exec(location.hash || '');
+    if (nh && !window.__dsNearUsed) { window.__dsNearUsed = 1; try { $('dsnPub').checked = false; } catch (e) {} max = Math.max(2, max); go(nh[1], true); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
   }
 
   // a small "waiting room" card: shows the code + people; the host presses Start

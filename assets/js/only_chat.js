@@ -1,4 +1,4 @@
-// WhatsApp-only view V02: app/city.html?only=chat shows just the chat (friends, messages, stickers), nothing else
+// SpearWay-only view V02: app/city.html?only=chat shows just the chat (friends, messages, stickers), nothing else
 (function () {
   if (!/[?&]only=chat\b/.test(location.search)) return;
   function go() {

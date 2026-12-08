@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3b2410">
+<title>عصر الأيوبيين · AYYUBID AGE V01 — DINOSPEAR</title>
+<script src="../assets/js/rotate.js?v=V912b" defer></script>
+<style>
+/* AYYUBID AGE V01 (9/12) — an original turn-based strategy game set in the 12th-century Levant (the era of Salah ad-Din).
+   You start as the young ruler of Cairo. Collect taxes, feed your people, raise infantry, archers, cavalry and siege engines,
+   march between 12 historical cities, make truces, and unite the land. Saved on this device. */
+html,body{margin:0;min-height:100%;background:#1c1208;color:#fdf6e3;font-family:Cairo,Tahoma,system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(180deg,#5b3a17,#3b2410);border-bottom:3px solid #c08a3e;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:19px;flex:1}header a{color:#fde68a;text-decoration:none;font-weight:800}
+.res{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#2a1b0c}
+.res span{background:#3d2913;border:1px solid #7c5a2b;border-radius:10px;padding:4px 9px;font-weight:800;font-size:14px}
+#map{display:block;width:100%;max-width:760px;margin:0 auto;background:radial-gradient(circle at 40% 40%,#e8cf98,#c9a462);border-radius:14px;touch-action:manipulation}
+.wrap{max-width:780px;margin:0 auto;padding:8px 10px 90px}
+.panel{background:#2a1b0c;border:1px solid #7c5a2b;border-radius:16px;padding:12px;margin-top:10px}
+.panel h2{margin:0 0 6px;font-size:17px;color:#fde68a}
+.b{border:0;border-radius:12px;padding:9px 13px;font:800 14px inherit;background:#8a5a22;color:#fff;cursor:pointer;margin:3px}
+.b.go{background:linear-gradient(135deg,#16a34a,#15803d)}.b.red{background:#b91c1c}.b[disabled]{opacity:.4;cursor:default}
+.log{max-height:170px;overflow:auto;font-size:13px;line-height:1.7;opacity:.9}
+.u{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.u div{background:#3d2913;border-radius:12px;padding:8px;font-size:13px}
+.end{position:fixed;inset:0;background:rgba(10,6,2,.85);display:grid;place-items:center;z-index:9;padding:20px}
+.end .panel{max-width:420px;text-align:center}
+</style>
+</head>
+<body>
+<header><a href="../demo/index.html" id="back">↩</a><h1 id="ttl"></h1><button class="b" id="new" type="button"></button></header>
+<div class="res" id="res"></div>
+<div class="wrap">
+  <svg id="map" viewBox="0 0 400 300"></svg>
+  <div class="panel" id="city"></div>
+  <div class="panel"><h2 id="lgT"></h2><div class="log" id="log"></div></div>
+</div>
+<div style="position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;z-index:6"><button class="b go" id="turn" type="button" style="font-size:17px;padding:12px 26px"></button></div>
+<div class="end" id="end" hidden><div class="panel"><h2 id="endT" style="font-size:24px"></h2><p id="endP"></p><button class="b go" id="endN" type="button"></button></div></div>
+<script>
+(function () {
+  var EN = (function () { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })();
+  var T = function (a, e) { return EN ? e : a; };
+  document.documentElement.dir = EN ? 'ltr' : 'rtl';
+  var $ = function (id) { return document.getElementById(id); };
+  $('ttl').textContent = T('🏰 عصر الأيوبيين', '🏰 AYYUBID AGE'); $('new').textContent = T('🔄 جديدة', '🔄 New'); $('lgT').textContent = T('📜 الأخبار', '📜 Chronicle'); $('turn').textContent = T('⏳ الموسم الجاي', '⏳ Next season');
+  // ---- the land (rough real positions) ----
+  var CITIES = [
+    ['cairo', 'القاهرة', 'Cairo', 120, 262, 'ayy'], ['alex', 'الإسكندرية', 'Alexandria', 62, 230, 'ayy'], ['damietta', 'دمياط', 'Damietta', 128, 222, 'fat'],
+    ['ascalon', 'عسقلان', 'Ascalon', 168, 186, 'jer'], ['jerusalem', 'القدس', 'Jerusalem', 205, 178, 'jer'], ['kerak', 'الكرك', 'Kerak', 232, 206, 'jer'],
+    ['acre', 'عكا', 'Acre', 196, 130, 'jer'], ['tyre', 'صور', 'Tyre', 200, 108, 'trp'], ['damascus', 'دمشق', 'Damascus', 252, 112, 'zen'],
+    ['tripoli', 'طرابلس', 'Tripoli', 214, 72, 'trp'], ['aleppo', 'حلب', 'Aleppo', 282, 40, 'zen'], ['antioch', 'أنطاكية', 'Antioch', 236, 30, 'ant']
+  ];
+  var ROADS = [['cairo', 'alex'], ['cairo', 'damietta'], ['alex', 'damietta'], ['damietta', 'ascalon'], ['cairo', 'kerak'], ['ascalon', 'jerusalem'], ['jerusalem', 'kerak'], ['jerusalem', 'acre'], ['ascalon', 'acre'],
+    ['acre', 'tyre'], ['acre', 'damascus'], ['kerak', 'damascus'], ['tyre', 'tripoli'], ['tyre', 'damascus'], ['damascus', 'tripoli'], ['damascus', 'aleppo'], ['tripoli', 'antioch'], ['aleppo', 'antioch']];
+  var SIDES = { ayy: ['الأيوبيين (انت)', 'Ayyubids (you)', '#16a34a'], fat: ['آخر الفاطميين', 'Last Fatimids', '#a855f7'], jer: ['مملكة بيت المقدس', 'Kingdom of Jerusalem', '#dc2626'],
+    trp: ['كونتية طرابلس', 'County of Tripoli', '#f97316'], ant: ['إمارة أنطاكية', 'Principality of Antioch', '#0ea5e9'], zen: ['أمراء الزنكيين', 'Zengid emirs', '#ca8a04'] };
+  var UNITS = { inf: ['🛡️ مشاة', '🛡️ Infantry', 10, 1, 3], arc: ['🏹 رماة', '🏹 Archers', 14, 1.3, 2], cav: ['🐎 فرسان', '🐎 Cavalry', 24, 2.2, 4], sie: ['🪨 منجنيق', '🪨 Trebuchet', 40, .6, 1] };
+  var SK = 'ds_ayyubid_V01', S;
+  function fresh() {
+    var c = {}; CITIES.forEach(function (x) { c[x[0]] = { o: x[5], inf: x[5] === 'ayy' ? 8 : 6 + (Math.random() * 6 | 0), arc: 3, cav: x[5] === 'ayy' ? 3 : 2, sie: 0, wall: x[0] === 'jerusalem' || x[0] === 'kerak' || x[0] === 'antioch' ? 3 : x[5] === 'ayy' ? 1 : 2, pop: 40 + (Math.random() * 30 | 0) }; });
+    return { year: 1169, season: 0, gold: 120, food: 120, faith: 50, sel: 'cairo', c: c, truce: {}, log: [], over: 0 };
+  }
+  function load() { try { S = JSON.parse(localStorage.getItem(SK)); } catch (e) {} if (!S || !S.c) { S = fresh(); say(T('سنة 1169: بقيت حاكم القاهرة. وحّد البلاد — والقدس هي الهدف الكبير.', '1169: you now rule Cairo. Unite the land — Jerusalem is the great goal.')); } }
+  function save() { try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) {} }
+  function say(t) { S.log.unshift('<b>' + S.year + '</b> · ' + t); S.log = S.log.slice(0, 60); }
+  function nm(id) { var x = CITIES.find(function (c) { return c[0] === id; }); return EN ? x[2] : x[1]; }
+  function nb(id) { return ROADS.filter(function (r) { return r.indexOf(id) >= 0; }).map(function (r) { return r[0] === id ? r[1] : r[0]; }); }
+  function power(c, attack) { return c.inf * 1 + c.arc * (attack ? 1.1 : 1.6) + c.cav * (attack ? 2.4 : 1.6) + (attack ? c.sie * 3 : 0); }
+  var SEAS = [T('ربيع', 'Spring'), T('صيف', 'Summer'), T('خريف', 'Autumn'), T('شتا', 'Winter')];
+  function mine() { return Object.keys(S.c).filter(function (k) { return S.c[k].o === 'ayy'; }); }
+
+  function draw() {
+    var m = mine();
+    $('res').innerHTML = '<span>📅 ' + SEAS[S.season] + ' ' + S.year + '</span><span>🪙 ' + S.gold + '</span><span>🌾 ' + S.food + '</span><span>🕌 ' + T('رضا الناس ', 'Loyalty ') + S.faith + '%</span><span>🏰 ' + m.length + '/12</span>';
+    var svg = '';
+    ROADS.forEach(function (r) { var a = CITIES.find(function (c) { return c[0] === r[0]; }), b = CITIES.find(function (c) { return c[0] === r[1]; }); svg += '<line x1="' + a[3] + '" y1="' + a[4] + '" x2="' + b[3] + '" y2="' + b[4] + '" stroke="#7c5a2b" stroke-width="2" stroke-dasharray="4 3"/>'; });
+    svg += '<path d="M0 0 L190 0 Q150 120 160 180 Q120 210 40 215 L0 215 Z" fill="#7dd3fc" opacity=".55"/><text x="70" y="120" fill="#0c4a6e" font-size="12" opacity=".6">' + T('البحر المتوسط', 'Mediterranean') + '</text>';
+    CITIES.forEach(function (x) {
+      var c = S.c[x[0]], col = SIDES[c.o][2], sel = S.sel === x[0];
+      svg += '<g data-c="' + x[0] + '" style="cursor:pointer"><circle cx="' + x[3] + '" cy="' + x[4] + '" r="' + (sel ? 13 : 10) + '" fill="' + col + '" stroke="' + (sel ? '#fff' : '#3b2410') + '" stroke-width="3"/>' +
+        '<text x="' + x[3] + '" y="' + (x[4] + 4) + '" text-anchor="middle" font-size="9" fill="#fff" font-weight="900">' + Math.round(power(c, false)) + '</text>' +
+        '<text x="' + x[3] + '" y="' + (x[4] - 15) + '" text-anchor="middle" font-size="10" fill="#3b2410" font-weight="900">' + nm(x[0]) + '</text></g>';
+    });
+    $('map').innerHTML = svg;
+    $('map').querySelectorAll('[data-c]').forEach(function (g) { g.onclick = function () { S.sel = g.getAttribute('data-c'); draw(); }; });
+    var c = S.c[S.sel], own = c.o === 'ayy', h = '<h2>' + nm(S.sel) + ' · <span style="color:' + SIDES[c.o][2] + '">' + (EN ? SIDES[c.o][1] : SIDES[c.o][0]) + '</span></h2>';
+    h += '<div class="u">' + Object.keys(UNITS).map(function (k) { return '<div>' + (EN ? UNITS[k][1] : UNITS[k][0]) + ': <b>' + c[k] + '</b>' + (own ? '<br><button class="b" data-buy="' + k + '">+5 · 🪙' + UNITS[k][2] * 5 + '</button>' : '') + '</div>'; }).join('') +
+      '<div>🧱 ' + T('السور', 'Walls') + ': <b>' + c.wall + '</b>' + (own && c.wall < 5 ? '<br><button class="b" data-wall>+1 · 🪙60</button>' : '') + '</div><div>👥 ' + T('السكان', 'People') + ': <b>' + c.pop + '</b></div></div>';
+    if (own) {
+      var tg = nb(S.sel).filter(function (n) { return S.c[n].o !== 'ayy'; });
+      var fr = nb(S.sel).filter(function (n) { return S.c[n].o === 'ayy'; });
+      h += '<p style="margin:8px 0 2px;font-weight:800">⚔️ ' + T('اهجم على:', 'Attack:') + '</p>' + (tg.length ? tg.map(function (n) { var tr = S.truce[S.c[n].o] > 0; return '<button class="b red" data-att="' + n + '"' + (tr ? ' disabled' : '') + '>' + nm(n) + ' (' + Math.round(power(S.c[n], false) * (1 + S.c[n].wall * .25)) + ')' + (tr ? ' 🤝' : '') + '</button>'; }).join('') : '<span style="opacity:.7">' + T('مفيش أعداء جنبك', 'No enemies next door') + '</span>');
+      if (fr.length) h += '<p style="margin:8px 0 2px;font-weight:800">🚶 ' + T('ابعت نص الجيش لـ:', 'Send half the army to:') + '</p>' + fr.map(function (n) { return '<button class="b" data-mov="' + n + '">' + nm(n) + '</button>'; }).join('');
+    } else if (c.o !== 'ayy') {
+      h += '<p>' + T('قوة الدفاع (مع السور): ', 'Defence (with walls): ') + Math.round(power(c, false) * (1 + c.wall * .25)) + '</p>';
+      if (!(S.truce[c.o] > 0)) h += '<button class="b" data-tru="' + c.o + '">🤝 ' + T('هدنة سنة · 🪙80', 'One-year truce · 🪙80') + '</button>'; else h += '<p>🤝 ' + T('في هدنة لحد ', 'Truce for ') + S.truce[c.o] + T(' مواسم', ' seasons') + '</p>';
+    }
+    $('city').innerHTML = h;
+    $('city').querySelectorAll('[data-buy]').forEach(function (b) { var k = b.getAttribute('data-buy'), cost = UNITS[k][2] * 5; b.disabled = S.gold < cost; b.onclick = function () { S.gold -= cost; c[k] += 5; save(); draw(); }; });
+    var w = $('city').querySelector('[data-wall]'); if (w) { w.disabled = S.gold < 60; w.onclick = function () { S.gold -= 60; c.wall++; save(); draw(); }; }
+    $('city').querySelectorAll('[data-att]').forEach(function (b) { b.onclick = function () { attack(S.sel, b.getAttribute('data-att')); }; });
+    $('city').querySelectorAll('[data-mov]').forEach(function (b) { b.onclick = function () { var to = S.c[b.getAttribute('data-mov')]; Object.keys(UNITS).forEach(function (k) { var h2 = Math.floor(c[k] / 2); c[k] -= h2; to[k] += h2; }); save(); draw(); }; });
+    $('city').querySelectorAll('[data-tru]').forEach(function (b) { b.disabled = S.gold < 80; b.onclick = function () { S.gold -= 80; S.truce[b.getAttribute('data-tru')] = 4; say(T('هدنة مع ', 'Truce with ') + (EN ? SIDES[b.getAttribute('data-tru')][1] : SIDES[b.getAttribute('data-tru')][0])); save(); draw(); }; });
+    $('log').innerHTML = S.log.join('<br>');
+  }
+  function fight(A, D, wall) {
+    var a = power(A, true) * (0.85 + Math.random() * .3), d = power(D, false) * (1 + Math.max(0, wall - A.sie * .5) * .25) * (0.85 + Math.random() * .3);
+    var win = a > d, ra = win ? d / a * .6 : .7, rd = win ? .8 : a / d * .5;
+    Object.keys(UNITS).forEach(function (k) { A[k] = Math.max(0, Math.round(A[k] * (1 - ra))); D[k] = Math.max(0, Math.round(D[k] * (1 - rd))); });
+    return win;
+  }
+  function attack(from, to) {
+    var A = S.c[from], D = S.c[to], army = {}; Object.keys(UNITS).forEach(function (k) { army[k] = A[k]; A[k] = 0; });
+    var foe = D.o, win = fight(army, D, D.wall);
+    if (win) { D.o = 'ayy'; Object.keys(UNITS).forEach(function (k) { var h = Math.floor(army[k] / 2); D[k] = army[k] - h; A[k] = h; }); D.wall = Math.max(0, D.wall - 1); S.faith = Math.min(100, S.faith + 6);
+      say('⚔️ ' + T('فتحنا ', 'We took ') + nm(to) + '!' + (to === 'jerusalem' ? T(' 🌙 القدس رجعت — الناس فرحانة.', ' 🌙 Jerusalem is ours — the people rejoice.') : ''));
+      if (to === 'jerusalem') S.faith = 100;
+    } else { Object.keys(UNITS).forEach(function (k) { A[k] += army[k]; }); S.faith = Math.max(0, S.faith - 8); say('💔 ' + T('الهجوم على ', 'The attack on ') + nm(to) + T(' فشل ورجعنا.', ' failed; we fell back.')); }
+    if (S.truce[foe]) delete S.truce[foe];
+    S.sel = win ? to : from; check(); save(); draw();
+  }
+  function enemyMoves() {
+    Object.keys(S.c).forEach(function (k) { var c = S.c[k]; if (c.o !== 'ayy') { c.inf += 1 + (Math.random() * 2 | 0); if (Math.random() < .4) c.arc++; if (Math.random() < .25) c.cav++; if (S.year > 1175 && Math.random() < .15) c.sie++; } });
+    Object.keys(S.c).forEach(function (k) {
+      var c = S.c[k]; if (c.o === 'ayy' || S.truce[c.o] > 0) return;
+      nb(k).forEach(function (n) {
+        var t = S.c[n]; if (t.o !== 'ayy' || Math.random() > .22) return;
+        if (power(c, true) > power(t, false) * (1 + t.wall * .25) * 1.1) {
+          var army = {}; Object.keys(UNITS).forEach(function (u) { army[u] = Math.floor(c[u] * .7); c[u] -= army[u]; });
+          if (fight(army, t, t.wall)) { t.o = c.o; Object.keys(UNITS).forEach(function (u) { t[u] = army[u]; }); say('🔥 ' + (EN ? SIDES[c.o][1] : SIDES[c.o][0]) + T(' خدوا ', ' took ') + nm(n) + '!'); S.faith = Math.max(0, S.faith - 10); }
+          else { Object.keys(UNITS).forEach(function (u) { c[u] += army[u]; }); say('🛡️ ' + nm(n) + T(' صدّت هجوم.', ' held off an attack.')); }
+        }
+      });
+    });
+  }
+  function check() {
+    var m = mine().length;
+    if (m === 12) { S.over = 1; endBox(T('🏆 وحّدت البلاد!', '🏆 You united the land!'), T('من القاهرة لحلب، كل المدن بقت تحت رايتك. التاريخ هيفتكرك.', 'From Cairo to Aleppo, every city flies your banner.')); }
+    else if (m === 0) { S.over = 1; endBox(T('💀 خسرت كل حاجة', '💀 All is lost'), T('آخر مدينة وقعت. جرّب تاني بخطة أحسن.', 'Your last city fell. Try again with a better plan.')); }
+  }
+  function endBox(t, p) { $('endT').textContent = t; $('endP').textContent = p; $('endN').textContent = T('🔄 العب تاني', '🔄 Play again'); $('end').hidden = false; }
+  $('endN').onclick = $('new').onclick = function () { if (this.id === 'new' && !confirm(T('تبدأ من الأول؟', 'Start over?'))) return; S = fresh(); say(T('بداية جديدة في القاهرة.', 'A new start in Cairo.')); $('end').hidden = true; save(); draw(); };
+  $('turn').onclick = function () {
+    if (S.over) return;
+    var m = mine(), tax = 0, crop = 0, army = 0;
+    m.forEach(function (k) { var c = S.c[k]; tax += Math.round(c.pop * .5); crop += Math.round(c.pop * (S.season === 3 ? .3 : .8)); army += c.inf + c.arc + c.cav * 2 + c.sie * 2; c.pop = Math.min(120, c.pop + (S.faith > 50 ? 2 : 0)); });
+    S.gold += tax; S.food += crop - Math.ceil(army / 4);
+    if (S.food < 0) { S.food = 0; S.faith = Math.max(0, S.faith - 12); m.forEach(function (k) { S.c[k].inf = Math.floor(S.c[k].inf * .85); }); say('🌾 ' + T('مفيش أكل كفاية — الجيش بيهرب والناس زعلانة.', 'Not enough food — soldiers desert, people are angry.')); }
+    if (S.faith < 15 && m.length > 1) { var k = m[m.length - 1]; S.c[k].o = 'zen'; say('⚠️ ' + nm(k) + T(' عملت ثورة وانفصلت!', ' revolted and broke away!')); }
+    Object.keys(S.truce).forEach(function (s) { S.truce[s]--; if (S.truce[s] <= 0) delete S.truce[s]; });
+    enemyMoves();
+    S.season = (S.season + 1) % 4; if (!S.season) S.year++;
+    say('📦 ' + T('دخل: ', 'Income: ') + '🪙' + tax + ' 🌾' + crop);
+    check(); save(); draw(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  load(); draw(); if (S.over) check();
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 /* DINOSPEAR boss events V01 (9/12) — the calendar of event bosses, shared by the events banner, the 5-player invite and the boss game.
-   Boss 1 is the giant virus from the birthday movie (9/12 → 12/12). After that a new boss every month (first Friday, 3 days).
+   Boss 1 is the giant virus from the birthday movie (9/12 and 10/12 — platinum only then), extra events on 11/12 and 12/12. After that a new boss every month (first Friday, 3 days).
    Six kinds × a level that grows every round, so a boss never comes back the same.
    After its event a boss can be played again only on the 4th of every month (Cairo time). */
 (function () {
@@ -16,14 +16,21 @@
   var CAIRO = 2 * 36e5;   // Egypt is UTC+2 in December–April; close enough for whole days
   function cairoDate(t) { return new Date(t + CAIRO); }   // read with getUTC*
   function firstFriday(y, m) { var d = new Date(Date.UTC(y, m, 1)); while (d.getUTCDay() !== 5) d.setUTCDate(d.getUTCDate() + 1); return d.getTime() - CAIRO; }
-  // boss number i (0 = the virus on 9/12)
+  // the 9/12 update: the giant virus for two full days (9 and 10 Dec — the only days a platinum medal exists),
+  // then one extra event a day on 11/12 and 12/12. After that a new boss every month (first Friday, 3 days).
+  var SPECIAL = [
+    { k: 0, id: 'virus', s: '2026-12-09', e: '2026-12-11', tag: ['', ''] },
+    { k: 1, id: 'kraken912', s: '2026-12-11', e: '2026-12-12', tag: ['حدث 11/12: ', 'Event 11/12: '] },
+    { k: 3, id: 'dragon912', s: '2026-12-12', e: '2026-12-13', tag: ['حدث 12/12: ', 'Event 12/12: '] }
+  ];
+  var NS = SPECIAL.length;
   function boss(i) {
-    var kind, s, e, lvl;
-    if (i === 0) { kind = KINDS[0]; s = Date.parse('2026-12-09T00:00:00+02:00'); e = Date.parse('2026-12-12T00:00:00+02:00'); lvl = 1; }
-    else { kind = KINDS[i % KINDS.length]; lvl = 1 + Math.floor(i / KINDS.length); var y = 2027 + Math.floor((i - 1) / 12), m = (i - 1) % 12; s = firstFriday(y, m); e = s + 3 * 864e5; }
+    var kind, s, e, lvl, id, tag = ['', ''];
+    if (i < NS) { var sp = SPECIAL[i]; kind = KINDS[sp.k]; s = Date.parse(sp.s + 'T00:00:00+02:00'); e = Date.parse(sp.e + 'T00:00:00+02:00'); lvl = 1; id = sp.id; tag = sp.tag; }
+    else { var j = i - NS + 1; kind = KINDS[j % KINDS.length]; lvl = 1 + Math.floor(j / KINDS.length); var y = 2027 + Math.floor((j - 1) / 12), m = (j - 1) % 12; s = firstFriday(y, m); e = s + 3 * 864e5; id = kind.k + (lvl > 1 ? lvl : ''); }
     var lv = lvl > 1 ? (ROMAN[lvl - 1] || String(lvl)) : '';
-    return { i: i, id: kind.k + (lvl > 1 ? lvl : ''), kind: kind.k, ic: kind.ic, c: kind.c, c2: kind.c2, atk: kind.atk, lvl: lvl,
-      name: [kind.n[0] + (lv ? ' ' + lv : ''), kind.n[1] + (lv ? ' ' + lv : '')], s: s, e: e };
+    return { i: i, id: id, kind: kind.k, ic: kind.ic, c: kind.c, c2: kind.c2, atk: kind.atk, lvl: lvl, platinum: i === 0,
+      name: [tag[0] + kind.n[0] + (lv ? ' ' + lv : ''), tag[1] + kind.n[1] + (lv ? ' ' + lv : '')], s: s, e: e };
   }
   function forced() { try { return localStorage.getItem('ds_dec9_force') === '1' || localStorage.getItem('ds_boss_force') === '1'; } catch (e) { return false; } }
   // the boss whose event is on now, or null
