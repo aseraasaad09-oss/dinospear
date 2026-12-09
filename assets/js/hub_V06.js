@@ -17,6 +17,7 @@
     boards: 'table', clips: 'studio', stick: 'studio', forgotten: 'rm' };
   // [id, icon, colour, online name EN, AR, offline name EN, AR, online line EN, AR, offline line EN, AR]
   var GROUPS = [
+    ['events', '🎉', '#facc15', 'Event games', 'ألعاب الإيفنتات', 'Event games', 'ألعاب الإيفنتات', 'Games with an event now — they change every week', 'ألعاب فيها إيفنت دلوقتي — بتتغيّر كل أسبوع', 'Games with an event now — they change every week', 'ألعاب فيها إيفنت دلوقتي — بتتغيّر كل أسبوع'],
     ['story', '📖', '#a855f7', 'Stories with friends', 'حكايات مع الشلة', 'Solo stories', 'حكايات لوحدك', 'Live a story together', 'عيشوا القصة سوا', 'A story just for you', 'قصة ليك انت بس'],
     ['fight', '⚔️', '#ef4444', 'Battle Arena', 'ساحة النزال', 'Training Dojo', 'دوجو التمرين', 'Beat real players', 'اغلب لاعيبة حقيقيين', 'Train against the computer', 'اتمرّن ضد الكمبيوتر'],
     ['arcade', '🕹️', '#f59e0b', 'Arcade Hall', 'صالة الأركيد', 'Pocket Arcade', 'أركيد في جيبك', 'Race the high scores', 'نافس على أعلى سكور', 'Quick games, no internet', 'ألعاب سريعة من غير نت'],
@@ -83,7 +84,14 @@
 
     function cards() { return [].slice.call(games.querySelectorAll('.gcard')); }
     function isBug(id) { return BUG.indexOf('*') >= 0 || BUG.indexOf(id) >= 0; }
-    function secOf(c) { return CAT[c.id] || 'arcade'; }
+    // events zone: the boss game always lives there; any game with a live event (weekly challenge / admin event) moves there
+    var EVMAP = { world: 'aserworld', chess: 'boards', zombie: 'forgotten' }, EV = {};
+    function evRead() {
+      EV = { boss: 1, gunner: 1 };
+      (window.DSEvGames ? DSEvGames() : []).forEach(function (k) { EV[EVMAP[k] || k] = 1; });
+      if (window.DSBoss) { var now = Date.now(), b = DSBoss.live(now) || (DSBoss.isReplayDay(now) && DSBoss.past(now).pop()) || DSBoss.next && DSBoss.next(now); var bc = document.getElementById('boss'); if (b && bc && !bc.dataset.bn) { bc.dataset.bn = 1; var tg = bc.querySelector('.tag'); if (tg) tg.textContent = (DSBoss.live(now) ? '🔴 LIVE · ' : '') + b.ic; } }
+    }
+    function secOf(c) { return EV[c.id] ? 'events' : (CAT[c.id] || 'arcade'); }
     // the two names at the top: tap one → Online / Offline for the whole site, every group renames itself
     var modeBar = document.createElement('div'); modeBar.className = 'hmode';
     bar.parentNode.insertBefore(modeBar, bar);
@@ -154,6 +162,8 @@
       var a = c.querySelector('a.btn.go,button.btn.go'); if (a) a.click();
     });
 
+    evRead();
+    document.addEventListener('ds-events', function () { evRead(); show(); });
     if (!count(cur)) cur = 'fight';
     show();
     [].forEach.call(hub.querySelectorAll('.lang button[data-l]'), function (b) { b.addEventListener('click', function () { setTimeout(show, 50); }); });

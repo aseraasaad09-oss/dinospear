@@ -46,9 +46,15 @@
   function nextReplay(now) { var d = cairoDate(now || Date.now()); var y = d.getUTCFullYear(), m = d.getUTCMonth(); if (d.getUTCDate() >= 4) m++; return Date.UTC(y, m, 4) - CAIRO; }
   // can boss b be played right now? 'live' (its event), 'replay' (the 4th), or false
   function open(b, now) { now = now || Date.now(); if (forced()) return 'live'; if (now >= b.s && now < b.e) return 'live'; if (now >= b.e && isReplayDay(now)) return 'replay'; return false; }
-  function byId(id) { for (var i = 0; i < 400; i++) { var b = boss(i); if (b.id === id) return b; if (b.s > Date.now() + 400 * 864e5) break; } return null; }
+  function byId(id) { var x = /^([a-z]+)\d{4}$/.exec(id || ''); if (x && EXTRA[x[1]]) { var E = EXTRA[x[1]]; return { id: id, kind: E.kind, ic: E.ic, c: E.c, c2: E.c2, name: E.name, url: E.url }; } for (var i = 0; i < 400; i++) { var b = boss(i); if (b.id === id) return b; if (b.s > Date.now() + 400 * 864e5) break; } return null; }
   var MEDAL = { platinum: { ic: '💠', n: ['بلاتينيوم', 'Platinum'], bg: 'linear-gradient(135deg,#e0f2fe,#a5b4fc,#f0abfc)', fg: '#1e1b4b' },
     gold: { ic: '🥇', n: ['ذهبية', 'Gold'], bg: 'linear-gradient(135deg,#fde68a,#f59e0b)', fg: '#422006' },
-    rusty: { ic: '🟤', n: ['مصدية', 'Rusty'], bg: 'linear-gradient(135deg,#b45309,#78350f,#57534e)', fg: '#fff7ed' } };
-  window.DSBoss = { boss: boss, live: live, past: past, next: next, open: open, byId: byId, isReplayDay: isReplayDay, nextReplay: nextReplay, MEDAL: MEDAL, KINDS: KINDS };
+    rusty: { ic: '🟤', n: ['مصدية', 'Rusty'], bg: 'linear-gradient(135deg,#b45309,#78350f,#57534e)', fg: '#fff7ed' },
+    // V04: Thursday respawns give silver / bronze; red gold = the honour medal (100 gold medals), as rare as platinum
+    silver: { ic: '🥈', n: ['فضية', 'Silver'], bg: 'linear-gradient(135deg,#f1f5f9,#94a3b8)', fg: '#0f172a' },
+    bronze: { ic: '🥉', n: ['برونزية', 'Bronze'], bg: 'linear-gradient(135deg,#fdba74,#9a3412)', fg: '#fff7ed' },
+    redgold: { ic: '🏵️', n: ['الذهب الأحمر', 'Red gold'], bg: 'linear-gradient(135deg,#fecaca,#dc2626,#f59e0b)', fg: '#450a0a' } };
+  // event bosses that live on their own page (not in the monthly calendar)
+  var EXTRA = { gunner: { kind: 'gunner', ic: '🕴️', c: '#f8fafc', c2: '#0a0612', name: ['القنّاص الأسود', 'Shadow Gunner'], url: 'games/boss/gunner.html' } };
+  window.DSBoss = { boss: boss, live: live, past: past, next: next, open: open, byId: byId, isReplayDay: isReplayDay, nextReplay: nextReplay, MEDAL: MEDAL, KINDS: KINDS, EXTRA: EXTRA };
 })();

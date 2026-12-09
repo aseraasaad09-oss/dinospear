@@ -21,8 +21,11 @@
     if (!rows.length) { b.hidden = true; return; } b.hidden = false;
     var h = document.createElement('b'); h.textContent = '🏅 ' + T('ميداليات البوس', 'Boss medals'); b.appendChild(h);
     var r = document.createElement('div'); r.className = 'r'; b.appendChild(r);
-    var rank = { platinum: 0, gold: 1, rusty: 2 };
-    rows.sort(function (x, y) { return rank[x.t] - rank[y.t] || x.at - y.at; }).forEach(function (m) {
+    var rank = { redgold: -1, platinum: 0, gold: 1, silver: 2, bronze: 3, rusty: 4 };
+    // honour medal: every 25 gold = a quarter of a red-gold medal; 100 gold = one 🏵️ (as rare as platinum)
+    var golds = rows.filter(function (m) { return m.t === 'gold'; }).length, rg = Math.floor(golds / 100), q = Math.floor((golds % 100) / 25);
+    if (rg || q) { var hn = document.createElement('div'); hn.className = 'mute'; hn.style.cssText = 'font-weight:900;margin-bottom:6px'; hn.textContent = '🎖️ ' + T('وسام الشرف: ', 'Badge of honour: ') + (rg ? rg + ' 🏵️ ' : '') + (q ? q + '/4 ' + T('من ميدالية الذهب الأحمر', 'of a red-gold medal') : ''); b.insertBefore(hn, r); }
+    rows.sort(function (x, y) { return (rank[x.t] == null ? 9 : rank[x.t]) - (rank[y.t] == null ? 9 : rank[y.t]) || x.at - y.at; }).forEach(function (m) {
       var M = window.DSBoss && DSBoss.MEDAL[m.t], bo = window.DSBoss && DSBoss.byId(m.b), btn = document.createElement('button');
       if (M) { btn.style.background = M.bg; btn.style.color = M.fg; } else btn.className = 'w';
       btn.textContent = (M ? M.ic : '⏳') + ' ' + (bo ? bo.ic + ' ' + bo.name[EN() ? 1 : 0] : m.b);
@@ -43,6 +46,6 @@
       sb.rpc('boss_medals_of', { p_username: name }).then(function (r) { (r.data || []).forEach(function (x) { add(x.boss, x.tier, Date.parse(x.created_at)); }); local(); paint(rows); }, function () { local(); paint(rows); });
     } else { local(); paint(rows); }
   }
-  function need(cb) { if (window.DSBoss) return cb(); var s = document.createElement('script'); s.src = '../assets/js/ds_bosses.js?v=V02'; s.onload = cb; document.head.appendChild(s); }
+  function need(cb) { if (window.DSBoss) return cb(); var s = document.createElement('script'); s.src = '../assets/js/ds_bosses.js?v=V04'; s.onload = cb; document.head.appendChild(s); }
   window.DSMedals = { head: function () { var k = (g('own') ? 'me' : '') + '|' + ((g('prof') || {}).username || '') + '|' + g('cloud'); if (k === last) return; last = k; need(load); } };
 })();
