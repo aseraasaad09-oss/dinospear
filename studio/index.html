@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STUDIO · منطقة الاستوديو — DINOSPEAR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--card:#151b34;--line:#26305a;--tx:#f1f5f9;--mut:#9fb0d6}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:radial-gradient(1200px 600px at 80% -10%,#312e81 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#831843 0,transparent 55%),var(--bg);color:var(--tx);font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif;overflow:auto}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 14px 80px}
+h1{margin:6px 0 4px;font-size:clamp(26px,5vw,40px);font-weight:900}
+.sub{color:var(--mut);margin:0 0 18px;line-height:1.7}
+h2{font-size:19px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.t{display:flex;flex-direction:column;gap:8px;text-align:start;border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--card);color:inherit;cursor:pointer;font:inherit;text-decoration:none;position:relative;overflow:hidden;transition:transform .15s,border-color .15s}
+.t:hover,.t:focus-visible{transform:translateY(-3px);border-color:#818cf8;outline:none}
+.t .e{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,var(--a),var(--b))}
+.t b{font-size:17px}.t span.d{color:var(--mut);font-size:13.5px;line-height:1.6}
+.t i{position:absolute;top:10px;inset-inline-end:10px;font-style:normal;font-size:11px;font-weight:900;background:#ef4444;color:#fff;border-radius:8px;padding:1px 8px}
+#tool{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column}
+#tool.on{display:flex}
+#bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0b1020;border-bottom:1px solid var(--line)}
+#bar button{border:0;border-radius:12px;padding:8px 14px;background:#4f46e5;color:#fff;font:800 15px Cairo,system-ui;cursor:pointer}
+#bar a{color:var(--mut);font-size:13px;text-decoration:none;margin-inline-start:auto}
+#bar b{font-size:16px}
+#fr{flex:1;width:100%;border:0;background:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎬 <span data-a="منطقة الاستوديو" data-e="Studio zone">منطقة الاستوديو</span></h1>
+  <p class="sub" data-a="كل أدوات الصنع والأنيميشن والمونتاج في مكان واحد — بعيد عن الألعاب. دوس على أداة وهتفتح هنا، وزرار الرجوع بيرجعك للاستوديو." data-e="Every making, animation and editing tool in one place — away from the games. Tap a tool and it opens here; Back brings you to the studio.">كل أدوات الصنع والأنيميشن والمونتاج في مكان واحد — بعيد عن الألعاب. دوس على أداة وهتفتح هنا، وزرار الرجوع بيرجعك للاستوديو.</p>
+
+  <h2>🎞️ <span data-a="أنيميشن وفيديو" data-e="Animation & video">أنيميشن وفيديو</span></h2>
+  <div class="grid">
+    <button class="t" data-u="../app/stick.html" data-n="STICK STUDIO" style="--a:#f59e0b;--b:#ef4444"><i>NEW</i><div class="e">🎞️</div><b>STICK STUDIO</b><span class="d" data-a="اكتب جملة وخد فيلم ستيك مان كامل بالمزيكا والمؤثرات، واحفظه فيديو." data-e="Write a sentence, get a stickman film with music and effects — save it as video.">اكتب جملة وخد فيلم ستيك مان كامل بالمزيكا والمؤثرات، واحفظه فيديو.</span></button>
+    <button class="t" data-u="../app/awham.html" data-n="أوهام · LYRIC EDIT" style="--a:#8b5cf6;--b:#ec4899"><div class="e">🎵</div><b>أوهام · LYRIC EDIT</b><span class="d" data-a="إيديت موشن جرافيك لأغنية: لينك سبوتيفاي أو ساوند كلاود، والكلام بيتكتب بحركات، وتصدّره للتيك توك." data-e="Lyric motion-graphics edit: Spotify / SoundCloud link, animated words, export for TikTok.">إيديت موشن جرافيك لأغنية: لينك سبوتيفاي أو ساوند كلاود، والكلام بيتكتب بحركات، وتصدّره للتيك توك.</span></button>
+    <button class="t" data-u="../app/profile.html" data-n="DINO CLIPS" style="--a:#06b6d4;--b:#3b82f6"><div class="e">🎬</div><b>DINO CLIPS</b><span class="d" data-a="حسابك زي التيك توك — صوّر من جوه أي لعبة، مونتاج خفيف، وانشر." data-e="Your TikTok-style account — capture inside any game, light edit, post.">حسابك زي التيك توك — صوّر من جوه أي لعبة، مونتاج خفيف، وانشر.</span></button>
+  </div>
+
+  <h2>🏗️ <span data-a="بناء وتصميم" data-e="Build & design">بناء وتصميم</span></h2>
+  <div class="grid">
+    <button class="t" data-u="../town/studio.html" data-n="CITY STUDIO 3D" style="--a:#0ea5e9;--b:#6366f1"><div class="e">🏗️</div><b data-a="استوديو المدينة 3D" data-e="City Studio 3D">استوديو المدينة 3D</b><span class="d" data-a="ابنِ وغيّر شكل مدينتك 3D: مباني وطرق وديكور." data-e="Build and restyle your 3D city: buildings, roads, decor.">ابنِ وغيّر شكل مدينتك 3D: مباني وطرق وديكور.</span></button>
+    <button class="t" data-u="../games/chars.html" data-n="CHARACTER LAB" style="--a:#a855f7;--b:#0ea5e9"><div class="e">🧍</div><b data-a="معمل الشخصيات" data-e="Character Lab">معمل الشخصيات</b><span class="d" data-a="ارسم بطلك وحرّكه 2D و3D من 4 جهات — كاميرا 2.5D." data-e="Draw your hero and animate it in 2D and 3D from 4 sides — 2.5D camera.">ارسم بطلك وحرّكه 2D و3D من 4 جهات — كاميرا 2.5D.</span></button>
+    <button class="t" id="hero2d" data-n="2D HERO" style="--a:#f59e0b;--b:#ec4899"><div class="e">🎭</div><b data-a="شخصيتي في الألعاب 2D" data-e="My 2D hero">شخصيتي في الألعاب 2D</b><span class="d" data-a="صمّم شخصيتك اللي بتظهر في كل ألعاب الـ2D." data-e="Design the hero that shows up in every 2D game.">صمّم شخصيتك اللي بتظهر في كل ألعاب الـ2D.</span></button>
+    <button class="t" data-u="../games/chess/studio.html" data-n="PIECE STUDIO" style="--a:#10b981;--b:#0d9488"><div class="e">🏪</div><b data-a="ستوديو قطع الشطرنج" data-e="Chess piece studio">ستوديو قطع الشطرنج</b><span class="d" data-a="اشتري واختار شكل قطع الشطرنج بتاعتك." data-e="Pick and unlock your chess piece looks.">اشتري واختار شكل قطع الشطرنج بتاعتك.</span></button>
+    <button class="t" data-u="../games/chess/index.html#maker" data-n="PIECE MAKER" style="--a:#eab308;--b:#f97316"><div class="e">🎨</div><b data-a="صانع القطع" data-e="Piece maker">صانع القطع</b><span class="d" data-a="اصنع قطعة شطرنج جديدة بإيدك." data-e="Make a brand-new chess piece by hand.">اصنع قطعة شطرنج جديدة بإيدك.</span></button>
+  </div>
+</div>
+
+<div id="tool"><div id="bar"><button id="back" type="button">→ <span data-a="الاستوديو" data-e="Studio">الاستوديو</span></button><b id="tn"></b><a id="open" target="_top" href="#"><span data-a="افتح لوحده ↗" data-e="Open alone ↗">افتح لوحده ↗</span></a></div><iframe id="fr" title="studio tool" allow="fullscreen; autoplay; clipboard-write; camera; microphone" allowfullscreen></iframe></div>
+
+<script>
+(function () {
+  var en = false; try { en = (localStorage.getItem('aser_lang') || 'ar') === 'en'; } catch (e) {}
+  if (en) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+  [].forEach.call(document.querySelectorAll('[data-a]'), function (n) { n.textContent = en ? n.dataset.e : n.dataset.a; });
+  var tool = document.getElementById('tool'), fr = document.getElementById('fr'), tn = document.getElementById('tn'), op = document.getElementById('open');
+  function openTool(u, n) { tn.textContent = n; fr.src = u; op.href = u; tool.classList.add('on'); try { history.replaceState(null, '', '#' + encodeURIComponent(n)); } catch (e) {} }
+  function closeTool() { tool.classList.remove('on'); fr.removeAttribute('src'); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  document.getElementById('back').onclick = closeTool;
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && tool.classList.contains('on')) closeTool(); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.t'); if (!b) return;
+    if (b.id === 'hero2d') {
+      window.DS_CHAR_NOBTN = 1;
+      var go = function () { try { DSChar.open(); } catch (x) {} };
+      if (window.DSChar) return go();
+      var s = document.createElement('script'); s.src = '../assets/js/ds_char2d.js?v=V03'; s.onload = go; document.head.appendChild(s); return;
+    }
+    openTool(b.dataset.u, b.dataset.n);
+  });
+  // a link like studio/index.html#STICK%20STUDIO opens that tool straight away
+  var h = decodeURIComponent((location.hash || '').slice(1)); if (h) { var t = [].filter.call(document.querySelectorAll('.t[data-n]'), function (x) { return x.dataset.n === h && x.dataset.u; })[0]; if (t) openTool(t.dataset.u, t.dataset.n); }
+})();
+</script>
+</body>
+</html>

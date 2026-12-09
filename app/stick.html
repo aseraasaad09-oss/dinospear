@@ -424,7 +424,7 @@ function ui() {
   const box = $('ideas'); box.innerHTML = ''; IDEAS.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = (i + 1) + '. ' + T(p[0], p[1]); b.onclick = () => { $('idea').value = T(p[0], p[1]); box.classList.remove('open'); makeFilm(); start(); }; box.appendChild(b); });
 }
 $('lang').onclick = () => { LANG = LANG === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('aser_lang', LANG); } catch (e) {} ui(); };
-$('back').onclick = () => { if (history.length > 1 && document.referrer) history.back(); else location.href = '../demo/index.html#stick'; };
+$('back').onclick = () => { if (history.length > 1 && document.referrer) history.back(); else location.href = '../studio/index.html'; };
 $('ideasB').onclick = () => $('ideas').classList.toggle('open');
 $('randB').onclick = () => { const p = pick(IDEAS); $('idea').value = T(p[0], p[1]); makeFilm(); start(); };
 document.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { OPT.len = +b.dataset.len; saveOpt(); ui(); if (FILM) makeFilm(); });

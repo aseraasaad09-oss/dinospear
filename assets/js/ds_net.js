@@ -58,6 +58,11 @@
       '.dsn-toast{position:fixed;z-index:2147483001;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border-radius:999px;padding:10px 18px;font:800 15px system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3)}';
     document.head.appendChild(s);
   }
+  // V04: 📶 play next to a friend with no internet (assets/js/ds_local.js, direct phone-to-phone)
+  function loadLocal(cb) { if (window.DSLocal) return cb(); load(ROOT + 'assets/js/ds_local.js?v=V02').then(cb).catch(function () { toast(T('Could not load nearby play', 'معرفتش أحمّل اللعب جنب بعض')); }); }
+  function localBtn(o, close) {
+    return '<div class="dsn-r"><button class="dsn-b sec" id="dsnLocal" type="button">📶 ' + esc(T('Nearby — no internet', 'جنب بعض — من غير نت')) + '</button></div>';
+  }
   var COLS = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316'];
   function toast(msg, ms) { css(); var t = document.createElement('div'); t.className = 'dsn-toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 1800); }
   function modal(html) { css(); var bg = document.createElement('div'); bg.className = 'dsn-bg'; bg.dir = en() ? 'ltr' : 'rtl'; bg.innerHTML = '<div class="dsn-box">' + html + '</div>'; document.body.appendChild(bg); return bg; }
@@ -93,7 +98,14 @@
 
   // lobby panel: make / join / public list, then a waiting room until onJoin is called
   function lobby(o) {
-    if (offline()) { toast(T('Online needs internet', 'الأونلاين محتاج نت')); return; }
+    var lo0 = /[#&]lo=([^&]+)/.exec(location.hash || '');
+    if (lo0 && !window.__dsLoUsed) { window.__dsLoUsed = 1; var offer = decodeURIComponent(lo0[1]); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} loadLocal(function () { DSLocal.open({ game: o.game, title: o.title, max: o.max || 2, offer: offer, onJoin: o.onJoin, onClose: o.onClose }); }); return; }
+    if (offline()) {
+      var bo = modal('<h3>📶 ' + esc(o.title || '') + '</h3><small>' + esc(T('No internet — you can still play with a friend who is next to you.', 'مفيش نت — لسه تقدر تلعب مع صاحبك اللي جنبك.')) + '</small>' + localBtn() + '<div class="dsn-r"><button class="dsn-b gray" id="dsnX0" type="button">' + esc(T('Close', 'اقفل')) + '</button></div>');
+      bo.querySelector('#dsnX0').onclick = function () { bo.remove(); if (o.onClose) o.onClose(); };
+      bo.querySelector('#dsnLocal').onclick = function () { bo.remove(); loadLocal(function () { DSLocal.open({ game: o.game, title: o.title, max: o.max || 2, onJoin: o.onJoin, onClose: o.onClose }); }); };
+      return;
+    }
     var game = o.game, max = o.max || 8, bg = modal(
       '<h3>🌐 ' + esc(T('Play online', 'العب أونلاين')) + (o.title ? ' · ' + esc(o.title) : '') + '</h3>' +
       '<small>' + esc(T('Make a room and send the code to your friends, or join one.', 'اعمل أوضة وابعت الكود لصحابك، أو ادخل أوضة.')) + '</small>' +
@@ -103,13 +115,14 @@
       '<input class="dsn-i" id="dsnCode" maxlength="4" placeholder="ABCD" style="max-width:96px;text-transform:uppercase">' +
       '<button class="dsn-b sec" id="dsnJoin" type="button">' + esc(T('Join', 'ادخل')) + '</button></div>' +
       '<b>' + esc(T('Public rooms now', 'الأوض العامة دلوقتي')) + '</b><div class="dsn-pub" id="dsnPubL"><small>' + esc(T('Looking…', 'بدوّر…')) + '</small></div>' +
-      '<div class="dsn-r"><small id="dsnMsg"></small></div><div class="dsn-r"><button class="dsn-b gray" id="dsnX" type="button">' + esc(T('Close', 'اقفل')) + '</button></div>');
+      localBtn() + '<div class="dsn-r"><small id="dsnMsg"></small></div><div class="dsn-r"><button class="dsn-b gray" id="dsnX" type="button">' + esc(T('Close', 'اقفل')) + '</button></div>');
     var $ = function (id) { return bg.querySelector('#' + id); };
     $('dsnName').value = myName();
     $('dsnName').oninput = $('dsnName').onchange = function () { try { localStorage.setItem('ds_name', $('dsnName').value.trim().slice(0, 14)); } catch (e) {} };
     var lob = null;
     function close() { if (lob && !(DSNet.room && DSNet.room.lob === lob)) try { lob.unsubscribe(); } catch (e) {} bg.remove(); if (o.onClose) o.onClose(); }
     $('dsnX').onclick = close;
+    $('dsnLocal').onclick = function () { close(); loadLocal(function () { DSLocal.open({ game: game, title: o.title, max: Math.min(max, 4), onJoin: o.onJoin, onClose: o.onClose }); }); };
     client().then(function (c) {
       lob = c.channel('dsn-lobby-' + game, { config: { presence: { key: myId } } });
       lob.on('presence', { event: 'sync' }, function () {
@@ -186,12 +199,12 @@
     R.last = t; room.send('sc', { s: Math.floor(R.score), st: R.st }); raceBoard();
   }
   function race(o) {
-    if (offline() || R.o) return; R.o = o; R.scores = {};
+    if (R.o) return; R.o = o; R.scores = {};
     // games without points: the score is how many seconds you stayed alive / playing since GO
     if (o.autoTime) setInterval(function () { if (R.on && R.st === 'play' && R.t0) { R.score = Math.floor((Date.now() - R.t0) / 1000); push(false); } }, 1000);
     function boot() {
       css(); var b = document.createElement('button'); b.type = 'button'; b.id = 'dsnFab'; b.className = 'dsn-fab'; b.setAttribute('data-online', '1');
-      b.textContent = '🌐 ' + T('Online', 'أونلاين');
+      b.textContent = offline() ? '📶 ' + T('Nearby', 'جنب بعض') : '🌐 ' + T('Online', 'أونلاين');
       b.onclick = function () {
         lobby({ game: o.game, title: o.title, max: o.max || 8, onJoin: function (room) {
           R.on = true; b.hidden = true; R.st = 'wait'; if (window.DS_dock) window.DS_dock();
@@ -204,6 +217,7 @@
       };
       if (o.fabStyle) b.style.cssText += ';' + o.fabStyle;
       document.body.appendChild(b);
+      if (/[#&]lo=/.test(location.hash || '') && !window.__dsRemoteLo) setTimeout(function () { b.click(); }, 700);
       // V02: games with the corner arrow bar (rotate.js) show 🌐 inside the bar instead; elsewhere you can drag this button out of the way
       if (window.DS_dock) window.DS_dock();
       var dg = null;
@@ -218,7 +232,7 @@
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   window.DSNet = {
-    ver: 'V01', id: myId, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
+    ver: 'V05', id: myId, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
     lobby: lobby, waiting: waiting, join: makeRoom, race: race, rng: rng, client: client,
     score: function (n) { if (!R.on) return; R.score = n; push(false); },
     status: function (s) { if (!R.on) return; R.st = s; push(true); },

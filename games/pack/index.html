@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ARCADE 50 — خمسين لعبة · DINOSPEAR</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--line:#26305a;--mut:#9fb0d6}*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:radial-gradient(1000px 500px at 85% -10%,#4c1d95 0,transparent 60%),radial-gradient(800px 500px at -10% 100%,#0e7490 0,transparent 55%),#070b1d;color:#f1f5f9;font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 12px 70px}
+h1{margin:4px 0;font-size:clamp(26px,5vw,40px);font-weight:900}.sub{color:var(--mut);margin:0 0 12px}
+.bar{position:sticky;top:0;z-index:3;display:flex;gap:8px;flex-wrap:wrap;padding:8px 0;background:linear-gradient(#070b1d 70%,transparent)}
+.bar input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#111a36;color:#fff;font:700 15px Cairo,system-ui}
+.chip{border:1px solid var(--line);border-radius:999px;padding:7px 13px;background:#111a36;color:#cbd5e1;font:800 13px Cairo,system-ui;cursor:pointer}.chip.on{background:#4f46e5;color:#fff;border-color:#818cf8}
+h2{font-size:18px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.g{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:16px;padding:12px;background:#111a36;transition:transform .12s,border-color .12s;position:relative}
+.g:hover,.g:focus-visible{transform:translateY(-3px);border-color:#818cf8;outline:none}
+.g .e{font-size:34px;line-height:1}.g b{font-size:16px}.g small{color:var(--mut);display:block;line-height:1.5;font-size:12.5px;min-height:38px}
+.g .m{display:flex;justify-content:space-between;font-size:12px;color:#fbbf24;font-weight:800}
+.g.hard{border-color:#7f1d1d;background:linear-gradient(160deg,#1c1030,#2a0f1a)}
+.g.hard::after{content:"☠";position:absolute;top:8px;inset-inline-end:10px;opacity:.7}
+.empty{color:var(--mut);padding:30px;text-align:center}
+#chips{display:contents}#rnd{order:9}
+@media (max-width:720px){#rnd{order:0}#chips{display:flex;gap:6px;flex:1 0 100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}#chips::-webkit-scrollbar{display:none}#chips .chip{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}}
+@media (max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.g{padding:10px;border-radius:14px}.g .e{font-size:28px}.g b{font-size:14.5px}.g small{font-size:11.5px;min-height:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.chip{padding:8px 11px;font-size:12.5px;min-height:36px}.bar input{min-width:120px}}
+@media (min-width:1400px){.wrap{max-width:1360px}.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+@media (hover:none){.chip{min-height:38px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎮 <span id="h1"></span></h1>
+  <p class="sub" id="sub"></p>
+  <div class="bar"><input id="q" type="search" placeholder="🔎"><button class="chip" id="rnd" type="button">🎲</button><span id="chips"></span></div>
+  <div id="list"></div>
+</div>
+<script src="core.js?v=V03"></script>
+<script src="g_arcade.js?v=V03"></script><script src="g_shoot.js?v=V03"></script><script src="g_ball.js?v=V03"></script><script src="g_puzzle.js?v=V03"></script><script src="g_puzzle2.js?v=V03"></script><script src="g_souls.js?v=V03"></script><script src="g_misc.js?v=V03"></script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, T = PK.T, cat = 'all', q = '';
+  if (PK.en) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; document.title = 'ARCADE 50 — 50 games · DINOSPEAR'; }
+  var n = PK.games.length;
+  $('h1').textContent = T('أركيد ' + n + ' — ' + n + ' لعبة', 'ARCADE ' + n + ' — ' + n + ' games');
+  $('sub').textContent = T('كل لعبة بتشتغل على الموبايل والكمبيوتر، من غير نت بعد أول زيارة. وفيه ألعاب صعبة على طريقة السولز ☠.', 'Every game works on phone and PC, offline after the first visit. Plus hard souls-like duels ☠.');
+  $('q').placeholder = '🔎 ' + T('دوّر على لعبة', 'Search a game');
+  var chips = $('chips'); function chip(k, label) { var b = document.createElement('button'); b.className = 'chip' + (k === cat ? ' on' : ''); b.type = 'button'; b.textContent = label; b.onclick = function () { cat = k; [].forEach.call(chips.children, function (x) { x.classList.toggle('on', x === b); }); try { b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch (e) {} draw(); }; chips.appendChild(b); }
+  chip('all', T('الكل', 'All') + ' ' + n); Object.keys(PK.cats).forEach(function (k) { chip(k, PK.cats[k][PK.en ? 1 : 0]); });
+  $('q').oninput = function () { q = this.value.trim().toLowerCase(); draw(); };
+  $('rnd').onclick = function () { var g = PK.games[Math.floor(Math.random() * PK.games.length)]; location.href = 'play.html?g=' + g.id; };
+  function draw() {
+    var out = '', any = 0;
+    Object.keys(PK.cats).forEach(function (k) {
+      if (cat !== 'all' && cat !== k) return;
+      var gs = PK.games.filter(function (g) { return g.c === k && (!q || (g.n[0] + ' ' + g.n[1] + ' ' + g.id).toLowerCase().indexOf(q) >= 0); }); if (!gs.length) return; any = 1;
+      out += '<h2>' + PK.cats[k][PK.en ? 1 : 0] + ' · ' + gs.length + '</h2><div class="grid">' + gs.map(function (g) { var b = PK.best(g.id); return '<a class="g' + (g.c === 'souls' ? ' hard' : '') + '" href="play.html?g=' + g.id + '"><span class="e">' + g.i + '</span><b>' + PK.name(g) + '</b><small>' + (g.s || g.d)[PK.en ? 1 : 0].slice(0, 80) + '</small><span class="m"><span>' + '★'.repeat(g.h) + '☆'.repeat(5 - g.h) + '</span><span>' + (b ? '🏅 ' + b : '') + '</span></span></a>'; }).join('') + '</div>';
+    });
+    $('list').innerHTML = any ? out : '<div class="empty">' + T('مفيش لعبة بالاسم ده', 'No game matches') + '</div>';
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -471,7 +471,7 @@
       DSNet.lobby({ game: 'chess500', title: 'CHESS 500', max: 4, onJoin: function (room) { NET = { room: room, cfg: cfg }; roomScreen(); } });
     };
     if (window.DSNet) return go();
-    var s = document.createElement('script'); s.src = '../../assets/js/ds_net.js?v=V03'; s.onload = go; s.onerror = function () { alert(T('Online needs internet', 'الأونلاين محتاج نت')); }; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = '../../assets/js/ds_net.js?v=V05'; s.onload = go; s.onerror = function () { alert(T('Online needs internet', 'الأونلاين محتاج نت')); }; document.head.appendChild(s);
   }
   function what(cfg) { return cfg.kind === 'custom' ? cfg.s.name : cfg.kind === 'var' ? X.variant(cfg.i).name : T('Normal chess', 'الشطرنج العادي'); }
   function roomScreen() {

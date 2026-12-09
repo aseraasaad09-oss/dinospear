@@ -182,7 +182,7 @@ html[data-dev="desktop"] .hero h1{font-size:clamp(64px,6.2vw,104px)!important}
 @media (prefers-reduced-motion:reduce){body::before,.dsRv,.zt,.zt .e,#dec9z>.wrap>div::before,.dsConf{animation:none!important;transition:none!important}.dsRv{opacity:1;transform:none}.dsConf{display:none}}
 html[data-motion="off"] body::before,html[data-motion="off"] .dsConf{display:none}
 html[data-motion="off"] .dsRv{opacity:1;transform:none}
-body.v-chess #chess{display:block}
+body.v-chess #chess,body.v-studio #studio{display:block}
 #chTabs .btn{box-shadow:none}
 /* icons.js swaps emoji for line icons: keep them white and big on the colour tiles + the reels button */
 .zt .e .ds-ic,#socialBtn .ds-ic,#dsTab .ds-ic{color:currentColor!important}
@@ -192,3 +192,8 @@ body.v-chess #chess{display:block}
 /* the floating clip button lives on the rail's side in Arabic: push it past the rail */
 html[dir="rtl"][data-dev="tablet"] #dscap,html[dir="rtl"][data-dev="phone-land"] #dscap{right:calc(var(--rail) + 8px)!important}
 html[data-dev="desktop"] #dsZones .zt:nth-last-child(-n+2){grid-column:span 2}
+/* V05 phone fixes: floating buttons no longer sit on top of the page */
+html[data-dev="phone"] #dsTmBtn{top:calc(env(safe-area-inset-top) + 8px)!important;left:calc(env(safe-area-inset-left) + 8px)!important;min-width:38px!important;height:38px!important;font-size:16px!important;border-radius:12px!important}
+html[data-dev="phone"] #dscap{top:auto!important;bottom:calc(var(--tabh,72px) + env(safe-area-inset-bottom) + 64px)!important;transform:none!important;right:10px!important;left:auto!important}
+html[data-dev="phone"] #dsSeason{left:10px!important;right:10px!important;transform:none!important;max-width:none!important;padding:7px 10px!important;font-size:12.5px!important;bottom:calc(var(--tabh,72px) + env(safe-area-inset-bottom) + 8px)!important;animation:dsSeasonOut .6s 9s forwards}
+@keyframes dsSeasonOut{to{opacity:0;visibility:hidden;pointer-events:none}}
