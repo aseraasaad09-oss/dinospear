@@ -146,6 +146,7 @@ setInterval(()=>{ if(window.DSNear&&DSNear.live()){ DSNear.send({d:Math.floor(st
 
 function die(){st.run=false;const d=Math.floor(st.dist);if(d>best){best=d;localStorage.setItem(BK,best);}
  try{const w=+localStorage.getItem('ds_coins_bonus')||0;localStorage.setItem('ds_coins_bonus',w+st.coins);}catch(e){}
+ try{window.DSWallet&&DSWallet.fromPoints(st.coins*10+d,'🏃 Rush 3D',false)}catch(e){}
  $('oT').textContent=T('💥 خبطت!','💥 Crash!'); $('oTxt').textContent=d+' m · 🪙 '+st.coins+' · '+T('أحسن: ','Best: ')+best+' m'+(rival?' · 📡 '+rival.d+' m':''); $('over').hidden=false;}
 
 // ---------- loop ----------

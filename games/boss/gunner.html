@@ -395,7 +395,7 @@ body.touch .tb{display:block}
   function earn() { var s = Math.floor(dealt / 25); UP.shards += s; saveUp(); return s; }
   function lose() { state = 'end'; var s = earn(); $('eIc').textContent = '💀'; $('eT').textContent = T('القنّاص كسبك المرة دي', 'The Gunner won this time'); $('eMed').innerHTML = '';
     $('eInfo').textContent = T('خدت ' + s + ' 🔷 شظية. طوّر نفسك وارجع اقتله.', 'You got ' + s + ' 🔷 shards. Upgrade and come back to kill it.'); fillEnd(); show('end'); $('hint').textContent = ''; }
-  function win() { state = 'end'; var s = earn() + 60; UP.shards += 60; saveUp(); $('eIc').textContent = '🏆'; $('eT').textContent = T('قتلت القنّاص الأسود!', 'You killed the Shadow Gunner!');
+  function win() { state = 'end'; var s = earn() + 60; try { window.DSWallet && DSWallet.add(mode() === 'practice' ? 30 : 100, '🎯 ' + T('القنّاص الأسود', 'Shadow Gunner'), false); } catch (e) {} UP.shards += 60; saveUp(); $('eIc').textContent = '🏆'; $('eT').textContent = T('قتلت القنّاص الأسود!', 'You killed the Shadow Gunner!');
     $('eInfo').textContent = T('+' + s + ' 🔷 شظية. الميدالية بتتحط في البروفايل.', '+' + s + ' 🔷 shards. The medal goes on your profile.'); fillEnd(); show('end'); $('hint').textContent = ''; medal(); }
   function fillEnd() { $('eAgain').textContent = '⚔️ ' + T('العب تاني', 'Play again'); $('eUp').textContent = '⬆️ ' + T('طوّر نفسك', 'Upgrade'); $('eProf').textContent = '🏅 ' + T('بروفايلي', 'My profile'); }
 
