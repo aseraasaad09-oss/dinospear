@@ -8,6 +8,7 @@
   'use strict';
   if (window.DSWallet) return;
   var RATE = 50, DAY_MAX = 400, WIN = 20;
+  var BASE = (function () { var s = document.currentScript && document.currentScript.src; return s ? s.split('assets/js/')[0] : '/'; })();
   var en = function () { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } };
   var T = function (a, e) { return en() ? e : a; };
   var num = function (k) { var v = 0; try { v = parseInt(localStorage.getItem(k), 10); } catch (e) {} return isNaN(v) ? 0 : v; };
@@ -32,7 +33,8 @@
   function add(n, why, noCap) {
     n = Math.floor(n || 0); if (n <= 0) return 0;
     if (window.DS_GUEST) { return 0; }
-    if (!noCap) { var left = DAY_MAX - dayUsed(); if (left <= 0) return 0; n = Math.min(n, left); put('ds_spear_day', { d: today(), n: dayUsed() + n }); }
+    var boost = (+localStorage.getItem('ds_boost') || 0) > Date.now(); if (boost && !noCap) n *= 2;   // ⚡ bought in the 📇 Index shop
+    if (!noCap) { var left = DAY_MAX * (boost ? 2 : 1) - dayUsed(); if (left <= 0) return 0; n = Math.min(n, left); put('ds_spear_day', { d: today(), n: dayUsed() + n }); }
     var before = get(); set(before + n); if (get() === before) return 0;   // storage blocked (visitor)
     log(n, why); chip(n); return n;
   }
@@ -68,6 +70,8 @@
     var lg = c.querySelector('#wLog');
     if (!L.length) { var e = document.createElement('div'); e.style.opacity = '.7'; e.textContent = T('لسه مفيش. العب أي لعبة وهتجمع سبير.', 'Nothing yet. Play any game to collect SPEAR.'); lg.appendChild(e); }
     L.slice(0, 12).forEach(function (x) { var r = document.createElement('div'); r.style.cssText = 'display:flex;justify-content:space-between;gap:8px;background:rgba(255,255,255,.05);border-radius:12px;padding:8px 12px;font-size:14px'; var a = document.createElement('span'); a.textContent = x.w || '🎮'; var b = document.createElement('b'); b.textContent = (x.n > 0 ? '+' : '') + x.n + ' 🪙'; b.style.color = x.n > 0 ? '#4ade80' : '#f87171'; r.append(a, b); lg.appendChild(r); });
+    var ix = document.createElement('a'); ix.textContent = '📇 ' + T('الإندكس والمحل: اصرف سبير', 'Index & shop: spend SPEAR'); ix.style.cssText = 'display:block;text-align:center;text-decoration:none;border-radius:14px;padding:12px;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#3b2300;font:900 15px system-ui,Tahoma,sans-serif';
+    ix.href = BASE + 'app/collection.html'; c.insertBefore(ix, c.querySelector('#wLh'));
     var close = function () { bg.remove(); }; c.querySelector('#wX').textContent = T('اقفل', 'Close'); c.querySelector('#wX').onclick = close; bg.onclick = function (ev) { if (ev.target === bg) close(); };
     bg.appendChild(c); document.body.appendChild(bg);
   }

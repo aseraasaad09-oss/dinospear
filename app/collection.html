@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>📇 الإندكس · Index — DINOSPEAR</title><link rel="icon" href="../favicon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#111a33;--line:rgba(255,255,255,.12);--gold:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 80% -10%,#3b2a6b 0,transparent 45%),radial-gradient(circle at 0% 30%,#0c4a6e 0,transparent 40%),var(--bg);color:#fff;font-family:system-ui,Tahoma,sans-serif;min-height:100vh;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 40px)}
+.wrap{max-width:900px;margin:0 auto;display:grid;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top a{color:#fff;text-decoration:none;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:800}
+h1{margin:0;font-size:24px}
+.hero{background:linear-gradient(135deg,rgba(245,158,11,.22),rgba(251,191,36,.08));border:1px solid rgba(245,158,11,.5);border-radius:22px;padding:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hero .bal{font-size:38px;font-weight:900;color:var(--gold)}
+.hero small{opacity:.8;line-height:1.6;flex:1;min-width:200px}
+h2{margin:6px 0 0;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:6px;align-content:start;animation:pop .45s cubic-bezier(.2,.9,.3,1.2) both}
+.c .ic{font-size:30px}.c b{font-size:15px}.c small{opacity:.7;line-height:1.5}
+.c .v{font-size:20px;font-weight:900;color:#7dd3fc;direction:ltr;text-align:end}
+.c.no{opacity:.45}
+.shop .c{border-color:rgba(245,158,11,.35)}
+.buy{border:0;border-radius:12px;padding:10px;font:800 14px system-ui,Tahoma,sans-serif;cursor:pointer;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#3b2300}
+.buy[disabled]{background:#334155;color:#cbd5e1;cursor:default}
+.own{background:#14532d;color:#bbf7d0}
+.msg{min-height:20px;font-weight:700;text-align:center}
+@keyframes pop{from{transform:translateY(10px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.c{animation:none}}
+html[data-ds-less] .c{animation:none}
+</style></head>
+<body>
+<div class="wrap">
+ <div class="top"><h1 id="h1"></h1><a href="../demo/index.html" id="back"></a></div>
+ <div class="hero"><div style="font-size:44px">🪙</div><div><div class="bal" id="bal">0</div><div id="balL" style="font-weight:800"></div></div><small id="heroT"></small></div>
+ <h2 id="hShop"></h2><div class="grid shop" id="shop"></div><div class="msg" id="msg" role="status" aria-live="polite"></div>
+ <h2 id="hMed"></h2><div class="grid" id="med"></div>
+ <h2 id="hArc"></h2><div class="grid" id="arc"></div>
+ <h2 id="hRec"></h2><div class="grid" id="rec"></div>
+</div>
+<script>
+/* DINOSPEAR 📇 Index V01 — everything you collected (SPEAR, medals, best scores) + the SPEAR shop.
+   Owned things: localStorage ds_owned {id: time}; boosts: ds_boost (x2 SPEAR until); synced to all devices by ds_sync.js. */
+(function () {
+  var en = false; try { en = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  if (en) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+  var T = function (a, e) { return en ? e : a; }, $ = function (i) { return document.getElementById(i); };
+  var J = function (k, d) { try { return JSON.parse(localStorage.getItem(k) || '') || d; } catch (e) { return d; } };
+  var put = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  var fmt = function (n) { return Number(n || 0).toLocaleString(en ? 'en' : 'ar-EG'); };
+  $('h1').textContent = '📇 ' + T('الإندكس', 'Index'); $('back').textContent = T('← الألعاب', '← Games'); if (!en) $('back').textContent = 'الألعاب →';
+  $('balL').textContent = T('سبير · عملتك في كل الألعاب', 'SPEAR · your coin in every game');
+  $('heroT').textContent = T('كل حاجة جمعتها في DINOSPEAR في مكان واحد. اكسب سبير من أي لعبة (أونلاين أو أوفلاين) واصرفه هنا على حاجات تقوّيك في لعبة تانية.', 'Everything you collected in one place. Earn SPEAR in any game (online or offline) and spend it here on things that make you stronger in another game.');
+  $('hShop').textContent = '🛒 ' + T('المحل', 'Shop'); $('hMed').textContent = '🏅 ' + T('ميدالياتك', 'Your medals'); $('hArc').textContent = '🕹️ ' + T('أحسن نتايجك في الأركيد', 'Your arcade bests'); $('hRec').textContent = '📈 ' + T('أرقام تانية', 'Other records');
+  var W = function () { return window.DSWallet; };
+  function bal() { $('bal').textContent = fmt(W() ? W().get() : (+localStorage.getItem('ds_spear') || 0)); }
+  // 🛒 what you can buy — every item does something real
+  var ITEMS = [
+    { id: 'x2day', ic: '⚡', n: ['دبل سبير 24 ساعة', 'Double SPEAR, 24 h'], d: ['كل اللي تكسبه من أي لعبة بيتضاعف يوم كامل (والحد اليومي بقى 800).', 'Everything you earn in any game is doubled for a day (daily cap 800).'], p: 250, again: true,
+      buy: function () { var u = Math.max(Date.now(), +localStorage.getItem('ds_boost') || 0) + 864e5; localStorage.setItem('ds_boost', String(u)); } ,
+      state: function () { var u = +localStorage.getItem('ds_boost') || 0; return u > Date.now() ? T('شغّال لحد ', 'On until ') + new Date(u).toLocaleString(en ? 'en' : 'ar-EG', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : ''; } },
+    { id: 'shards', ic: '💎', n: ['300 شظية للقنّاص الأسود', '300 shards for Shadow Gunner'], d: ['تطوّر بيها ضربك وقلوبك في البوس.', 'Upgrade your damage and hearts in the boss.'], p: 150, again: true,
+      buy: function () { var u = J('ds_gunner_up', {}); u.shards = (u.shards || 0) + 300; put('ds_gunner_up', u); } },
+    { id: 'skin4', ic: '👕', n: ['مكان سكن رابع في المدينة 3D', 'A 4th skin slot in the 3D city'], d: ['تحفظ 4 سكنات بدل 3 وتبدّل بينهم.', 'Save 4 skins instead of 3.'], p: 300,
+      buy: function () { localStorage.setItem('ds_skin_slots', '4'); } },
+    { id: 'skin5', ic: '🧥', n: ['مكان سكن خامس', 'A 5th skin slot'], d: ['محتاج المكان الرابع الأول.', 'Needs the 4th slot first.'], p: 500, need: 'skin4',
+      buy: function () { localStorage.setItem('ds_skin_slots', '5'); } },
+    { id: 't_hunter', ic: '🎯', n: ['لقب «صياد البوسات»', 'Title: Boss Hunter'], d: ['بيظهر في الإندكس والمحفظة.', 'Shows in your Index and wallet.'], p: 200, title: ['صياد البوسات', 'Boss Hunter'] },
+    { id: 't_arcade', ic: '👑', n: ['لقب «ملك الأركيد»', 'Title: Arcade King'], d: ['بيظهر في الإندكس والمحفظة.', 'Shows in your Index and wallet.'], p: 200, title: ['ملك الأركيد', 'Arcade King'] }
+  ];
+  function owned() { return J('ds_owned', {}); }
+  function shop() {
+    var box = $('shop'), O = owned(); box.innerHTML = '';
+    ITEMS.forEach(function (it, i) {
+      var c = document.createElement('div'); c.className = 'c'; c.style.animationDelay = (i * 40) + 'ms';
+      var has = !!O[it.id] && !it.again, locked = it.need && !O[it.need];
+      c.innerHTML = '<div class="ic"></div><b></b><small></small><small class="st" style="color:#4ade80"></small><button type="button" class="buy"></button>';
+      c.querySelector('.ic').textContent = it.ic; c.querySelector('b').textContent = T(it.n[0], it.n[1]); c.children[2].textContent = T(it.d[0], it.d[1]);
+      if (it.state) c.querySelector('.st').textContent = it.state();
+      var b = c.querySelector('.buy');
+      if (has) { b.textContent = '✅ ' + T('معاك', 'Owned'); b.disabled = true; b.classList.add('own'); }
+      else if (locked) { b.textContent = '🔒 ' + T('اشتري اللي قبله', 'Buy the one before'); b.disabled = true; }
+      else { b.textContent = it.p + ' 🪙 · ' + T('اشتري', 'Buy'); b.onclick = function () { buy(it); }; }
+      if (window.DS_GUEST) { b.disabled = true; b.textContent = '👤 ' + T('للحسابات بس', 'Accounts only'); }
+      box.appendChild(c);
+    });
+  }
+  function buy(it) {
+    var m = $('msg');
+    if (!W()) { m.textContent = T('استنى ثانية…', 'One second…'); return; }
+    if (!W().spend(it.p, it.ic + ' ' + T(it.n[0], it.n[1]))) { m.textContent = T('محتاج ', 'You need ') + (it.p - W().get()) + T(' 🪙 كمان. العب شوية وارجع!', ' more 🪙. Play a bit and come back!'); m.style.color = '#fca5a5'; return; }
+    try { it.buy && it.buy(); } catch (e) {}
+    var O = owned(); O[it.id] = Date.now(); if (it.title) O.title = it.id; put('ds_owned', O);
+    m.style.color = '#4ade80'; m.textContent = '🎉 ' + T('اشتريت ', 'You bought ') + T(it.n[0], it.n[1]); bal(); shop(); titleBadge();
+  }
+  function titleBadge() { var O = owned(), it = ITEMS.filter(function (x) { return x.id === O.title; })[0]; var old = document.getElementById('ttl'); if (old) old.remove(); if (!it) return; var s = document.createElement('span'); s.id = 'ttl'; s.textContent = it.ic + ' ' + T(it.title[0], it.title[1]); s.style.cssText = 'display:inline-block;margin-inline-start:8px;font-size:13px;background:#4c1d95;border:1px solid #a78bfa;border-radius:999px;padding:3px 10px;vertical-align:middle'; $('h1').appendChild(s); }
+  // 🏅 medals
+  function medals() {
+    var M = J('ds_medals', {}), box = $('med'), ks = Object.keys(M); box.innerHTML = '';
+    var IC = { redgold: '🟥', platinum: '💠', gold: '🥇', silver: '🥈', bronze: '🥉', rusty: '🟫' }, NM = { redgold: ['ذهب أحمر', 'Red gold'], platinum: ['بلاتينيوم', 'Platinum'], gold: ['ذهب', 'Gold'], silver: ['فضة', 'Silver'], bronze: ['برونز', 'Bronze'], rusty: ['مصدي', 'Rusty'] };
+    if (!ks.length) { var e = document.createElement('div'); e.className = 'c no'; e.innerHTML = '<div class="ic">🏅</div><small></small>'; e.querySelector('small').textContent = T('لسه مفيش. اقتل بوس في «ألعاب الإيفنت» وخد ميداليتك.', 'None yet. Beat a boss in «Event games» to get one.'); box.appendChild(e); return; }
+    ks.forEach(function (k) { var x = M[k] || {}, n = NM[x.t] || [x.t, x.t]; var c = document.createElement('div'); c.className = 'c'; c.innerHTML = '<div class="ic"></div><b></b><small></small>'; c.querySelector('.ic').textContent = IC[x.t] || '🏅'; c.querySelector('b').textContent = T(n[0], n[1]); c.querySelector('small').textContent = (x.n ? T(x.n[0], x.n[1] || x.n[0]) : k) + (x.at ? ' · ' + new Date(x.at).toLocaleDateString(en ? 'en' : 'ar-EG') : ''); box.appendChild(c); });
+  }
+  // 🕹️ arcade bests + 📈 other records
+  var ARC = { balloon: ['بلونة الدينو', 'Balloon Dino', '🎈'], bricks: ['طوب المعبد', 'Temple Bricks', '🧱'], bubbles: ['فقاقيع الصابون', 'Soap Bubbles', '🫧'], camel: ['سباق الجمال', 'Camel Race', '🐪'], cane: ['تقطيع القصب', 'Sugarcane Slice', '🎋'], darbuka: ['إيقاع الدربكة', 'Darbuka Beat', '🥁'], falafel: ['برج الطعمية', 'Falafel Tower', '🧆'], goat: ['معزة الجاذبية', 'Gravity Goat', '🐐'], hook: ['السنارة الدهب', 'Gold Hook', '🪝'], hop3d: ['نطة السما 3D', 'Sky Hop 3D', '☁️'], koshary: ['امسك الكشري', 'Koshary Catch', '🍝'], lantern: ['ذاكرة الفانوس', 'Lantern Memory', '🏮'], meteor: ['نيزك الدينو', 'Meteor Dino', '☄️'], moulid: ['نيشان المولد', 'Fair Shooting', '🎯'], pong: ['بونج الدينو', 'Dino Pong', '🏓'], postman: ['بوسطجي السطوح', 'Rooftop Postman', '📮'], rocket: ['صخور الفضا', 'Space Rocks', '🚀'], scarab: ['طريق الجعران', 'Scarab Trail', '🪲'], slipper: ['عاصفة الشباشب', 'Slipper Storm', '🩴'], smash: ['اضرب الفار', 'Rat Smash', '🐀'], spear: ['رمي الرمح', 'Spear Throw', '🔱'], swing: ['مرجيحة الحبل', 'Rope Swing', '🪢'], tea: ['صينية الشاي', 'Tea Tray', '🍵'], tug: ['شد الحبل', 'Tug of War', '💪'], tuktuk: ['سباق التوكتوك', 'Tuk-Tuk Rush', '🛺'] };
+  function records() {
+    var arc = $('arc'), rec = $('rec'); arc.innerHTML = rec.innerHTML = '';
+    Object.keys(ARC).forEach(function (id, i) { var v = +localStorage.getItem('arc_best_' + id) || 0; var c = document.createElement('a'); c.className = 'c' + (v ? '' : ' no'); c.href = '../games/arcade/' + id + '.html'; c.style.textDecoration = 'none'; c.style.color = '#fff'; c.style.animationDelay = (i * 20) + 'ms'; c.innerHTML = '<div class="ic"></div><b></b><div class="v"></div>'; c.querySelector('.ic').textContent = ARC[id][2]; c.querySelector('b').textContent = T(ARC[id][0], ARC[id][1]); c.querySelector('.v').textContent = v ? fmt(v) : '—'; arc.appendChild(c); });
+    var R = [['ds_coins_bonus', '🏃', ['عملات Rush 3D', 'Rush 3D coins']], ['ds_streak', '🔥', ['أيام ورا بعض', 'Day streak']], ['ds_gunner_up', '💎', ['شظايا القنّاص', 'Gunner shards'], function (v) { try { return JSON.parse(v).shards || 0; } catch (e) { return 0; } }]];
+    Object.keys(localStorage).forEach(function (k) { if (/_best_?|best$/i.test(k) && !/^arc_best_/.test(k) && R.length < 18) R.push([k, '🏆', [k.replace(/_/g, ' '), k.replace(/_/g, ' ')]]); });
+    var n = 0; R.forEach(function (r) { var raw = localStorage.getItem(r[0]); if (raw == null) return; var v = r[3] ? r[3](raw) : (parseFloat(raw) || 0); if (!v) return; n++; var c = document.createElement('div'); c.className = 'c'; c.innerHTML = '<div class="ic"></div><b></b><div class="v"></div>'; c.querySelector('.ic').textContent = r[1]; c.querySelector('b').textContent = T(r[2][0], r[2][1]); c.querySelector('.v').textContent = fmt(Math.floor(v)); rec.appendChild(c); });
+    if (!n) { var e = document.createElement('div'); e.className = 'c no'; e.innerHTML = '<small></small>'; e.firstChild.textContent = T('العب أي لعبة وأرقامك هتظهر هنا.', 'Play any game and your records show here.'); rec.appendChild(e); }
+  }
+  function all() { bal(); shop(); medals(); records(); titleBadge(); }
+  all();
+  addEventListener('ds-sync', all); addEventListener('storage', function (e) { if (/^(ds_spear|ds_owned|ds_medals|arc_best_)/.test(e.key || '')) all(); });
+  (function w(n) { if (W()) return bal(); if (n < 40) setTimeout(function () { w(n + 1); }, 150); })(0);
+})();
+</script>
+</body></html>
