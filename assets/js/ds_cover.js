@@ -130,7 +130,7 @@
       if (a === 'ssy') { close(); return fetch('../assets/img/ssy_cover.jpg').then(function (x) { return x.blob(); }).then(function (b) { return save(b, 'img', move); }); }
       if (a === 'phone') {
         var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*,video/*';
-        f.onchange = function () { var file = f.files && f.files[0]; close(); if (file) save(file, /^video\//.test(file.type) ? 'vid' : 'img', move); };
+        f.onchange = function () { var file = f.files && f.files[0]; close(); if (!file) return; var vid = /^video\//.test(file.type); (vid || !window.DSImg ? Promise.resolve(file) : DSImg.fix(file)).then(function (x) { if (x) save(x, vid ? 'vid' : 'img', move); }); };
         f.click(); return;
       }
       if (a === 'app' && g('pickFrom')) {

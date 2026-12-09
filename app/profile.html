@@ -96,7 +96,7 @@ textarea{width:100%;min-height:90px;resize:vertical}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;z-index:80;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 </style>
-</head>
+<script src="../assets/js/ds_imgfix.js?v=V01"></script></head>
 <body>
 <div class="wrap">
   <div class="top">
@@ -943,7 +943,7 @@ $('#avDraw').onclick = function () {   // 9/12: draw your own profile picture
   if (!window.DSDraw) return; $('#avS').classList.remove('on');
   DSDraw.open({ w: 640, h: 640, bg: '#fde68a', title: T2('ارسم صورة البروفايل', 'Draw your profile picture'), onDone: function (c) { c.toBlob(function (b) { if (b) cropOpen(b); }, 'image/png'); } });
 };
-$('#avF').onchange = function () { var f = this.files && this.files[0]; this.value = ''; if (f && /^image\//.test(f.type)) { $('#avS').classList.remove('on'); cropOpen(f); } };
+$('#avF').onchange = function () { var f = this.files && this.files[0]; this.value = ''; if (f && (/^image\//.test(f.type) || !f.type)) { $('#avS').classList.remove('on'); cropOpen(f); } else if (f) toast(T2('اختار صورة', 'Pick a picture')); };
 $('#avShots').onclick = function () {
   $('#avS').classList.remove('on');
   pickFrom(t('avShots'), function () { return true; }, function (it) { if (it.type === 'image') cropOpen(it.blob); else cropOpen(dataBlob(it.cover)); });
@@ -960,6 +960,7 @@ var cc = $('#cropC'), cg = cc.getContext('2d');
 function cropOpen(blob) {
   var u = URL.createObjectURL(blob), im = new Image();
   im.onload = function () { CR = { im: im, z: 1, x: 0, y: 0, u: u }; $('#cropZ').value = 1; $('#cropS').classList.add('on'); cropDraw(); };
+  im.onerror = function () { toast(T2('معرفتش أفتح الصورة دي — جرّب صورة JPG أو PNG', 'Could not open this picture — try a JPG or PNG')); };
   im.src = u;
 }
 function cropFit() { var im = CR.im, s = Math.max(560 / im.naturalWidth, 560 / im.naturalHeight) * CR.z; return { s: s, w: im.naturalWidth * s, h: im.naturalHeight * s }; }
@@ -1051,7 +1052,7 @@ $('#camShot').onclick = function () {
 // upload videos / photos from the phone into the drafts
 $('#upV').onclick = function () { $('#upF').click(); };
 $('#upF').onchange = function () {
-  var fs = [].slice.call(this.files || []).filter(function (f) { return /^(video|image)\//.test(f.type) && f.size < 300 * 1024 * 1024; }); this.value = '';
+  var fs = [].slice.call(this.files || []).filter(function (f) { return (/^(video|image)\//.test(f.type) || /\.(mp4|mov|m4v|webm|3gp|jpe?g|png|gif|webp)$/i.test(f.name || '')) && f.size < 300 * 1024 * 1024; }); this.value = '';
   if (!fs.length) return;
   busy(true, T2('بنضيف الملفات…', 'Adding files…'), fs.length + '');
   var n = 0;

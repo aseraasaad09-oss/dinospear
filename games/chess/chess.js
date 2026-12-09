@@ -288,7 +288,65 @@
 
   // ---------------- AI ----------------
   function val(c) { return c ? (PIECES[c.t] ? (royal(c) ? 1000 : PIECES[c.t].v) : 3) : 0; }
-  function aiMove(G, p) { var L = scoreMoves(G, p, 0.6), best = null; L.forEach(function (m) { if (!best || m.s > best.s) best = m; }); return best ? best.m : null; }
+  // V02 AI: real look-ahead (alpha-beta, iterative deepening, ~0.7s) for 2 players; 3-4 players keep the quick scorer
+  function clone(G) {
+    var g = {}; for (var k in G) g[k] = G[k];
+    g.c = G.c.map(function (x) { return x ? { t: x.t, o: x.o, mv: x.mv, fu: x.fu } : null; });
+    g.pl = G.pl.map(function (q) { var o = {}; for (var k2 in q) o[k2] = q[k2]; return o; });
+    g.log = []; g.last = null; return g;
+  }
+  function evalFor(G, me) {
+    if (G.over) return G.win === me ? 1e6 : (G.win === -1 ? 0 : -1e6);
+    var s = 0, W = G.W, cx = (W - 1) / 2, cy = (G.H - 1) / 2;
+    for (var i = 0; i < G.c.length; i++) {
+      var c = G.c[i]; if (!c) continue;
+      var v = royal(c) ? 0 : val(c) * 100, x = i % W, y = Math.floor(i / W);
+      if (!royal(c)) v += 6 - (Math.abs(x - cx) + Math.abs(y - cy));   // a little centre
+      if (PIECES[c.t] && PIECES[c.t].pawn) { var f = G.pl[c.o].f; v += 4 * ((f.y < 0 ? G.H - 1 - y : f.y > 0 ? y : f.x > 0 ? x : W - 1 - x)); }
+      s += c.o === me ? v : -v;
+    }
+    return s;
+  }
+  function ordered(G, p) {
+    var mv = allMoves(G, p);
+    mv.forEach(function (m) { var q = G.c[m[1]]; m.o = q ? (royal(q) ? 1e5 : val(q) * 10 - val(G.c[m[0]])) : (m[2] ? 5 : 0); });
+    mv.sort(function (a, b) { return b.o - a.o; });
+    return mv;
+  }
+  function ab(G, depth, alpha, beta, me, t0, lim) {
+    if (G.over || depth <= 0) return evalFor(G, me);
+    if (Date.now() - t0 > lim) throw 'time';
+    var p = G.turn, mv = ordered(G, p), maxer = p === me; if (!mv.length) return evalFor(G, me);
+    var best = maxer ? -Infinity : Infinity;
+    for (var i = 0; i < mv.length; i++) {
+      var g = clone(G); apply(g, mv[i][0], mv[i][1], mv[i][2]);
+      var v = ab(g, depth - 1, alpha, beta, me, t0, lim);
+      if (g.over && g.win === me) v += depth;   // win sooner
+      if (maxer) { if (v > best) best = v; if (v > alpha) alpha = v; } else { if (v < best) best = v; if (v < beta) beta = v; }
+      if (beta <= alpha) break;
+    }
+    return best;
+  }
+  function aiMove(G, p, level) {
+    var alive2 = G.pl.filter(function (q) { return q.alive; }).length;
+    if (alive2 > 2 || G.r.fog) { var L = scoreMoves(G, p, 0.6), b0 = null; L.forEach(function (m) { if (!b0 || m.s > b0.s) b0 = m; }); return b0 ? b0.m : null; }
+    var root = ordered(G, p); if (!root.length) return null;
+    var lim = level === 'easy' ? 120 : G.c.length > 100 ? 500 : 750, maxD = level === 'easy' ? 1 : 6, t0 = Date.now(), bestM = root[0];
+    for (var d = 1; d <= maxD; d++) {
+      try {
+        var bv = -Infinity, bm = null, alpha = -Infinity;
+        for (var i = 0; i < root.length; i++) {
+          var g = clone(G); apply(g, root[i][0], root[i][1], root[i][2]);
+          var v = ab(g, d - 1, alpha, Infinity, p, t0, lim) + Math.random() * 3;
+          if (v > bv) { bv = v; bm = root[i]; } if (v > alpha) alpha = v;
+        }
+        bestM = bm; root.splice(root.indexOf(bm), 1); root.unshift(bm);   // search the best first next time
+        if (bv > 5e5) break;
+      } catch (e) { if (e !== 'time') throw e; break; }
+      if (Date.now() - t0 > lim * 0.5) break;
+    }
+    return [bestM[0], bestM[1], bestM[2]];
+  }
   function scoreMoves(G, p, noise) {
     var mv = allMoves(G, p), res = []; if (!mv.length) return res;
     var hit = {}; for (var i = 0; i < G.c.length; i++) { var c = G.c[i]; if (c && c.o !== p) gen(G, i).forEach(function (j) { hit[j] = 1; }); }

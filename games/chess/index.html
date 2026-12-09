@@ -39,7 +39,7 @@ input[type=text],input[type=search],select,textarea{background:rgba(255,255,255,
 textarea{width:100%;min-height:80px;resize:vertical}
 /* board */
 #gwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
-#gbar{display:flex;align-items:center;gap:8px;width:100%;flex-wrap:wrap}
+#gbar{display:flex;align-items:center;gap:6px;width:100%;flex-wrap:nowrap}#gbar>*{flex-shrink:0}#gbar #gname{flex-shrink:1}@media (max-width:420px){#g3d{padding-inline:8px!important}#turn{padding:6px 9px!important}}
 #gname{font-weight:900;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #turn{display:flex;align-items:center;gap:6px;font-weight:900;background:rgba(255,255,255,.08);border-radius:999px;padding:6px 12px}
 .dot{width:16px;height:16px;border-radius:50%;border:2px solid #fff;display:inline-block}
@@ -106,7 +106,7 @@ textarea{width:100%;min-height:80px;resize:vertical}
 #aiSay{background:rgba(167,139,250,.12);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.8;margin-top:6px}
 #mylist .row{justify-content:space-between;background:rgba(255,255,255,.05);border-radius:12px;padding:6px 8px;margin:4px 0}
 </style>
-</head>
+<script src="../../assets/js/ds_imgfix.js?v=V01"></script></head>
 <body>
 
 <!-- ============ MENU ============ -->
@@ -212,7 +212,7 @@ textarea{width:100%;min-height:80px;resize:vertical}
 </div>
 
 <script src="../../assets/js/ds_timer.js?v=V01"></script><script src="../../assets/js/ds_drop.js?v=V03"></script>
-<script src="chess.js?v=V01"></script>
+<script src="chess.js?v=V02"></script>
 <script src="ui.js?v=V05"></script>
 <script type="module" src="view3d.js?v=V02"></script>
 <script>/* 9/12: CHESS 500 opens at 01:00 Cairo */(function(){if(!window.DSDrop||DSDrop.open('chess'))return;var d=document.createElement('div');d.className='ov';d.innerHTML='<div class="card"><h2>♟️ CHESS 500</h2><p class="mute">'+CHX.T('Opens on 9 December at 1:00','بتفتح يوم 9 ديسمبر الساعة 1')+'</p><b id="lockT" style="font-size:28px"></b><p><button class="b" type="button" onclick="DSTimer.open()">⏳ '+CHX.T('Remove the timer — play now','شيل التايمر والعب دلوقتي')+'</button></p><p><a class="b s" href="../../index.html" style="text-decoration:none">‹</a></p></div>';document.body.appendChild(d);var t=DSDrop.DROPS.find(function(x){return x.id==='chess'}).t;setInterval(function(){var s=Math.max(0,Math.floor((t-Date.now())/1000));if(!s)location.reload();document.getElementById('lockT').textContent=Math.floor(s/3600)+':'+('0'+Math.floor(s/60)%60).slice(-2)+':'+('0'+s%60).slice(-2)},1000)})();</script>
