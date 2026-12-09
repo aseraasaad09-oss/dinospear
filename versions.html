@@ -87,10 +87,10 @@ input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid #334155;b
     });
     if (!box.children.length) box.textContent = T('مفيش نسخة بالاسم ده', 'No version matches');
   }
-  function toLatest() { try { localStorage.removeItem('ds_pin'); } catch (e) {} location.href = './?latest=1'; }
+  function toLatest() { try { localStorage.removeItem('ds_pin'); localStorage.removeItem('ds_pin_at'); } catch (e) {} location.href = './?latest=1'; }
   function open(v) {
     var m = $('msg'); m.style.display = 'grid'; m.textContent = T('بيجهّز النسخة ' + v + '…', 'Getting version ' + v + ' ready…');
-    try { localStorage.setItem('ds_pin', v); } catch (e) {}
+    try { localStorage.setItem('ds_pin', v); localStorage.setItem('ds_pin_at', String(Date.now())); } catch (e) {}
     var dir = 'versions/' + v + '/';
     if (!('serviceWorker' in navigator)) { m.textContent = T('المتصفح ده ما بيشغّلش النسخ القديمة', 'This browser cannot play old versions'); return; }
     navigator.serviceWorker.register(dir + 'sw.js', { scope: dir, updateViaCache: 'none' }).then(function (reg) {
