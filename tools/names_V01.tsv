@@ -1,0 +1,226 @@
+# DINOSPEAR names V01 (9/12, 2026) — one line per game: key	arabic	english	icon	extra
+# key = <list>:<id>  (main = hub card, pack, souls, arc, vs, vs2, vs3, a3, bd). Every icon is used ONCE in the whole site (tools/names_apply.py checks it).
+# main extra = zone|dim|net|href   dim: 2d / 3d / 2d+3d   net: off / on / both
+main:killer	المنتصر الأخير	Last One Smiling	👁️	story|2d|off|games/killer.html
+main:text	حدوتة ع الكيبورد	Keyboard Tales	📜	story|2d|both|games/text.html
+main:twopages	صفحتين وقلبين	Two Pages	📖	story|2d|off|games/duo.html
+main:ayyubid	أيام صلاح الدين	Saladin Days	🏰	story|2d|off|games/ayyubid.html
+main:lightshadow	نور وضلمة	Light & Dark	🕯️	story|2d|off|games/lightshadow.html
+main:ss	شبشب في الضلمة	Slipper in the Dark	🥿	story|3d|off|demo/index.html#ss
+main:aw	دنيا آسر (تجربة)	Aser Land Demo	🌍	story|3d|off|demo/index.html#aw
+main:aserworld	دنيا آسر الكاملة	Aser Land	🗺️	story|3d|both|games/aserworld.html
+main:hide	استغماية الحارة	Alley Hide & Seek	🙈	online|2d|both|games/hide.html
+main:mm	مين القاتل يا جدعان؟	Whodunit, Guys?	🔪	online|2d|both|games/mm.html
+main:citywars	خناقة المدن	City Brawl	👑	online|3d|on|app/cityhall.html
+main:chess	شطرنج الخمسمية	Chess 500	♛	online|2d|both|index.html#chess
+main:boards	ترابيزة القهوة	Café Table	☕	online|2d|both|games/boards/index.html
+main:town	مدينة داينو سبير	DINOSPEAR Town	🏙️	online|3d|on|town/index.html
+main:moto	موتوسيكل الطلعات	Hill Hopper	🏍️	action|2d|both|games/moto.html
+main:dash	ضل وشرطة	Shadow Dash	🥷	action|2d|off|games/dash.html
+main:hue	بطل البوية	Paint Champ	🎨	action|2d+3d|both|games/colors.html
+main:pack	كشك الخمسين	The Fifty Kiosk	🏪	arcade|2d|off|games/pack/index.html
+main:arcade	أتاري الحارة	Alley Arcade	🕹️	arcade|2d|off|games/arcade/index.html
+main:versus	خناقة ع الكنبة	Couch Clash	🛋️	couch|2d|off|games/versus.html
+main:versus2	خناقة ع الكنبة ٢	Couch Clash 2	🧨	couch|2d|off|games/versus2.html
+main:rush3d	داينو طالع جري	Dino Zoom 3D	🦖	3d|3d|off|games/rush3d.html
+main:dash3d	ضل وشرطة 3D	Shadow Dash 3D	🌑	3d|3d|off|games/dash3d.html
+main:duel3d	منازلة الكبار	Big Boss Duel 3D	🤺	3d|3d|off|games/duel3d.html
+main:versus3d	خناقة الكنبة 3D	Couch Clash 3D	🎮	3d|3d|off|games/versus3d.html
+main:arcade3d	أتاري الحارة 3D	Alley Arcade 3D	👾	3d|3d|off|games/arcade3d.html
+main:boss	الفيروس أبو راس كبيرة	Big-Head Virus	🦠	boss|2d|on|games/boss/index.html
+main:could	ألعاب في الدرج	Drawer Games	🗄️	lab|2d|off|games/could.html
+main:forgotten	رف الألعاب المنسية	The Forgotten Shelf	🕸️	lab|2d|off|forgotten/index.html
+main:studio	ستوديو الحارة	Alley Studio	🎬	lab|2d|both|index.html#studio
+pack:dinorun	ديناصور مستعجل	Hasty Dino	🦕
+pack:flap	صقر بيزوّغ	Dodgy Falcon	🦅
+pack:stack	عمارة ع الماشي	Speed Tower	🏢
+pack:catch	سبت أم حسن	Grandma's Basket	🧺
+pack:whack	اضرب ولا تعدّي	Bonk-a-Mole	🔨
+pack:slash	سكينة البطيخ	Melon Ninja	🍉
+pack:aim	عين الصقر	Hawk Eye	🎯
+pack:jumper	طالع للسحاب	Cloud Climber	☁️
+pack:lanes	زحمة الدائري	Ring Road Rush	🚗
+pack:gravity	الدنيا مقلوبة	Upside Town	🙃
+pack:tapspeed	صباع البرق	Lightning Finger	⚡
+pack:reflex	اللون ولا الكلام؟	Colour Trap	🚦
+pack:breakout	حيطة النيون	Neon Wall	🧱
+pack:airhockey	هوكي ع الترابيزة	Table Hockey	🏒
+pack:snake	التعبان الجعان	Hungry Snake	🐍
+pack:muncher	آكل اللب	Seed Muncher	🌻
+pack:tower	حراسة البرج	Tower Guard	🏯
+pack:dungeon	سرداب المغامر	Cellar Quest	🗝️
+pack:lander	ركنة ع القمر	Moon Parking	🌙
+pack:racer	سباق الصحراوي	Desert Highway	🏎️
+pack:cannon	مدفع الإفطار	Iftar Cannon	💥
+pack:plinko	حظك في الكورة	Lucky Drop	🔮
+pack:golf	جولف السطوح	Rooftop Golf	⛳
+pack:g2048	اجمع للألفين	Merge 2048	🔢
+pack:memory	افتكر يا معلم	Remember, Boss	🃏
+pack:lights	طفّي النور يا ابني	Lights Off, Kid	💡
+pack:slide15	رص الأرقام	Number Slide	🔟
+pack:simon	قول ورايا	Copy Me	🔊
+pack:mines	حقل الألغام	Mine Field	💣
+pack:ttt	إكس أو مع الكمبيوتر	X-O vs Bot	❌
+pack:connect4	أربعة ورا بعض	Four in a Row	🔵
+pack:flood	غرّق الألوان	Colour Flood	🌊
+pack:hanoi	أبراج هانوي	Hanoi Towers	🗼
+pack:numlock	خزنة البنك	Bank Vault	🔐
+pack:sokoban	شيّال الصناديق	Box Porter	📦
+pack:tetris	رص الطوب	Brick Drop	🟦
+pack:maze	متاهة الحواري	Alley Maze	🌀
+pack:invaders	غزو من الفضا	Space Invasion	🛸
+pack:shmup	طيارة نار	Fire Jet	✈️
+pack:arena	زومبي في الحارة	Alley Zombies	🧟
+pack:asteroids	طيار النيازك	Rock Pilot	🌠
+pack:turret	حارس السور	Wall Keeper	🗿
+pack:tank	دبابة الصحرا	Desert Tank	🪖
+souls:s_knight	الفارس الرمادي ☠	Ashen Knight ☠	⚔️
+souls:s_king	الملك الفاضي ☠	Hollow King ☠	🤴
+souls:s_watcher	حارس البير ☠	Well Watcher ☠	🌘
+souls:s_dragon	تنين الجمر ☠	Ember Drake ☠	🐲
+souls:s_witch	ساحرة القمر ☠	Moon Witch ☠	🧙
+souls:s_titan	العملاق الحجري ☠	Stone Titan ☠	🪨
+souls:s_rush	طابور الوحوش ☠☠	Boss Queue ☠☠	💀
+arc:slipper	عاصفة الشباشب	Slipper Storm	🩴
+arc:falafel	برج الطعمية	Falafel Tower	🧆
+arc:balloon	داينو البالونة	Balloon Dino	🎈
+arc:goat	المعزة المقلوبة	Flip Goat	🐐
+arc:postman	بوسطجي السطوح	Rooftop Postman	📮
+arc:spear	رمح الصياد	Hunter Spear	🔱
+arc:darbuka	دربكة ع الواحدة	Darbuka Beat	🥁
+arc:tug	شد يا عم	Pull Harder	🪢
+arc:hook	صنارة الدهب	Gold Hook	🪝
+arc:hop3d	نط بين الجزر	Island Hop	🏝️
+arc:koshary	طبق الكشري	Koshary Catch	🍝
+arc:tuktuk	توك توك طاير	Tuk-Tuk Dash	🛺
+arc:scarab	خط الجعران	Scarab Trail	🪲
+arc:bricks	طوب المعبد	Temple Bricks	🏛️
+arc:meteor	داينو والشهب	Meteor Dino	☄️
+arc:lantern	فانوس الذاكرة	Lantern Memory	🏮
+arc:smash	الفار في المطبخ	Kitchen Rat	🐀
+arc:rocket	صاروخ الحارة	Alley Rocket	🚀
+arc:cane	عصير قصب	Cane Slicer	🎋
+arc:bubbles	فقاقيع صابون	Soap Pop	🫧
+arc:tea	صينية الشاي	Tea Tray	🍵
+arc:camel	سباق الهجن	Camel Derby	🐪
+arc:swing	مرجيحة العيد	Eid Swing	🎠
+arc:moulid	نيشان المولد	Fair Shot	🎪
+arc:pong	بينج بونج الداينو	Dino Ping	🏓
+vs:reflex	مين أسرع؟	Who's Faster?	🟢
+vs:mash	دوس دوس	Mash Mania	👆
+vs:tug	الحبل لمين؟	Rope Fight	🧵
+vs:pong	مضارب الكنبة	Paddle Duel	🏸
+vs:hockey	هوكي الهوا	Air Puck	🥅
+vs:sumo	سومو الحارة	Alley Sumo	🤼
+vs:tanks	دبابات بالريموت	RC Tanks	🛡️
+vs:tron	خطوط النور	Light Lines	💫
+vs:coins	لمّ الفكة	Coin Grab	🪙
+vs:cowboy	كاوبوي الحارة	Alley Cowboy	🤠
+vs:balloon	نفخ البالونة	Balloon Blow	🫁
+vs:potato	البطاطس السخنة	Hot Potato	🥔
+vs:archery	نشّان	Bullseye	🏹
+vs:snake	تعابين بالاتنين	Snake Duel	🪱
+vs:rope	نط الحبل	Skip Rope	🤸
+vs:dodge	اهرب من النيزك	Meteor Dodge	🌒
+vs:king	ملك التبة	King of the Hill	⛰️
+vs:soccer	ماتش في الشارع	Street Match	⚽
+vs:race	سباق التاكسي	Taxi Race	🚕
+vs:math	حسبة سريعة	Quick Sum	➗
+vs:color	لون الكلمة	Word Colour	🖍️
+vs:arrows	انسخ الأسهم	Arrow Copy	⬆️
+vs:paint	لوّن الأرض	Floor Paint	🖌️
+vs:fish	صيد الترعة	Canal Fishing	🎣
+vs:fence	مبارزة السيوف	Sword Duel	🗡️
+vs:hoops	باسكت الحارة	Alley Hoops	🏀
+vs:rps	حجر ورقة مقص	Rock Paper Scissors	✊
+vs:memory	مخ مين أقوى؟	Brain Battle	🧠
+vs:jumpers	نطاطين	Bounce Brawl	🦘
+vs2:volley	كورة طايرة	Volley Clash	🏐
+vs2:brick	كسّر الطوب	Brick Race	🔨
+vs2:flappy	العصفورة	Birdie Race	🐦
+vs2:runner	جري الديناصور	Dino Sprint	🐊
+vs2:bomber	قنابل المتاهة	Bomb Maze	🧨
+vs2:space	خناقة في الفضا	Space Duel	🪐
+vs2:catch	لقط الفاكهة	Fruit Catch	🍎
+vs2:tag	مسكة	Tag, You're It	🏃
+vs2:stack	البرج المايل	Leaning Tower	🏗️
+vs2:curling	كيرلنج	Curling	🥌
+vs2:stopbar	وقّف المؤشر	Stop the Needle	⏱️
+vs2:whack	اضرب الخلد	Mole Duel	🐹
+vs2:bigfish	السمكة الكبيرة	Big Fish	🐟
+vs2:frogger	عدّي الشارع	Road Crossing	🐸
+vs2:cannon	المدافع	Cannon Duel	🧯
+vs2:bowling	بولينج	Bowling Night	🎳
+vs2:count	مين أكتر؟	Count Fast	🧮
+vs2:zone	منطقتي	My Zone	🟡
+vs2:dodgeb	ضرب الكورة	Dodgeball	🔴
+vs2:chute	الباراشوت	Parachute	🪂
+vs2:lava	الأرض حمم	Floor is Lava	🌋
+vs2:boxing	ملاكمة	Boxing	🥊
+vs2:snow	حرب التلج	Snowball Fight	⛄
+vs2:treasure	الكنز المدفون	Buried Treasure	💎
+vs2:rhythm	الإيقاع	Rhythm Duel	🎼
+vs2:heli	هليكوبتر الكهف	Cave Copter	🚁
+vs3:reflex	مين أسرع؟ 3D	Who's Faster? 3D	🟩
+vs3:mash	دوس دوس 3D	Mash Mania 3D	🖐️
+vs3:tug	الحبل لمين؟ 3D	Rope Fight 3D	⚓
+vs3:pong	مضارب الكنبة 3D	Paddle Duel 3D	🎾
+vs3:hockey	هوكي الهوا 3D	Air Puck 3D	🧊
+vs3:sumo	سومو الحارة 3D	Alley Sumo 3D	🍙
+vs3:tanks	دبابات بالريموت 3D	RC Tanks 3D	🚜
+vs3:tron	خطوط النور 3D	Light Lines 3D	🔦
+vs3:coins	لمّ الفكة 3D	Coin Grab 3D	💰
+vs3:cowboy	كاوبوي الحارة 3D	Alley Cowboy 3D	🐎
+vs3:balloon	نفخ البالونة 3D	Balloon Blow 3D	🎊
+vs3:potato	البطاطس السخنة 3D	Hot Potato 3D	🍟
+vs3:archery	نشّان 3D	Bullseye 3D	🪃
+vs3:snake	تعابين بالاتنين 3D	Snake Duel 3D	🦎
+vs3:rope	نط الحبل 3D	Skip Rope 3D	🪀
+vs3:dodge	اهرب من النيزك 3D	Meteor Dodge 3D	🔥
+vs3:king	ملك التبة 3D	King of the Hill 3D	🏔️
+vs3:soccer	ماتش في الشارع 3D	Street Match 3D	🥇
+vs3:race	سباق التاكسي 3D	Taxi Race 3D	🚙
+vs3:math	حسبة سريعة 3D	Quick Sum 3D	✖️
+vs3:color	لون الكلمة 3D	Word Colour 3D	🌈
+vs3:arrows	انسخ الأسهم 3D	Arrow Copy 3D	🔀
+vs3:paint	لوّن الأرض 3D	Floor Paint 3D	🪣
+vs3:fish	صيد الترعة 3D	Canal Fishing 3D	🐠
+vs3:fence	مبارزة السيوف 3D	Sword Duel 3D	🥢
+vs3:hoops	باسكت الحارة 3D	Alley Hoops 3D	🏆
+vs3:rps	حجر ورقة مقص 3D	Rock Paper Scissors 3D	✌️
+vs3:memory	مخ مين أقوى؟ 3D	Brain Battle 3D	🤯
+vs3:jumpers	نطاطين 3D	Bounce Brawl 3D	🐇
+a3:balloon	داينو البالونة 3D	Balloon Dino 3D	🎏
+a3:darbuka	دربكة ع الواحدة 3D	Darbuka Beat 3D	🪘
+a3:falafel	برج الطعمية 3D	Falafel Tower 3D	🥙
+a3:goat	المعزة المقلوبة 3D	Flip Goat 3D	🐏
+a3:hook	صنارة الدهب 3D	Gold Hook 3D	🎣‍
+a3:postman	البوسطجي الطاير 3D	Jet Postman 3D	✉️
+a3:slipper	اهرب من الشبشب 3D	Slipper Dodge 3D	👡
+a3:spear	رمح الصياد 3D	Hunter Spear 3D	🏑
+a3:tug	شد يا عم 3D	Pull Harder 3D	🎗️
+bd:xo	إكس أو	X-O Classic	⭕
+bd:c4	أربعة في صف	Drop Four	🔘
+bd:rev	أوتيلو	Flip Stones	⚫
+bd:dama	الداما	Dama	🟤
+bd:chess	شطرنج القهوة	Café Chess	♟️
+bd:pente	خمسة ورا بعض	Five in a Row	🎱
+bd:go	جو	Go 9×9	⚪
+bd:dots	مربعات النقط	Dots & Boxes	🔲
+bd:kalah	المنقلة	Mancala	🥜
+bd:snakes	السلم والتعبان	Snakes & Ladders	🪜
+bd:ludo	لودو	Ludo	🎲
+bd:tawla	الطاولة	Tawla	🎰
+bd:mill	الطاب والمربعات	Mill	⬜
+bd:hex	هكس	Hex	⬡
+bd:ship	حرب السفن	Battleships	🚢
+bd:memory	كروت الذاكرة	Card Memory	🎴
+bd:seega	السيجة	Seega	🪵
+bd:senet	سنت الفرعونية	Senet	𓋹
+bd:domino	دومينو القهوة	Café Domino	🁫
+bd:bank	بنك الحظ	Bank of Luck	🏦
+bd:fox	التعلب والكلاب	Fox & Hounds	🦊
+bd:break	الاقتحام	Breakthrough	🚩
+bd:nim	العيدان	Matchsticks	🪄
+bd:code	اكسر الشفرة	Code Breaker	🧩
+bd:giant	الشطرنج العملاق	Giant Chess	♜

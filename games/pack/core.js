@@ -26,6 +26,9 @@
     G.hud = function (t) { if (host.onHud) host.onHud(t); };
     G.shake = function (n) { G.shakeT = Math.max(G.shakeT, n || .2); };
     G.end = function (win, msg) { if (G.over) return; G.over = true; if (!host.bot) PK.save(def.id, Math.floor(G.score)); if (host.onEnd) host.onEnd(!!win, msg || '', Math.floor(G.score)); };
+    var _end = G.end; G.end = function (win, msg) { if (!win && window.DS_ADM && DS_ADM.powerful && !host.bot) return; _end(win, msg); };   // admin POWERFUL: you can't lose
+    if (!host.bot) window.DS_GAME = { name: PK.name(def), cmds: [['win', 'Win this game now', 'اكسب اللعبة دي دلوقتي'], ['score', '+1000 score', '+1000 سكور']],
+      run: function (c) { if (c === 'win') G.end(true, T('فوز الأدمن', 'Admin win')); if (c === 'score') G.add(1000); } };
     var inst = def.make(G) || {}, last = 0, raf = 0, dead = false;
     function frame(ts) {
       if (dead) return; raf = requestAnimationFrame(frame);

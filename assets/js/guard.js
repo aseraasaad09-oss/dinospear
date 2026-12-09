@@ -4,14 +4,50 @@
 (function () {
   var OK = /^(aseraasaad09-oss\.github\.io|localhost|127\.0\.0\.1|\[::1\])$/i;
   var h = location.hostname;
+  // V04 shield (Dec 2026): a safety rule for every page — scripts and data may only come from DINOSPEAR and the few services it really uses,
+  // so injected code can't load an outside script or send a signed-in player's session to a stranger's server.
+  try {
+    if (location.protocol !== 'file:' && !document.querySelector('meta[http-equiv="Content-Security-Policy"]')) {
+      var SB = 'https://djpgranztcqxyfehynux.supabase.co wss://djpgranztcqxyfehynux.supabase.co';
+      var csp = "default-src 'self'; " +
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://w.soundcloud.com https://www.youtube.com https://s.ytimg.com https://open.spotify.com https://*.spotifycdn.com; " +
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; " +
+        "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; " +
+        "img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; " +
+        "connect-src 'self' data: blob: " + SB + " https://cdn.jsdelivr.net https://api.mymemory.translated.net https://translate.googleapis.com https://fonts.googleapis.com https://fonts.gstatic.com https://api4.ipify.org https://*.spotify.com https://*.spotifycdn.com; " +
+        "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://w.soundcloud.com https://open.spotify.com; " +
+        "worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
+      var m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = csp;
+      (document.head || document.documentElement).appendChild(m);
+      document.addEventListener('securitypolicyviolation', function (e) { try { console.warn('[DINOSPEAR shield] blocked:', e.violatedDirective, e.blockedURI); } catch (x) {} });
+    }
+  } catch (e) {}
+  // V04 shield: another site may not show DINOSPEAR inside a hidden frame (a trick to make people click "delete" or type their password there)
+  try {
+    if (window.top !== window) {
+      var sameTop = false; try { sameTop = top.location.host === location.host; } catch (e) {}
+      var anc = location.ancestorOrigins, bad = false;
+      if (!sameTop && anc) for (var ai = 0; ai < anc.length; ai++) if (anc[ai] !== location.origin && !/^https:\/\/[a-z0-9-]+\.framer\.(website|app)$/i.test(anc[ai])) bad = true;
+      if (bad) document.addEventListener('DOMContentLoaded', function () {
+        document.body.innerHTML = '<a href="' + location.href.replace(/"/g, '') + '" target="_top" style="display:grid;place-items:center;min-height:100vh;font:800 20px Cairo,system-ui,sans-serif;color:#fff;background:#0b1020;text-decoration:none">🦖 DINOSPEAR ↗</a>';
+      });
+    }
+  } catch (e) {}
+  // V04: password helpers, "install as an app", and the motion zones for every page (loaded quietly, after the page)
+  try {
+    if (!/[?&]embed/.test(location.search)) {
+      var gs = document.currentScript, base = gs && gs.src ? gs.src.replace(/guard\.js.*$/, '') : 'assets/js/';
+      ['ds_shield.js?v=V01', 'ds_zone.js?v=V01'].forEach(function (f) { var s = document.createElement('script'); s.src = base + f; s.defer = true; s.async = true; document.head.appendChild(s); });
+    }
+  } catch (e) {}
   // 9/12: the update sits on the main site from 8 Dec 00:00 Cairo, locked behind a countdown on EVERY page until 9 Dec 00:00
   if (/\/dinospear\//.test(location.pathname) && Date.now() < Date.parse('2026-12-09T00:00:00+02:00')) {
     try { var me = document.currentScript, s = document.createElement('script'); s.src = me.src.replace(/guard\.js.*$/, 'lock912.js?v=V02'); document.head.appendChild(s); } catch (e) {}
   }
   // 9/12 nearby: a page opened from a 📡 invite (#near=CODE) presses its own online button so the two phones meet in the same room
-  if (/[#&]near=[A-Z]{4}/.test(location.hash || '')) addEventListener('load', function () { var n = 0; (function f() { var b = document.querySelector('#dsnFab,[data-online],#near'); if (b) b.click(); else if (++n < 15) setTimeout(f, 600); })(); });
+  if (/[#&](near=[A-Z]{4}|nl=1)/.test(location.hash || '')) addEventListener('load', function () { var n = 0; (function f() { var b = document.querySelector('#dsnFab,[data-online],#near'); if (b) b.click(); else if (++n < 15) setTimeout(f, 600); })(); });
   // 9/12 nearby: if you chose "visible to people near me", every page quietly keeps you on the nearby radar
-  try { if (localStorage.getItem('ds_near_vis') === '1' && !/[?&]embed/.test(location.search)) addEventListener('load', function () { setTimeout(function () { if (window.DSNear) return DSNear.listen(); var me = document.currentScript || document.querySelector('script[src*="guard.js"]'), s = document.createElement('script'); s.src = me.src.replace(/guard\.js.*$/, 'ds_nearby.js?v=V02'); s.onload = function () { if (window.DSNear) DSNear.listen(); }; document.head.appendChild(s); }, 3000); }); } catch (e) {}
+  try { if (localStorage.getItem('ds_near_vis') === '1' && !/[?&]embed/.test(location.search)) addEventListener('load', function () { setTimeout(function () { if (window.DSNear) return DSNear.listen(); var me = document.currentScript || document.querySelector('script[src*="guard.js"]'), s = document.createElement('script'); s.src = me.src.replace(/guard\.js.*$/, 'ds_nearby.js?v=V03'); s.onload = function () { if (window.DSNear) DSNear.listen(); }; document.head.appendChild(s); }, 3000); }); } catch (e) {}
   if (location.protocol === 'file:' || OK.test(h)) return;
   if (/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)) return; // a phone testing on the home Wi-Fi
   var REAL = 'https://aseraasaad09-oss.github.io/dinospear/';

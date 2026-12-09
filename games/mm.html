@@ -343,6 +343,6 @@ function frame(now) {
 window.DS_GAME = { name: 'KILLER KILLER WARS', cmds: [['who', 'Who is the murderer?', 'مين القاتل؟'], ['gun', 'Give me the gun', 'إديني المسدس'], ['end', 'End the round (innocents win)', 'خلّص الجولة (الأبرياء كسبوا)']], run: c => { if (!me || state !== 'play') return; if (c === 'who') { const m = people.find(p => p.role === 'murderer'); return (L() === 'en' ? 'Murderer: ' : 'القاتل: ') + m.name; } if (c === 'gun' && me.role !== 'murderer') { me.hasGun = true; me.gun.visible = true; } if (c === 'end') { finish('inn'); if (net) net.send('end', { w: 'inn' }); } } };
 requestAnimationFrame(frame);
 </script>
-<script src="../assets/js/game_admin.js?v=V64" defer></script>
+<script src="../assets/js/game_admin.js?v=V02" defer></script>
 </body>
 </html>

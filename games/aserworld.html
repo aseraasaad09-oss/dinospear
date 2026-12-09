@@ -81,6 +81,8 @@
 @media (pointer:coarse){#equip{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 214px)}#equip button{width:54px;height:52px}#prompt{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 274px)}}
 @media (pointer:fine){#stats{bottom:44px}}
 @media (pointer:coarse){#stats{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px)}}
+/* glitch fix 9/12: phone held upright — PVP sat under the corner arrow, slots 5-6 under the ✋ button, bars on the joystick */
+@media (pointer:coarse) and (orientation:portrait){html body .top{right:64px}html body #mini{top:calc(max(10px,env(safe-area-inset-top)) + 58px);width:120px;height:120px}html body #equip{left:8px;transform:none;max-width:calc(100vw - 130px)}html body #stats{left:8px;transform:none;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 180px)}html body #stats .bars{width:calc(100vw - 270px);min-width:90px}}
 </style>
 </head>
 <body>
@@ -473,6 +475,6 @@ requestAnimationFrame(frame);
 </script>
 <script src="../assets/vendor/supabase-2.45.4.js"></script>
 <script src="../key.js"></script>
-<script src="../assets/js/game_admin.js?v=V64" defer></script>
+<script src="../assets/js/game_admin.js?v=V02" defer></script>
 </body>
 </html>

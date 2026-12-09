@@ -1,4 +1,4 @@
-// DINOSPEAR play mode V01 — ONE setting for the whole site: 🌐 Online or 📴 Offline, without turning the internet off.
+// DINOSPEAR play mode V02 (V02: 📶 Nearby as a main mode + effects / sound sliders in the home ⚙ sheet) — ONE setting for the whole site: 🌐 Online or 📴 Offline, without turning the internet off.
 // Saved in localStorage ds_play_mode ('on' | 'off'). Every page that checks offline mode reads it
 // (ds_mode.js, ds_net.js, hub_V04.js, demo hub, aserworld, boards, profile).
 // Offline here only hides the online features (chat, friends, online matches) — the site still loads its sounds,
@@ -7,7 +7,8 @@
 (function () {
   if (window.DS_PLAYMODE) return;
   // what the switch shows = what the site is doing now (the saved setting, or this tab opened from the offline page / ?offline=1)
-  var get = function () { try { return localStorage.getItem('ds_play_mode') === 'off' || sessionStorage.getItem('ds_offline') === '1' || /[?&]offline=1/.test(location.search) ? 'off' : 'on'; } catch (e) { return 'on'; } };
+  // V02: a third mode, 📶 Nearby — the site's Bluetooth-like way is the MAIN one: every 🌐 button opens "📡 nearest device" first
+  var get = function () { try { return localStorage.getItem('ds_play_mode') === 'off' || sessionStorage.getItem('ds_offline') === '1' || /[?&]offline=1/.test(location.search) ? 'off' : localStorage.getItem('ds_play_mode') === 'near' ? 'near' : 'on'; } catch (e) { return 'on'; } };
   function setMode(v) {
     try {
       localStorage.setItem('ds_play_mode', v);
@@ -23,7 +24,7 @@
   var segs = [];
   function seg(cls) {
     var s = document.createElement('div'); s.className = cls; s.setAttribute('role', 'group');
-    ['on', 'off'].forEach(function (v) {
+    ['on', 'near', 'off'].forEach(function (v) {
       var b = document.createElement('button'); b.type = 'button'; b.dataset.v = v;
       b.onclick = function (e) {
         e.preventDefault();
@@ -40,11 +41,13 @@
     segs.forEach(function (s) {
       [].forEach.call(s.children, function (b) {
         b.classList.toggle('on', b.dataset.v === m);
-        b.textContent = b.dataset.v === 'on' ? '🌐 ' + T('Online', 'أونلاين') : '📴 ' + T('Offline', 'أوفلاين');
+        b.textContent = b.dataset.v === 'on' ? '🌐 ' + T('Online', 'أونلاين') : b.dataset.v === 'near' ? '📶 ' + T('Nearby', 'قريب مني') : '📴 ' + T('Offline', 'أوفلاين');
       });
     });
     [].forEach.call(document.querySelectorAll('.dspm-note'), function (n) {
-      n.textContent = m === 'off'
+      n.textContent = m === 'near'
+        ? T('Nearby (like Bluetooth): every 🌐 button looks for the nearest device on your network first and links the two phones directly. No network? A small hotspot network between you.', 'قريب مني (زي البلوتوث): أي زرار 🌐 بيدوّر الأول على أقرب جهاز معاك على نفس الشبكة ويوصّل التليفونين ببعض مباشر. مفيش شبكة؟ شبكة صغيرة بينكم بالهوتسبوت.')
+        : m === 'off'
         ? T('Offline: online features are hidden, the internet stays on (sounds and updates still load).', 'أوفلاين: حاجات الأونلاين بتستخبى، والنت فاضل شغال (الأصوات والتحديثات بتحمل عادي).')
         : T('Online: chat, friends and online matches are on.', 'أونلاين: الشات والأصحاب والماتشات الأونلاين شغالين.');
     });
@@ -80,7 +83,49 @@
     if (hub && !document.getElementById('hubGuide')) { var g2 = document.createElement('a'); g2.id = 'hubGuide'; g2.href = '../app/guide.html'; g2.style.cssText = 'color:inherit;background:rgba(250,204,21,.18);border:1px solid rgba(250,204,21,.5);border-radius:999px;padding:7px 14px;text-decoration:none'; var bb = hub.querySelector('.dspm'); bb.insertBefore(g2, bb.querySelector('.dspm-note')); }
     [].forEach.call(document.querySelectorAll('#navGuide,#hubGuide'), function (x) { x.textContent = '📘 ' + T('How it works', 'شرح البرنامج'); });
     [].forEach.call(document.querySelectorAll('.dspm-h'), function (x) { x.textContent = '⚙️ ' + T('Play mode', 'طريقة اللعب'); });
+    extras();
     paint();
+  }
+  // ---------- V02: home ⚙ sheet — effects on/off, sound sliders, 📡 nearest device (and a 📡 button on the home page) ----------
+  function nearOpen() { function g() { window.DSNear.radar(); } if (window.DSNear && window.DSNear.find) return g(); var s = document.createElement('script'); s.src = 'assets/js/ds_nearby.js?v=V03'; s.onload = g; document.head.appendChild(s); }
+  window.DS_nearOpen = nearOpen;
+  function lsg(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+  function lss(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function extras() {
+    var sheet = document.querySelector('#sheet .box'), pm = sheet && sheet.querySelector('.dspm');
+    if (sheet && pm && !sheet.querySelector('.dsx')) {
+      var st = document.createElement('style');
+      st.textContent = '#sheet .dsx input[type=range]{flex:1;min-width:120px;accent-color:#22c55e}#sheet .dsx .vv{min-width:42px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}#sheet .dsx-near{width:100%;margin-top:10px}';
+      document.head.appendChild(st);
+      var after = (pm.nextSibling && pm.nextSibling.classList && pm.nextSibling.classList.contains('dspm-note')) ? pm.nextSibling : pm;
+      var wrap = document.createElement('div'); wrap.className = 'dsx';
+      // ✨ effects: the cinema graphics + birthday + holiday effects together
+      var fx = document.createElement('div'); fx.className = 'opt'; fx.innerHTML = '<b class="dsx-fxh"></b><div class="seg dsx-fx"><button type="button" data-v="1"></button><button type="button" data-v="0"></button></div>';
+      fx.querySelectorAll('button').forEach(function (b) { b.onclick = function () { var on = b.dataset.v === '1'; lss('ds_fx', on ? '1' : '0'); lss('ds_bday', on ? 'on' : 'off'); lss('ds_events', on ? 'on' : 'off'); try { window.DS_EVENTS && window.DS_EVENTS.apply(); } catch (e) {} paintX(); }; });
+      wrap.appendChild(fx);
+      // 🔊 / 🎵 sliders (0–100 %) → ds_vol_fx / ds_vol_mu, read by rotate.js for every game and video
+      [['ds_vol_fx', 'dsx-sfx'], ['ds_vol_mu', 'dsx-mu']].forEach(function (r) {
+        var row = document.createElement('div'); row.className = 'opt'; row.innerHTML = '<b class="' + r[1] + '"></b><span style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end"><input type="range" min="0" max="100" step="5" data-k="' + r[0] + '"><span class="vv"></span></span>';
+        var inp = row.querySelector('input'); inp.value = Math.round(parseFloat(lsg(r[0], '1')) * 100) || 0; if (isNaN(parseFloat(lsg(r[0], '1')))) inp.value = 100;
+        inp.oninput = function () { lss(r[0], String(inp.value / 100)); try { window.DS_SND && window.DS_SND.apply(); } catch (e) {} paintX(); };
+        wrap.appendChild(row);
+      });
+      var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn dsx-near'; nb.onclick = function () { var sh = document.getElementById('sheet'); if (sh) sh.hidden = true; nearOpen(); };
+      wrap.appendChild(nb);
+      sheet.insertBefore(wrap, after.nextSibling);
+    }
+    var cta = document.querySelector('#home .cta');
+    if (cta && !document.getElementById('nearHome')) { var hb = document.createElement('button'); hb.type = 'button'; hb.className = 'btn ghost'; hb.id = 'nearHome'; hb.onclick = nearOpen; cta.appendChild(hb); }
+    paintX();
+  }
+  function paintX() {
+    var fxOn = lsg('ds_fx', '1') !== '0';
+    [].forEach.call(document.querySelectorAll('.dsx-fx button'), function (b) { b.classList.toggle('on', (b.dataset.v === '1') === fxOn); b.textContent = b.dataset.v === '1' ? T('On', 'شغّالة') : T('Off (calmer, faster)', 'مقفولة (أهدى وأسرع)'); });
+    [].forEach.call(document.querySelectorAll('.dsx-fxh'), function (x) { x.textContent = '✨ ' + T('Effects', 'المؤثرات'); });
+    [].forEach.call(document.querySelectorAll('.dsx-sfx'), function (x) { x.textContent = '🔊 ' + T('Sound effects', 'صوت المؤثرات'); });
+    [].forEach.call(document.querySelectorAll('.dsx-mu'), function (x) { x.textContent = '🎵 ' + T('Music & video', 'المزيكا والفيديو'); });
+    [].forEach.call(document.querySelectorAll('.dsx input[type=range]'), function (i) { var v = +i.value; i.nextSibling.textContent = v ? v + '%' : '🔇'; });
+    [].forEach.call(document.querySelectorAll('.dsx-near,#nearHome'), function (b) { b.textContent = '📡 ' + T('Nearest device to me', 'أقرب جهاز ليا'); });
   }
   // keep the tab in step with the saved setting
   try { if (get() === 'off') sessionStorage.setItem('ds_offline', '1'); } catch (e) {}
@@ -88,4 +133,5 @@
   // labels follow the language buttons
   new MutationObserver(function () { [].forEach.call(document.querySelectorAll('.dspm-h'), function (x) { x.textContent = '⚙️ ' + T('Play mode', 'طريقة اللعب'); }); [].forEach.call(document.querySelectorAll('#navGuide,#hubGuide'), function (x) { x.textContent = '📘 ' + T('How it works', 'شرح البرنامج'); }); paint(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  new MutationObserver(function () { paintX(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();

@@ -59,7 +59,18 @@
     document.head.appendChild(s);
   }
   // V04: 📶 play next to a friend with no internet (assets/js/ds_local.js, direct phone-to-phone)
-  function loadLocal(cb) { if (window.DSLocal) return cb(); load(ROOT + 'assets/js/ds_local.js?v=V02').then(cb).catch(function () { toast(T('Could not load nearby play', 'معرفتش أحمّل اللعب جنب بعض')); }); }
+  function playMode() { try { return localStorage.getItem('ds_play_mode') || 'on'; } catch (e) { return 'on'; } }
+  // V06: 📡 nearest device (assets/js/ds_nearby.js) — same network first, then a direct phone-to-phone link
+  function loadNear(cb) { if (window.DSNear && window.DSNear.find) return cb(); load(ROOT + 'assets/js/ds_nearby.js?v=V03').then(cb).catch(function () { toast(T('Could not load nearest device', 'معرفتش أحمّل أقرب جهاز')); }); }
+  function nearest(o) {
+    loadNear(function () { loadLocal(function () {
+      DSNear.find({ game: o.game, title: o.title, onClose: o.onClose,
+        onCode: function (code) { DSLocal.pairCode(code, o, function () { lobby(Object.assign({}, o, { __near: code, __plain: 1 })); }); },
+        onLocal: function () { DSLocal.open({ game: o.game, title: o.title, max: Math.min(o.max || 2, 4), onJoin: o.onJoin, onClose: o.onClose }); },
+        onOnline: navigator.onLine ? function () { lobby(Object.assign({}, o, { __plain: 1 })); } : null });
+    }); });
+  }
+  function loadLocal(cb) { if (window.DSLocal && window.DSLocal.pairCode) return cb(); load(ROOT + 'assets/js/ds_local.js?v=V03').then(cb).catch(function () { toast(T('Could not load nearby play', 'معرفتش أحمّل اللعب جنب بعض')); }); }
   function localBtn(o, close) {
     return '<div class="dsn-r"><button class="dsn-b sec" id="dsnLocal" type="button">📶 ' + esc(T('Nearby — no internet', 'جنب بعض — من غير نت')) + '</button></div>';
   }
@@ -100,6 +111,16 @@
   function lobby(o) {
     var lo0 = /[#&]lo=([^&]+)/.exec(location.hash || '');
     if (lo0 && !window.__dsLoUsed) { window.__dsLoUsed = 1; var offer = decodeURIComponent(lo0[1]); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} loadLocal(function () { DSLocal.open({ game: o.game, title: o.title, max: o.max || 2, offer: offer, onJoin: o.onJoin, onClose: o.onClose }); }); return; }
+    // V06: opened from the 📶 small-network guide (#nl=1) → straight to the direct QR link
+    if (/[#&]nl=1/.test(location.hash || '') && !window.__dsNlUsed) { window.__dsNlUsed = 1; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} loadLocal(function () { DSLocal.open({ game: o.game, title: o.title, max: Math.min(o.max || 2, 4), onJoin: o.onJoin, onClose: o.onClose }); }); return; }
+    // V06: invited from 📡 (#near=CODE) → the two phones link DIRECTLY; a normal online room only if that fails
+    var nh0 = /[#&]near=([A-Z]{4})/.exec(location.hash || '');
+    if (nh0 && !window.__dsNearUsed && !o.__plain && window.RTCPeerConnection && !offline()) { window.__dsNearUsed = 1; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} var c0 = nh0[1]; loadLocal(function () { DSLocal.pairCode(c0, o, function () { lobby(Object.assign({}, o, { __near: c0, __plain: 1 })); }); }); return; }
+    // V06: 📶 Nearby mode (⚙ settings) is the MAIN way: the nearest device opens first
+    if (playMode() === 'near' && !o.__plain && !o.__near) {
+      if (offline()) { loadLocal(function () { DSLocal.open({ game: o.game, title: o.title, max: Math.min(o.max || 2, 4), onJoin: o.onJoin, onClose: o.onClose }); }); return; }
+      return nearest(o);
+    }
     if (offline()) {
       var bo = modal('<h3>📶 ' + esc(o.title || '') + '</h3><small>' + esc(T('No internet — you can still play with a friend who is next to you.', 'مفيش نت — لسه تقدر تلعب مع صاحبك اللي جنبك.')) + '</small>' + localBtn() + '<div class="dsn-r"><button class="dsn-b gray" id="dsnX0" type="button">' + esc(T('Close', 'اقفل')) + '</button></div>');
       bo.querySelector('#dsnX0').onclick = function () { bo.remove(); if (o.onClose) o.onClose(); };
@@ -109,6 +130,7 @@
     var game = o.game, max = o.max || 8, bg = modal(
       '<h3>🌐 ' + esc(T('Play online', 'العب أونلاين')) + (o.title ? ' · ' + esc(o.title) : '') + '</h3>' +
       '<small>' + esc(T('Make a room and send the code to your friends, or join one.', 'اعمل أوضة وابعت الكود لصحابك، أو ادخل أوضة.')) + '</small>' +
+      '<div class="dsn-r"><button class="dsn-b" id="dsnNear" type="button" style="flex:1;background:linear-gradient(135deg,#22c55e,#0ea5e9)">📡 ' + esc(T('Nearest device to me', 'أقرب جهاز ليا')) + '</button></div>' +
       '<div class="dsn-r"><input class="dsn-i" id="dsnName" maxlength="14" placeholder="' + esc(T('Your name', 'اسمك')) + '"></div>' +
       '<div class="dsn-r"><label style="font-weight:700"><input type="checkbox" id="dsnPub" checked> ' + esc(T('Public room', 'أوضة عامة')) + '</label></div>' +
       '<div class="dsn-r"><button class="dsn-b" id="dsnMake" type="button">' + esc(T('Make a room', 'اعمل أوضة')) + '</button>' +
@@ -122,6 +144,7 @@
     var lob = null;
     function close() { if (lob && !(DSNet.room && DSNet.room.lob === lob)) try { lob.unsubscribe(); } catch (e) {} bg.remove(); if (o.onClose) o.onClose(); }
     $('dsnX').onclick = close;
+    $('dsnNear').onclick = function () { close(); nearest(o); };
     $('dsnLocal').onclick = function () { close(); loadLocal(function () { DSLocal.open({ game: game, title: o.title, max: Math.min(max, 4), onJoin: o.onJoin, onClose: o.onClose }); }); };
     client().then(function (c) {
       lob = c.channel('dsn-lobby-' + game, { config: { presence: { key: myId } } });
@@ -154,8 +177,8 @@
     $('dsnJoin').onclick = function () { go($('dsnCode').value, false); };
     $('dsnCode').onkeydown = function (e) { if (e.key === 'Enter') go($('dsnCode').value, false); };
     // V03: invited from the 📡 nearby radar (page opened with #near=CODE) -> both phones go straight into the same private room
-    var nh = /[#&]near=([A-Z]{4})/.exec(location.hash || '');
-    if (nh && !window.__dsNearUsed) { window.__dsNearUsed = 1; try { $('dsnPub').checked = false; } catch (e) {} max = Math.max(2, max); go(nh[1], true); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+    var nh = o.__near ? [0, o.__near] : /[#&]near=([A-Z]{4})/.exec(location.hash || '');
+    if (nh && (o.__near || !window.__dsNearUsed)) { window.__dsNearUsed = 1; try { $('dsnPub').checked = false; } catch (e) {} max = Math.max(2, max); go(nh[1], true); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
   }
 
   // a small "waiting room" card: shows the code + people; the host presses Start
@@ -232,7 +255,7 @@
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   window.DSNet = {
-    ver: 'V05', id: myId, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
+    ver: 'V06', id: myId, nearest: nearest, mode: playMode, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
     lobby: lobby, waiting: waiting, join: makeRoom, race: race, rng: rng, client: client,
     score: function (n) { if (!R.on) return; R.score = n; push(false); },
     status: function (s) { if (!R.on) return; R.st = s; push(true); },

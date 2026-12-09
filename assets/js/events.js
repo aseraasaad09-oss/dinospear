@@ -1,11 +1,11 @@
 // DINOSPEAR events V01 — weekly / monthly events: a banner for players, a form for the admin
 (function () {
   'use strict';
-  if (!window.supabase || !window.ASER_KEY) return;
-  var sb = window.supabase.createClient('https://djpgranztcqxyfehynux.supabase.co', window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  var NOSB = !window.supabase || !window.ASER_KEY;   // V67: no early exit — the games hub still needs the event calendar
+  var sb = NOSB ? null : window.supabase.createClient('https://djpgranztcqxyfehynux.supabase.co', window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
   var en = function () { return (document.documentElement.lang || 'ar').indexOf('en') === 0; };
   var T = function (e, a) { return en() ? e : a; };
-  var GAMES = [['', 'Whole app', 'البرنامج كله'], ['ss', 'SILENT SLIPPER', 'SILENT SLIPPER'], ['killer', 'THE KILLER WINNER', 'THE KILLER WINNER'], ['zombie', 'ZOMBIE MARS', 'ZOMBIE MARS'], ['hide', 'Hide & Seek', 'الاستغماية'], ['moto', 'MOTOR BIKE', 'MOTOR BIKE'], ['text', 'THE TEXT', 'THE TEXT'], ['town', '3D Town', 'المدينة 3D'], ['world', 'ASER WORLD', 'ASER WORLD']];
+  var GAMES = [['', 'Whole app', 'البرنامج كله'], ['ss', 'SILENT SLIPPER', 'SILENT SLIPPER'], ['killer', 'THE KILLER WINNER', 'THE KILLER WINNER'], ['zombie', 'ZOMBIE MARS', 'ZOMBIE MARS'], ['hide', 'Hide & Seek', 'الاستغماية'], ['moto', 'MOTOR BIKE', 'MOTOR BIKE'], ['text', 'THE TEXT', 'THE TEXT'], ['town', '3D Town', 'المدينة 3D'], ['world', 'ASER WORLD', 'ASER WORLD'], ['chess', 'CHESS 500', 'شطرنج 500']];
   // the current window of an event (repeats move the window forward)
   function windowOf(ev, now) {
     var s = new Date(ev.starts_at), e = new Date(ev.ends_at), len = e - s;
@@ -27,10 +27,10 @@
     ['', 'Arcade week', 'أسبوع الأركيد', 'Beat your best score in 3 DINOSPEAR ARCADE games.', 'اكسر أعلى سكور ليك في 3 ألعاب من DINOSPEAR ARCADE.'],
     ['text', 'Story week', 'أسبوع الحكاية', 'Play a whole THE TEXT story to the end.', 'العب حكاية كاملة في THE TEXT لحد النهاية.'],
     ['', 'Play with a friend', 'العب مع صاحبك', 'Play any game online with a friend (🌐 button).', 'العب أي لعبة أونلاين مع صاحبك (زرار 🌐).'],
-    ['', 'Chess explorer', 'مستكشف الشطرنج', 'Play 5 different kinds of CHESS 500.', 'العب 5 أنواع مختلفة من CHESS 500.'],
-    ['', 'Two floors', 'الدورين', 'Win a two-floor chess game.', 'اكسب ماتش شطرنج بالدورين.'],
-    ['', 'Brilliant!', 'عبقرية!', 'Make a brilliant move in chess (!!).', 'اعمل نقلة عبقرية في الشطرنج (!!).'],
-    ['', 'Chess maker', 'صانع الشطرنج', 'Make your own chess piece and win with it.', 'اعمل قطعة شطرنج بتاعتك واكسب بيها.'],
+    ['chess', 'Chess explorer', 'مستكشف الشطرنج', 'Play 5 different kinds of CHESS 500.', 'العب 5 أنواع مختلفة من CHESS 500.'],
+    ['chess', 'Two floors', 'الدورين', 'Win a two-floor chess game.', 'اكسب ماتش شطرنج بالدورين.'],
+    ['chess', 'Brilliant!', 'عبقرية!', 'Make a brilliant move in chess (!!).', 'اعمل نقلة عبقرية في الشطرنج (!!).'],
+    ['chess', 'Chess maker', 'صانع الشطرنج', 'Make your own chess piece and win with it.', 'اعمل قطعة شطرنج بتاعتك واكسب بيها.'],
     ['moto', 'Long ride', 'المشوار الطويل', 'Ride 5 km in MOTOR BIKE in one go.', 'اطلع 5 كيلو في MOTOR BIKE مرة واحدة.'],
     ['zombie', 'Builder', 'البنّا', 'Build a base with 10 walls in ZOMBIE MARS.', 'ابني قاعدة فيها 10 حيطان في ZOMBIE MARS.'],
     ['hide', 'Seeker', 'الصياد', 'Find everyone in 3 Hide & Seek rounds.', 'لاقي الكل في 3 جولات استغماية.'],
@@ -161,6 +161,18 @@
     go.onclick = function () { if ((ar.value + e2.value).trim().length < 2) { msg.textContent = T('Write the news first.', 'اكتب الخبر الأول.'); return; }
       sb.from('site_news').insert({ body_ar: ar.value.trim(), body_en: e2.value.trim(), pinned: pc.checked }).then(function (r) { msg.textContent = r.error ? T('Could not post: ', 'ما اتنشرش: ') + r.error.message : T('Posted ✓ — everyone sees it now.', 'اتنشر ✓ — الكل شايفه دلوقتي.'); if (!r.error) { ar.value = e2.value = ''; pc.checked = false; refresh(); news(); } }); };
     wrap.appendChild(box); refresh();
+  }
+  // V67 events zone: which games have an event right now (the hub moves them to 🎉 Event games). Rotates by itself every week.
+  window.DSEvGames = function (now) {
+    now = now || Date.now(); var k = {}, a = autoEvent(now)[0]; if (a && a.game) k[a.game] = 1;
+    (Array.isArray(window.DS_EVENTS) ? window.DS_EVENTS : []).forEach(function (ev) { if (!ev || !ev.starts_at) return; var w = windowOf(ev, now); if (ev.game && w.s <= now && now < w.e) k[ev.game] = 1; });
+    return Object.keys(k);
+  };
+  window.DSAutoEvent = autoEvent;
+  if (NOSB || !document.getElementById('home')) {   // not the main page (the games hub): only the calendar, no banner / admin forms
+    if (!NOSB) sb.from('site_events').select('*').eq('hidden', false).order('starts_at').limit(50).then(function (r) { if (!r.error) { window.DS_EVENTS = r.data; document.dispatchEvent(new Event('ds-events')); } });
+    document.dispatchEvent(new Event('ds-events'));
+    return;
   }
   var _adm = adminForm; adminForm = function () { _adm(); newsAdmin(); };
   news(); setInterval(news, 300000);

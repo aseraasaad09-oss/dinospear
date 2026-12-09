@@ -1,4 +1,4 @@
-/* DINOSPEAR LOCAL V01 — play with a friend who sits next to you, with NO internet.
+/* DINOSPEAR LOCAL V02 — play with a friend who sits next to you, with NO internet. V02: pairCode() = direct link after 📡 nearest device, signal meter (📶 bars + ms), data that fits the signal (busy link → only the newest message of each kind waits).
    Two phones on the same Wi-Fi or hotspot (the hotspot does not need internet) talk straight to each other
    (WebRTC data channel, no server). The "pairing code" travels by camera: one phone shows a QR, the other scans it.
    Fallbacks: the phone's normal camera app (the QR is a link to local.html) or copy/paste of the code.
@@ -144,20 +144,43 @@
     var N = window.DSNet || {}, myId = N.id || Math.random().toString(36).slice(2, 10), myName = (N.name && N.name()) || 'Player';
     var hs = {}, ph = [], links = {}, order = [{ id: myId, n: myName }], hostLink = null, at = Date.now();
     var room = { code: '📶', game: game, me: myId, name: myName, isHost: !!isHost, people: [], cfg: cfg || {}, local: true,
-      send: function (ev, d) { var m = JSON.stringify({ t: 'm', e: ev, d: d, f: myId }); if (room.isHost) each(function (l) { tx(l, m); }); else tx(hostLink, m); },
+      send: function (ev, d) { var m = JSON.stringify({ t: 'm', e: ev, d: d, f: myId }); if (room.isHost) each(function (l) { tx(l, m, ev); }); else tx(hostLink, m, ev); },
       on: function (ev, fn) { (hs[ev] = hs[ev] || []).push(fn); return room; },
       onPeople: function (fn) { ph.push(fn); fn(room.people); return room; },
-      track: function () {}, leave: function () { room.left = true; each(function (l) { try { l.pc.close(); } catch (e) {} }); if (hostLink) try { hostLink.pc.close(); } catch (e) {} if (N.room === room) N.room = null; } };
-    function tx(l, s) { try { if (l && l.dc && l.dc.readyState === 'open') l.dc.send(s); } catch (e) {} }
+      track: function () {}, leave: function () { room.left = true; clearInterval(pingT); badge(null); each(function (l) { try { l.pc.close(); } catch (e) {} }); if (hostLink) try { hostLink.pc.close(); } catch (e) {} if (N.room === room) N.room = null; } };
+    // V02 data that fits the signal: when the link is busy (a weak signal or far away) game messages are not piled up —
+    // only the newest one of each kind waits and goes out as soon as the link has room again. Control messages always go.
+    var HI = 256 * 1024, LO = 64 * 1024;
+    function tx(l, s, ev) {
+      try {
+        if (!l || !l.dc || l.dc.readyState !== 'open') return; var dc = l.dc;
+        if (ev && dc.bufferedAmount > HI) {
+          l.q = l.q || {}; l.q[ev] = s; l.drop = (l.drop || 0) + 1;
+          if (!l.qw) { l.qw = 1; dc.bufferedAmountLowThreshold = LO; dc.onbufferedamountlow = function () { var q = l.q || {}; l.q = {}; l.qw = 0; Object.keys(q).forEach(function (k) { try { dc.send(q[k]); } catch (e) {} }); }; }
+          return;
+        }
+        dc.send(s);
+      } catch (e) {}
+    }
+    // signal meter: a ping every 2 s → round trip time → 1–4 bars and a suggested send interval for games (room.quality().every)
+    var pingT = setInterval(function () { var m = JSON.stringify({ t: 'pi', ts: performance.now() }); if (room.isHost) each(function (l) { tx(l, m); }); else tx(hostLink, m); }, 2000);
+    function allLinks() { var a = []; each(function (l) { a.push(l); }); if (hostLink) a.push(hostLink); return a; }
+    room.quality = function () {
+      var r = 0, n = 0, d = 0; allLinks().forEach(function (l) { if (l.rtt != null) { r = Math.max(r, l.rtt); n++; } d += l.drop || 0; });
+      var bars = !n ? 0 : r < 25 ? 4 : r < 60 ? 3 : r < 150 ? 2 : 1;
+      return { rtt: n ? Math.round(r) : null, bars: bars, every: [100, 100, 66, 40, 33][bars], dropped: d };
+    };
     function each(fn) { Object.keys(links).forEach(function (k) { fn(links[k], k); }); }
     function fire(e, d, f) { (hs[e] || []).forEach(function (fn) { try { fn(d, f); } catch (x) { console.error(x); } }); }
     function setPeople(list) { room.people = list.map(function (p, i) { return { id: p.id, n: p.n, at: at + i, col: COLS[i % COLS.length] }; }); ph.forEach(function (fn) { try { fn(room.people); } catch (e) { console.error(e); } }); }
     function pushPeople() { setPeople(order); var m = JSON.stringify({ t: 'p', l: order }); each(function (l) { tx(l, m); }); }
     function onMsg(l, raw) {
       var m; try { m = JSON.parse(raw); } catch (e) { return; }
+      if (m.t === 'pi') { tx(l, JSON.stringify({ t: 'po', ts: m.ts })); return; }
+      if (m.t === 'po') { var r = performance.now() - m.ts; l.rtt = l.rtt == null ? r : l.rtt * 0.7 + r * 0.3; badge(room); return; }
       if (m.t === 'hi' && room.isHost) { l.id = m.id; order = order.filter(function (p) { return p.id !== m.id; }); order.push({ id: m.id, n: String(m.n || '?').slice(0, 14) }); pushPeople(); }
       else if (m.t === 'p' && !room.isHost) setPeople(m.l || []);
-      else if (m.t === 'm') { fire(m.e, m.d, m.f); if (room.isHost) { var s = JSON.stringify(m); each(function (o) { if (o !== l) tx(o, s); }); } }
+      else if (m.t === 'm') { fire(m.e, m.d, m.f); if (room.isHost) { var s = JSON.stringify(m); each(function (o) { if (o !== l) tx(o, s, m.e); }); } }
     }
     function wire(l) {
       l.dc.onmessage = function (e) { onMsg(l, e.data); };
@@ -167,6 +190,69 @@
     room.setHostLink = function (l) { hostLink = l; wire(l); tx(l, JSON.stringify({ t: 'hi', id: myId, n: myName })); };   // guest side
     room.refreshHost = pushPeople; setPeople(order);
     return room;
+  }
+
+  /* ================= V02 signal badge: 📶 bars + ms in a corner while a direct link is live ================= */
+  var bEl = null;
+  function badge(room) {
+    if (!room) { if (bEl) { bEl.remove(); bEl = null; } return; }
+    if (room.left) return;
+    if (!bEl) {
+      bEl = document.createElement('div'); bEl.id = 'dslBadge'; bEl.title = T('Direct link signal — tap to hide', 'قوة الشبكة المباشرة — دوس تخبيها');
+      bEl.style.cssText = 'position:fixed;z-index:2147482500;bottom:calc(8px + env(safe-area-inset-bottom));left:calc(8px + env(safe-area-inset-left));background:rgba(15,23,42,.82);color:#fff;border-radius:999px;padding:4px 10px;font:800 12px system-ui,sans-serif;cursor:pointer;direction:ltr';
+      bEl.onclick = function () { bEl.style.display = 'none'; };
+      document.body.appendChild(bEl);
+    }
+    var q = room.quality(), bars = '▮▮▮▮'.slice(0, q.bars) + '▯▯▯▯'.slice(0, 4 - q.bars);
+    bEl.style.color = q.bars >= 3 ? '#4ade80' : q.bars === 2 ? '#facc15' : '#f87171';
+    bEl.textContent = '📶 ' + bars + (q.rtt != null ? ' ' + q.rtt + 'ms' : '');
+  }
+
+  /* ================= V02 pair by code: two phones that agreed on a 4-letter code (📡 nearest device) link DIRECTLY =================
+     The internet is used only for the few hello messages; on the same Wi-Fi / hotspot the game data then never leaves the room.
+     If no direct link is made in 15 s, fallback() runs (ds_net.js then uses a normal online room). */
+  function pairCode(code, o, fallback) {
+    var N = window.DSNet;
+    if (!N || !N.client || !window.RTCPeerConnection) { if (fallback) fallback(); return; }
+    var wait = N.modal('<h3>📡 ' + esc(T('Linking the two phones…', 'بوصّل التليفونين ببعض…')) + '</h3><small>' + esc(T('Direct link, phone to phone. On the same Wi-Fi the game data stays between you.', 'وصلة مباشرة من تليفون لتليفون. على نفس الواي فاي بيانات اللعب بتفضل بينكم.')) + '</small><div class="dsn-r"><button class="dsn-b gray" id="dpX" type="button">' + esc(T('Cancel', 'إلغاء')) + '</button></div>');
+    var done = false, ch = null, pc = null, link = null, host = null, sdpQ = [], iceQ = [], at = Date.now();
+    function end(ok) { if (done) return; done = true; clearTimeout(tm); wait.remove(); setTimeout(function () { try { ch && ch.unsubscribe(); } catch (e) {} }, ok ? 3000 : 0); if (!ok) { try { pc && pc.close(); } catch (e) {} } }
+    var tm = setTimeout(function () { end(false); if (fallback) fallback(); }, 15000);
+    wait.querySelector('#dpX').onclick = function () { end(false); if (o.onClose) o.onClose(); };
+    function send(ev, d) { d.f = N.id; try { ch.send({ type: 'broadcast', event: ev, payload: d }); } catch (e) {} }
+    function ready() {
+      if (done) return; end(true);
+      var room = makeRoom(o.game, { max: 2, title: o.title || '' }, host); N.room = room;
+      if (host) { room.addLink(link); room.refreshHost(); } else room.setHostLink(link);
+      if (N.toast) N.toast('📶 ' + T('Linked directly!', 'اتوصلتوا مباشر!'));
+      setTimeout(function () { o.onJoin(room); }, host ? 300 : 500);
+    }
+    function onSdp(m) {
+      pc.setRemoteDescription(m.d).then(function () {
+        iceQ.splice(0).forEach(function (c) { pc.addIceCandidate(c).catch(function () {}); });
+        if (m.d.type === 'offer') return pc.createAnswer().then(function (a) { return pc.setLocalDescription(a); }).then(function () { send('sdp', { d: pc.localDescription.toJSON() }); });
+      }).catch(function () {});
+    }
+    function start() {
+      pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }); link = { pc: pc, dc: null };
+      pc.onicecandidate = function (e) { if (e.candidate) send('ice', { c: e.candidate.toJSON() }); };
+      if (host) {
+        link.dc = pc.createDataChannel('d'); link.dc.onopen = ready;
+        pc.createOffer().then(function (d) { return pc.setLocalDescription(d); }).then(function () { send('sdp', { d: pc.localDescription.toJSON() }); });
+      } else { pc.ondatachannel = function (e) { link.dc = e.channel; e.channel.onopen = ready; }; sdpQ.splice(0).forEach(onSdp); }
+    }
+    N.client().then(function (c) {
+      ch = c.channel('dsl-pair-' + code, { config: { presence: { key: N.id }, broadcast: { self: false } } });
+      ch.on('presence', { event: 'sync' }, function () {
+        if (pc || done) return;
+        var st = ch.presenceState(), ids = Object.keys(st).map(function (k) { return { id: k, at: (st[k][0] || {}).at || 0 }; }).sort(function (a, b) { return a.at - b.at || (a.id < b.id ? -1 : 1); });
+        if (ids.length < 2) return;
+        host = ids[0].id === N.id; start();
+      });
+      ch.on('broadcast', { event: 'sdp' }, function (e) { var m = e.payload || {}; if (m.f === N.id) return; if (!pc) sdpQ.push(m); else onSdp(m); });
+      ch.on('broadcast', { event: 'ice' }, function (e) { var m = e.payload || {}; if (m.f === N.id) return; if (!pc || !pc.remoteDescription) iceQ.push(m.c); else pc.addIceCandidate(m.c).catch(function () {}); });
+      ch.subscribe(function (s) { if (s === 'SUBSCRIBED') ch.track({ at: at }); });
+    }).catch(function () { end(false); if (fallback) fallback(); });
   }
 
   /* ================= camera scanner ================= */
@@ -212,6 +298,7 @@
     }
     function home() {
       body.innerHTML = '<small>' + esc(T('Both phones on the same Wi-Fi or hotspot (the hotspot does not need internet). The code goes by camera.', 'التليفونين على نفس الواي فاي أو الهوتسبوت (الهوتسبوت مش لازم يكون عليه نت). والكود بيتنقل بالكاميرا.')) + '</small>' +
+        '<div style="background:#eff6ff;border:2px solid #93c5fd;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:13px;line-height:1.6">📏 ' + esc(T('No Wi-Fi? One phone turns on its Hotspot (no data needed). Pick 2.4GHz for range (about 10 m, even through a wall), 5GHz for speed when close.', 'مفيش واي فاي؟ تليفون واحد يشغّل الهوتسبوت (من غير باقة). اختار 2.4GHz للمسافة (حوالي 10 متر حتى ورا حيطة)، و5GHz للسرعة لو قريبين.')) + '</div>' +
         '<div class="dsn-r"><button class="dsn-b" id="dlHost" type="button">🎮 ' + esc(T('I make the room', 'أنا اللي أعمل الأوضة')) + '</button><button class="dsn-b sec" id="dlJoin" type="button">🔗 ' + esc(T("I join my friend's", 'أدخل أوضة صاحبي')) + '</button></div>' +
         '<div class="dsn-r"><small id="dlMsg"></small></div><div class="dsn-r"><button class="dsn-b gray" id="dlX" type="button">' + esc(T('Close', 'اقفل')) + '</button></div>';
       $('dlX').onclick = close; $('dlHost').onclick = hostStep; $('dlJoin').onclick = guestStep;
@@ -241,7 +328,7 @@
       dc.onopen = function () { room.addLink(link); room.refreshHost(); connected(); };
       pc.onconnectionstatechange = function () { if (pc.connectionState === 'failed') status(T('Could not connect. Make sure both phones are on the same Wi-Fi.', 'ما عرفتش أوصل. اتأكد إن الاتنين على نفس الواي فاي.')); };
     }
-    function connected() {
+    function connected() { badge(room);
       body.innerHTML = '<div class="dsn-ppl" id="dlPpl"></div><div class="dsn-r"><button class="dsn-b" id="dlOk" type="button">▶ ' + esc(T('Continue', 'كمّل')) + '</button><button class="dsn-b sec" id="dlMore" type="button">➕ ' + esc(T('Add another friend', 'ضيف صاحب تاني')) + '</button></div>' +
         '<div class="dsn-r"><small id="dlMsg">✅ ' + esc(T('Connected! No internet used.', 'اتوصلنا! من غير نت.')) + '</small></div>';
       var seen = false;
@@ -265,7 +352,7 @@
         pc.ondatachannel = function (e) {
           link.dc = e.channel;
           e.channel.onopen = function () {
-            room = makeRoom(game, { max: max, title: o.title || '' }, false); N.room = room; room.setHostLink(link);
+            room = makeRoom(game, { max: max, title: o.title || '' }, false); N.room = room; room.setHostLink(link); badge(room);
             body.innerHTML = '<div class="dsn-r"><small id="dlMsg">✅ ' + esc(T('Connected! Waiting for the host…', 'اتوصلنا! مستني صاحب الأوضة…')) + '</small></div>';
             setTimeout(function () { try { bc && bc.close(); } catch (e) {} bg.remove(); o.onJoin(room); }, 400);
           };
@@ -284,5 +371,5 @@
     return { close: close };
   }
 
-  window.DSLocal = { ver: 'V01', open: open, hashOffer: hashOffer, QR: QR, pack: pack, unpack: unpack, makeRoom: makeRoom, _pcNew: pcNew, _waitIce: waitIce };
+  window.DSLocal = { ver: 'V02', open: open, pairCode: pairCode, hashOffer: hashOffer, QR: QR, pack: pack, unpack: unpack, makeRoom: makeRoom, _pcNew: pcNew, _waitIce: waitIce };
 })();
