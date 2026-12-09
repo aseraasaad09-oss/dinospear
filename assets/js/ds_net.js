@@ -227,7 +227,8 @@
     if (o.autoTime) setInterval(function () { if (R.on && R.st === 'play' && R.t0) { R.score = Math.floor((Date.now() - R.t0) / 1000); push(false); } }, 1000);
     function boot() {
       css(); var b = document.createElement('button'); b.type = 'button'; b.id = 'dsnFab'; b.className = 'dsn-fab'; b.setAttribute('data-online', '1');
-      b.textContent = offline() ? '📶 ' + T('Nearby', 'جنب بعض') : '🌐 ' + T('Online', 'أونلاين');
+      var nearM = false; try { nearM = localStorage.getItem('ds_play_mode') === 'near'; } catch (e) {}
+      b.textContent = offline() || nearM ? '📶 ' + T('Nearby', 'جنب بعض') : '🌐 ' + T('Online', 'أونلاين');   // 📶 Nearby chosen in ⚙ → say so
       b.onclick = function () {
         lobby({ game: o.game, title: o.title, max: o.max || 8, onJoin: function (room) {
           R.on = true; b.hidden = true; R.st = 'wait'; if (window.DS_dock) window.DS_dock();
