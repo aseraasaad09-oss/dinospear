@@ -65,7 +65,7 @@
     var native = k === 'idea' || k === 'name';
     list.hidden = !native; panel.hidden = native;
     if (native) { var nb = oldSeg.querySelector('[data-k="' + k + '"]'); if (nb) nb.click(); return; }
-    panel.innerHTML = '';
+    panel.innerHTML = ''; if (frCh && k !== 'friends') { try { frCh.unsubscribe(); } catch (e) {} frCh = null; }
     ({ events: events, months: months, admin: admin, friends: friends })[k]();
   }
 
@@ -147,6 +147,21 @@
     var m = (e && (e.message || e.code)) || '';
     return /NO_PLAYER/.test(m) ? T('No player has this ID.', 'مفيش لاعب بالـID ده.') : /SELF/.test(m) ? T("That's your own ID 🙂", 'ده الـID بتاعك 🙂') : /NOT_FRIEND/.test(m) ? T('Add them as a friend first.', 'ضيفه صاحب الأول.') : /SLOW/.test(m) ? T('Slow down a little.', 'براحة شوية.') : /BAD_MSG/.test(m) ? T('1 to 300 letters, no < or >.', 'من 1 لـ 300 حرف ومن غير < أو >.') : /LIMIT/.test(m) ? T('Friends list is full.', 'قايمة الأصحاب مليانة.') : sqlMissing(e) ? T('Friends are coming soon (the admin must run SQL v07).', 'الأصحاب قريب (الأدمن لازم يشغّل SQL v07).') : T('Something went wrong.', 'حصلت مشكلة.');
   }
+  // V02 📷 friend QR: my ID as a QR (scan → app/friend.html adds me) + «ادخل معاه» while a friend is in a game
+  var frCh = null, frOn = {}, frLoad = null;
+  function loadLocalQR(cb) { if (window.DSLocal) return cb(); var s = document.createElement('script'); s.src = '../assets/js/ds_local.js?v=V03'; s.onload = cb; document.head.appendChild(s); }
+  function friendUrl(code) { return new URL('friend.html#c=' + code, location.href).href; }
+  function scanQR(done, fail) {
+    if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fail(T('Open your phone camera and point it at the QR.', 'افتح كاميرا التليفون ووجّهها على الكود.'));
+    var wrap = el('div', 'xc'), v = document.createElement('video'), stop = el('button', 'xbtn g', T('Stop', 'وقّف')); stop.type = 'button';
+    v.playsInline = true; v.muted = true; v.style.cssText = 'width:100%;border-radius:12px;background:#000'; wrap.appendChild(v); wrap.appendChild(stop); panel.insertBefore(wrap, panel.firstChild);
+    var det = new BarcodeDetector({ formats: ['qr_code'] }), st = null, off = false;
+    function end() { off = true; try { st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} wrap.remove(); }
+    stop.onclick = end;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) { st = s; v.srcObject = s; return v.play(); }).then(function tick() {
+      if (off) return; det.detect(v).then(function (r) { var t = r && r[0] && r[0].rawValue; var m = t && /[#&?]c=(\d{6})/.exec(t); if (m) { end(); done(m[1]); } else setTimeout(tick, 300); }, function () { setTimeout(tick, 500); });
+    }).catch(function () { end(); fail(T('The camera is blocked. Allow it, or use the phone camera app.', 'الكاميرا مقفولة. اسمح بيها، أو استخدم كاميرا التليفون.')); });
+  }
   function friends() {
     clearInterval(chatTimer);
     if (!user || !sb) { panel.appendChild(el('p', 'need', T('Make an account in the city first, then you can add friends.', 'اعمل حساب في المدينة الأول، وبعدين تقدر تضيف أصحاب.'))); return; }
@@ -158,7 +173,19 @@
       if (r.error) { idT.textContent = '—'; msg.textContent = errTxt(r.error); msg.className = 'status err'; return; }
       idT.textContent = r.data; idT.style.cursor = 'pointer'; idT.title = T('Copy', 'انسخ');
       idT.onclick = function () { try { navigator.clipboard.writeText(r.data); msg.textContent = T('Copied ✓', 'اتنسخ ✓'); msg.className = 'status ok'; } catch (e) {} };
+      try { localStorage.setItem('ds_my_code', r.data); } catch (e) {}
+      // 📷 my QR: whoever scans it becomes my friend
+      var q = el('div'); q.style.cssText = 'display:grid;gap:6px;justify-items:center;margin-top:6px';
+      var cv = document.createElement('canvas'); cv.style.cssText = 'width:min(210px,60vw);height:auto;image-rendering:pixelated;background:#fff;border-radius:12px;padding:8px';
+      q.appendChild(cv); q.appendChild(el('small', null, T('Your friend scans this QR (with the phone camera or 📷 below) and you become friends.', 'صاحبك يمسح الكود ده (بكاميرا التليفون أو بزرار 📷 تحت) وتبقوا أصحاب على طول.')));
+      var sh = el('button', 'xbtn g', '🔗 ' + T('Share my friend link', 'ابعت لينك الصحوبية')); sh.type = 'button';
+      sh.onclick = function () { var u = friendUrl(r.data); if (navigator.share) navigator.share({ title: 'DINOSPEAR', text: T('Add me on DINOSPEAR', 'ضيفني في DINOSPEAR'), url: u }).catch(function () {}); else { try { navigator.clipboard.writeText(u); msg.textContent = T('Link copied ✓', 'اللينك اتنسخ ✓'); msg.className = 'status ok'; } catch (e) {} } };
+      q.appendChild(sh); me.appendChild(q);
+      loadLocalQR(function () { try { DSLocal.QR.draw(cv, friendUrl(r.data), 5); } catch (e) { cv.remove(); } });
     });
+    // a friend link opened before signing in → add it now
+    var pend = null; try { pend = localStorage.getItem('ds_add_friend'); localStorage.removeItem('ds_add_friend'); } catch (e) {}
+    if (pend && /^\d{6}$/.test(pend)) setTimeout(function () { inp.value = pend; f.requestSubmit ? f.requestSubmit() : f.onsubmit({ preventDefault: function () {} }); }, 400);
     var f = el('form', 'xrow'), inp = el('input'); inp.inputMode = 'numeric'; inp.maxLength = 6; inp.placeholder = T("Friend's ID (6 numbers)", 'ID صاحبك (6 أرقام)'); inp.setAttribute('aria-label', inp.placeholder);
     var add = el('button', 'xbtn', T('Add', 'ضيف')); f.appendChild(inp); f.appendChild(add);
     f.onsubmit = function (ev) {
@@ -168,7 +195,10 @@
         inp.value = ''; msg.textContent = T('Added ', 'اتضاف ') + r.data + ' ✓'; msg.className = 'status ok'; load();
       });
     };
-    panel.appendChild(el('p', 'xh', '➕ ' + T('Add a friend by ID', 'ضيف صاحب بالـID'))); panel.appendChild(f); panel.appendChild(msg);
+    panel.appendChild(el('p', 'xh', '➕ ' + T('Add a friend by ID', 'ضيف صاحب بالـID'))); panel.appendChild(f);
+    var sc = el('button', 'xbtn', '📷 ' + T("Scan your friend's QR", 'امسح كود صاحبك')); sc.type = 'button'; sc.style.width = '100%';
+    sc.onclick = function () { scanQR(function (c) { inp.value = c; f.requestSubmit ? f.requestSubmit() : f.onsubmit({ preventDefault: function () {} }); }, function (t) { msg.textContent = t; msg.className = 'status'; }); };
+    panel.appendChild(sc); panel.appendChild(msg);
     panel.appendChild(el('p', 'xh', '👥 ' + T('Your friends', 'أصحابك')));
     var box = el('div', 'xp'); panel.appendChild(box);
     function load() {
@@ -180,12 +210,24 @@
           var c = el('div', 'xc xf'); c.tabIndex = 0;
           var l = el('div'); l.appendChild(el('b', null, '💬 ' + p.name)); l.appendChild(el('small', null, ' #' + p.code)); c.appendChild(l);
           if (p.unread) c.appendChild(el('span', 'u', String(p.unread)));
+          var on = frOn[p.code];
+          if (on && on.r && on.u) {
+            var j = el('a', 'xbtn', '🎮 ' + T('Join', 'ادخل معاه') + (on.t ? ' · ' + on.t : '')); j.href = new URL(on.u, location.origin).href + '#join=' + encodeURIComponent(on.r);
+            j.style.cssText = 'text-decoration:none;background:#22c55e;color:#04210f;white-space:nowrap'; j.onclick = function (ev) { ev.stopPropagation(); };
+            c.appendChild(j);
+          }
           c.onclick = c.onkeydown = function (ev) { if (ev.type === 'keydown' && ev.key !== 'Enter') return; chatWith = p; show('friends'); };
           box.appendChild(c);
         });
       });
     }
-    load();
+    load(); frLoad = load;
+    // who of my friends is in a game right now
+    if (!frCh) try {
+      frCh = sb.channel('ds-friends', { config: { presence: { key: 'v' + Math.random().toString(36).slice(2), enabled: true } } });   // listen-only: presence must be switched on
+      frCh.on('presence', { event: 'sync' }, function () { var st = frCh.presenceState(), m = {}; Object.keys(st).forEach(function (k) { var x = st[k] && st[k][st[k].length - 1]; if (x && x.u && /^\/[\w\/.\-]*$/.test(x.u)) m[k] = x; }); var was = JSON.stringify(frOn); frOn = m; if (cur === 'friends' && !chatWith && was !== JSON.stringify(m) && frLoad) frLoad(); });
+      frCh.subscribe();
+    } catch (e) {}
   }
   function chat() {
     var p = chatWith, head = el('div', 'xrow'), back = el('button', 'xbtn g', T('← Back', 'رجوع →')); back.type = 'button';

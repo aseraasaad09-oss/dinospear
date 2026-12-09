@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>DINOSPEAR · صاحب جديد · New friend</title><link rel="icon" href="../favicon.svg">
+<style>
+:root{color-scheme:dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 30% 10%,#1e3a8a,#0b1020 60%);color:#fff;font-family:system-ui,Tahoma,sans-serif;padding:16px;box-sizing:border-box}
+.card{width:min(380px,100%);background:rgba(15,23,42,.92);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:22px;display:grid;gap:12px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:in .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes in{from{transform:translateY(16px) scale(.96);opacity:0}}
+.big{font-size:56px;line-height:1}
+h1{margin:0;font-size:22px}
+p{margin:0;opacity:.8;line-height:1.6}
+.code{font-size:30px;letter-spacing:5px;font-weight:900;direction:ltr;color:#7dd3fc}
+a.b{display:block;padding:14px;border-radius:16px;font-weight:800;text-decoration:none;color:#04210f;background:#22c55e}
+a.b.g{background:#334155;color:#fff}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+</style></head>
+<body>
+<div class="card" id="card"><div class="big">🤝</div><h1 id="h"></h1><div class="code" id="code"></div><p id="p"></p><a class="b" id="go" href="ideas.html"></a><a class="b g" href="../" id="home"></a></div>
+<script src="../assets/vendor/supabase-2.45.4.js"></script><script src="../key.js"></script>
+<script>
+/* DINOSPEAR friend link V01 — opened from a friend's QR (app/friend.html#c=123456): signed in → you become friends now; not signed in → it waits until you sign in */
+(function () {
+  var en = false; try { en = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  if (en) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+  var T = function (a, e) { return en ? e : a; }, $ = function (i) { return document.getElementById(i); };
+  var m = /[#&?]c=(\d{6})/.exec(location.hash + location.search), code = m && m[1];
+  $('home').textContent = T('🏠 الصفحة الرئيسية', '🏠 Home');
+  $('go').textContent = T('👥 أصحابي', '👥 My friends');
+  function say(h, p) { $('h').textContent = h; $('p').textContent = p || ''; }
+  if (!code) { say(T('الكود ده مش صح', 'This code is not right'), T('اطلب من صاحبك يوريك الكود تاني.', 'Ask your friend to show the QR again.')); return; }
+  $('code').textContent = '#' + code;
+  try { localStorage.setItem('ds_ideas_tab', 'friends'); } catch (e) {}
+  var signed = false; try { signed = Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k) && localStorage.getItem(k); }); } catch (e) {}
+  function later() {
+    try { localStorage.setItem('ds_add_friend', code); } catch (e) {}
+    say(T('سجّل دخول الأول', 'Sign in first'), T('أول ما تسجّل دخول وتفتح «👥 أصحابي»، صاحبك هيتضاف لوحده.', 'Once you sign in and open «👥 My friends», your friend is added by itself.'));
+    $('go').textContent = T('🔑 سجّل دخول', '🔑 Sign in'); $('go').href = '../';
+  }
+  if (!signed || !window.supabase || !window.ASER_KEY) return later();
+  say(T('بنضيف صاحبك…', 'Adding your friend…'));
+  var sb = window.supabase.createClient('https://djpgranztcqxyfehynux.supabase.co', window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  sb.auth.getSession().then(function (r) {
+    if (!r.data || !r.data.session) return later();
+    return sb.rpc('add_friend', { p_code: code }).then(function (x) {
+      if (x.error) { var t = String(x.error.message || ''); say(T('ما اتضافش', 'Not added'), /self|نفسك/i.test(t) ? T('ده الكود بتاعك انت 😄', 'That is your own code 😄') : t); return; }
+      $('card').querySelector('.big').textContent = '🎉';
+      say(T('بقيتوا أصحاب!', 'You are friends now!'), (x.data ? x.data + ' · ' : '') + T('من «👥 أصحابي» تقدر تكلّمه، ولما يكون بيلعب تدوس «🎮 ادخل معاه».', 'In «👥 My friends» you can chat, and tap «🎮 Join» when they are playing.'));
+    });
+  }).catch(function () { later(); });
+})();
+</script>
+</body></html>

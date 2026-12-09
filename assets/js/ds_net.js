@@ -78,6 +78,17 @@
   function toast(msg, ms) { css(); var t = document.createElement('div'); t.className = 'dsn-toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 1800); }
   function modal(html) { css(); var bg = document.createElement('div'); bg.className = 'dsn-bg'; bg.dir = en() ? 'ltr' : 'rtl'; bg.innerHTML = '<div class="dsn-box">' + html + '</div>'; document.body.appendChild(bg); return bg; }
 
+  // V07 👥 friends: while I'm in a room, my friends see «ادخل معاه» (ds-friends presence, key = my 6-number player ID)
+  function friendShare(game, code, title) {
+    var me = null; try { me = localStorage.getItem('ds_my_code'); } catch (e) {}
+    if (!me || !/^\d{6}$/.test(me) || window.DS_GUEST) return Promise.resolve(null);
+    return client().then(function (c) {
+      var f = c.channel('ds-friends', { config: { presence: { key: me } } });
+      f.subscribe(function (st) { if (st === 'SUBSCRIBED') try { f.track({ g: game, r: code, t: String(title || '').slice(0, 40), u: location.pathname, at: Date.now() }); } catch (e) {} });
+      return f;
+    }).catch(function () { return null; });
+  }
+
   // ---------- rooms ----------
   function makeRoom(game, code, cfg) {
     return client().then(function (c) {
@@ -88,7 +99,7 @@
         on: function (ev, fn) { (hs[ev] = hs[ev] || []).push(fn); return room; },
         onPeople: function (fn) { ph.push(fn); fn(room.people); return room; },
         track: function (extra) { var o = { n: myName(), at: at, cfg: room.cfg }; for (var k in extra) o[k] = extra[k]; room.mine = o; try { ch.track(o); } catch (e) {} },
-        leave: function () { try { ch.unsubscribe(); } catch (e) {} if (room.lob) try { room.lob.unsubscribe(); } catch (e) {} if (DSNet.room === room) DSNet.room = null; room.left = true; }
+        leave: function () { try { ch.unsubscribe(); } catch (e) {} if (room.fr) room.fr.then(function (f) { try { f && f.unsubscribe(); } catch (e) {} }); if (room.lob) try { room.lob.unsubscribe(); } catch (e) {} if (DSNet.room === room) DSNet.room = null; room.left = true; }
       };
       ch.on('broadcast', { event: 'm' }, function (m) { var p = m.payload || {}; (hs[p.e] || []).forEach(function (fn) { try { fn(p.d, p.f); } catch (e) { console.error(e); } }); });
       ch.on('presence', { event: 'sync' }, function () {
@@ -117,7 +128,7 @@
     var nh0 = /[#&]near=([A-Z]{4})/.exec(location.hash || '');
     if (nh0 && !window.__dsNearUsed && !o.__plain && window.RTCPeerConnection && !offline()) { window.__dsNearUsed = 1; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} var c0 = nh0[1]; loadLocal(function () { DSLocal.pairCode(c0, o, function () { lobby(Object.assign({}, o, { __near: c0, __plain: 1 })); }); }); return; }
     // V06: 📶 Nearby mode (⚙ settings) is the MAIN way: the nearest device opens first
-    if (playMode() === 'near' && !o.__plain && !o.__near) {
+    if (playMode() === 'near' && !o.__plain && !o.__near && !/[#&]join=[A-Z]{4}/.test(location.hash || '')) {
       if (offline()) { loadLocal(function () { DSLocal.open({ game: o.game, title: o.title, max: Math.min(o.max || 2, 4), onJoin: o.onJoin, onClose: o.onClose }); }); return; }
       return nearest(o);
     }
@@ -169,7 +180,7 @@
           if (!make && room.people.length > max) { room.leave(); $('dsnMsg').textContent = T('The room is full', 'الأوضة مليانة'); $('dsnMake').disabled = $('dsnJoin').disabled = false; return; }
           if (!make && room.people.length < 2) { room.leave(); $('dsnMsg').textContent = T('No room with this code', 'مفيش أوضة بالكود ده'); $('dsnMake').disabled = $('dsnJoin').disabled = false; return; }
           bg.remove(); if (lob && room.lob !== lob) try { lob.unsubscribe(); } catch (e) {}
-          o.onJoin(room);
+          room.fr = friendShare(game, room.code, o.title); o.onJoin(room);
         }, make ? 50 : 1300);
       }).catch(function () { $('dsnMsg').textContent = T('Could not connect — try again', 'ما عرفتش أوصل — جرّب تاني'); $('dsnMake').disabled = $('dsnJoin').disabled = false; });
     }
@@ -178,6 +189,8 @@
     $('dsnCode').onkeydown = function (e) { if (e.key === 'Enter') go($('dsnCode').value, false); };
     // V03: invited from the 📡 nearby radar (page opened with #near=CODE) -> both phones go straight into the same private room
     var nh = o.__near ? [0, o.__near] : /[#&]near=([A-Z]{4})/.exec(location.hash || '');
+    var jh = /[#&]join=([A-Z]{4})/.exec(location.hash || '');
+    if (jh && !window.__dsJoinUsed) { window.__dsJoinUsed = 1; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(function () { go(jh[1], false); }, 300); }
     if (nh && (o.__near || !window.__dsNearUsed)) { window.__dsNearUsed = 1; try { $('dsnPub').checked = false; } catch (e) {} max = Math.max(2, max); go(nh[1], true); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
   }
 
@@ -241,7 +254,7 @@
       };
       if (o.fabStyle) b.style.cssText += ';' + o.fabStyle;
       document.body.appendChild(b);
-      if (/[#&]lo=/.test(location.hash || '') && !window.__dsRemoteLo) setTimeout(function () { b.click(); }, 700);
+      if (/[#&](lo|join)=/.test(location.hash || '') && !window.__dsRemoteLo) setTimeout(function () { b.click(); }, 700);
       // V02: games with the corner arrow bar (rotate.js) show 🌐 inside the bar instead; elsewhere you can drag this button out of the way
       if (window.DS_dock) window.DS_dock();
       var dg = null;
@@ -256,7 +269,7 @@
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   window.DSNet = {
-    ver: 'V06', id: myId, nearest: nearest, mode: playMode, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
+    ver: 'V07', id: myId, nearest: nearest, mode: playMode, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
     lobby: lobby, waiting: waiting, join: makeRoom, race: race, rng: rng, client: client,
     score: function (n) { if (!R.on) return; R.score = n; push(false); },
     status: function (s) { if (!R.on) return; R.st = s; push(true); },
