@@ -2,6 +2,7 @@
 // Same keys as rotate.js: ds_vol_fx, ds_vol_mu (0–1), ds_motion ('less'), ds_fx ('0' = effects off). Load it early in <head>.
 (function () {
   'use strict';
+  try { var me = document.currentScript; if (me && me.src && !window.DS_GUEST_API) { var gu = document.createElement('script'); gu.src = me.src.split('ds_prefs.js')[0] + 'ds_guest.js?v=V01'; document.head.appendChild(gu); } } catch (e) {}   // 👤 visitor rules
   if (window.DS_SND) return;                                   // rotate.js already did it
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var val = function (k) { var v = parseFloat(get(k)); return isNaN(v) ? 1 : Math.max(0, Math.min(1, v)); };
