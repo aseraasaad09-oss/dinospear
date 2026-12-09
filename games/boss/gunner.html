@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><script src="../../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta charset="utf-8"><script src="../../assets/js/guard.js?v=V03"></script><script src="../../assets/js/ds_prefs.js?v=V01"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>القنّاص الأسود · SHADOW GUNNER · DINOSPEAR</title>
 <meta property="og:title" content="SHADOW GUNNER · DINOSPEAR EVENT BOSS"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta name="twitter:card" content="summary_large_image">
@@ -107,7 +107,7 @@ body.touch .tb{display:block}
   function mode(now) { now = now || Date.now(); if (now >= EV_START && now < EV_END) return 'live'; if (cairoDay(now) === 4) return 'thu'; return 'practice'; }
 
   // ---------- settings + upgrades ----------
-  var SET = Object.assign({ fx: 1, view: '25d', vol: 0.6, diff: 'hard', shake: 1 }, ls('ds_gunner_set') || {});
+  var SET = Object.assign({ fx: window.DS_FX_OFF ? 0 : 1, view: '25d', vol: 0.6, diff: 'hard', shake: window.DS_FX_OFF ? 0 : 1 }, ls('ds_gunner_set') || {});
   var UP = Object.assign({ dmg: 0, rate: 0, hp: 0, dash: 0, pierce: 0, shards: 0 }, ls('ds_gunner_up') || {});
   function saveSet() { ls('ds_gunner_set', SET); } function saveUp() { ls('ds_gunner_up', UP); }
   var UPS = [
