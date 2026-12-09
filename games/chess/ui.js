@@ -111,10 +111,10 @@
     var W = G.W, H = G.H, px = cellPx(W, H), bd = $('bd'), me = viewer(), fog = G.r.fog ? X.visible(G, me) : null;
     var mv = {}, sw = {}; if (sel >= 0) { X.gen(G, sel).forEach(function (j) { mv[j] = 1; }); X.genAbsorb(G, sel).forEach(function (j) { sw[j] = 1; }); }
     bd.style.gridTemplateColumns = 'repeat(' + W + ',' + px + 'px)'; bd.style.gridAutoRows = px + 'px';
-    var ang = NET || S.vs === 'local' ? ANG[G.sides[me]] || 0 : 0; bd.style.transform = 'rotate(' + ang + 'deg)';
+    var ang = NET || S.vs === 'local' ? ANG[G.sides[me]] || 0 : 0; bd.style.transform = 'rotate(' + ang + 'deg)'; if (S.shape) bd.setAttribute('data-shape', S.shape); else bd.removeAttribute('data-shape');
     var h = '';
     for (var i = 0; i < W * H; i++) {
-      var x = i % W, y = Math.floor(i / W), c = G.c[i], cls = 'sq ' + ((x + y) % 2 ? 'd' : 'l');
+      var x = i % W, y = Math.floor(i / W), c = G.c[i], cls = 'sq ' + ((x + y) % 2 ? 'd' : 'l') + (S.shape === 'tri' && (x + y) % 2 ? ' dn' : '');
       if (G.h[i]) { h += '<div class="sq hole" data-i="' + i + '"></div>'; continue; }
       if (fog && !fog[i]) cls += ' fog';
       if (i === sel) cls += ' sel'; if (G.last && (G.last[0] === i || G.last[1] === i)) cls += ' last';
@@ -149,8 +149,34 @@
       if (sw || X.gen(G, sel).indexOf(i) >= 0) { var f = sel; sel = -1; play(f, i, sw ? 1 : 0, true); return; }
     }
     if (c && c.o === G.turn) { sel = i; info(X.pname(c.t) + abText(c.t)); } else { sel = -1; info(c ? X.pname(c.t) : ''); }
+    explain(c ? c.t : null);
     draw();
   };
+
+  // ---- piece explainer: map of where it can go + a sentence ----
+  S.shape = store.get('chx_shape', '');
+  function shapeSeg() { $('shapeSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-s') === (S.shape || '')); }); }
+  $('shapeSeg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; S.shape = b.getAttribute('data-s') || ''; store.set('chx_shape', S.shape); shapeSeg(); if (G) draw(); };
+  shapeSeg();
+  function explain(t) {
+    var box = $('pinfo'), p = t && P[t]; if (!p) { box.hidden = true; return; }
+    var R = 4, cells = {}, words = [];
+    (p.m || []).forEach(function (m) {
+      var a = m[0], b = m[1], r = m[2], k = m[3] || 'b', pts = [];
+      if (p.fwd) { pts.push([a, b]); if (p.mir !== 0) pts.push([-a, b]); } else { [[a, b], [b, a]].forEach(function (q) { [1, -1].forEach(function (sx) { [1, -1].forEach(function (sy) { pts.push([q[0] * sx, q[1] * sy]); }); }); }); }
+      pts.forEach(function (q) { var n = r || R; for (var s = 1; s <= n; s++) { var x = q[0] * s, y = q[1] * s; if (Math.abs(x) > R || Math.abs(y) > R) break; cells[x + ',' + y] = k === 'm' ? 'mo' : k === 'c' ? 'x' : (r === 1 ? 'j' : 's'); } });
+      var line = (r === 1 ? T('jumps to', 'بتنط على') : r ? T('moves up to ' + r + ' squares', 'بتمشي لحد ' + r + ' خانات') : T('slides as far as it can', 'بتنزلق لآخر الخط'));
+      var dir = (a === 0 || b === 0) ? T('straight', 'مستقيم') : a === b ? T('diagonally', 'مايل') : T('in an L (' + a + '+' + b + ')', 'على شكل L (' + a + '+' + b + ')');
+      if (r === 1) line = (a === 0 || b === 0 ? T('jumps ' + Math.max(a, b) + ' square(s) straight', 'بتنط ' + Math.max(a, b) + ' خانة مستقيم') : a === b ? T('jumps ' + a + ' square(s) diagonally', 'بتنط ' + a + ' خانة مايل') : T('jumps in an L: ' + a + ' + ' + b, 'بتنط على شكل L: ' + a + ' + ' + b)); else line += ' ' + dir;
+      if (k === 'm') line += T(' — only to empty squares', ' — لخانات فاضية بس'); if (k === 'c') line += T(' — only to eat', ' — علشان تاكل بس'); if (k === 'h') line += T(' — eats by hopping over one piece', ' — بتاكل بالنط فوق قطعة');
+      if (words.indexOf(line) < 0 && words.length < 4) words.push(line);
+    });
+    var g = '';
+    for (var y = R; y >= -R; y--) for (var x = -R; x <= R; x++) g += (x || y) ? '<i class="' + (cells[x + ',' + y] || '') + '"></i>' : '<i class="me"></i>';
+    var ab = abText(t).replace(/^ · /, '');
+    box.innerHTML = '<div class="pm">' + g + '</div><div><b>' + esc(p.g || '') + ' ' + esc(X.pname(t)) + '</b><p>' + esc(words.join(' • ') || T('moves like a special piece', 'حركتها خاصة')) + (ab ? '<br>' + esc(ab) : '') + (p.fwd ? '<br>' + esc(T('Forward = towards the other side.', 'قدّام = ناحية الخصم.')) : '') + '</p></div>';
+    box.hidden = false;
+  }
   function abText(t) { var a = P[t] && P[t].ab; if (!a) return ''; var s = []; if (a.absorb) s.push(T('swallows next to it', 'بتبلع اللي جنبها')); if (a.free) s.push(T('free swallow', 'البلع ببلاش')); if (a.ghost) s.push(T('passes through', 'بتعدّي من فوق')); if (a.immune) s.push(T('can\'t be eaten', 'ما بتتاكلش')); if (a.convert) s.push(T('turns what it eats', 'بتحوّل اللي تاكله')); if (a.bomb) s.push(T('explodes', 'بتنفجر')); if (a.royal) s.push(T('royal', 'ملكية')); return s.length ? ' · ' + s.join(' · ') : ''; }
   function info(s) { $('info').textContent = s || ''; }
   var RATE = {

@@ -59,6 +59,30 @@ textarea{width:100%;min-height:80px;resize:vertical}
 .pc img{width:100%;height:100%;object-fit:cover}
 .coord{font-size:11px;color:var(--mute)}
 #info{min-height:22px;font-weight:700;text-align:center}
+
+/* board shapes + piece explainer (V02) */
+.bd[data-shape]{background:#1a1226;gap:0}
+.bd[data-shape] .sq.l,.bd[data-shape] .sq.d{background:transparent}
+.bd[data-shape] .sq:before{content:"";position:absolute;inset:3%;background:var(--sqc);z-index:0;transition:background .2s}
+.bd[data-shape] .sq.l{--sqc:var(--light)}.bd[data-shape] .sq.d{--sqc:var(--dark)}
+.bd[data-shape] .sq>*{position:relative;z-index:1}
+.bd[data-shape] .sq.sel,.bd[data-shape] .sq.last{box-shadow:none}
+.bd[data-shape] .sq.sel:before{background:#facc15}.bd[data-shape] .sq.last:before{background:#38bdf8}
+.bd[data-shape] .sq.fog{background:transparent!important}.bd[data-shape] .sq.fog:before{background:#334155}
+.bd[data-shape] .sq.hole:before{display:none}
+.bd[data-shape=round]{border-radius:16px}.bd[data-shape=round] .sq:before{border-radius:50%}
+.bd[data-shape=diamond] .sq:before{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);inset:0}
+.bd[data-shape=tri] .sq:before{inset:0;clip-path:polygon(50% 4%,98% 96%,2% 96%)}
+.bd[data-shape=tri] .sq.dn:before{clip-path:polygon(2% 4%,98% 4%,50% 96%)}
+#shapeSeg{display:flex;justify-content:center}
+#pinfo{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;display:flex;gap:12px;align-items:center;animation:pin .25s ease}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}}
+#pinfo[hidden]{display:none}
+#pinfo .pm{display:grid;grid-template-columns:repeat(9,12px);gap:1px;direction:ltr;flex:none}
+#pinfo .pm i{width:12px;height:12px;background:rgba(255,255,255,.07);border-radius:2px}
+#pinfo .pm i.j{background:#22c55e}#pinfo .pm i.s{background:#38bdf8}#pinfo .pm i.x{background:#ef4444}#pinfo .pm i.mo{background:#a78bfa}#pinfo .pm i.me{background:#facc15;border-radius:50%}
+#pinfo b{font-size:16px}#pinfo p{margin:4px 0 0;font-size:13px;line-height:1.6;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){#pinfo{animation:none}}
 #plist{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 #plist span{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:800;font-size:13px;display:flex;gap:5px;align-items:center}
 #plist span.out{opacity:.35;text-decoration:line-through}
@@ -121,8 +145,10 @@ textarea{width:100%;min-height:80px;resize:vertical}
  <div id="gwrap">
   <div id="gbar"><button class="b s" id="gBack">‹</button><span id="gname"></span><span id="turn"><i class="dot" id="tdot"></i><span id="ttxt"></span></span><button class="b s" id="g3d">🧊 3D</button><button class="b s" id="gHelp">ℹ️</button></div>
   <div id="plist"></div>
+  <div class="seg" id="shapeSeg"><button data-s="">▦</button><button data-s="round">⬤</button><button data-s="diamond">◆</button><button data-s="tri">▲</button></div>
   <div class="bd" id="bd"></div>
   <div id="info"></div>
+  <div id="pinfo" hidden></div>
  </div>
 </div>
 <div class="ov" id="end" hidden><div class="card"><h2 id="eT" style="font-size:26px"></h2><p class="mute" id="eS"></p><div class="row" style="justify-content:center"><button class="b g" id="eNext"></button><button class="b" id="eAgain"></button><button class="b s" id="eMenu"></button></div></div></div>
@@ -187,7 +213,7 @@ textarea{width:100%;min-height:80px;resize:vertical}
 
 <script src="../../assets/js/ds_timer.js?v=V01"></script><script src="../../assets/js/ds_drop.js?v=V03"></script>
 <script src="chess.js?v=V01"></script>
-<script src="ui.js?v=V03"></script>
+<script src="ui.js?v=V05"></script>
 <script type="module" src="view3d.js?v=V02"></script>
 <script>/* 9/12: CHESS 500 opens at 01:00 Cairo */(function(){if(!window.DSDrop||DSDrop.open('chess'))return;var d=document.createElement('div');d.className='ov';d.innerHTML='<div class="card"><h2>♟️ CHESS 500</h2><p class="mute">'+CHX.T('Opens on 9 December at 1:00','بتفتح يوم 9 ديسمبر الساعة 1')+'</p><b id="lockT" style="font-size:28px"></b><p><button class="b" type="button" onclick="DSTimer.open()">⏳ '+CHX.T('Remove the timer — play now','شيل التايمر والعب دلوقتي')+'</button></p><p><a class="b s" href="../../index.html" style="text-decoration:none">‹</a></p></div>';document.body.appendChild(d);var t=DSDrop.DROPS.find(function(x){return x.id==='chess'}).t;setInterval(function(){var s=Math.max(0,Math.floor((t-Date.now())/1000));if(!s)location.reload();document.getElementById('lockT').textContent=Math.floor(s/3600)+':'+('0'+Math.floor(s/60)%60).slice(-2)+':'+('0'+s%60).slice(-2)},1000)})();</script>
 </body>
