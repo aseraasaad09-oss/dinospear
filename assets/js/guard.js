@@ -34,10 +34,11 @@
     }
   } catch (e) {}
   // V04: password helpers, "install as an app", and the motion zones for every page (loaded quietly, after the page)
+  // V05: + ds_guest.js (👤 visitor rules) and ds_sync.js (🔄 the same account on every device)
   try {
     if (!/[?&]embed/.test(location.search)) {
       var gs = document.currentScript, base = gs && gs.src ? gs.src.replace(/guard\.js.*$/, '') : 'assets/js/';
-      ['ds_shield.js?v=V01', 'ds_zone.js?v=V01'].forEach(function (f) { var s = document.createElement('script'); s.src = base + f; s.defer = true; s.async = true; document.head.appendChild(s); });
+      ['ds_shield.js?v=V01', 'ds_zone.js?v=V01', 'ds_guest.js?v=V01', 'ds_sync.js?v=V01'].forEach(function (f) { var s = document.createElement('script'); s.src = base + f; s.defer = true; s.async = true; document.head.appendChild(s); });
     }
   } catch (e) {}
   // 9/12: the update sits on the main site from 8 Dec 00:00 Cairo, locked behind a countdown on EVERY page until 9 Dec 00:00

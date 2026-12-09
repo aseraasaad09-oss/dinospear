@@ -221,7 +221,7 @@ body.v-app #app,body.v-wa #wa,body.v-ideas #ideas,body.v-helper #helper,body.v-p
    <form id="guestForm" hidden style="display:grid;gap:8px"><input id="guestName" maxlength="20" autocomplete="nickname" spellcheck="false" style="width:100%;box-sizing:border-box;padding:13px 14px;font-size:16px;border-radius:14px;border:1.5px solid rgba(127,127,127,.4);background:transparent;color:inherit;font-family:inherit"><button class="btn" type="submit" id="guestOk" style="width:100%"></button></form>
    <p class="rule" id="guestRule" style="margin:0"></p>
   </div>
-  <script src="assets/js/ds_guest.js?v=V01"></script>
+  <script src="assets/js/ds_guest.js?v=V01"></script><script src="assets/js/ds_sync.js?v=V01" defer></script>
   <script>/* 👤 visitor: name only, 5 days, games only, no prizes */(function(){var en=(localStorage.getItem('aser_lang')||'ar')==='en',T=function(a,e){return en?e:a},A=window.DS_GUEST_API,g=window.DS_GUEST,$=function(i){return document.getElementById(i)};if(!A)return;
 var go=$('guestGo'),f=$('guestForm'),n=$('guestName'),r=$('guestRule');
 function games(){location.href='demo/index.html?offline=1'}

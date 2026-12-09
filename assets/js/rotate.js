@@ -10,6 +10,8 @@
   try { if (me && me.src && !window.DS_KEYS) { var dk = document.createElement('script'); dk.src = me.src.split('rotate.js')[0] + 'ds_keys.js?v=V02'; document.head.appendChild(dk); } } catch (e) {}
   // 👤 visitor account (ds_guest.js): no prizes while a visitor plays, ends after 5 days
   try { if (me && me.src && !window.DS_GUEST_API) { var gu = document.createElement('script'); gu.src = me.src.split('rotate.js')[0] + 'ds_guest.js?v=V01'; document.head.appendChild(gu); } } catch (e) {}
+  // 🔄 same account on every device (ds_sync.js)
+  try { if (me && me.src && !window.DS_SYNC) { var sy = document.createElement('script'); sy.src = me.src.split('rotate.js')[0] + 'ds_sync.js?v=V01'; document.head.appendChild(sy); } } catch (e) {}
   // V05: Back button + offline mode for every game (ds_mode.js next to this file)
   try { if (me && me.src && !window.DS_MODE) { var dm = document.createElement("script"); dm.src = me.src.split("rotate.js")[0] + "ds_mode.js?v=V01"; document.head.appendChild(dm); } } catch (e) {}
   // CLIPS V02: 🎬 photo / record button in every game → drafts in app/profile.html (clip_cap.js next to this file)
