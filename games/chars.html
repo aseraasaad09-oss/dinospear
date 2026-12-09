@@ -7,7 +7,7 @@
 <title>معمل الشخصيات · CHARACTER LAB V01 — DINOSPEAR</title>
 <script src="../assets/js/rotate.js?v=V912e" defer></script>
 <script src="../assets/js/ds_draw.js?v=V02"></script>
-<script src="../assets/js/ds_char2d.js?v=V02" defer></script>
+<script src="../assets/js/ds_char2d.js?v=V03" defer></script>
 <style>
 /* CHARACTER LAB V01 (9/12) — one zone for your hero: draw it and animate it, in 2D and in 3D, and pick the 2.5D view. */
 html,body{margin:0;background:#0b1020;color:#f8fafc;font-family:Cairo,system-ui,Tahoma,sans-serif}
@@ -61,8 +61,8 @@ h2 span{background:#fde047;color:#0b1020;border-radius:8px;padding:2px 10px;font
   document.querySelectorAll('[data-en]').forEach(function (e) { e.textContent = e.getAttribute(EN ? 'data-en' : 'data-ar'); });
   function need(src, name, go) { if (window[name]) return go(); var s = document.createElement('script'); s.src = src; s.onload = go; document.head.appendChild(s); }
   document.getElementById('b2d').onclick = function () { if (window.DSChar) DSChar.open(); };
-  document.getElementById('a2d').onclick = function () { need('../assets/js/ds_anim.js?v=V02', 'DSAnim', function () { DSAnim.open(); }); };
-  document.getElementById('a3d').onclick = function () { need('../assets/js/ds_anim3d.js?v=V01', 'DSAnim3D', function () { DSAnim3D.open(); }); };
+  document.getElementById('a2d').onclick = function () { need('../assets/js/ds_anim.js?v=V03', 'DSAnim', function () { DSAnim.open(); }); };
+  document.getElementById('a3d').onclick = function () { need('../assets/js/ds_anim3d.js?v=V02', 'DSAnim3D', function () { DSAnim3D.open(); }); };
   // camera choice shared by every 3D game (games/engine.js reads ds_cam3)
   var CAMS = [[0, '🎥', 'Behind the hero', 'ورا البطل'], [1, '🎯', 'Over the shoulder', 'ورا الكتف'], [2, '👁', 'From your eyes', 'من عينيك'], [4, '↔️', '2.5D fixed camera', '2.5D كاميرا ثابتة']];
   var box = document.getElementById('cam');

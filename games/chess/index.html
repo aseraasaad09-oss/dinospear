@@ -103,6 +103,7 @@ textarea{width:100%;min-height:80px;resize:vertical}
   <button class="b s" id="goList"><span id="tList"></span><small id="tListS"></small></button>
   <button class="b s" id="goBuild"><span id="tBuild"></span><small id="tBuildS"></small></button>
   <button class="b s" id="goMaker"><span id="tMaker"></span><small id="tMakerS"></small></button>
+  <a class="b y" href="studio.html" style="text-decoration:none;display:flex;flex-direction:column;gap:4px;padding:16px;font-size:17px"><span>🏪 ستوديو القطع · Piece Studio</span><small>لحد 50 قطعة باسمك وشعارك، وتنشرها</small></a>
   <button class="b" id="goNet" style="background:#38bdf8"><span id="tNet"></span><small id="tNetS"></small></button>
  </div>
  <p class="mute" id="tCredit" style="margin-top:14px"></p>
@@ -147,7 +148,7 @@ textarea{width:100%;min-height:80px;resize:vertical}
 
 <!-- ============ PIECE MAKER ============ -->
 <div class="scr" id="maker" hidden>
- <div class="top"><button class="b s" data-back>‹</button><h1 id="tMakerH"></h1></div>
+ <div class="top"><button class="b s" data-back>‹</button><h1 id="tMakerH"></h1><a class="b s y" href="studio.html" style="margin-inline-start:auto;text-decoration:none">🏪 ستوديو القطع</a></div>
  <div class="card">
   <h2 id="tAi"></h2>
   <textarea id="aiP"></textarea>
@@ -156,6 +157,7 @@ textarea{width:100%;min-height:80px;resize:vertical}
  </div>
  <div class="card">
   <div class="row"><input type="text" id="mName" maxlength="16" style="flex:1"><input type="text" id="mEmoji" maxlength="4" style="width:70px;text-align:center"></div>
+  <textarea id="mAbout" maxlength="200" placeholder="شرح القطعة: بتعمل إيه؟ (بيظهر للي بيلعب بيها)" style="margin-top:8px;min-height:54px"></textarea>
   <div class="row" style="margin-top:10px;align-items:flex-start">
    <canvas id="cv" width="160" height="160"></canvas>
    <div style="display:grid;gap:6px">
@@ -185,7 +187,7 @@ textarea{width:100%;min-height:80px;resize:vertical}
 
 <script src="../../assets/js/ds_timer.js?v=V01"></script><script src="../../assets/js/ds_drop.js?v=V03"></script>
 <script src="chess.js?v=V01"></script>
-<script src="ui.js?v=V02"></script>
+<script src="ui.js?v=V03"></script>
 <script type="module" src="view3d.js?v=V02"></script>
 <script>/* 9/12: CHESS 500 opens at 01:00 Cairo */(function(){if(!window.DSDrop||DSDrop.open('chess'))return;var d=document.createElement('div');d.className='ov';d.innerHTML='<div class="card"><h2>♟️ CHESS 500</h2><p class="mute">'+CHX.T('Opens on 9 December at 1:00','بتفتح يوم 9 ديسمبر الساعة 1')+'</p><b id="lockT" style="font-size:28px"></b><p><button class="b" type="button" onclick="DSTimer.open()">⏳ '+CHX.T('Remove the timer — play now','شيل التايمر والعب دلوقتي')+'</button></p><p><a class="b s" href="../../index.html" style="text-decoration:none">‹</a></p></div>';document.body.appendChild(d);var t=DSDrop.DROPS.find(function(x){return x.id==='chess'}).t;setInterval(function(){var s=Math.max(0,Math.floor((t-Date.now())/1000));if(!s)location.reload();document.getElementById('lockT').textContent=Math.floor(s/3600)+':'+('0'+Math.floor(s/60)%60).slice(-2)+':'+('0'+s%60).slice(-2)},1000)})();</script>
 </body>

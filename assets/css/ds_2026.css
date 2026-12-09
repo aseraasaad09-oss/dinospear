@@ -1,0 +1,194 @@
+/* DINOSPEAR design 2026 V01 (9/12) — a new look on top of the old styles (nothing removed, so every zone keeps working).
+   Glass + aurora, one type scale, soft motion, phone layout with a bottom tab bar. Motion stops with "reduce motion". */
+:root{
+  --bg:#f3f1ff;--bg2:#fbfaff;--card:rgba(255,255,255,.78);--ink:#160f33;--muted:#5d5a7d;--line:rgba(70,52,160,.14);
+  --blue:#6d3df5;--blue2:#4c1fd6;--gold:#ffbf2e;--pink:#ec4899;--cyan:#06b6d4;--green:#16a34a;
+  --grad:linear-gradient(135deg,#7c3aed 0%,#db2777 55%,#f59e0b 100%);
+  --grad2:linear-gradient(135deg,#4f46e5,#06b6d4);
+  --shadow:0 1px 0 rgba(255,255,255,.6) inset,0 18px 50px -18px rgba(60,30,160,.35);
+  --r:22px;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.4,.4,1);
+  --tabh:0px;
+}
+html[data-theme="night"]{--bg:#07061a;--bg2:#0c0a26;--card:rgba(24,20,60,.62);--ink:#f3f0ff;--muted:#a9a3d6;--line:rgba(167,139,250,.18);--blue:#8b5cf6;--blue2:#c4b5fd;--shadow:0 1px 0 rgba(255,255,255,.06) inset,0 24px 60px -20px rgba(0,0,0,.7)}
+
+/* page + aurora */
+body{background:var(--bg)!important;color:var(--ink);padding-bottom:var(--tabh)}
+body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;
+  background:radial-gradient(40vmax 30vmax at 15% 10%,rgba(124,58,237,.22),transparent 60%),radial-gradient(35vmax 28vmax at 90% 20%,rgba(236,72,153,.18),transparent 60%),radial-gradient(40vmax 30vmax at 60% 95%,rgba(6,182,212,.16),transparent 60%);
+  animation:dsAur 26s ease-in-out infinite alternate}
+html[data-theme="night"] body::before{background:radial-gradient(40vmax 30vmax at 15% 10%,rgba(124,58,237,.35),transparent 60%),radial-gradient(35vmax 28vmax at 90% 20%,rgba(219,39,119,.25),transparent 60%),radial-gradient(40vmax 30vmax at 60% 95%,rgba(6,182,212,.18),transparent 60%)}
+@keyframes dsAur{to{transform:translate3d(-3vmax,2vmax,0) rotate(6deg) scale(1.08)}}
+
+/* header: glass, gradient wordmark */
+header{background:color-mix(in srgb,var(--bg2) 72%,transparent)!important;backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--line)!important;padding-top:env(safe-area-inset-top)}
+.brand{font-family:var(--disp);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent!important;letter-spacing:1.5px}
+.brand img{box-shadow:0 6px 18px -6px rgba(124,58,237,.6);transition:transform .4s var(--spring)}
+.brand:hover img{transform:rotate(-8deg) scale(1.08)}
+.iconbtn{background:var(--card)!important;border:1px solid var(--line)!important;transition:transform .15s var(--ease),background .2s}
+.iconbtn:active{transform:scale(.92)}
+
+/* buttons: gradient + light sweep */
+.btn{position:relative;overflow:hidden;background:var(--grad);box-shadow:0 10px 24px -10px rgba(124,58,237,.7);border-radius:16px;transition:transform .12s var(--ease),box-shadow .2s,filter .2s}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%);transition:transform .6s var(--ease)}
+.btn:hover::after{transform:translateX(120%)}
+.btn:hover{box-shadow:0 14px 30px -10px rgba(124,58,237,.8)}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none}
+.btn.gold{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#3a2300}
+.btn.green{background:linear-gradient(135deg,#22c55e,#0d9488)}
+
+/* type */
+h2{font-family:var(--disp);letter-spacing:.3px}
+.kicker{display:inline-block;background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue)!important;padding:3px 12px;border-radius:999px;font-size:13px}
+.hero h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 8px 24px rgba(124,58,237,.25))}
+.pill{background:var(--grad)!important;color:#fff!important}
+
+/* surfaces */
+.card,.feat,.step,.frame,.gcard,.sheet .box,.pc,.admin-wrap{background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important}
+/* glass blur only on boxes that never hold a full-screen game frame (blur would trap position:fixed inside it) */
+.card,.feat,.step,.gcard,.sheet .box{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.frame{background:color-mix(in srgb,var(--bg2) 92%,transparent)!important}
+.feat,.card,.step{transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+.feat:hover,.card:hover,.step:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--blue) 40%,transparent)!important}
+.hero .pic{border-radius:30px;transform:perspective(1000px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition:transform .3s var(--ease);box-shadow:0 40px 80px -30px rgba(76,31,214,.55)!important}
+.bar{background:color-mix(in srgb,var(--blue) 12%,transparent)}.bar i{background:var(--grad)!important}
+.watch{border-radius:30px}
+.gcard h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.tabs button[aria-selected="true"]{background:var(--grad)!important;color:#fff!important}
+input[type=text],input[type=password]{border-radius:14px!important;border:1.5px solid var(--line)!important;background:color-mix(in srgb,var(--bg2) 80%,transparent)!important;transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus,input[type=password]:focus{border-color:var(--blue)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 18%,transparent)}
+nav.main a{border-radius:12px;transition:background .2s,color .2s}
+nav.main a.on{background:var(--grad)!important;color:#fff!important}
+
+/* ===== zones launcher on the home page ===== */
+#dsZones{padding:6px 0 10px}
+#dsZones .zg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.zt{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:132px;padding:14px;border-radius:24px;text-decoration:none;color:#fff;isolation:isolate;box-shadow:0 18px 40px -18px rgba(40,20,120,.55);transition:transform .25s var(--ease),box-shadow .25s}
+.zt::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--zb,var(--grad))}
+.zt::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120px 90px at 85% 10%,rgba(255,255,255,.35),transparent 70%)}
+.zt .e{position:absolute;top:8px;inset-inline-end:10px;font-size:46px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3));transition:transform .4s var(--spring)}
+.zt b{font-family:var(--disp);font-weight:400;font-size:22px;line-height:1.1}
+.zt small{opacity:.9;font-weight:700;font-size:12.5px;line-height:1.35}
+.zt:hover{transform:translateY(-5px)}.zt:hover .e{transform:scale(1.15) rotate(-8deg)}
+.zt:active{transform:scale(.96)}
+.zt.big{grid-column:span 2;min-height:150px}
+.zt .nw{position:absolute;top:10px;inset-inline-start:10px;background:#fff;color:#7c3aed;font-weight:900;font-size:11px;border-radius:999px;padding:1px 8px;animation:dsNew 1.5s ease-in-out 3}
+@keyframes dsNew{50%{transform:scale(1.12)}}
+
+/* ===== 9/12 birthday zone ===== */
+#dec9z>.wrap>div{position:relative;overflow:hidden;border-radius:28px!important;border:1px solid rgba(236,72,153,.4)!important;background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(236,72,153,.14) 50%,rgba(245,158,11,.14))!important;box-shadow:var(--shadow)}
+#dec9z>.wrap>div::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--ang,0deg),#7c3aed,#db2777,#f59e0b,#06b6d4,#7c3aed);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:dsSpin 6s linear infinite;pointer-events:none}
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes dsSpin{to{--ang:360deg}}
+#dec9z h2{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dsConf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.dsConf i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;opacity:.85;animation:dsFall linear infinite}
+@keyframes dsFall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* ===== toasts (notifications): drop in, stack, swipe up to close ===== */
+#dsToasts{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:2147483000;display:grid;gap:8px;width:min(420px,92vw);pointer-events:none}
+.dsT{pointer-events:auto;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--bg2) 88%,transparent);color:var(--ink);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 20px 50px -20px rgba(0,0,0,.5);font-weight:800;font-size:14.5px;animation:dsTin .22s var(--spring) both;touch-action:pan-x}
+.dsT .i{font-size:22px}.dsT.out{animation:dsTout .18s ease-in both}
+.dsT:not(:last-child){transform:scale(.95);opacity:.85}
+@keyframes dsTin{from{transform:translateY(-60px);opacity:0}}
+@keyframes dsTout{to{transform:translateY(-60px);opacity:0}}
+
+/* ===== scroll reveal (once) ===== */
+.dsRv{opacity:0;transform:translateY(16px)}
+.dsRv.in{opacity:1;transform:none;transition:opacity .45s var(--ease),transform .45s var(--ease);transition-delay:calc(var(--d,0) * 50ms)}
+
+/* ===== intro (1.8 s, tap to skip) ===== */
+#dsSplash{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;background:#07061a;color:#fff;transition:opacity .35s ease}
+#dsSplash .dot{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 40px 18px rgba(167,139,250,.8);animation:dsDot .4s ease-out both}
+#dsSplash .lg{display:grid;justify-items:center;gap:10px;opacity:0;animation:dsLogo .5s var(--spring) .4s both}
+#dsSplash img{width:96px;height:96px;border-radius:26px;box-shadow:0 20px 60px -10px rgba(167,139,250,.9)}
+#dsSplash b{font:400 40px var(--disp);letter-spacing:3px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;min-height:1.2em;direction:ltr}
+#dsSplash.go{opacity:0;pointer-events:none}
+@keyframes dsDot{from{transform:scale(0)}to{transform:scale(1.4);opacity:0}}
+@keyframes dsLogo{from{opacity:0;transform:scale(.6)}70%{transform:scale(1.05)}to{opacity:1;transform:scale(1)}}
+
+/* ===== phone layout: bottom tab bar ===== */
+#dsTab{display:none}
+/* ===== PHONE (bottom tab bar, 2 tiles a row, bottom sheets) ===== */
+html[data-dev="phone"]{--tabh:calc(70px + env(safe-area-inset-bottom))}
+html[data-dev="phone"] body.dsIn #dsTab{display:grid}
+html[data-dev="phone"] #dsTab{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2000;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border-radius:24px;background:color-mix(in srgb,var(--bg2) 82%,transparent);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border:1px solid var(--line);box-shadow:0 20px 50px -16px rgba(30,10,90,.55)}
+html[data-dev="phone"] #dsTab a{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:18px;text-decoration:none;color:var(--muted);font-weight:800;font-size:11px;-webkit-tap-highlight-color:transparent;transition:color .2s}
+html[data-dev="phone"] #dsTab a span{font-size:22px;line-height:1.1;transition:transform .3s var(--spring)}
+html[data-dev="phone"] #dsTab a.on{color:#fff}
+html[data-dev="phone"] #dsTab a.on::before{content:"";position:absolute;inset:0;border-radius:18px;background:var(--grad);z-index:-1;animation:dsPop .3s var(--spring)}
+html[data-dev="phone"] #dsTab a.on span{transform:translateY(-1px) scale(1.12)}
+html[data-dev="phone"] #dsTab a:active span{transform:scale(.85)}
+@keyframes dsPop{from{transform:scale(.6);opacity:0}}
+html[data-dev="phone"] body.dsIn{padding-bottom:var(--tabh)}
+html[data-dev="phone"] body.dsIn.v-full section.full .frame iframe{height:calc(100dvh - var(--hh,64px) - 16px - var(--tabh))!important}
+html[data-dev="phone"] body.dsIn.v-full .pc{height:calc(100dvh - var(--hh,64px) - 16px - var(--tabh))}
+html[data-dev="phone"] #dsZones .zg{grid-template-columns:repeat(2,1fr);gap:10px}
+html[data-dev="phone"] .zt{min-height:118px;border-radius:22px}html[data-dev="phone"] .zt b{font-size:19px}html[data-dev="phone"] .zt .e{font-size:38px}
+html[data-dev="phone"] .hero{padding-top:14px!important}html[data-dev="phone"] .hero h1{font-size:clamp(40px,12vw,58px)!important}
+html[data-dev="phone"] .hero .cta .btn{flex:1 1 140px}
+html[data-dev="phone"] section{padding:28px 0!important}
+html[data-dev="phone"] #socialBtn span[data-i]{display:none}html[data-dev="phone"] #socialBtn{padding:8px 10px!important;min-width:42px}
+html[data-dev="phone"] body.dsIn #dsSeason{bottom:calc(var(--tabh) + 10px)!important}
+html[data-dev="phone"] .sheet{align-items:flex-end!important;padding:0!important}
+html[data-dev="phone"] .sheet .box{border-radius:26px 26px 0 0!important;max-width:none!important;padding-bottom:calc(22px + env(safe-area-inset-bottom))!important;animation:dsUp .28s var(--ease)}
+@keyframes dsUp{from{transform:translateY(40%);opacity:.4}}
+html[data-dev="phone"] footer{padding-bottom:calc(40px + var(--tabh))}
+/* ===== TABLET / iPad (side rail, 3 tiles a row, roomy touch targets) ===== */
+html[data-dev="tablet"]{--rail:92px}
+html[data-dev="tablet"] body.dsIn #dsTab{display:flex}
+html[data-dev="tablet"] #dsTab{position:fixed;top:calc(var(--hh,64px) + 14px);bottom:14px;inset-inline-start:12px;width:calc(var(--rail) - 16px);z-index:2000;flex-direction:column;justify-content:center;gap:8px;padding:10px 6px;border-radius:28px;background:color-mix(in srgb,var(--bg2) 82%,transparent);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border:1px solid var(--line);box-shadow:0 20px 50px -16px rgba(30,10,90,.5)}
+html[data-dev="tablet"] #dsTab a{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 2px;border-radius:20px;text-decoration:none;color:var(--muted);font-weight:800;font-size:12px;-webkit-tap-highlight-color:transparent}
+html[data-dev="tablet"] #dsTab a span{font-size:28px;line-height:1.1;transition:transform .3s var(--spring)}
+html[data-dev="tablet"] #dsTab a.on{color:#fff}
+html[data-dev="tablet"] #dsTab a.on::before{content:"";position:absolute;inset:0;border-radius:20px;background:var(--grad);z-index:-1}
+html[data-dev="tablet"] #dsTab a:active span{transform:scale(.85)}
+html[data-dev="tablet"] body.dsIn{padding-inline-start:var(--rail)}
+html[data-dev="tablet"] body.dsIn header{padding-inline-start:var(--rail)}
+html[data-dev="tablet"] #dsZones .zg{grid-template-columns:repeat(3,1fr);gap:14px}
+html[data-dev="tablet"] .zt{min-height:150px;border-radius:26px}html[data-dev="tablet"] .zt b{font-size:22px}
+html[data-dev="tablet"] .zt.big{grid-column:span 3}
+html[data-dev="tablet"] .hero h1{font-size:clamp(48px,8vw,76px)!important}
+html[data-dev="tablet"] .btn,html[data-dev="tablet"] button{min-height:44px}
+html[data-dev="tablet"] .sheet .box{max-width:640px!important;border-radius:28px!important}
+html[data-dev="tablet"] #socialBtn span[data-i]{display:none}
+/* landscape phone: narrow rail, the bottom bar would eat the short screen */
+html[data-dev="phone-land"]{--rail:68px}
+html[data-dev="phone-land"] body.dsIn #dsTab{display:flex}
+html[data-dev="phone-land"] #dsTab{position:fixed;top:8px;bottom:8px;inset-inline-start:calc(6px + env(safe-area-inset-left));width:58px;z-index:2000;flex-direction:column;justify-content:space-evenly;padding:4px;border-radius:22px;background:color-mix(in srgb,var(--bg2) 86%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line)}
+html[data-dev="phone-land"] #dsTab a{position:relative;display:flex;justify-content:center;padding:6px 0;border-radius:16px;text-decoration:none;color:var(--muted)}
+html[data-dev="phone-land"] #dsTab a em{display:none}
+html[data-dev="phone-land"] #dsTab a span{font-size:22px}
+html[data-dev="phone-land"] #dsTab a.on{color:#fff}
+html[data-dev="phone-land"] #dsTab a.on::before{content:"";position:absolute;inset:0;border-radius:16px;background:var(--grad);z-index:-1}
+html[data-dev="phone-land"] body.dsIn{padding-inline-start:var(--rail)}
+html[data-dev="phone-land"] #dsZones .zg{grid-template-columns:repeat(4,1fr);gap:8px}
+html[data-dev="phone-land"] .zt{min-height:96px;border-radius:18px;padding:10px}html[data-dev="phone-land"] .zt b{font-size:16px}html[data-dev="phone-land"] .zt small{display:none}html[data-dev="phone-land"] .zt .e{font-size:30px}
+html[data-dev="phone-land"] #socialBtn span[data-i]{display:none}
+/* ===== DESKTOP (wide, header on top, hover depth, 4 tiles) ===== */
+html[data-dev="desktop"] .wrap{max-width:min(1280px,calc(100% - 64px))}
+html[data-dev="desktop"] #dsZones .zg{grid-template-columns:repeat(4,1fr);gap:18px}
+html[data-dev="desktop"] .zt{min-height:168px;padding:20px;border-radius:28px}
+html[data-dev="desktop"] .zt b{font-size:26px}html[data-dev="desktop"] .zt small{font-size:14px}
+html[data-dev="desktop"] .zt:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 30px 60px -20px rgba(40,20,120,.6)}
+html[data-dev="desktop"] .hero h1{font-size:clamp(64px,6.2vw,104px)!important}
+@media (max-width:380px){html[data-dev="phone"] #dsTab a{font-size:10px}html[data-dev="phone"] #dsTab a span{font-size:20px}}
+/* 9/12 countdown sits above the tab bar's world, never under the notch */
+#dec9Count{top:calc(env(safe-area-inset-top) + var(--hh,64px) + 6px)!important}
+
+/* smooth lists: a soft end, no scroll chaining into the page */
+.sheet .box,nav.main,.pc .feed{overscroll-behavior:contain;scroll-behavior:smooth}
+
+@media (prefers-reduced-motion:reduce){body::before,.dsRv,.zt,.zt .e,#dec9z>.wrap>div::before,.dsConf{animation:none!important;transition:none!important}.dsRv{opacity:1;transform:none}.dsConf{display:none}}
+html[data-motion="off"] body::before,html[data-motion="off"] .dsConf{display:none}
+html[data-motion="off"] .dsRv{opacity:1;transform:none}
+body.v-chess #chess{display:block}
+#chTabs .btn{box-shadow:none}
+/* icons.js swaps emoji for line icons: keep them white and big on the colour tiles + the reels button */
+.zt .e .ds-ic,#socialBtn .ds-ic,#dsTab .ds-ic{color:currentColor!important}
+.zt .e{color:#fff}.zt .e svg{width:44px;height:44px;stroke-width:1.8}
+#socialBtn{color:#fff!important}#socialBtn svg{width:22px;height:22px}
+#dsTab a span svg{width:24px;height:24px}
+/* the floating clip button lives on the rail's side in Arabic: push it past the rail */
+html[dir="rtl"][data-dev="tablet"] #dscap,html[dir="rtl"][data-dev="phone-land"] #dscap{right:calc(var(--rail) + 8px)!important}
+html[data-dev="desktop"] #dsZones .zt:nth-last-child(-n+2){grid-column:span 2}

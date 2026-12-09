@@ -33,7 +33,7 @@
   var ST = get(), IMG = null;
   function loadImg() { IMG = null; try { var d = localStorage.getItem('ds_char2d_img'); if (d) { IMG = new Image(); IMG.src = d; } } catch (e) {} }
   loadImg();
-  function needAnim(cb) { if (window.DSAnim) return cb && cb(); var me = document.querySelector('script[src*="ds_char2d.js"]'), s = document.createElement('script'); s.src = (me ? me.src.replace(/ds_char2d\.js.*$/, '') : '../assets/js/') + 'ds_anim.js?v=V01'; s.onload = function () { cb && cb(); }; document.head.appendChild(s); }
+  function needAnim(cb) { if (window.DSAnim) return cb && cb(); var me = document.querySelector('script[src*="ds_char2d.js"]'), s = document.createElement('script'); s.src = (me ? me.src.replace(/ds_char2d\.js.*$/, '') : '../assets/js/') + 'ds_anim.js?v=V03'; s.onload = function () { cb && cb(); }; document.head.appendChild(s); }
   try { if (localStorage.getItem('ds_px_anim')) needAnim(); } catch (e) {}
   function pxOk() { return !!(window.DSAnim && DSAnim.has()); }
   function put() { try { localStorage.setItem('ds_char2d', JSON.stringify(ST)); } catch (e) {} }
@@ -117,7 +117,7 @@
       cx.save(); cx.translate(x, y - bob); cx.scale(face, 1); if (!air && w) cx.rotate(Math.sin(w) * 0.05); cx.drawImage(IMG, -hs / 2, -hs * 0.97, hs, hs); cx.restore(); return true;
     }
     if (k === 'pixel') {   // your own frames: jump in the air, walk when moving, idle when standing (o.anim picks any other move)
-      if (!pxOk()) return false; var fr = DSAnim.frame(o.anim || (air ? 'jump' : w ? 'walk' : 'idle')); if (!fr) return false;
+      if (!pxOk()) return false; var mv = o.anim && DSAnim.hasMove && DSAnim.hasMove(o.anim) ? o.anim : null, fr = DSAnim.frame(mv || (air ? 'jump' : w ? 'walk' : 'idle')); if (!fr) return false;
       var ps = h * 1.12, sm = cx.imageSmoothingEnabled; cx.save(); cx.translate(x, y); cx.scale(face, 1); cx.imageSmoothingEnabled = false; cx.drawImage(fr, -ps / 2, -ps, ps, ps); cx.restore(); cx.imageSmoothingEnabled = sm; return true;
     }
     var K = kind(k); if (!ART[k]) return false;

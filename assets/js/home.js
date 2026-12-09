@@ -118,7 +118,7 @@
   } else show(null);
 
   // ---------- views (one screen at a time) ----------
-  var VIEWS = ['home', 'town3d', 'app', 'wa', 'pchat', 'demo', 'ideas', 'helper', 'admin', 'social'];
+  var VIEWS = ['home', 'town3d', 'app', 'wa', 'pchat', 'demo', 'ideas', 'helper', 'admin', 'social', 'chess'];
   function setHH() { document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px'); }
   addEventListener('resize', setHH);
   function route() {

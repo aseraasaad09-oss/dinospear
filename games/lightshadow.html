@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<title>نور الضل · THE LIGHT OF THE SHADOW V01 — DINOSPEAR</title>
+<script src="../assets/js/rotate.js?v=V912e" defer></script>
+<style>
+/* THE LIGHT OF THE SHADOW V01 (9/12) — a two-hero story game. A writer falls into his own story with a friend who has no power:
+   the past, the future, the far future, then the present — where only one of them can leave. Two players on one keyboard, or one player
+   who switches between the two heroes (the other one waits). Touch: stick + action + switch. */
+html,body{margin:0;height:100%;background:#05060f;color:#f8fafc;font-family:Cairo,system-ui,Tahoma,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block}
+#ui{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,6,15,.9);z-index:20;padding:16px;text-align:center}
+#ui[hidden]{display:none}
+.box{max-width:560px;width:100%}
+h1{font-size:clamp(26px,6vw,44px);margin:0 0 4px;background:linear-gradient(90deg,#fde047,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.box p{line-height:1.8;opacity:.9;margin:8px 0;font-size:clamp(14px,2.6vw,17px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+button.b{border:0;border-radius:14px;padding:12px 18px;font:800 16px inherit;color:#0b1020;background:#fde047;cursor:pointer}
+button.b.s{background:#1e293b;color:#fff}
+.keys{font-size:12px;opacity:.65;margin-top:10px;line-height:1.7}
+#hud{position:fixed;top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:0;display:flex;direction:ltr;justify-content:flex-start;gap:8px;z-index:10;pointer-events:none;font-weight:800;font-size:14px}
+#hud span{background:rgba(15,23,42,.72);border-radius:999px;padding:5px 12px}
+#x{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:15;width:38px;height:38px;border-radius:50%;border:0;background:rgba(15,23,42,.8);color:#fff;font:900 16px system-ui;cursor:pointer}
+#joy{position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);z-index:12}
+#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.55)}
+.tb{position:fixed;z-index:12;border:0;border-radius:50%;width:78px;height:78px;font:900 26px system-ui;color:#fff}
+#bAct{right:calc(22px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));background:rgba(234,179,8,.85)}
+#bSw{right:calc(112px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:62px;height:62px;font-size:22px;background:rgba(124,58,237,.85)}
+#joy,.tb{display:none}body.touch #joy,body.touch .tb{display:block}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud"><span id="hCh"></span><span id="hA"></span><span id="hB"></span></div>
+<button id="x" type="button" aria-label="Back">✕</button>
+<div id="joy"><i></i></div><button class="tb" id="bAct" type="button">✦</button><button class="tb" id="bSw" type="button">⇄</button>
+<div id="ui"><div class="box" id="box"></div></div>
+<script>
+(function () {
+  'use strict';
+  var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  var T = function (a, e) { return EN ? e : a; };
+  if (EN) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+  if (navigator.maxTouchPoints > 0 || 'ontouchstart' in window || matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
+  var W = 960, H = 540, cv = document.getElementById('cv'), g = cv.getContext('2d'), sc = 1, ox = 0, oy = 0;
+  function fit() { var dpr = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; sc = Math.min(cv.width / W, cv.height / H); ox = (cv.width - W * sc) / 2; oy = (cv.height - H * sc) / 2; }
+  addEventListener('resize', fit); fit();
+  var ac = null; function beep(f, d, type, v) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), n = ac.createGain(); o.type = type || 'sine'; o.frequency.value = f; n.gain.value = v || 0.05; o.connect(n); n.connect(ac.destination); o.start(); n.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (d || 0.15)); o.stop(ac.currentTime + (d || 0.15)); } catch (e) {} }
+
+  // the four chapters of the story
+  var CH = [
+    { n: T('الماضي', 'The past'), sky: ['#3b2a1a', '#7c4a1e'], floor: '#5b3b1d', plates: [[720, 150]], foes: 5, every: 2.6, sp: 62, dark: 0,
+      t: T('كنت بتكتب قصة عن زمن قديم… والورقة بلعتك إنت وصاحبك. معاك فانوس النور، وصاحبك «الضل» ما معاهوش أي قوة. هو بس اللي يقدر يقف على الحجر ويفتح الباب.', 'You were writing a story about an old time… and the page swallowed you and your friend. You hold the lantern of light. Your friend, the Shadow, has no power at all. Only he can stand on the stone and open the door.') },
+    { n: T('المستقبل', 'The future'), sky: ['#06283d', '#0e7490'], floor: '#0b3b52', plates: [[200, 130], [760, 410]], foes: 8, every: 2.0, sp: 78, dark: 0,
+      t: T('الصفحة اتقلبت: مدينة من نيون. حجرين المرة دي، والوحوش أسرع. احمي الضل بالنور وهو بيفتح.', 'The page turned: a neon city. Two stones this time, and the monsters are faster. Guard the Shadow with your light while he opens the way.') },
+    { n: T('المستقبل البعيد', 'The far future'), sky: ['#05060f', '#111827'], floor: '#0b0f1a', plates: [[160, 420], [480, 110], [800, 420]], foes: 11, every: 1.7, sp: 88, dark: 1,
+      t: T('الشمس انطفت. مفيش غير نور فانوسك. الضل مش شايف الحجارة غير وهو جنبك — امشوا مع بعض.', 'The sun is gone. There is only your lantern. The Shadow cannot see the stones unless he is near you — walk together.') },
+    { n: T('الحاضر', 'The present'), sky: ['#1e1b4b', '#4c1d95'], floor: '#241a52', plates: [], foes: 0, every: 9, sp: 0, dark: 0, duel: 1,
+      t: T('رجعتوا لمكتبك. باب الخروج من القصة بيعدّي واحد بس. الضل أخيرًا لقى قوته… ودلوقتي يا تموّته يا يموّتك.', 'You are back at your desk. The door out of the story lets only one through. The Shadow has finally found his power… now it is him or you.') }
+  ];
+  var S = { ch: 0, solo: true, act: 0, on: false, t: 0 }, P = [], foes = [], fx = [], plates = [], door = { x: 900, y: 270, open: false }, spawnT = 0, left = 0, msg = '', msgT = 0;
+  function mk(i) { return { i: i, x: i ? 120 : 90, y: i ? 300 : 240, hp: 5, cd: 0, inv: 0, fx: 1, w: 0, out: false }; }
+  function start(c) {
+    S.ch = c; var d = CH[c]; P = [mk(0), mk(1)]; foes = []; fx = []; spawnT = 1.5; left = d.foes; door.open = false; S.act = 0;
+    plates = d.plates.map(function (p) { return { x: p[0], y: p[1], k: 0, on: false }; });
+    if (d.duel) { P[0].x = 240; P[0].y = 270; P[1].x = 720; P[1].y = 270; P[1].fx = -1; }
+    S.on = true; say(d.n); hud();
+  }
+  function say(m) { msg = m; msgT = 2.6; }
+  function hud() { var h = function (p) { return '❤'.repeat(Math.max(0, p.hp)) + '·'.repeat(Math.max(0, 5 - p.hp)); };
+    document.getElementById('hCh').textContent = (S.ch + 1) + '/4 · ' + CH[S.ch].n;
+    document.getElementById('hA').textContent = '🔆 ' + h(P[0]); document.getElementById('hB').textContent = '🌑 ' + h(P[1]);
+    document.getElementById('bSw').style.display = S.solo ? '' : 'none'; }
+
+  // ----- input -----
+  var keys = {}, joy = { x: 0, y: 0 }, tAct = false;
+  addEventListener('keydown', function (e) { if (!keys[e.code] && S.on) { if (e.code === 'Tab' && S.solo) sw(); if (e.code === 'KeyF') act(S.solo ? S.act : 0); if ((e.code === 'KeyL' || e.code === 'Enter') && !S.solo) act(1); if (e.code === 'Space' && S.solo) act(S.act); } keys[e.code] = true; if (/Tab|Arrow|Space/.test(e.code)) e.preventDefault(); });
+  addEventListener('keyup', function (e) { keys[e.code] = false; });
+  (function () { var b = document.getElementById('joy'), k = b.firstChild, id = null, R = 46;
+    var set = function (e) { var r = b.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, m = Math.hypot(dx, dy); if (m > R) { dx *= R / m; dy *= R / m; } k.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; joy.x = dx / R; joy.y = dy / R; };
+    b.addEventListener('pointerdown', function (e) { id = e.pointerId; try { b.setPointerCapture(id); } catch (er) {} set(e); });
+    b.addEventListener('pointermove', function (e) { if (e.pointerId === id) set(e); });
+    var end = function () { id = null; joy.x = joy.y = 0; k.style.transform = ''; }; b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); })();
+  document.getElementById('bAct').addEventListener('pointerdown', function (e) { e.preventDefault(); if (S.on) act(S.solo ? S.act : 0); });
+  document.getElementById('bSw').addEventListener('pointerdown', function (e) { e.preventDefault(); if (S.on) sw(); });
+  document.getElementById('x').onclick = function () { if (S.on) { S.on = false; menu(); } else location.href = '../demo/index.html'; };
+  function sw() { S.act = 1 - S.act; beep(S.act ? 300 : 620, 0.08); say(S.act ? T('إنت الضل', 'You are the Shadow') : T('إنت النور', 'You are the Light')); }
+  function dir(i) { var x = 0, y = 0;
+    if (S.solo) { if (S.act !== i) return [0, 0]; x = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x; y = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.y; }
+    else if (i === 0) { x = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x; y = (keys.KeyS ? 1 : 0) - (keys.KeyW ? 1 : 0) + joy.y; }
+    else { x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0); y = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); }
+    var m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } return [x, y]; }
+
+  // ----- actions -----
+  function act(i) { var p = P[i], d = CH[S.ch]; if (!p || p.cd > 0 || p.hp <= 0) return;
+    if (i === 1 && !d.duel) { say(T('الضل ما معاهوش قوة… لسه', 'The Shadow has no power… yet')); beep(140, 0.1, 'square', 0.03); p.cd = 0.4; return; }
+    p.cd = d.duel ? 0.55 : 0.9; var R = d.duel ? 74 : 118; fx.push({ x: p.x, y: p.y, r: 0, R: R, t: 0.3, c: i ? '#a855f7' : '#fde047' }); beep(i ? 260 : 760, 0.16, i ? 'sawtooth' : 'sine', 0.06);
+    if (d.duel) { var o = P[1 - i]; if (o.hp > 0 && o.inv <= 0 && Math.hypot(o.x - p.x, o.y - p.y) < R + 16) { o.hp--; o.inv = 0.7; var a = Math.atan2(o.y - p.y, o.x - p.x); o.x += Math.cos(a) * 46; o.y += Math.sin(a) * 46; beep(110, 0.2, 'square', 0.07); hud(); if (o.hp <= 0) end(i); } }
+    else foes.forEach(function (f) { if (Math.hypot(f.x - p.x, f.y - p.y) < R + f.r) { f.dead = true; fx.push({ x: f.x, y: f.y, r: 0, R: 34, t: 0.25, c: '#fff' }); } });
+  }
+  function hurt(p) { if (p.inv > 0) return; p.hp--; p.inv = 1.1; beep(120, 0.22, 'square', 0.07); hud(); if (p.hp <= 0) { S.on = false; card(T('القصة وقفت هنا', 'The story stopped here'), p.i ? T('الضل وقع. من غيره الباب مش هيتفتح.', 'The Shadow fell. Without him the door will not open.') : T('النور انطفى.', 'The light went out.'), [[T('↺ جرّب الفصل تاني', '↺ Try the chapter again'), function () { start(S.ch); hide(); }], [T('القايمة', 'Menu'), menu, 1]]); } }
+  function end(win) { S.on = false; setTimeout(function () { try { localStorage.setItem('ds_los_end', String(win)); } catch (e) {}
+    card(win === 0 ? T('النهاية: النور خرج لوحده', 'Ending: the Light left alone') : T('النهاية: الضل خرج لوحده', 'Ending: the Shadow left alone'),
+      win === 0 ? T('قفلت الدفتر. الأوضة منوّرة، بس مفيش ضل وراك على الحيطة. كتبت آخر سطر: «كان ليّا صاحب».', 'You closed the notebook. The room is bright, but no shadow follows you on the wall. You wrote the last line: “I had a friend.”')
+                : T('الضل قعد على مكتبك ومسك القلم. القصة هتكمّل… بس بخط تاني. وكل ما النور يتفتح، بيفتكرك.', 'The Shadow sat at your desk and picked up the pen. The story goes on… in another hand. Every time a light is switched on, he remembers you.'),
+      [[T('↺ العب تاني', '↺ Play again'), menu]]); }, 900); }
+
+  // ----- step -----
+  function step(dt) { var d = CH[S.ch]; S.t += dt; msgT -= dt;
+    P.forEach(function (p) { if (p.out) return; var v = dir(p.i), sp = p.i ? 205 : 185; p.x += v[0] * sp * dt; p.y += v[1] * sp * dt; if (v[0]) p.fx = v[0] > 0 ? 1 : -1; p.w += Math.hypot(v[0], v[1]) * dt * 10;
+      p.x = Math.max(24, Math.min(W - 24, p.x)); p.y = Math.max(70, Math.min(H - 24, p.y)); p.cd -= dt; p.inv -= dt; });
+    if (d.duel) { fxStep(dt); return; }
+    // the Shadow holds the stones (in the dark he must be near the light to feel them)
+    plates.forEach(function (pl) { if (pl.on) return; var near = Math.hypot(P[1].x - pl.x, P[1].y - pl.y) < 30, lit = !d.dark || Math.hypot(P[0].x - pl.x, P[0].y - pl.y) < 170;
+      if (near && lit) { pl.k += dt; if (pl.k > 1.4) { pl.on = true; beep(880, 0.25); say(T('حجر اتفتح ✔', 'Stone opened ✔')); } } else pl.k = Math.max(0, pl.k - dt * 2); });
+    if (!door.open && plates.every(function (p) { return p.on; })) { door.open = true; beep(520, 0.3); beep(780, 0.4); say(T('الباب اتفتح — اطلعوا انتوا الاتنين', 'The door is open — both of you, go')); }
+    spawnT -= dt; if (spawnT <= 0 && (left > 0 || !door.open)) { spawnT = d.every; left--; var e = Math.floor(Math.random() * 3), f = { r: 16, x: e === 0 ? W + 20 : Math.random() * W, y: e === 0 ? 80 + Math.random() * (H - 120) : e === 1 ? 50 : H + 20, w: Math.random() * 6 }; foes.push(f); }
+    foes.forEach(function (f) { var t = P[Math.hypot(P[0].x - f.x, P[0].y - f.y) < Math.hypot(P[1].x - f.x, P[1].y - f.y) ? 0 : 1], a = Math.atan2(t.y - f.y, t.x - f.x); f.x += Math.cos(a) * d.sp * dt; f.y += Math.sin(a) * d.sp * dt; f.w += dt * 6;
+      P.forEach(function (p) { if (!p.out && Math.hypot(p.x - f.x, p.y - f.y) < f.r + 15) { hurt(p); f.dead = true; } }); });
+    foes = foes.filter(function (f) { return !f.dead; });
+    if (door.open) P.forEach(function (p) { if (!p.out && Math.hypot(p.x - door.x, p.y - door.y) < 34) { p.out = true; beep(660, 0.2); if (S.solo && S.act === p.i && !P[1 - p.i].out) sw(); } });
+    if (P[0].out && P[1].out && S.on) { S.on = false; try { localStorage.setItem('ds_los_ch', String(Math.max(S.ch + 1, +localStorage.getItem('ds_los_ch') || 0))); } catch (e) {} story(S.ch + 1); }
+    fxStep(dt);
+  }
+  function fxStep(dt) { fx.forEach(function (f) { f.t -= dt; f.r += (f.R - f.r) * Math.min(1, dt * 14); }); fx = fx.filter(function (f) { return f.t > 0; }); }
+
+  // ----- draw -----
+  function hero(p) { if (p.out) return; var bob = Math.sin(p.w) * 2.5; g.save(); g.translate(p.x, p.y + bob); if (p.inv > 0 && Math.sin(S.t * 40) > 0) g.globalAlpha = 0.4;
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(0, 18 - bob, 15, 5, 0, 0, 7); g.fill();
+    g.fillStyle = p.i ? '#2e1065' : '#f59e0b'; g.strokeStyle = p.i ? '#a855f7' : '#fff7c2'; g.lineWidth = 2.5; g.beginPath(); g.roundRect(-13, -8, 26, 26, 8); g.fill(); g.stroke();
+    g.beginPath(); g.arc(0, -16, 12, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = p.i ? '#e9d5ff' : '#1f2937'; g.beginPath(); g.arc(p.fx * 4 - 3, -17, 2.2, 0, 7); g.arc(p.fx * 4 + 4, -17, 2.2, 0, 7); g.fill();
+    if (!p.i) { g.fillStyle = '#fde047'; g.shadowColor = '#fde047'; g.shadowBlur = 18; g.beginPath(); g.arc(p.fx * 19, 2, 6, 0, 7); g.fill(); g.shadowBlur = 0; }
+    if (S.solo && S.act === p.i) { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-6, -40); g.lineTo(6, -40); g.lineTo(0, -32); g.fill(); }
+    g.restore(); }
+  function draw() { var d = CH[S.ch]; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#05060f'; g.fillRect(0, 0, cv.width, cv.height); g.setTransform(sc, 0, 0, sc, ox, oy);
+    var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, d.sky[0]); gr.addColorStop(1, d.sky[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = d.floor; g.fillRect(0, 56, W, H - 56); g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 1; for (var x = 0; x < W; x += 60) { g.beginPath(); g.moveTo(x, 56); g.lineTo(x, H); g.stroke(); } for (var y = 56; y < H; y += 60) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    if (d.duel) { g.fillStyle = '#3b2a1a'; g.fillRect(400, 60, 160, 46); g.fillStyle = '#f8fafc'; g.fillRect(450, 70, 60, 26); g.fillStyle = '#fde047'; g.shadowColor = '#fde047'; g.shadowBlur = 30; g.beginPath(); g.roundRect(455, 440, 50, 70, 12); g.fill(); g.shadowBlur = 0; }
+    plates.forEach(function (pl) { g.fillStyle = pl.on ? '#22c55e' : '#64748b'; g.beginPath(); g.roundRect(pl.x - 26, pl.y - 26, 52, 52, 10); g.fill(); g.strokeStyle = '#a855f7'; g.lineWidth = 4; g.beginPath(); g.arc(pl.x, pl.y, 18, -1.57, -1.57 + 6.283 * Math.min(1, pl.on ? 1 : pl.k / 1.4)); g.stroke(); g.fillStyle = '#fff'; g.font = '20px system-ui'; g.textAlign = 'center'; g.fillText(pl.on ? '✔' : '🌑', pl.x, pl.y + 7); });
+    if (!d.duel) { g.fillStyle = door.open ? '#fde047' : '#334155'; if (door.open) { g.shadowColor = '#fde047'; g.shadowBlur = 26; } g.beginPath(); g.roundRect(door.x - 22, door.y - 36, 44, 72, 12); g.fill(); g.shadowBlur = 0; g.fillStyle = '#0b1020'; g.font = '22px system-ui'; g.textAlign = 'center'; g.fillText(door.open ? '🚪' : '🔒', door.x, door.y + 8); }
+    foes.forEach(function (f) { g.fillStyle = '#0b0b12'; g.strokeStyle = '#ef4444'; g.lineWidth = 2; g.beginPath(); for (var k = 0; k < 9; k++) { var a = k / 9 * 6.283, r = f.r + Math.sin(f.w + k * 2) * 4; g[k ? 'lineTo' : 'moveTo'](f.x + Math.cos(a) * r, f.y + Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ef4444'; g.beginPath(); g.arc(f.x - 5, f.y - 3, 2.5, 0, 7); g.arc(f.x + 5, f.y - 3, 2.5, 0, 7); g.fill(); });
+    P.forEach(hero);
+    fx.forEach(function (f) { g.strokeStyle = f.c; g.globalAlpha = Math.max(0, f.t / 0.3); g.lineWidth = 6; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.stroke(); g.globalAlpha = 1; });
+    if (d.dark) { var p = P[0], rg = g.createRadialGradient(p.x, p.y, 40, p.x, p.y, 200); rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,5,.96)'); g.fillStyle = rg; g.fillRect(0, 0, W, H); }
+    if (msgT > 0) { g.globalAlpha = Math.min(1, msgT); g.font = '800 22px Cairo,system-ui'; g.textAlign = 'center'; var w = g.measureText(msg).width + 36; g.fillStyle = 'rgba(15,23,42,.82)'; g.beginPath(); g.roundRect(W / 2 - w / 2, H - 78, w, 40, 20); g.fill(); g.fillStyle = '#fff'; g.fillText(msg, W / 2, H - 51); g.globalAlpha = 1; }
+  }
+  var last = performance.now(); (function loop(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; if (S.on) step(dt); if (P.length) draw(); requestAnimationFrame(loop); })(last);
+
+  // ----- screens -----
+  var ui = document.getElementById('ui'), box = document.getElementById('box');
+  function hide() { ui.hidden = true; }
+  function card(h, p, btns, small) { ui.hidden = false; box.innerHTML = ''; var e = document.createElement('h1'); e.textContent = h; box.appendChild(e); String(p).split('\n').forEach(function (l) { var q = document.createElement('p'); q.textContent = l; box.appendChild(q); });
+    var r = document.createElement('div'); r.className = 'row'; btns.forEach(function (b) { var x = document.createElement('button'); x.type = 'button'; x.className = 'b' + (b[2] ? ' s' : ''); x.textContent = b[0]; x.onclick = b[1]; r.appendChild(x); }); box.appendChild(r);
+    if (small) { var k = document.createElement('div'); k.className = 'keys'; k.textContent = small; box.appendChild(k); } }
+  function story(c) { if (c >= CH.length) return; card((c + 1) + ' · ' + CH[c].n, CH[c].t, [[T('▶ كمّل', '▶ Go on'), function () { hide(); start(c); }]]); }
+  function menu() { S.on = false; var saved = 0; try { saved = Math.min(3, +localStorage.getItem('ds_los_ch') || 0); } catch (e) {}
+    var go = function (solo, c) { return function () { S.solo = solo; story(c); }; };
+    var b = [[T('👤 لوحدي (ببدّل بين الاتنين)', '👤 Alone (I switch between the two)'), go(true, 0)], [T('👥 اتنين على نفس الكيبورد', '👥 Two on one keyboard'), go(false, 0), 1]];
+    if (saved > 0) b.push([T('⏩ كمّل من الفصل ', '⏩ Continue from chapter ') + (saved + 1), go(true, saved), 1]);
+    card(T('نور الضل', 'THE LIGHT OF THE SHADOW'), T('كاتب وقع جوّه قصته هو وصاحبه: من الماضي للمستقبل للمستقبل البعيد… وفي الحاضر واحد بس اللي هيخرج.', 'A writer falls into his own story with his friend: from the past to the future to the far future… and in the present only one will leave.'), b,
+      T('لوحدك: الأسهم أو WASD · F أو Space نور · Tab تبدّل  |  اتنين: النور WASD + F · الضل الأسهم + L  |  لمس: العصاية + ✦ + ⇄', 'Alone: arrows or WASD · F or Space light · Tab switch  |  Two: Light WASD + F · Shadow arrows + L  |  Touch: stick + ✦ + ⇄')); }
+  window.DS_GAME = { name: 'THE LIGHT OF THE SHADOW', cmds: [['skip', 'Open the door', 'افتح الباب']], run: function (c) { if (c === 'skip') plates.forEach(function (p) { p.on = true; }); } };
+  if (/[?&]debug=1/.test(location.search)) window.__los = { S: S, P: function () { return P; }, plates: function () { return plates; }, foes: function () { return foes; }, start: start, hide: hide, act: act, door: door };
+  P = [mk(0), mk(1)]; menu();
+})();
+</script>
+</body>
+</html>

@@ -132,7 +132,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
 
 <script src="../assets/vendor/supabase-2.45.4.js"></script>
 <script src="../key.js"></script>
-<script src="../assets/js/ds_draw.js?v=V02"></script><script src="../assets/js/ds_char2d.js?v=V02" defer></script>
+<script src="../assets/js/ds_draw.js?v=V02"></script><script src="../assets/js/ds_char2d.js?v=V03" defer></script>
 <script>
 (function () {
   'use strict';
@@ -245,7 +245,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     { k: 'w_extra1', t: 1, en: 'One more thing in the world', ar: 'حاجة كمان في العالم' }, { k: 'w_extra2', t: 1, en: 'Another thing', ar: 'حاجة تانية' }, { k: 'w_extra3', t: 1, en: 'Another thing', ar: 'حاجة تالتة' }, { k: 'w_goal', t: 1, en: 'What must the hero do in the end?', ar: 'البطل لازم يعمل إيه في الآخر؟' }
   ];
   var draft = null, qOpen = { 'Hero': false }, sqCache = null;
-  import('./tt_world.js?v=V912g').then(function (m) { window.TT_SQ = m.storyQuestions; window.TT_IV = m.interview; window.TT_AN = m.analyse; window.TT_MN = m.MODE_NAMES; window.TT_BRAIN = m.brain; window.TT_TRAITS = m.TRAITS; if (!$('pAsk').hidden) renderQs(); }).catch(function (e) { console.error(e); });
+  import('./tt_world.js?v=V912h').then(function (m) { window.TT_SQ = m.storyQuestions; window.TT_IV = m.interview; window.TT_AN = m.analyse; window.TT_MN = m.MODE_NAMES; window.TT_BRAIN = m.brain; window.TT_TRAITS = m.TRAITS; if (!$('pAsk').hidden) renderQs(); }).catch(function (e) { console.error(e); });
   function newDraft() { return { id: 'g' + Date.now(), title: '', story: '', ans: { genre: 'story', view: '3d', type: 'adv', shape: 'circle', color: '#22c55e', attack: 'sword', enemy: 'auto', map: 'auto', time: 'auto', weather: 'auto', cam: '3rd', level: '2', goal: 'stars', hand: 'r', joy: 'm', keys: 'both', dash: 'yes', djump: 'no', about: '' }, v: 1, remote: null }; }
   // ---------- V07: the interview — "found in your story" (no question) · basic (must) · optional (more exact) ----------
   var ivCache = null;
@@ -599,7 +599,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     window.TT_CUR = g;
     if (g.big && g.cut) { full(g).then(function (g2) { if (!g2.cut) play(g2); else alertMsg(T('The full story was not found on this device', 'القصة الكاملة مش موجودة على الجهاز ده')); }); return; }
     var a0 = Object.assign(newDraft().ans, g.ans || {});
-    if (a0.view !== '2d') { $('pHome').hidden = $('pWrite').hidden = $('pAsk').hidden = true; import('./tt_world.js?v=V912g').then(function (m) { m.playWorld(Object.assign({}, g, { ans: a0 }), { onExit: function () { home(); } }); }).catch(function (e) { alertMsg(T('Could not load the 3D game. Check the internet.', 'اللعبة 3D ما اتحملتش. اتأكد من النت.')); home(); }); return; }
+    if (a0.view !== '2d') { $('pHome').hidden = $('pWrite').hidden = $('pAsk').hidden = true; import('./tt_world.js?v=V912h').then(function (m) { m.playWorld(Object.assign({}, g, { ans: a0 }), { onExit: function () { home(); } }); }).catch(function (e) { alertMsg(T('Could not load the 3D game. Check the internet.', 'اللعبة 3D ما اتحملتش. اتأكد من النت.')); home(); }); return; }
     var spec = g.spec || readStory(g.story, g.title), ans = Object.assign(newDraft().ans, g.ans || {});
     ans.type = 'plat';  // 2D is always seen from the side, never from the top
     G = { g: g, spec: spec, ans: ans, ch: 0, hp: 3, L: null, hero: null, inv: 0, cool: 0, shots: [], key: false, got: 0, shake: 0 };
@@ -933,7 +933,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     if (!h.draw) { box.innerHTML = '<div style="opacity:.6;padding:30px 8px">' + T('No drawing yet — the 3D body uses the colours below', 'لسه مفيش رسمة — الجسم الـ3D هياخد الألوان اللي تحت') + '</div>'; return; }
     if (h.mode === 'paper') { box.innerHTML = '<img src="' + h.draw + '" style="max-width:150px;max-height:150px">'; return; }
     box.innerHTML = '<div style="opacity:.6;padding:30px 0">⏳</div>';
-    Promise.all([import('three'), import('./tt_hero3d.js?v=V03')]).then(function (m) {
+    Promise.all([import('three'), import('./tt_hero3d.js?v=V04')]).then(function (m) {
       var THREE = m[0], ims = [img(h.draw), img(h.side), img(h.back), img(h.left)];
       return Promise.all(ims.map(function (i) { return !i ? null : i.complete ? i : new Promise(function (r) { i.onload = function () { r(i); }; i.onerror = function () { r(null); }; }); })).then(function (L) {
         var hero = m[1].buildHero3D(THREE, { front: L[0], side: L[1], back: L[2], left: L[3] }, h.o || {}); if (!hero) { box.textContent = '—'; return; }
@@ -973,7 +973,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     bg.onclick = function (e) { if (e.target === bg) bg.remove(); };
     bg.querySelector('[data-ok]').onclick = function () { keep(); put(h); bg.remove(); };
     bg.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { keep(); h.mode = b.getAttribute('data-mode'); put(h); bg.remove(); panel(); }; });
-    var a3 = bg.querySelector('[data-a3]'); if (a3) a3.onclick = function () { var go = function () { DSAnim3D.open(); }; if (window.DSAnim3D) return go(); var s = document.createElement('script'); s.src = '../assets/js/ds_anim3d.js?v=V01'; s.onload = go; document.head.appendChild(s); };
+    var a3 = bg.querySelector('[data-a3]'); if (a3) a3.onclick = function () { var go = function () { DSAnim3D.open(); }; if (window.DSAnim3D) return go(); var s = document.createElement('script'); s.src = '../assets/js/ds_anim3d.js?v=V02'; s.onload = go; document.head.appendChild(s); };
     var cl = bg.querySelector('[data-clear]'); if (cl) cl.onclick = function () { delete h.draw; delete h.side; delete h.back; delete h.left; put(h); bg.remove(); panel(); };
     bg.querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () {
       if (!window.DSDraw) return alert(T('The drawing tool did not load', 'أداة الرسم ما اتحملتش'));

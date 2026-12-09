@@ -6,7 +6,7 @@
 (function () {
   if (window.DSAnim3D) return;
   var EN = (function () { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })(), T = function (a, e) { return EN ? e : a; };
-  var KEY = 'ds_hero3d_anim', MOVES = [['idle', 'وقوف', 'Idle'], ['walk', 'مشي', 'Walk'], ['jump', 'نط', 'Jump']];
+  var KEY = 'ds_hero3d_anim', MOVES = [['idle', 'وقوف', 'Idle'], ['walk', 'مشي', 'Walk'], ['jump', 'نط', 'Jump'], ['attack', 'ضرب', 'Attack'], ['hurt', 'اتضرب', 'Hurt']];
   var PARTS = [['l', 'الرجل الشمال', 'Left leg', -90, 90, 0], ['r', 'الرجل اليمين', 'Right leg', -90, 90, 0], ['lean', 'ميل لقدّام', 'Lean forward', -40, 40, 0], ['tilt', 'ميل على الجنب', 'Lean sideways', -30, 30, 0],
     ['turn', 'لفّة الجسم', 'Body turn', -60, 60, 0], ['sq', 'مطّ / ضغط', 'Stretch / squash', 60, 140, 100], ['hop', 'ارتفاع عن الأرض', 'Height off the ground', 0, 100, 0]];
   function zero() { var o = {}; PARTS.forEach(function (p) { o[p[0]] = p[5]; }); return o; }
@@ -14,7 +14,9 @@
   var PRESET = {
     idle: { fps: 4, f: [{ sq: 100 }, { sq: 103 }] },
     walk: { fps: 10, f: [{ l: 35, r: -35 }, { l: 0, r: 0, hop: 4 }, { l: -35, r: 35 }, { l: 0, r: 0, hop: 4 }] },
-    jump: { fps: 10, f: [{ sq: 82, l: 20, r: 20 }, { sq: 112, l: -45, r: -30, lean: 8 }, { sq: 104, l: 15, r: 22 }] }
+    jump: { fps: 10, f: [{ sq: 82, l: 20, r: 20 }, { sq: 112, l: -45, r: -30, lean: 8 }, { sq: 104, l: 15, r: 22 }] },
+    attack: { fps: 14, f: [{ lean: -12, turn: -35, sq: 96 }, { lean: 22, turn: 40, sq: 106, l: 25, r: -20 }, { lean: 10, turn: 15 }] },
+    hurt: { fps: 12, f: [{ lean: -22, sq: 88, tilt: 12, hop: 6 }, { lean: -12, sq: 108, tilt: -10 }, { lean: -4, sq: 98 }] }
   };
   function fill(A) { A.f = A.f.map(function (f) { var z = zero(); for (var k in f) z[k] = f[k]; return z; }); return A; }
   var CSS = '#dsA3{position:fixed;inset:0;z-index:2147483350;background:#0b1020;color:#fff;font-family:Cairo,system-ui,sans-serif;display:flex;flex-direction:column;user-select:none}' +

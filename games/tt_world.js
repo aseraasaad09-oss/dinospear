@@ -3,7 +3,7 @@
 // The story decides the places, the things in the world, the enemies, the friends and the quests of every chapter;
 // the choices decide the map shape, time of day, weather, enemies, attack, difficulty and controls.
 import { makeMonster } from './tt_monsters.js?v=V01';
-import { buildHero3D } from './tt_hero3d.js?v=V03';
+import { buildHero3D } from './tt_hero3d.js?v=V04';
 import { THREE, preload, model, hasModel, makeChar, beep as beep0, T, store, view, cycleView, camDir, IS_PHONE, autoQuality } from './engine.js';
 let SND = 1; const beep = (f, d, t, v) => { if (SND > 0) beep0(f, d, t, (v || 0.05) * SND); };
 const COLORS = { red: '#ef4444', 'أحمر': '#ef4444', 'احمر': '#ef4444', blue: '#3b82f6', 'أزرق': '#3b82f6', 'ازرق': '#3b82f6', green: '#22c55e', 'أخضر': '#22c55e', 'اخضر': '#22c55e', yellow: '#facc15', 'أصفر': '#facc15', 'اصفر': '#facc15', black: '#111827', 'أسود': '#111827', 'اسود': '#111827', white: '#f8fafc', 'أبيض': '#f8fafc', 'ابيض': '#f8fafc', purple: '#a855f7', 'بنفسجي': '#a855f7', 'موف': '#a855f7', orange: '#f97316', 'برتقالي': '#f97316', pink: '#ec4899', 'بمبي': '#ec4899', 'وردي': '#ec4899', gold: '#eab308', 'دهبي': '#eab308', 'ذهبي': '#eab308', grey: '#9ca3af', gray: '#9ca3af', 'رمادي': '#9ca3af', brown: '#92400e', 'بني': '#92400e' };
@@ -672,7 +672,7 @@ export async function playWorld(g, opts) {
   }
   function hurt(n) {
     if (hero.inv > 0 || hero.hidden || (window.DS_ADM || {}).powerful) return;
-    hero.hp -= (n || 1) * X.fdmg; hero.inv = 1.2 * X.inv; beep(140, 0.25, 'sawtooth'); H.shake = X.shake ? 0.35 : 0; objective(); if (Math.random() < 0.6) buddySay('hurt');
+    hero.hp -= (n || 1) * X.fdmg; hero.inv = 1.2 * X.inv; if (hero.mesh && hero.mesh.userData.play) hero.mesh.userData.play('hurt'); beep(140, 0.25, 'sawtooth'); H.shake = X.shake ? 0.35 : 0; objective(); if (Math.random() < 0.6) buddySay('hurt');
     if (hero.hp <= 0) { state = 'card'; hero.hp = hero.maxHp; card(T('Ouch!', 'آي!'), ans.l_lose || T('Try this chapter again.', 'جرّب الفصل ده تاني.'), [[T('Try again', 'جرّب تاني'), () => startChapter(chIdx)], [T('Back', 'ارجع'), exit, true]]); }
   }
 
@@ -755,7 +755,7 @@ export async function playWorld(g, opts) {
   function attack() {
     if (hero.cd > 0 || hero.hidden) return;
     if (ans.attack === 'none') { use(); return; }
-    hero.cd = (ans.attack === 'shoot' ? 0.28 : 0.4) * X.rate;
+    hero.cd = (ans.attack === 'shoot' ? 0.28 : 0.4) * X.rate; if (hero.mesh && hero.mesh.userData.play) hero.mesh.userData.play('attack');
     if (ans.attack === 'shoot') { const from = hero.pos.clone(); from.y += 1.2; const to = from.clone().add(new THREE.Vector3(-Math.sin(view.yaw), 0, -Math.cos(view.yaw)).multiplyScalar(30)); hero.dir = view.yaw; shoot(from, to, false); return; }
     beep(300, 0.07, 'square'); if (hero.sword) { hero.sword.rotation.z = 1.4; setTimeout(() => { if (hero.sword) hero.sword.rotation.z = 0; }, 160); }
     const fw = new THREE.Vector3(-Math.sin(hero.dir), 0, -Math.cos(hero.dir));

@@ -78,6 +78,14 @@
   $('goBuild').onclick = function () { show('build'); build(); };
   $('goMaker').onclick = function () { show('maker'); maker(); };
   $('goNet').onclick = function () { online({ kind: 'normal' }); };
+  // 9/12 chess zone: index.html#maker, #maker=<id> (edit), #build, #list, #play  (+ "&studio" = go back to the studio after saving)
+  setTimeout(function deep() {
+    var h = decodeURIComponent(location.hash.slice(1)).split('&')[0], k = h.split('=')[0], id = h.split('=')[1];
+    if (k === 'maker') { show('maker'); maker(); if (id) { var b = document.querySelector('#mList [data-e="' + id.replace(/[^a-z0-9]/gi, '') + '"]'); if (b) b.click(); } }
+    else if (k === 'build') { show('build'); build(); }
+    else if (k === 'list') { show('list'); list(); }
+    else if (k === 'play') $('goNormal').click();
+  }, 0);
 
   function begin(cfg, st) {
     CFG = cfg; seats = st; G = X.newGame(cfg); sel = -1; busy = false; tally = {}; $('end').hidden = true;
@@ -339,9 +347,11 @@
     var img = M.drawn ? cv.toDataURL('image/webp', 0.8) : '';
     var v = Math.min(14, Math.round(M.moves.reduce(function (s, m) { return s + (m[2] === 0 ? 2.2 : 0.45); }, 0) + (M.ab.absorb ? 2 : 0) + (M.ab.free ? 2 : 0) + (M.ab.immune ? 4 : 0) + (M.ab.ghost ? 2 : 0)));
     var L = store.get('chx_custom', []), id = M.edit || ('c' + Date.now().toString(36));
-    L = L.filter(function (c) { return c.id !== id; }); L.push({ id: id, name: name, emoji: $('mEmoji').value.trim(), img: img, m: M.moves, ab: M.ab, v: Math.max(1, v) });
+    if (!M.edit && L.filter(function (c) { return !c.by; }).length >= 50) return alert(T('You already have 50 pieces (the most). Delete one first.', 'عندك 50 قطعة (ده الأقصى). امسح واحدة الأول.'));
+    var old = L.find(function (c) { return c.id === id; }) || {};
+    L = L.filter(function (c) { return c.id !== id; }); L.push({ id: id, name: name, emoji: $('mEmoji').value.trim(), img: img, m: M.moves, ab: M.ab, v: Math.max(1, v), about: ($('mAbout') ? $('mAbout').value.trim().slice(0, 200) : old.about || ''), t: Date.now() });
     store.set('chx_custom', L); X.loadCustom(); X.vcache(); alert(T('Saved! It is now in "My chess".', 'اتحفظت! هتلاقيها في "شطرنجي".'));
-    M = { moves: [], ab: {}, mode: 'j', kind: 'b' }; $('mName').value = ''; $('mEmoji').value = ''; clearCv(); maker();
+    M = { moves: [], ab: {}, mode: 'j', kind: 'b' }; $('mName').value = ''; $('mEmoji').value = ''; clearCv(); maker(); if ($('mAbout')) $('mAbout').value = ''; if (/studio/.test(location.hash)) location.href = 'studio.html';
   };
   function mlist() {
     var L = store.get('chx_custom', []);
@@ -352,7 +362,7 @@
     if (b.hasAttribute('data-e')) {
       var c = L.find(function (q) { return q.id === b.getAttribute('data-e'); }); if (!c) return;
       M = { moves: JSON.parse(JSON.stringify(c.m)), ab: JSON.parse(JSON.stringify(c.ab || {})), mode: 'j', kind: 'b', edit: c.id };
-      $('mName').value = c.name; $('mEmoji').value = c.emoji || ''; clearCv();
+      $('mName').value = c.name; $('mEmoji').value = c.emoji || ''; clearCv(); if ($('mAbout')) $('mAbout').value = c.about || '';
       if (c.img) { var im = new Image(); im.onload = function () { cx.drawImage(im, 0, 0, 160, 160); M.drawn = true; }; im.src = c.img; }
       maker(); scrollTo(0, 0);
     } else if (confirm(T('Delete this piece?', 'تمسح القطعة دي؟'))) { L = L.filter(function (q) { return q.id !== b.getAttribute('data-x'); }); store.set('chx_custom', L); delete P[b.getAttribute('data-x')]; mlist(); }
@@ -410,7 +420,7 @@
   function cleanPiece(p) {
     if (!p || typeof p !== 'object') return null;
     var ab = {}; ['absorb', 'free', 'ghost', 'immune', 'convert', 'bomb', 'royal'].forEach(function (k) { if (p.ab && p.ab[k]) ab[k] = 1; });
-    var m = (Array.isArray(p.m) ? p.m : []).slice(0, 300).map(function (q) { return [num(q[0], -20, 20, 0), num(q[1], -20, 20, 0), num(q[2], 1, 20, 1), ['b', 'm', 'c', 'h'].indexOf(q[3]) >= 0 ? q[3] : 'b']; });
+    var m = (Array.isArray(p.m) ? p.m : []).slice(0, 300).map(function (q) { return [num(q[0], -20, 20, 0), num(q[1], -20, 20, 0), num(q[2], 0, 20, 1), ['b', 'm', 'c', 'h'].indexOf(q[3]) >= 0 ? q[3] : 'b']; });
     var n = Array.isArray(p.n) ? p.n : [p.n, p.n];
     return { g: str(p.g, 8), img: safeImg(p.img), n: [str(n[0], 30), str(n[1], 30)], v: num(p.v, 0, 50, 3), fwd: 1, mir: 0, m: m, custom: 1, ab: ab, royal: ab.royal ? 1 : 0, bomb: ab.bomb ? 1 : 0 };
   }

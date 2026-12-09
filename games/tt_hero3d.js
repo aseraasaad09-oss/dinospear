@@ -83,9 +83,12 @@ export function buildHero3D(THREE, views, opts) {
   // your own animation (assets/js/ds_anim3d.js): frames for standing, walking and jumping
   let CA = null, ct = 0; try { CA = JSON.parse(localStorage.getItem('ds_hero3d_anim') || 'null'); } catch (e) {}
   const DEG = Math.PI / 180, headY = head.position.y;
+  let mv = '', mvT = 0, mvD = 0;
+  g.userData.play = name => { const A = CA && CA[name]; if (!A || !A.f || !A.f.length) return; mv = name; mvD = mvT = A.f.length / (A.fps || 8); };
   const custom = (dt, speed, air) => {
-    const A = CA && CA[air ? 'jump' : speed > 0.1 ? 'walk' : 'idle']; if (!A || !A.f || !A.f.length) return false;
-    ct += dt; const f = A.f[Math.floor(ct * (A.fps || 8)) % A.f.length], up = (f.hop || 0) / 100 * H * 0.45;
+    mvT -= dt; const M = mvT > 0 && CA && CA[mv] && CA[mv].f && CA[mv].f.length ? CA[mv] : null;   // attack / hurt play once on top of the rest
+    const A = M || (CA && CA[air ? 'jump' : speed > 0.1 ? 'walk' : 'idle']); if (!A || !A.f || !A.f.length) return false;
+    ct += dt; const f = M ? A.f[Math.min(A.f.length - 1, Math.floor((mvD - mvT) * (A.fps || 8)))] : A.f[Math.floor(ct * (A.fps || 8)) % A.f.length], up = (f.hop || 0) / 100 * H * 0.45;
     if (L) { L.rotation.x = -(f.l || 0) * DEG; L.position.y = hipY + up; } if (R) { R.rotation.x = -(f.r || 0) * DEG; R.position.y = hipY + up; }
     body.position.y = up; head.position.y = headY + up; body.scale.y = (f.sq || 100) / 100;
     body.rotation.set((f.lean || 0) * DEG, (f.turn || 0) * DEG, (f.tilt || 0) * DEG); return true;

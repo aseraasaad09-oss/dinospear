@@ -3,7 +3,7 @@
 // V03: move phone controls (touch_layout.js) + change any keyboard key, ⚙ / F2 on computers (ds_keys.js)
 try { if (!window.DS_TL) { const tl = document.createElement('script'); tl.src = new URL('../../assets/js/touch_layout.js?v=V66', import.meta.url).href; document.head.appendChild(tl); } } catch (e) {}
 try { if (!window.DS_KEYS) { window.DS_KEYS_SRC = [import.meta.url]; const dk = document.createElement('script'); dk.src = new URL('../../assets/js/ds_keys.js?v=V64', import.meta.url).href; document.head.appendChild(dk); } } catch (e) {}
-try { if (!window.DSChar) { const dc = document.createElement('script'); dc.src = new URL('../../assets/js/ds_char2d.js?v=V02', import.meta.url).href; document.head.appendChild(dc); } } catch (e) {}
+try { if (!window.DSChar) { const dc = document.createElement('script'); dc.src = new URL('../../assets/js/ds_char2d.js?v=V03', import.meta.url).href; document.head.appendChild(dc); } } catch (e) {}
 let lang = 'ar'; try { lang = localStorage.getItem('aser_lang') || 'ar'; } catch (e) {} if (lang !== 'en') lang = 'ar';
 export const T = (en, ar) => (lang === 'en' ? en : ar);
 export const INK = '#0b0b12';

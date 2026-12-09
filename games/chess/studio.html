@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🏪 Piece Studio — The Amazing Chess · DINOSPEAR</title>
+<meta name="theme-color" content="#0b0f1e">
+<link rel="icon" href="../../assets/img/favicon-64.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Lalezar&display=swap">
+<style>
+/* Piece Studio V01 (9/12): make up to 50 pieces of your own, sign them with your name + logo, publish them, take other people's packs */
+:root{--bg:#0b0f1e;--bg2:#121834;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.12);--ink:#f5f3ff;--mute:#a5acc8;--gold:#fbbf24;--vio:#8b5cf6;--pink:#ec4899;--ok:#22c55e;--r:22px;--disp:"Lalezar","Cairo",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;background:radial-gradient(900px 500px at 85% -10%,rgba(139,92,246,.35),transparent 60%),radial-gradient(700px 420px at -10% 20%,rgba(236,72,153,.18),transparent 60%),var(--bg);padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(11,15,30,.72);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+header .wrap{display:flex;align-items:center;gap:10px;min-height:60px}
+header h1{font-family:var(--disp);font-weight:400;font-size:24px;margin:0;flex:1;letter-spacing:.5px;background:linear-gradient(90deg,#fde68a,#f9a8d4,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:14px;padding:11px 16px;min-height:44px;font:800 15px "Cairo",system-ui;cursor:pointer;text-decoration:none;color:#1b1030;background:linear-gradient(135deg,#fde68a,var(--gold));transition:transform .08s,filter .15s}
+.b:active{transform:scale(.96)}.b:hover{filter:brightness(1.07)}
+.b.g{background:rgba(255,255,255,.09);color:var(--ink);border:1px solid var(--line)}
+.b.v{background:linear-gradient(135deg,var(--vio),var(--pink));color:#fff}
+.b.ok{background:var(--ok);color:#03200f}.b.x{background:rgba(239,68,68,.18);color:#fecaca;border:1px solid rgba(239,68,68,.4)}
+.b.s{padding:7px 11px;min-height:36px;font-size:13.5px;border-radius:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:14px 0;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+h2{font-family:var(--disp);font-weight:400;font-size:26px;margin:0 0 8px}
+.mute{color:var(--mute);font-size:14px;margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],textarea{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px;font:600 16px "Cairo",system-ui}
+input:focus,textarea:focus{outline:2px solid var(--vio);border-color:transparent}
+/* hero */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:22px 0 6px}
+.hero .ico{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;font-size:46px;background:linear-gradient(135deg,rgba(251,191,36,.25),rgba(139,92,246,.3));border:1px solid var(--line);animation:fl 5s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-6px) rotate(-3deg)}}
+.hero b{font-family:var(--disp);font-weight:400;font-size:clamp(30px,6vw,46px);line-height:1.1;display:block}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 0 2px;position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:15;background:linear-gradient(var(--bg) 70%,transparent)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mute);border-radius:999px;padding:9px 16px;font:800 14.5px "Cairo";cursor:pointer}
+.tabs button.on{background:#fff;color:#1b1030;border-color:#fff}
+/* brand */
+.brand{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start}
+.logo{position:relative;width:150px;aspect-ratio:1;border-radius:28px;overflow:hidden;background:conic-gradient(from 210deg,#1f1640,#3b1d63,#1f1640);border:2px solid var(--line);touch-action:none}
+.logo canvas{width:100%;height:100%;display:block;cursor:crosshair}
+.sig{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:16px;background:rgba(0,0,0,.28);border:1px dashed var(--line)}
+.sig img{width:38px;height:38px;border-radius:12px;object-fit:cover;background:#222}
+.sig b{font-size:16px}.sig small{display:block;color:var(--mute);font-size:12.5px}
+.sw{display:flex;gap:6px}.sw i{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent}.sw i.on{border-color:#fff}
+/* pieces */
+.meter{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 2px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--pink));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.pc{position:relative;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:18px;padding:12px 10px 10px;text-align:center;display:flex;flex-direction:column;gap:6px;animation:in .35s both cubic-bezier(.2,.8,.2,1);animation-delay:calc(var(--i,0) * 35ms)}
+@keyframes in{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.pc .art{width:74px;height:74px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:44px;background:radial-gradient(circle at 35% 30%,#3a2f6b,#15102c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.pc .art img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.pc b{font-size:15px;line-height:1.3;word-break:break-word}
+.pc small{color:var(--mute);font-size:12px;line-height:1.4;min-height:16px}
+.pc .tag{position:absolute;top:8px;inset-inline-start:8px;font-size:11px;font-weight:900;background:rgba(251,191,36,.18);color:#fde68a;border-radius:999px;padding:1px 8px}
+.pc .by{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11.5px;color:var(--mute)}.pc .by img{width:16px;height:16px;border-radius:5px}
+.pc .row{justify-content:center}
+.add{display:grid;place-items:center;min-height:190px;border:2px dashed rgba(251,191,36,.45);border-radius:18px;color:#fde68a;font:900 16px "Cairo";text-decoration:none;background:rgba(251,191,36,.05)}
+.add span{font-size:40px;line-height:1}
+.pub{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(236,72,153,.2));border-color:rgba(236,72,153,.35)}
+.link{direction:ltr;text-align:left;font:600 13px ui-monospace,monospace;word-break:break-all;background:rgba(0,0,0,.35);padding:10px;border-radius:10px}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pk{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:12px;cursor:pointer;text-align:start;color:var(--ink);font:inherit}
+.pk img{width:52px;height:52px;border-radius:14px;object-fit:cover;background:#222}
+.pk b{display:block}.pk small{color:var(--mute)}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 40px));z-index:99;background:#fff;color:#1b1030;font-weight:900;padding:11px 18px;border-radius:999px;box-shadow:0 14px 40px rgba(0,0,0,.4);transition:transform .22s cubic-bezier(.2,.9,.3,1.2);max-width:92vw;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+@media (max-width:620px){.brand{grid-template-columns:1fr}.logo{width:160px;margin:0 auto}.pub{grid-template-columns:1fr}header h1{font-size:20px}.grid{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html[data-motion="off"] *{animation:none!important;transition:none!important}
+</style>
+<script>try{if(localStorage.getItem('ds_motion')==='off')document.documentElement.dataset.motion='off'}catch(e){}</script>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="b g s" href="index.html" aria-label="back">‹ ♟️</a>
+ <h1 id="ttl">ستوديو القطع</h1>
+ <a class="b s" href="index.html#play" id="tPlay">▶ العب</a>
+</div></header>
+
+<div class="wrap">
+ <div class="hero"><div class="ico">♛</div><div><b id="hT">قطعك، باسمك، بشعارك</b><p class="mute" id="hP">اعمل لحد 50 قطعة شطرنج بنفسك: ارسمها، اختار حركتها، اكتب شرحها. وبعدين امضيها باسمك وشعارك وانشرها، وأي حد ياخدها ويلعب بيها.</p></div></div>
+
+ <div class="tabs" id="tabs"><button data-t="mine" class="on">♟️ قطعي</button><button data-t="brand">🎨 اسمي وشعاري</button><button data-t="pub">🚀 النشر</button><button data-t="gal">🌍 قطع الناس</button></div>
+
+ <!-- my pieces -->
+ <section data-p="mine">
+  <div class="card">
+   <div class="row" style="justify-content:space-between"><h2 id="mT">قطعي</h2><b id="cnt" style="font-size:20px">0 / 50</b></div>
+   <div class="meter"><i id="bar"></i></div>
+   <p class="mute" id="mP">كل قطعة بتظهر بشعارك واسمك. «العب» يحطها في «شطرنجي» علشان تعمل بيها بورد.</p>
+   <div class="grid" id="grid"></div>
+  </div>
+ </section>
+
+ <!-- brand -->
+ <section data-p="brand" hidden>
+  <div class="card brand">
+   <div>
+    <div class="logo"><canvas id="lg" width="256" height="256"></canvas></div>
+    <div class="row" style="margin-top:8px;justify-content:center">
+     <input type="color" id="lgCol" value="#fbbf24" style="width:44px;height:38px;border:0;background:none">
+     <button class="b g s" id="lgClr">🗑️</button>
+     <label class="b g s">🖼️ <span id="tUp">صورة</span><input type="file" id="lgFile" accept="image/*" hidden></label>
+    </div>
+   </div>
+   <div>
+    <h2 id="bT">اسمي وشعاري</h2>
+    <p class="mute" id="bP">ارسم شعارك بصباعك أو حط صورة. ده اللي هيظهر على كل قطعة بتنشرها.</p>
+    <label class="mute" id="lN">اسم الصانع</label><input type="text" id="bName" maxlength="24">
+    <label class="mute" id="lS">الشعار المكتوب (سطر قصير)</label><input type="text" id="bTag" maxlength="48">
+    <label class="mute" id="lC">لون العلامة</label><div class="sw" id="sw"></div>
+    <div class="sig"><img id="sigImg" alt=""><div><b id="sigN"></b><small id="sigT"></small></div></div>
+    <div class="row" style="margin-top:12px"><button class="b" id="bSave">💾 احفظ</button></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- publish -->
+ <section data-p="pub" hidden>
+  <div class="card pub">
+   <div><h2 id="pT">انشر قطعك باسمك</h2><p class="mute" id="pP">بيتنشر كل قطعك مرة واحدة بشعارك واسمك، وبتاخد لينك تبعته لأي حد. لو عدّلت حاجة انشر تاني واللينك نفسه يتحدّث.</p></div>
+   <button class="b v" id="pGo" style="font-size:17px;padding:14px 22px">🚀 انشر</button>
+  </div>
+  <div class="card" id="pOut" hidden><b id="pDone">✅ اتنشرت!</b><p class="link" id="pLink"></p><div class="row"><button class="b s" id="pCopy">📋 انسخ اللينك</button><button class="b g s" id="pShare">↗️ شارك</button></div></div>
+  <div class="card"><h2 id="fT" style="font-size:22px">من غير نت</h2><p class="mute" id="fP">نزّل قطعك كملف وابعته، أو افتح ملف حد تاني.</p>
+   <div class="row"><button class="b g" id="fDown">⬇️ نزّل ملف القطع</button><label class="b g">⬆️ <span id="tOpen">افتح ملف</span><input type="file" id="fUp" accept=".json,application/json" hidden></label></div></div>
+ </section>
+
+ <!-- gallery / a pack someone sent -->
+ <section data-p="gal" hidden>
+  <div class="card" id="packView" hidden>
+   <div class="sig" style="margin:0 0 6px"><img id="pvImg" alt=""><div><b id="pvN"></b><small id="pvT"></small></div></div>
+   <div class="grid" id="pvGrid"></div>
+   <div class="row" style="margin-top:12px"><button class="b ok" id="pvTake">➕ خد القطع دي</button></div>
+  </div>
+  <div class="card"><h2 id="gT">قطع الناس</h2><p class="mute" id="gP">اللي نشروا قطعهم. دوس على أي حد تشوف قطعه.</p><div class="packs" id="packs"></div>
+   <p class="mute" id="gOpen" style="margin-top:12px">معاك لينك من حد؟ حطه هنا:</p><div class="row"><input type="text" id="gIn" style="flex:1;direction:ltr" placeholder="https://…studio.html?pack=…"><button class="b g" id="gGo">افتح</button></div></div>
+ </section>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../assets/vendor/supabase-2.45.4.js"></script>
+<script src="../../key.js"></script>
+<script>
+(function () {
+  'use strict';
+  var EN = (function () { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })();
+  var T = function (a, e) { return EN ? e : a; };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var store = { get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast(T('المساحة اتملت — صغّر الصور أو امسح قطع', 'Storage is full — delete some pieces')); return false; } } };
+  var MAX = 50, BUCKET = 'clips-public', COLORS = ['#fbbf24', '#ec4899', '#8b5cf6', '#22c55e', '#38bdf8', '#ef4444', '#f8fafc'];
+  var IMG_OK = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/;
+  var safeImg = function (s) { return typeof s === 'string' && s.length < 400000 && IMG_OK.test(s) ? s : ''; };
+  if (EN) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+
+  var tt; function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('on'); }, 2600); }
+
+  // ---------- texts (English) ----------
+  if (EN) [['ttl', 'Piece Studio'], ['tPlay', '▶ Play'], ['hT', 'Your pieces, your name, your logo'], ['hP', 'Make up to 50 chess pieces yourself: draw them, choose their moves, write what they do. Then sign them with your name and logo and publish them — anyone can take them and play.'],
+    ['mT', 'My pieces'], ['mP', 'Every piece shows your logo and name. "Play" puts them in "My chess" so you can build a board.'], ['bT', 'My name & logo'], ['bP', 'Draw your logo with your finger or upload a picture. It shows on every piece you publish.'], ['lN', 'Maker name'], ['lS', 'Your slogan (one short line)'], ['lC', 'Badge colour'], ['bSave', '💾 Save'], ['tUp', 'Picture'],
+    ['pT', 'Publish your pieces'], ['pP', 'All your pieces go out at once with your logo and name, and you get a link to send anyone. Changed something? Publish again and the same link updates.'], ['pGo', '🚀 Publish'], ['pDone', '✅ Published!'], ['pCopy', '📋 Copy link'], ['pShare', '↗️ Share'], ['fT', 'Without internet'], ['fP', 'Download your pieces as a file and send it, or open someone else\'s file.'], ['fDown', '⬇️ Download pieces file'], ['tOpen', 'Open a file'],
+    ['gT', 'People\'s pieces'], ['gP', 'Players who published their pieces. Tap one to see them.'], ['gOpen', 'Got a link from someone? Paste it here:'], ['gGo', 'Open'], ['pvTake', '➕ Take these pieces']].forEach(function (x) { var e = $(x[0]); if (e) e.textContent = x[1]; });
+  var tabNames = { mine: T('♟️ قطعي', '♟️ My pieces'), brand: T('🎨 اسمي وشعاري', '🎨 Name & logo'), pub: T('🚀 النشر', '🚀 Publish'), gal: T('🌍 قطع الناس', '🌍 People\'s pieces') };
+  document.querySelectorAll('#tabs button').forEach(function (b) { b.textContent = tabNames[b.dataset.t]; });
+
+  // ---------- tabs ----------
+  function tab(t) {
+    document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
+    document.querySelectorAll('section[data-p]').forEach(function (s) { s.hidden = s.dataset.p !== t; });
+    if (t === 'gal') gallery();
+  }
+  $('tabs').onclick = function (e) { var b = e.target.closest('button'); if (b) tab(b.dataset.t); };
+
+  // ---------- brand ----------
+  var B = store.get('chx_brand', null) || { name: '', tag: '', col: COLORS[0], logo: '' };
+  var lg = $('lg'), lx = lg.getContext('2d'), drawing = false, last = null;
+  function paintLogo() { lx.clearRect(0, 0, 256, 256); if (B.logo) { var im = new Image(); im.onload = function () { lx.drawImage(im, 0, 0, 256, 256); sig(); }; im.src = B.logo; } else { lx.fillStyle = 'rgba(255,255,255,.35)'; lx.font = '900 22px Cairo,sans-serif'; lx.textAlign = 'center'; lx.fillText(T('ارسم هنا ✍️', 'Draw here ✍️'), 128, 134); lg.dataset.empty = '1'; } }
+  function pt(e) { var r = lg.getBoundingClientRect(); return [(e.clientX - r.left) * 256 / r.width, (e.clientY - r.top) * 256 / r.height]; }
+  lg.addEventListener('pointerdown', function (e) { if (lg.dataset.empty) { lx.clearRect(0, 0, 256, 256); delete lg.dataset.empty; } drawing = true; lg.setPointerCapture(e.pointerId); last = pt(e); });
+  lg.addEventListener('pointermove', function (e) { if (!drawing) return; var p = pt(e); lx.strokeStyle = $('lgCol').value; lx.lineWidth = 10; lx.lineCap = lx.lineJoin = 'round'; lx.beginPath(); lx.moveTo(last[0], last[1]); lx.lineTo(p[0], p[1]); lx.stroke(); last = p; });
+  addEventListener('pointerup', function () { if (drawing) { drawing = false; B.logo = lg.toDataURL('image/webp', 0.85); sig(); } });
+  $('lgClr').onclick = function () { B.logo = ''; paintLogo(); sig(); };
+  $('lgFile').onchange = function () {
+    var f = $('lgFile').files[0]; if (!f) return; var im = new Image(), u = URL.createObjectURL(f);
+    im.onload = function () { var s = Math.min(im.width, im.height); lx.clearRect(0, 0, 256, 256); delete lg.dataset.empty; lx.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 256, 256); URL.revokeObjectURL(u); B.logo = lg.toDataURL('image/webp', 0.85); sig(); };
+    im.src = u;
+  };
+  $('sw').innerHTML = COLORS.map(function (c) { return '<i data-c="' + c + '" style="background:' + c + '"></i>'; }).join('');
+  $('sw').onclick = function (e) { var i = e.target.closest('i'); if (!i) return; B.col = i.dataset.c; sig(); };
+  function sig() {
+    $('sigImg').src = B.logo || '../../assets/img/favicon-64.png'; $('sigN').textContent = (B.name || T('اسمك هنا', 'Your name')) + ' ♟️'; $('sigN').style.color = B.col; $('sigT').textContent = B.tag || T('الشعار المكتوب', 'Your slogan');
+    document.querySelectorAll('#sw i').forEach(function (i) { i.classList.toggle('on', i.dataset.c === B.col); });
+  }
+  $('bName').value = B.name; $('bTag').value = B.tag;
+  $('bName').oninput = function () { B.name = $('bName').value.trim(); sig(); };
+  $('bTag').oninput = function () { B.tag = $('bTag').value.trim(); sig(); };
+  $('bSave').onclick = function () { if (store.set('chx_brand', B)) { toast(T('✅ اتحفظ اسمك وشعارك', '✅ Name and logo saved')); grid(); } };
+  paintLogo(); sig();
+
+  // ---------- my pieces ----------
+  function all() { return store.get('chx_custom', []) || []; }
+  function mine() { return all().filter(function (c) { return !c.by; }); }
+  function art(c) { var im = safeImg(c.img); return '<div class="art">' + (im ? '<img src="' + im + '" alt="">' : esc(c.emoji || '★')) + '</div>'; }
+  function moveTxt(c) { var n = (c.m || []).length, ab = Object.keys(c.ab || {}).length; return n + T(' حركة', ' moves') + (ab ? ' · ' + ab + T(' قدرة', ' powers') : ''); }
+  function card(c, i, mineOne, brand) {
+    var br = brand || (mineOne ? B : c.byb) || {};
+    return '<div class="pc" style="--i:' + i + '"><span class="tag">' + (c.v || 3) + '</span>' + art(c) + '<b>' + esc(c.name) + '</b><small>' + esc(c.about || moveTxt(c)) + '</small>' +
+      '<span class="by">' + (safeImg(br.logo) ? '<img src="' + br.logo + '" alt="">' : '') + '<span style="color:' + esc(/^#[0-9a-f]{6}$/i.test(br.col || '') ? br.col : '#a5acc8') + '">' + esc(br.name || (c.by || '')) + '</span></span>' +
+      (mineOne ? '<div class="row"><a class="b g s" href="index.html#maker=' + esc(c.id) + '&studio">✏️</a><button class="b x s" data-x="' + esc(c.id) + '">🗑️</button></div>' :
+        (c.by ? '<div class="row"><button class="b x s" data-x="' + esc(c.id) + '">🗑️</button></div>' : '')) + '</div>';
+  }
+  function grid() {
+    var M = mine(), others = all().filter(function (c) { return c.by; });
+    $('cnt').textContent = M.length + ' / ' + MAX; $('bar').style.width = Math.min(100, M.length / MAX * 100) + '%';
+    var h = M.map(function (c, i) { return card(c, i, true); }).join('');
+    if (M.length < MAX) h += '<a class="add" href="index.html#maker&studio"><div><span>＋</span><br>' + esc(T('قطعة جديدة', 'New piece')) + '</div></a>';
+    if (others.length) h += '<div style="grid-column:1/-1;margin-top:10px"><b>' + esc(T('قطع خدتها من ناس', 'Pieces you took from others')) + ' (' + others.length + ')</b></div>' + others.map(function (c, i) { return card(c, i, false); }).join('');
+    $('grid').innerHTML = h;
+  }
+  $('grid').onclick = function (e) {
+    var b = e.target.closest('[data-x]'); if (!b) return;
+    if (!confirm(T('تمسح القطعة دي؟', 'Delete this piece?'))) return;
+    store.set('chx_custom', all().filter(function (c) { return c.id !== b.dataset.x; })); grid(); toast(T('اتمسحت', 'Deleted'));
+  };
+  grid();
+
+  // ---------- the pack (what gets published) ----------
+  function pack() {
+    return { v: 1, t: Date.now(), brand: { name: (B.name || '').slice(0, 24), tag: (B.tag || '').slice(0, 48), col: B.col, logo: safeImg(B.logo) },
+      pieces: mine().slice(0, MAX).map(function (c) { return { id: c.id, name: String(c.name).slice(0, 16), emoji: String(c.emoji || '').slice(0, 4), img: safeImg(c.img), m: c.m, ab: c.ab || {}, v: c.v || 3, about: String(c.about || '').slice(0, 200) }; }) };
+  }
+  function cleanPack(p) {
+    if (!p || typeof p !== 'object' || !Array.isArray(p.pieces)) return null;
+    var b = p.brand || {};
+    return { brand: { name: String(b.name || '').slice(0, 24), tag: String(b.tag || '').slice(0, 48), col: /^#[0-9a-f]{6}$/i.test(b.col || '') ? b.col : '#fbbf24', logo: safeImg(b.logo) },
+      pieces: p.pieces.slice(0, MAX).filter(function (c) { return c && typeof c === 'object'; }).map(function (c) {
+        var ab = {}; ['absorb', 'free', 'ghost', 'immune', 'convert', 'bomb', 'royal'].forEach(function (k) { if (c.ab && c.ab[k]) ab[k] = 1; });
+        var n = function (v, lo, hi, d) { v = Math.round(+v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
+        return { id: String(c.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 12), name: String(c.name || '?').slice(0, 16), emoji: String(c.emoji || '').slice(0, 4), img: safeImg(c.img), about: String(c.about || '').slice(0, 200), v: n(c.v, 1, 50, 3), ab: ab,
+          m: (Array.isArray(c.m) ? c.m : []).slice(0, 300).map(function (q) { return [n(q[0], -20, 20, 0), n(q[1], -20, 20, 0), n(q[2], 0, 20, 1), ['b', 'm', 'c', 'h'].indexOf(q[3]) >= 0 ? q[3] : 'b']; }) };
+      }) };
+  }
+  function take(p, who) {
+    var L = all(), tag = (who || 'x').replace(/[^a-z0-9]/gi, '').slice(0, 4).toLowerCase() || 'x', n = 0;
+    p.pieces.forEach(function (c) {
+      var id = ('c' + tag + c.id).slice(0, 17);
+      L = L.filter(function (q) { return q.id !== id; });
+      L.push({ id: id, name: c.name, emoji: c.emoji, img: c.img, m: c.m, ab: c.ab, v: c.v, about: c.about, by: p.brand.name || T('صانع', 'maker'), byb: p.brand }); n++;
+    });
+    if (store.set('chx_custom', L)) { grid(); toast(T('✅ خدت ' + n + ' قطعة — هتلاقيهم في «شطرنجي»', '✅ Took ' + n + ' pieces — they are in "My chess"')); }
+  }
+
+  // ---------- online ----------
+  var sb = null;
+  try { if (window.supabase && window.ASER_KEY) sb = window.supabase.createClient('https://djpgranztcqxyfehynux.supabase.co', window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } }); } catch (e) {}
+  function pubUrl(key) { return sb.storage.from(BUCKET).getPublicUrl(key).data.publicUrl; }
+  function link(uid) { return location.href.split('?')[0].split('#')[0] + '?pack=' + uid; }
+  $('pGo').onclick = function () {
+    var P = pack();
+    if (!P.pieces.length) return toast(T('اعمل قطعة واحدة على الأقل الأول', 'Make at least one piece first'));
+    if (!P.brand.name) { tab('brand'); $('bName').focus(); return toast(T('اكتب اسمك الأول ✍️', 'Write your name first ✍️')); }
+    if (!sb) return toast(T('مفيش نت — نزّل ملف القطع بدل كده', 'No internet — download the pieces file instead'));
+    $('pGo').disabled = true; $('pGo').textContent = '⏳';
+    sb.auth.getSession().then(function (r) {
+      var u = r.data && r.data.session && r.data.session.user; if (!u) throw new Error('login');
+      var blob = new Blob([JSON.stringify(P)], { type: 'application/json' });
+      return sb.storage.from(BUCKET).upload(u.id + '/chess_pack.json', blob, { contentType: 'application/json', upsert: true, cacheControl: '60' }).then(function (x) {
+        if (x.error) throw x.error;
+        // the public list of makers (works once sql/chess_packs_v01.sql has been run; if not, the link still works)
+        sb.from('chess_packs').upsert({ user_id: u.id, maker: P.brand.name, tag: P.brand.tag, color: P.brand.col, pieces: P.pieces.length, updated_at: new Date().toISOString() }).then(function () {}, function () {});
+        var L = link(u.id); $('pOut').hidden = false; $('pLink').textContent = L; store.set('chx_pub', { t: Date.now(), n: P.pieces.length });
+        toast(T('🚀 اتنشرت ' + P.pieces.length + ' قطعة باسمك', '🚀 Published ' + P.pieces.length + ' pieces with your name'));
+      });
+    }).catch(function (e) {
+      toast(e && e.message === 'login' ? T('ادخل بحسابك من الصفحة الرئيسية الأول', 'Sign in on the main page first') : T('النشر ما نفعش — جرّب تاني', 'Publishing failed — try again'));
+    }).then(function () { $('pGo').disabled = false; $('pGo').textContent = T('🚀 انشر', '🚀 Publish'); });
+  };
+  $('pCopy').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText($('pLink').textContent) : Promise.reject()).then(function () { toast(T('📋 اتنسخ', '📋 Copied')); }, function () { toast(T('انسخه بإيدك', 'Copy it by hand')); }); };
+  $('pShare').onclick = function () { var u = $('pLink').textContent; if (navigator.share) navigator.share({ title: (B.name || '') + ' — chess pieces', url: u }).catch(function () {}); else $('pCopy').click(); };
+  $('fDown').onclick = function () {
+    var P = pack(); if (!P.pieces.length) return toast(T('مفيش قطع لسه', 'No pieces yet'));
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(P)], { type: 'application/json' })); a.download = 'chess_pieces_' + (P.brand.name || 'mine').replace(/[^\w؀-ۿ]+/g, '_') + '.json'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  };
+  $('fUp').onchange = function () {
+    var f = $('fUp').files[0]; if (!f) return; if (f.size > 25e6) return toast(T('الملف كبير قوي', 'File too big'));
+    f.text().then(function (t) { var p = cleanPack(JSON.parse(t)); if (!p) throw 0; showPack(p, 'file' + Date.now().toString(36)); tab('gal'); }).catch(function () { toast(T('ده مش ملف قطع', 'Not a pieces file')); });
+  };
+
+  // ---------- a pack someone published ----------
+  var cur = null;
+  function showPack(p, who) {
+    cur = { p: p, who: who }; $('packView').hidden = false;
+    $('pvImg').src = p.brand.logo || '../../assets/img/favicon-64.png'; $('pvN').textContent = (p.brand.name || '?') + ' ♟️'; $('pvN').style.color = p.brand.col; $('pvT').textContent = (p.brand.tag ? p.brand.tag + ' · ' : '') + p.pieces.length + T(' قطعة', ' pieces');
+    $('pvGrid').innerHTML = p.pieces.map(function (c, i) { return card(c, i, false, p.brand); }).join('');
+  }
+  $('pvTake').onclick = function () { if (cur) take(cur.p, cur.who); };
+  function openPack(uid) {
+    uid = String(uid || '').match(/[0-9a-f-]{36}/i); if (!uid || !sb) return toast(T('اللينك ده مش صح', 'That link is not right'));
+    uid = uid[0]; tab('gal');
+    fetch(pubUrl(uid + '/chess_pack.json') + '?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) { var p = cleanPack(j); if (!p) throw 0; showPack(p, uid); $('packView').scrollIntoView({ behavior: 'smooth' }); })
+      .catch(function () { toast(T('مالقيتش قطع على اللينك ده', 'No pieces found at that link')); });
+  }
+  $('gGo').onclick = function () { openPack($('gIn').value); };
+  var listed = false;
+  function gallery() {
+    if (listed || !sb) { if (!sb) $('packs').innerHTML = '<p class="mute">' + esc(T('محتاج نت', 'Needs internet')) + '</p>'; return; }
+    listed = true; $('packs').innerHTML = '<p class="mute">⏳</p>';
+    sb.from('chess_packs').select('user_id,maker,tag,color,pieces,updated_at').order('updated_at', { ascending: false }).limit(60).then(function (r) {
+      if (r.error || !r.data || !r.data.length) { $('packs').innerHTML = '<p class="mute">' + esc(T('لسه محدش نشر هنا. أول واحد ينشر هيظهر هنا، وأي لينك بيتفتح من الخانة اللي تحت.', 'Nobody has published here yet. The first one shows up here; any link opens from the box below.')) + '</p>'; return; }
+      $('packs').innerHTML = r.data.map(function (k) { return '<button class="pk" data-u="' + esc(k.user_id) + '"><span style="width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.08)">♛</span><span><b style="color:' + esc(/^#[0-9a-f]{6}$/i.test(k.color || '') ? k.color : '#fff') + '">' + esc(k.maker) + '</b><small>' + esc(k.tag || '') + ' · ' + (+k.pieces || 0) + T(' قطعة', ' pieces') + '</small></span></button>'; }).join('');
+    });
+  }
+  $('packs').onclick = function (e) { var b = e.target.closest('[data-u]'); if (b) openPack(b.dataset.u); };
+
+  var q = location.search.match(/[?&]pack=([0-9a-f-]{36})/i);
+  if (q) openPack(q[1]); else if (location.hash === '#pub') tab('pub');
+})();
+</script>
+</body>
+</html>

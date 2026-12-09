@@ -160,5 +160,5 @@
     sizeAll(); all(); load();
     return { state: function () { return { N: N, cur: cur, fi: fi, frames: A[cur].f.length, fps: A[cur].fps, anims: Object.keys(A), clip: !!clip, paste: !!paste }; } };
   }
-  window.DSAnim = { open: open, has: has, frame: frame, reload: function () { cache = null; } };
+  window.DSAnim = { open: open, has: has, frame: frame, hasMove: function (n) { if (!cache) build(); return !!cache.a[n]; }, reload: function () { cache = null; } };
 })();
