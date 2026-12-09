@@ -193,7 +193,7 @@ body.v-chess #chess,body.v-studio #studio{display:block}
 html[dir="rtl"][data-dev="tablet"] #dscap,html[dir="rtl"][data-dev="phone-land"] #dscap{right:calc(var(--rail) + 8px)!important}
 html[data-dev="desktop"] #dsZones .zt:nth-last-child(-n+2){grid-column:span 2}
 /* V05 phone fixes: floating buttons no longer sit on top of the page */
-html[data-dev="phone"] #dsTmBtn{top:calc(env(safe-area-inset-top) + 8px)!important;left:calc(env(safe-area-inset-left) + 8px)!important;min-width:38px!important;height:38px!important;font-size:16px!important;border-radius:12px!important}
+html[data-dev="phone"] #dsTmBtn{top:auto!important;bottom:calc(var(--tabh,72px) + env(safe-area-inset-bottom) + 64px)!important;left:calc(env(safe-area-inset-left) + 10px)!important;right:auto!important;min-width:38px!important;height:38px!important;font-size:16px!important;border-radius:12px!important}
 html[data-dev="phone"] #dscap{top:auto!important;bottom:calc(var(--tabh,72px) + env(safe-area-inset-bottom) + 64px)!important;transform:none!important;right:10px!important;left:auto!important}
 html[data-dev="phone"] #dsSeason{left:10px!important;right:10px!important;transform:none!important;max-width:none!important;padding:7px 10px!important;font-size:12.5px!important;bottom:calc(var(--tabh,72px) + env(safe-area-inset-bottom) + 8px)!important;animation:dsSeasonOut .6s 9s forwards}
 @keyframes dsSeasonOut{to{opacity:0;visibility:hidden;pointer-events:none}}
