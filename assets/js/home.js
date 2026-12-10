@@ -113,6 +113,38 @@
     setMode(mode);
   }
   if (sb) {
+    // Stage 20: sign in with an account you already have (Google / Discord / GitHub…), no phone number.
+    // A button shows only when that provider is switched on in Supabase (Authentication → Providers).
+    (function oauth() {
+      var NM = { google: ['Google', '#fff', '#1f2937', 'G'], discord: ['Discord', '#5865f2', '#fff', '🎮'], github: ['GitHub', '#111827', '#fff', '🐙'], apple: ['Apple', '#000', '#fff', ''], facebook: ['Facebook', '#1877f2', '#fff', 'f'], twitch: ['Twitch', '#9146ff', '#fff', '📺'] };
+      fetch(URL + '/auth/v1/settings', { headers: { apikey: window.ASER_KEY } }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) {
+        var on = Object.keys(NM).filter(function (k) { return j && j.external && j.external[k]; }); if (!on.length) return;
+        var box = document.createElement('div'); box.id = 'oauthBox'; box.style.cssText = 'display:grid;gap:8px;margin-top:12px';
+        var or = document.createElement('div'); or.textContent = DSA.t('— or, no phone needed —', '— أو، من غير رقم تليفون —'); or.style.cssText = 'text-align:center;opacity:.7;font-size:13px'; box.appendChild(or);
+        on.forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = (NM[k][3] ? NM[k][3] + '  ' : '') + DSA.t('Continue with ', 'كمّل بحساب ') + NM[k][0]; b.style.cssText = 'border:1px solid rgba(0,0,0,.15);border-radius:14px;padding:12px;font:800 15px system-ui,Tahoma,sans-serif;cursor:pointer;background:' + NM[k][1] + ';color:' + NM[k][2];
+          b.onclick = function () { status(DSA.t('Opening ', 'بنفتح ') + NM[k][0] + '…'); sb.auth.signInWithOAuth({ provider: k, options: { redirectTo: location.origin + location.pathname } }).then(function (r) { if (r.error) status(errText(r.error), 'err'); }); };
+          box.appendChild(b); });
+        $('aForm').parentNode.insertBefore(box, $('aForm').nextSibling);
+      }).catch(function () {});
+    })();
+    // came in with Google/Discord and has no DINOSPEAR name yet → pick one (same rules as sign-up)
+    function needName(user) {
+      if (!user || (user.user_metadata && user.user_metadata.username) || document.getElementById('nameAsk')) return;
+      if (!user.app_metadata || !user.app_metadata.provider || user.app_metadata.provider === 'email') return;
+      var bg = document.createElement('div'); bg.id = 'nameAsk'; bg.style.cssText = 'position:fixed;inset:0;z-index:2147483640;background:rgba(2,6,23,.75);display:grid;place-items:center;padding:16px';
+      bg.innerHTML = '<form style="width:min(400px,100%);background:#0f172a;color:#fff;border-radius:22px;padding:20px;display:grid;gap:10px;font-family:system-ui,Tahoma,sans-serif"><b style="font-size:19px"></b><small style="opacity:.8;line-height:1.6"></small><input maxlength="16" style="border-radius:12px;border:1px solid #334155;background:#020617;color:#fff;padding:12px;font:700 17px system-ui"><button style="border:0;border-radius:12px;padding:12px;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;font:900 16px system-ui;cursor:pointer"></button><div role="status" style="min-height:18px;color:#fca5a5;font-weight:700"></div></form>';
+      var f = bg.firstChild, inp = f.querySelector('input'), st = f.querySelector('[role=status]');
+      f.querySelector('b').textContent = '👋 ' + DSA.t('Pick your DINOSPEAR name', 'اختار اسمك في DINOSPEAR');
+      f.querySelector('small').textContent = DSA.urule();
+      inp.value = DSA.u(((user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name || user.user_metadata.user_name)) || '').slice(0, 16));
+      f.querySelector('button').textContent = DSA.t('Save', 'احفظ');
+      f.onsubmit = function (ev) { ev.preventDefault(); var n = DSA.u(inp.value); if (!DSA.ok(n)) { st.textContent = DSA.urule(); return; } st.style.color = '#fff'; st.textContent = '…';
+        sb.rpc('username_available', { p_username: n }).then(function (r) { if (r.error) throw r.error; if (!r.data) throw { message: 'USERNAME_TAKEN' }; return sb.auth.updateUser({ data: { username: n } }); })
+          .then(function (r) { if (r && r.error) throw r.error; bg.remove(); $('who').textContent = n; })
+          .catch(function (e) { st.style.color = '#fca5a5'; st.textContent = errText(e); }); };
+      document.body.appendChild(bg); setTimeout(function () { inp.focus(); }, 100);
+    }
+    sb.auth.onAuthStateChange(function (_e, s) { if (s && s.user) needName(s.user); });
     sb.auth.getSession().then(function (r) { show(r.data && r.data.session ? r.data.session.user : null); });
     sb.auth.onAuthStateChange(function (_e, s) { show(s ? s.user : null); });
   } else show(null);
