@@ -93,24 +93,24 @@
   function lss(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function extras() {
     var sheet = document.querySelector('#sheet .box'), pm = sheet && sheet.querySelector('.dspm');
-    if (sheet && pm && !sheet.querySelector('.dsx')) {
+    if (sheet && pm && !sheet.querySelector('.dsset')) {
       var st = document.createElement('style');
-      st.textContent = '#sheet .dsx input[type=range]{flex:1;min-width:120px;accent-color:#22c55e}#sheet .dsx .vv{min-width:42px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}#sheet .dsx-near{width:100%;margin-top:10px}';
+      st.textContent = '#sheet .dsset input[type=range]{flex:1;min-width:120px;accent-color:#22c55e}#sheet .dsset .vv{min-width:42px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}#sheet .dsset-near{width:100%;margin-top:10px}';
       document.head.appendChild(st);
       var after = (pm.nextSibling && pm.nextSibling.classList && pm.nextSibling.classList.contains('dspm-note')) ? pm.nextSibling : pm;
-      var wrap = document.createElement('div'); wrap.className = 'dsx';
+      var wrap = document.createElement('div'); wrap.className = 'dsset';
       // ✨ effects: the cinema graphics + birthday + holiday effects together
-      var fx = document.createElement('div'); fx.className = 'opt'; fx.innerHTML = '<b class="dsx-fxh"></b><div class="seg dsx-fx"><button type="button" data-v="1"></button><button type="button" data-v="0"></button></div>';
+      var fx = document.createElement('div'); fx.className = 'opt'; fx.innerHTML = '<b class="dsset-fxh"></b><div class="seg dsset-fx"><button type="button" data-v="1"></button><button type="button" data-v="0"></button></div>';
       fx.querySelectorAll('button').forEach(function (b) { b.onclick = function () { var on = b.dataset.v === '1'; lss('ds_fx', on ? '1' : '0'); lss('ds_bday', on ? 'on' : 'off'); lss('ds_events', on ? 'on' : 'off'); try { window.DS_EVENTS && window.DS_EVENTS.apply(); } catch (e) {} paintX(); }; });
       wrap.appendChild(fx);
       // 🔊 / 🎵 sliders (0–100 %) → ds_vol_fx / ds_vol_mu, read by rotate.js for every game and video
-      [['ds_vol_fx', 'dsx-sfx'], ['ds_vol_mu', 'dsx-mu']].forEach(function (r) {
+      [['ds_vol_fx', 'dsset-sfx'], ['ds_vol_mu', 'dsset-mu']].forEach(function (r) {
         var row = document.createElement('div'); row.className = 'opt'; row.innerHTML = '<b class="' + r[1] + '"></b><span style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end"><input type="range" min="0" max="100" step="5" data-k="' + r[0] + '"><span class="vv"></span></span>';
         var inp = row.querySelector('input'); inp.value = Math.round(parseFloat(lsg(r[0], '1')) * 100) || 0; if (isNaN(parseFloat(lsg(r[0], '1')))) inp.value = 100;
         inp.oninput = function () { lss(r[0], String(inp.value / 100)); try { window.DS_SND && window.DS_SND.apply(); } catch (e) {} paintX(); };
         wrap.appendChild(row);
       });
-      var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn dsx-near'; nb.onclick = function () { var sh = document.getElementById('sheet'); if (sh) sh.hidden = true; nearOpen(); };
+      var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn dsset-near'; nb.onclick = function () { var sh = document.getElementById('sheet'); if (sh) sh.hidden = true; nearOpen(); };
       wrap.appendChild(nb);
       sheet.insertBefore(wrap, after.nextSibling);
     }
@@ -120,12 +120,12 @@
   }
   function paintX() {
     var fxOn = lsg('ds_fx', '1') !== '0';
-    [].forEach.call(document.querySelectorAll('.dsx-fx button'), function (b) { b.classList.toggle('on', (b.dataset.v === '1') === fxOn); b.textContent = b.dataset.v === '1' ? T('On', 'شغّالة') : T('Off (calmer, faster)', 'مقفولة (أهدى وأسرع)'); });
-    [].forEach.call(document.querySelectorAll('.dsx-fxh'), function (x) { x.textContent = '✨ ' + T('Effects', 'المؤثرات'); });
-    [].forEach.call(document.querySelectorAll('.dsx-sfx'), function (x) { x.textContent = '🔊 ' + T('Sound effects', 'صوت المؤثرات'); });
-    [].forEach.call(document.querySelectorAll('.dsx-mu'), function (x) { x.textContent = '🎵 ' + T('Music & video', 'المزيكا والفيديو'); });
-    [].forEach.call(document.querySelectorAll('.dsx input[type=range]'), function (i) { var v = +i.value; i.nextSibling.textContent = v ? v + '%' : '🔇'; });
-    [].forEach.call(document.querySelectorAll('.dsx-near,#nearHome'), function (b) { b.textContent = '📡 ' + T('Nearest device to me', 'أقرب جهاز ليا'); });
+    [].forEach.call(document.querySelectorAll('.dsset-fx button'), function (b) { b.classList.toggle('on', (b.dataset.v === '1') === fxOn); b.textContent = b.dataset.v === '1' ? T('On', 'شغّالة') : T('Off (calmer, faster)', 'مقفولة (أهدى وأسرع)'); });
+    [].forEach.call(document.querySelectorAll('.dsset-fxh'), function (x) { x.textContent = '✨ ' + T('Effects', 'المؤثرات'); });
+    [].forEach.call(document.querySelectorAll('.dsset-sfx'), function (x) { x.textContent = '🔊 ' + T('Sound effects', 'صوت المؤثرات'); });
+    [].forEach.call(document.querySelectorAll('.dsset-mu'), function (x) { x.textContent = '🎵 ' + T('Music & video', 'المزيكا والفيديو'); });
+    [].forEach.call(document.querySelectorAll('.dsset input[type=range]'), function (i) { var v = +i.value; i.nextSibling.textContent = v ? v + '%' : '🔇'; });
+    [].forEach.call(document.querySelectorAll('.dsset-near,#nearHome'), function (b) { b.textContent = '📡 ' + T('Nearest device to me', 'أقرب جهاز ليا'); });
   }
   // keep the tab in step with the saved setting
   try { if (get() === 'off') sessionStorage.setItem('ds_offline', '1'); } catch (e) {}
