@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>🏍️ MOTO ZONE — DINOSPEAR</title><link rel="icon" href="../../favicon.svg">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0,#4c1d95 0,transparent 45%),radial-gradient(circle at 90% 40%,#0e7490 0,transparent 40%),#070a16;color:#fff;font-family:system-ui,Tahoma,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 40px)}
+.wrap{max-width:960px;margin:0 auto;display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top a,.top button{color:#fff;text-decoration:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:8px 14px;font:800 14px system-ui,Tahoma,sans-serif;cursor:pointer}
+h1{margin:0;font-size:clamp(24px,6vw,36px)}p.sub{margin:0;opacity:.8;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.g{position:relative;display:grid;gap:8px;text-decoration:none;color:#fff;border-radius:22px;padding:16px;border:3px solid #0b0b12;box-shadow:0 6px 0 #0b0b12;min-height:170px;transition:transform .15s;animation:in .5s cubic-bezier(.2,.9,.3,1.2) both}
+.g:hover,.g:focus-visible{transform:translateY(-3px)}
+.g .ic{font-size:46px;line-height:1}.g b{font-size:19px}.g small{opacity:.92;line-height:1.6}
+.g .best{position:absolute;top:12px;inset-inline-end:12px;background:rgba(0,0,0,.35);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
+.soon{opacity:.55;filter:saturate(.4);pointer-events:none}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.g{animation:none;transition:none}}
+</style></head><body>
+<div class="wrap">
+ <div class="top"><a href="../../demo/index.html" id="back"></a><button type="button" id="lang"></button></div>
+ <h1 id="h"></h1><p class="sub" id="sub"></p>
+ <div class="grid" id="grid"></div>
+</div>
+<script>
+/* 🏍️ MOTO ZONE (all bike games together) — was: INDIE SOLO — each indie game is its own page with its own rules (stage 21). Add a game: one line in G. */
+(function () {
+  var en = false; try { en = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  if (en) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+  var T = function (a, e) { return en ? e : a; }, $ = function (i) { return document.getElementById(i); };
+  $('back').textContent = T('الألعاب →', '← Games'); $('lang').textContent = en ? 'عربي' : 'English';
+  $('lang').onclick = function () { try { localStorage.setItem('aser_lang', en ? 'ar' : 'en'); } catch (e) {} location.reload(); };
+  $('h').textContent = '🏍️ ' + T('عالم الموتوسيكلات', 'Moto Zone');
+  $('sub').textContent = T('كل ألعاب الموتوسيكلات والتكاتك في مكان واحد: تلال، عالم مفتوح 3D، سباقات، ودليفري.', 'Every motorbike and tuk-tuk game in one place: hills, a 3D open world, races and deliveries.');
+  // [file, icon, [ar, en], [ar, en], colours]  — file '' = coming soon
+  var G = [
+    ['../moto.html', '🛵', ['موتوسيكل التلال', 'Hill Bike'], ['100 مرحلة تلال ونطّات وشقلبة — 2D و3D.', '100 levels of hills, jumps and flips — 2D & 3D.'], '#ea580c,#7c2d12', 'moto'],
+    ['../moto3d.html', '🏍️', ['عالم الموتوسيكل 3D', 'Moto World 3D'], ['عالم مفتوح: سوق في كل حتة، ومهمات وسباقات.', 'Open world: ride anywhere, missions and races.'], '#2563eb,#0f172a', 'moto3d'],
+    ['../../forgotten/motor_bike_3d.html', '🏁', ['أول سباق موتوسيكلات 3D', 'Motor Bike 3D (classic)'], ['النسخة الأولى خالص من سباق الموتوسيكلات.', 'The very first motorbike race, in 3D.'], '#475569,#1e293b', 'mb3d'],
+    ['delivery.html', '📦', ['طيّار الدليفري', 'Delivery Rider'], ['خد الأوردر ووصّله قبل الوقت ما يخلص وسط الزحمة.', 'Grab the order, deliver it through the traffic in time.'], '#16a34a,#0f766e', 'm_delivery'],
+    ['../arcade/tuktuk.html', '🛺', ['توك توك راش', 'Tuk-Tuk Rush'], ['3 حارات، زحمة مجنونة، وفلوس.', '3 lanes, crazy traffic, coins.'], '#65a30d,#365314', 'tuktuk'],
+  ];
+  var box = $('grid');
+  G.forEach(function (g, i) {
+    var a = document.createElement(g[0] ? 'a' : 'div'); a.className = 'g' + (g[0] ? '' : ' soon'); if (g[0]) a.href = g[0];
+    var c = g[4].split(','); a.style.background = 'linear-gradient(135deg,' + c[0] + ',' + c[1] + ')'; a.style.animationDelay = (i * 50) + 'ms';
+    a.innerHTML = '<span class="ic" aria-hidden="true"></span><b></b><small></small>';
+    a.querySelector('.ic').textContent = g[1]; a.querySelector('b').textContent = T(g[2][0], g[2][1]); a.querySelector('small').textContent = T(g[3][0], g[3][1]);
+    var best = g[5] && (+localStorage.getItem('arc_best_' + g[5]) || +localStorage.getItem('arc_best_i_' + g[5])); if (best) { var s = document.createElement('span'); s.className = 'best'; s.textContent = '🏆 ' + best; a.appendChild(s); }
+    box.appendChild(a);
+  });
+})();
+</script>
+</body></html>
