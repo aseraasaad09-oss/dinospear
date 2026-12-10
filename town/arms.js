@@ -171,7 +171,7 @@ function getRemote(id, name) {
   r.root = new THREE.Group(); r.root.add(r.g); r.root.add(r.sp); r.root.userData.arms = true;
   buildRemote(r, null); label(r); scene().add(r.root); remotes.set(id, r); lastAv = -99; return r;
 }
-function dropRemote(id) { const r = remotes.get(id); if (!r) return; killObj(r.root); r.tex.dispose(); remotes.delete(id); }
+function dropRemote(id) { const r = remotes.get(id); if (!r) return; killObj(r.root); r.tex.dispose(); if (r.bubTex) r.bubTex.dispose(); remotes.delete(id); }
 function remoteHurt(r, kx, kz) { r.hurt = .3; r.kx = (kx || 0) * .6; r.kz = (kz || 0) * .6; tmp.copy(r.root.position).y += 1.5; spark(tmp, '#ff4040', 6, 3); }
 
 // ---------- combat ----------
@@ -394,6 +394,11 @@ function stepArmory(m, sc) {
 
 // ---------- network ----------
 let ch = null, joined = false, lastSend = 0, lastP = '', lastAv = 0, lastAvS = '';
+// V10 (10/12): 3 online servers + auto-join the best one, and a live chat with bubbles over heads.
+let SRV = +localStorage.getItem('town_srv') || 0, lob = null, srvCnt = { 1: 0, 2: 0, 3: 0 };   // SRV 0 = auto-pick
+const SRV_CAP = 20;
+function esc2(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function countSrv() { const cnt = { 1: 0, 2: 0, 3: 0 }; try { const st = lob.presenceState(); Object.keys(st).forEach(k => st[k].forEach(p => { if (cnt[p.srv] != null) cnt[p.srv]++; })); } catch (e) {} return cnt; }
 // ---------- V09 (10/12): the others move their arms and legs, dance, and builds show without a reload ----------
 function animRemote(r, sp, dt) {
   const b = r.body, P = b && b.userData && b.userData.P; if (!P || r.dead) return;
@@ -420,11 +425,51 @@ function worldSoon() { clearTimeout(worldT); worldT = setTimeout(() => { try { T
 document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#bDance')) out.push({ t: 'o', k: 'dance' }); }, true);
 function connect() {
   const db = TA && TA.db; if (!db || !db.channel) return;
+  lobby(db, srv => wire(db, srv));
+}
+// a small presence lobby just to count the 3 servers and pick the best one for a new player
+function lobby(db, cb) {
   try {
-    ch = db.channel('town-arms-1', { config: { broadcast: { self: false } } });
-    ch.on('broadcast', { event: 'm' }, x => { try { recv(x.payload); } catch (e) {} });
-    ch.subscribe(s => { joined = s === 'SUBSCRIBED'; if (/CLOSED|TIMED_OUT|CHANNEL_ERROR/.test(s)) { const old = ch; ch = null; setTimeout(() => { try { db.removeChannel(old); } catch (e) {} if (!ch) connect(); }, 3000); } });
+    lob = db.channel('town-lobby', { config: { presence: { key: myId } } });
+    lob.on('presence', { event: 'sync' }, () => { srvCnt = countSrv(); srvBtns(); });
+    let done = false;
+    lob.subscribe(s => {
+      if (s !== 'SUBSCRIBED' || done) return; done = true;
+      setTimeout(() => {
+        srvCnt = countSrv();
+        if (!SRV) {   // auto: the fullest server that still has room (so you meet people), else the emptiest
+          let best = 1, bs = -1; for (const n of [1, 2, 3]) { const c = srvCnt[n], sc = c < SRV_CAP ? c : -1; if (sc > bs) { bs = sc; best = n; } }
+          if (bs < 0) best = [1, 2, 3].reduce((a, b) => srvCnt[a] <= srvCnt[b] ? a : b);
+          SRV = best;
+        }
+        try { lob.track({ srv: SRV }); } catch (e) {}
+        srvBtns(); cb(SRV);
+      }, 700);
+    });
+  } catch (e) { cb(SRV || 1); }
+}
+function wire(db, srv) {
+  try {
+    const c = db.channel('town-arms-' + srv, { config: { broadcast: { self: false } } });
+    ch = c;
+    c.on('broadcast', { event: 'm' }, x => { try { recv(x.payload); } catch (e) {} });
+    c.on('broadcast', { event: 'say' }, x => { try { sayRecv(x.payload); } catch (e) {} });
+    c.subscribe(s => {
+      if (c !== ch) return;   // an old channel we already replaced (e.g. after a server switch) — ignore it
+      joined = s === 'SUBSCRIBED';
+      if (/CLOSED|TIMED_OUT|CHANNEL_ERROR/.test(s)) { ch = null; setTimeout(() => { try { db.removeChannel(c); } catch (e) {} if (!ch) wire(db, SRV); }, 3000); }
+    });
   } catch (e) { ch = null; }
+}
+function switchSrv(n) {
+  const db = TA && TA.db; if (!db || n === SRV) return;
+  for (const id of [...remotes.keys()]) dropRemote(id);
+  SRV = n; localStorage.setItem('town_srv', n);
+  try { if (lob) lob.track({ srv: n }); } catch (e) {}
+  const old = ch; ch = null; joined = false;
+  try { if (old) old.send({ type: 'broadcast', event: 'm', payload: { i: myId, bye: 1 } }); } catch (e) {}   // tell the old server I left
+  setTimeout(() => { try { if (old) db.removeChannel(old); } catch (e) {} }, 250);
+  wire(db, n); TA.toast('🖥️ ' + L('اتنقلت لسيرفر ', 'Moved to server ') + n); srvBtns();
 }
 const num = (x, d) => { x = +x; return isFinite(x) ? x : (d || 0); };
 function recv(m) {
@@ -465,7 +510,78 @@ function send(t) {
   lastSend = t; lastP = ps;
   try { ch.send({ type: 'broadcast', event: 'm', payload: msg }); } catch (e) {}
 }
-addEventListener('pagehide', () => { try { ch && ch.send({ type: 'broadcast', event: 'm', payload: { i: myId, bye: 1 } }); } catch (e) {} });
+addEventListener('pagehide', () => { try { ch && ch.send({ type: 'broadcast', event: 'm', payload: { i: myId, bye: 1 } }); } catch (e) {} try { lob && lob.untrack(); } catch (e) {} });
+
+// ---------- chat + head bubbles ----------
+let chatLog = null, chatIn = null, chatOpen = false, chatBadge = 0;
+function sayRecv(m) {
+  if (!m || typeof m.i !== 'string' || m.i === myId) return;
+  const name = String(m.n || '?').slice(0, 18), text = String(m.x || '').slice(0, 160); if (!text) return;
+  chatAdd(name, text, false); bubble(m.i, text); sfx('ok');
+}
+function chatAdd(name, text, mine) {
+  if (!chatLog) return;
+  const d = document.createElement('div'); d.style.cssText = 'margin:3px 0;line-height:1.35;word-break:break-word';
+  d.innerHTML = '<b style="color:' + (mine ? '#ffd040' : '#67e8f9') + '">' + esc2(name) + ':</b> ' + esc2(text);
+  chatLog.appendChild(d); while (chatLog.children.length > 60) chatLog.removeChild(chatLog.firstChild);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  if (!chatOpen) { chatBadge++; const b = $('chatBtn'); if (b) { b.dataset.n = chatBadge; b.classList.add('ping'); } }
+}
+function sendSay() {
+  if (!chatIn) return; const t = chatIn.value.trim().slice(0, 160); chatIn.value = ''; if (!t) return;
+  const name = (TA.myName && TA.myName()) || L('زائر', 'Guest');
+  chatAdd(name, t, true);
+  try { if (ch && joined) ch.send({ type: 'broadcast', event: 'say', payload: { i: myId, n: name, x: t } }); } catch (e) {}
+}
+function bubble(id, text) {
+  const r = remotes.get(id); if (!r) return;
+  if (!r.bub) {
+    r.bubCv = document.createElement('canvas'); r.bubCv.width = 256; r.bubCv.height = 72; r.bubTex = new THREE.CanvasTexture(r.bubCv);
+    r.bub = new THREE.Sprite(new THREE.SpriteMaterial({ map: r.bubTex, depthTest: false, transparent: true, fog: false }));
+    r.bub.scale.set(3.6, 1.02, 1); r.bub.position.y = 4.5; r.bub.renderOrder = 11; r.root.add(r.bub);
+  }
+  const c = r.bubCv, x = c.getContext('2d'); x.clearRect(0, 0, 256, 72);
+  x.fillStyle = 'rgba(10,16,40,.92)'; x.beginPath(); x.roundRect(6, 6, 244, 56, 16); x.fill(); x.lineWidth = 3; x.strokeStyle = '#67e8f9'; x.stroke();
+  const s = text.slice(0, 42); let fz = 27; do { x.font = '700 ' + fz + 'px system-ui,sans-serif'; } while (x.measureText(s).width > 228 && (fz -= 2) > 12);
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 128, 34);
+  r.bubTex.needsUpdate = true; r.bub.visible = true; r.bubT = performance.now() + 5500;
+}
+function srvBtns() {
+  const wrap = $('srvBar'); if (!wrap) return; wrap.innerHTML = '';
+  for (const n of [1, 2, 3]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '🖥️' + n + (srvCnt[n] ? '·' + srvCnt[n] : ''); b.className = n === SRV ? 'on' : ''; b.onclick = () => switchSrv(n); wrap.appendChild(b); }
+}
+function toggleChat(on) {
+  const p = $('chatBox'); if (!p) return; chatOpen = on == null ? p.hidden : on; p.hidden = !chatOpen;
+  const b = $('chatBtn'); if (b && chatOpen) { chatBadge = 0; b.dataset.n = ''; b.classList.remove('ping'); }
+  if (chatOpen && chatIn) setTimeout(() => chatIn.focus(), 30);
+}
+function chatUI() {
+  const st = document.createElement('style');
+  st.textContent = '#srvBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 92px);z-index:6;display:flex;gap:6px}' +
+    '#srvBar button{padding:4px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(10,16,40,.7);color:#cbd5e1;font:700 12px system-ui;cursor:pointer}' +
+    '#srvBar button.on{background:#2563eb;color:#fff;border-color:#fff}' +
+    '#chatBtn{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px);width:50px;height:50px;border-radius:50%;border:2px solid #fff;background:#0ea5a5;color:#fff;font-size:23px;z-index:7;cursor:pointer}' +
+    '#chatBtn[data-n]:not([data-n=""]):after{content:attr(data-n);position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#ef4444;color:#fff;font:700 11px system-ui;line-height:18px;padding:0 3px}' +
+    '#chatBtn.ping{animation:chatp 1s infinite}@keyframes chatp{50%{box-shadow:0 0 0 7px rgba(14,165,165,.35)}}' +
+    '#chatBox{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px);width:min(300px,78vw);z-index:8;background:rgba(8,12,28,.92);border:1px solid rgba(103,232,249,.5);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}' +
+    '#chatBox[hidden]{display:none}#chatBox .hd{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(14,165,165,.25);color:#fff;font:800 13px system-ui}' +
+    '#chatBox .hd button{background:none;border:none;color:#fff;font-size:18px;cursor:pointer}' +
+    '#chatLog{height:190px;overflow-y:auto;padding:8px 10px;color:#e5e7eb;font:500 13px system-ui}' +
+    '#chatRow{display:flex;gap:6px;padding:8px;border-top:1px solid rgba(255,255,255,.12)}' +
+    '#chatRow input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#fff;font-size:14px}' +
+    '#chatRow button{padding:8px 12px;border-radius:10px;border:none;background:#0ea5a5;color:#fff;font-size:16px;cursor:pointer}';
+  document.head.appendChild(st);
+  const bar = document.createElement('div'); bar.id = 'srvBar'; document.body.appendChild(bar);
+  const cb = document.createElement('button'); cb.id = 'chatBtn'; cb.type = 'button'; cb.textContent = '💬'; cb.setAttribute('aria-label', 'Chat'); cb.dataset.n = ''; cb.onclick = () => toggleChat(); document.body.appendChild(cb);
+  const box = document.createElement('div'); box.id = 'chatBox'; box.hidden = true;
+  box.innerHTML = '<div class="hd"><span>💬 ' + L('شات المدينة', 'Town chat') + '</span><button type="button" aria-label="close">✕</button></div><div id="chatLog"></div><div id="chatRow"><input id="chatIn" maxlength="160" placeholder="' + L('اكتب رسالة…', 'Type a message…') + '"><button type="button" aria-label="send">➤</button></div>';
+  document.body.appendChild(box);
+  chatLog = $('chatLog'); chatIn = $('chatIn');
+  box.querySelector('.hd button').onclick = () => toggleChat(false);
+  box.querySelector('#chatRow button').onclick = sendSay;
+  chatIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); sendSay(); } });
+  srvBtns();
+}
 
 // ---------- UI ----------
 function hud() {
@@ -569,6 +685,7 @@ function frame(now) {
     r.g.position.x = r.kx * (r.hurt / .3); r.g.position.z = r.kz * (r.hurt / .3); r.g.position.y = r.dead ? .35 : 0;
     r.sw = Math.max(0, r.sw - dt); if (r.held) r.held.rotation.x = r.sw > 0 ? Math.sin((1 - r.sw / .25) * Math.PI) * 1.3 : 0;
     r.sp.visible = !r.dead;
+    if (r.bub && r.bubT && pn > r.bubT) { r.bub.visible = false; r.bubT = 0; }
   }
   const cv = $('cv'); if (cv) { if (shake > .01) { shake *= Math.pow(.02, dt); cv.style.transform = 'translate(' + ((Math.random() - .5) * 26 * shake).toFixed(1) + 'px,' + ((Math.random() - .5) * 26 * shake).toFixed(1) + 'px)'; } else if (shake) { shake = 0; cv.style.transform = ''; } }
   if (T - hudT > 1) { hudT = T; hud(); }
@@ -577,9 +694,9 @@ function frame(now) {
 
 function boot() {
   if (!TA || !window.Town3D || !window.Town3D.me) return setTimeout(boot, 400);
-  ui(); connect(); requestAnimationFrame(frame);
+  ui(); chatUI(); connect(); requestAnimationFrame(frame);
   // a tab in the background gets no frames: keep the player alive for the others
   setInterval(() => { if (performance.now() - last > 900) { T += 1; send(T); } }, 1000);
-  window.DS_ARMS = { W, equip: id => equip(WB[id]), fire: () => fire(T), arm: ARM, order, state: () => ({ hp, armor, crates: crates.length, dead, cur: cur && cur.id, shots: shots.length, fx: fx.length, remotes: [...remotes.values()].map(r => ({ vest: !!r.vest, id: r.id, n: r.name, hp: r.hp, x: +r.root.position.x.toFixed(1), z: +r.root.position.z.toFixed(1), w: r.w })), joined }), hurt: takeDamage, id: myId };
+  window.DS_ARMS = { W, equip: id => equip(WB[id]), fire: () => fire(T), arm: ARM, order, state: () => ({ hp, armor, crates: crates.length, dead, cur: cur && cur.id, shots: shots.length, fx: fx.length, remotes: [...remotes.values()].map(r => ({ vest: !!r.vest, id: r.id, n: r.name, hp: r.hp, x: +r.root.position.x.toFixed(1), z: +r.root.position.z.toFixed(1), w: r.w })), joined, srv: SRV, servers: srvCnt }), hurt: takeDamage, id: myId, say: t => { if (chatIn) { chatIn.value = t; sendSay(); } }, toSrv: switchSrv };
 }
 boot();

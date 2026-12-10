@@ -33,6 +33,10 @@
   function when(t) { try { return new Date(t).toLocaleString(EN ? 'en-GB' : 'ar-EG', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return t; } }
   var TER = { sea: '🌊', desert: '🏜️', mountain: '⛰️', land: '🌾', snow: '❄️', forest: '🌲' };
 
+  // V03: عملة مميّزة لكل مدينة من الكود (لو السيرفر لسه راجع بالعملة الافتراضية دينار 🪙).
+  var CITY_COIN = { 1: ['نيلي', '💧'], 2: ['رملة', '🏜️'], 3: ['صدفة', '🐚'], 4: ['صخرة', '🪨'], 5: ['نور', '✨'], 6: ['ورقة', '🍃'], 7: ['ريحة', '🌀'], 8: ['جمرة', '🔥'], 9: ['تلجة', '❄️'], 10: ['نجمة', '⭐'], 11: ['آسر', '👑'], 12: ['ليجا', '🏛️'] };
+  function coinFix(list) { (list || []).forEach(function (c) { var m = CITY_COIN[c.id]; if (m && (!c.coin_name || c.coin_name === 'دينار')) { c.coin_name = m[0]; c.coin_icon = m[1]; } }); return list; }
+
   // example cities, only while the server part is missing
   function demo() {
     var names = ['مدينة النيل', 'مدينة الصحرا', 'مدينة البحر', 'مدينة الجبل', 'مدينة النور', 'مدينة الغابة', 'مدينة الريح', 'مدينة النار', 'مدينة التلج', 'مدينة النجوم'], ter = ['sea', 'desert', 'sea', 'mountain', 'land', 'forest', 'land', 'land', 'snow', 'land'];
@@ -44,7 +48,7 @@
     return sb.auth.getSession().then(function (s) {
       S.login = !!(s.data && s.data.session);
       return rpc('city_list2').then(function (c) {
-        S.demo = false; S.cities = c || [];
+        S.demo = false; S.cities = coinFix(c || []);
         if (!S.login) return;
         return Promise.all([rpc('city_mine').catch(function () { return []; }), rpc('war_now').catch(function () { return []; }), rpc('coup_now').catch(function () { return []; }), rpc('me_food').catch(function () { return []; }), rpc('city_begs').catch(function () { return []; })])
           .then(function (r) { S.mine = (r[0] || [])[0] || null; S.wars = r[1] || []; S.coup = (r[2] || [])[0] || null; S.me = (r[3] || [])[0] || null; S.begs = r[4] || []; });

@@ -1,14 +1,16 @@
 {
- "v": "V83",
- "ver": "V2.8.0",
+ "v": "V84",
+ "ver": "V2.9.0",
  "date": "2026-12-10",
  "ar": [
-  "🗺️ خريطة العالم بقت قارات: المدن اللي من نفس النوع (بحر، صحرا، جبل، تلج، غابة) بتتجمّع على قارة واحدة، والبحر بينهم — بدل جزر مدوّرة متشابهة",
-  "💰 (قريب) كل مدينة ليها عملتها واقتصادها — مستني تشغيل ملف العملات على السيرفر"
+  "💬 شات أونلاين جوّا سبير تاون: اتكلم مع أي حد موجود، والكلام بيظهر فقاعة فوق راس اللاعب",
+  "🖥 3 سيرفرات أونلاين: أي حد يدخل يتحط تلقائي في أنسب سيرفر ليه (فيه ناس ولسه فاضي)، وتقدر تبدّل بينهم من الأزرار فوق",
+  "🪙️ كل مدينة بقى ليها عملتها الخاصة (👑 آسر، ⭐ نجمة، 🔥 جمرة، ❄️ تلجة…) في قصر الحكم وعلى خريطة القارات"
  ],
  "en": [
-  "🗺️ The world map is continents now: cities of the same land (sea, desert, mountain, snow, forest) gather on one landmass with ocean between — instead of identical round islands",
-  "💰 (soon) each city gets its own currency and economy — waiting for the currencies file to run on the server"
+  "💬 Live chat inside Spear Town: talk to anyone online, with a speech bubble over each player's head",
+  "🖥 3 online servers: everyone auto-joins the best-fit server (people around, still room), switch between them from the top buttons",
+  "🪙️ Every city now has its own currency (👑 Aser, ⭐ Star, 🔥 Ember, ❄️ Snow…) in City Hall and on the continents map"
  ],
  "features": 3
 }
