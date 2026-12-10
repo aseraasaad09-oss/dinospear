@@ -1,0 +1,95 @@
+// TOWN PERF V01 (10/12) — the town drew ~7,300 separate meshes a frame (and ~6,800 of them again for the shadow map),
+// ~14,000 draw calls: that was the lag on every phone and the "lag in the servers" when players and effects add more.
+// After the town is built, everything that stands still is merged into one mesh per material (a few hundred draws).
+// The originals stay in the scene, hidden, so clicks/raycasts and game logic that read them still work.
+// Anything that moves, animates its vertices, is skinned, transparent or belongs to a player is left alone.
+// Runs again after Town3D.rebuild() (house upgrades, new plots). Off switch: localStorage ds_merge = 'off'.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const OFF = (() => { try { return localStorage.getItem('ds_merge') === 'off'; } catch (e) { return false; } })();
+let scene = null, merged = [], busy = false, stats = { before: 0, after: 0, groups: 0, ms: 0 };
+
+function root() { const T = window.Town3D; if (!T || !T.me) return null; let s = T.me(); if (!s) return null; while (s.parent) s = s.parent; return s.isScene ? s : null; }
+const sig = g => Object.keys(g.attributes).sort().join() + '|' + (g.index ? 'i' : 'n') + '|' + Object.keys(g.morphAttributes || {}).length;
+
+function snapshot(s) {
+  const m = new Map();
+  s.traverse(o => { if (o.isMesh && !o.userData.dsMerged) m.set(o, { w: o.matrixWorld.clone(), v: o.geometry.attributes.position.version, vis: o.visible }); });
+  return m;
+}
+function moving(o) { // a player, a pet, a car… anything under a skinned mesh or a named actor
+  for (let p = o; p; p = p.parent) { if (p.userData && (p.userData.dsMerged || p.userData.noMerge)) return true; if (p.isSkinnedMesh || p.isBone) return true; }
+  return false;
+}
+function upShown(o) { for (let p = o.parent; p; p = p.parent) if (!p.visible) return false; return true; }   // every parent is visible
+function hasSkinned(o) { let f = false; o.traverse(c => { if (c.isSkinnedMesh || c.isBone) f = true; }); return f; }
+
+async function merge(s, a, b) {
+  const t0 = performance.now(), groups = new Map(); let before = 0;
+  const me = window.Town3D.me && window.Town3D.me();
+  const mine = new Set(); if (me) me.traverse(o => mine.add(o));
+  // top-level actors (children of the scene) that contain anything skinned are skipped whole
+  const skip = new Set(); s.children.forEach(c => { if (hasSkinned(c)) c.traverse(o => skip.add(o)); });
+  a.forEach((x, o) => {
+    if (!o.isMesh) return; before++;
+    const y = b.get(o); if (!y || !o.parent || !o.visible || !x.vis || !upShown(o)) return;
+    if (mine.has(o) || skip.has(o) || moving(o) || o.isInstancedMesh || o.isSkinnedMesh || o.morphTargetInfluences) return;
+    if (!x.w.equals(y.w) || x.v !== y.v || o.geometry.attributes.position.version !== y.v) return;   // it moved or its vertices change
+    const mat = o.material; if (!mat || Array.isArray(mat) || mat.transparent || mat.isShaderMaterial) return;
+    const k = mat.uuid + '|' + sig(o.geometry) + '|' + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + '|' + (o.renderOrder || 0);
+    let g = groups.get(k); if (!g) groups.set(k, g = { mat, list: [], cast: o.castShadow, recv: o.receiveShadow }); g.list.push(o);
+  });
+  let after = before, made = 0;
+  let slice = performance.now();
+  for (const g of groups.values()) {
+    if (performance.now() - slice > 20) { await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); slice = performance.now(); if (root() !== s) return stats; }   // a little each frame: no freeze
+    if (g.list.length < 2) continue;
+    if (g.list.some(o => !o.parent || !o.visible || !upShown(o))) continue;
+    const geos = [];
+    for (const o of g.list) { const c = o.geometry.clone(); c.clearGroups(); c.applyMatrix4(o.matrixWorld); for (const n in c.morphAttributes) delete c.morphAttributes[n]; geos.push(c); }
+    let geo = null; try { geo = mergeGeometries(geos, false); } catch (e) { geo = null; }
+    geos.forEach(c => c.dispose());
+    if (!geo) continue;
+    geo.computeBoundingSphere(); geo.computeBoundingBox();
+    const m = new THREE.Mesh(geo, g.mat); m.castShadow = g.cast; m.receiveShadow = g.recv; m.matrixAutoUpdate = false; m.updateMatrix();
+    m.userData.dsMerged = true; m.raycast = () => {};       // clicks still hit the hidden originals
+    m.userData.src = g.list; s.add(m); merged.push(m);
+    for (const o of g.list) { o.visible = false; o.userData.dsHidden = true; }
+    after -= g.list.length - 1; made++;
+  }
+  stats = { before, after, groups: made, ms: Math.round(performance.now() - t0) };
+  return stats;
+}
+// a hidden original that the game shows again, moves or removes: give it back its own draw
+function guard() {
+  for (let i = merged.length - 1; i >= 0; i--) {
+    const m = merged[i], src = m.userData.src; let broken = false;
+    for (const o of src) { if (!o.parent || o.visible || !upShown(o)) { broken = true; break; } }
+    if (broken) { for (const o of src) if (o.parent && o.userData.dsHidden) { o.visible = true; o.userData.dsHidden = false; } m.parent && m.parent.remove(m); m.geometry.dispose(); merged.splice(i, 1); }
+  }
+}
+function unmerge() { merged.forEach(m => { m.userData.src.forEach(o => { if (o.userData.dsHidden) { o.visible = true; o.userData.dsHidden = false; } }); m.parent && m.parent.remove(m); m.geometry.dispose(); }); merged = []; }
+
+async function run() {
+  if (OFF || busy) return; busy = true;
+  try {
+    scene = root(); if (!scene) return;
+    unmerge();
+    const a = snapshot(scene); await new Promise(r => setTimeout(r, 2500));
+    if (root() !== scene) return;
+    const b = snapshot(scene); await merge(scene, a, b);
+    console.log('[town perf] meshes', stats.before, '→ draws ≈', stats.after, '(' + stats.groups + ' merged groups, ' + stats.ms + ' ms)');
+  } finally { busy = false; }
+}
+function boot() {
+  const T = window.Town3D; if (!T || !T.me || !T.me()) return setTimeout(boot, 500);
+  let tries = 0; const first = async () => { await run(); if (stats.groups < 5 && ++tries < 8) setTimeout(first, 4000); };   // the town is hidden behind the loading screen at first
+  setTimeout(first, 3000);
+  ['rebuild', 'start'].forEach(k => { const f = T[k]; if (typeof f === 'function' && !f.__ds) { T[k] = function () { const r = f.apply(this, arguments); setTimeout(run, 1500); return r; }; T[k].__ds = true; } });
+  setInterval(guard, 1000);
+  // the world can also be rebuilt by other code: re-merge when many hidden originals left the scene
+  setInterval(() => { if (merged.length && merged.some(m => m.userData.src.some(o => !o.parent))) run(); }, 5000);
+}
+if (!OFF) boot();
+window.DS_TOWN_PERF = { run, unmerge, stats: () => stats, merged: () => merged.length };

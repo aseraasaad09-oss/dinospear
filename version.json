@@ -1,16 +1,16 @@
 {
- "v": "V76",
- "ver": "V2.3.0",
+ "v": "V77",
+ "ver": "V2.4.0",
  "date": "2026-12-10",
  "ar": [
-  "🏗️ المدن الجديدة: كل مدينة جديدة بقت أرض فاضية بطابع خاص (ساحلية، صحراوية، جليدية، غابة، جبلية، مستقبلية) — اللاعبين يشتروا أراضي ويبنوا بيت/فيلا/محل/كافيه/برج/جنينة بلونهم",
-  "➕ أسّس مدينتك بـ 2000 واختار طابعها، والمدينة بتكبر حلقة جديدة لما 75% من أراضيها تتباع",
-  "👥 اللاعبين في نفس المدينة الجديدة بيشوفوا بعض وهما ماشيين"
+  "⚡ المدينة 3D بقت أخف بكتير: كانت بترسم 7,600 حتة كل فريم، دلوقتي حوالي 800 — التهنيج مع اللاعيبة والمولوتوف والنافورة قلّ جامد",
+  "📺 وضع التلفزيون: كتابة وزراير أكبر، وتتحرك بأسهم الريموت (حلقة صفرا) و OK و رجوع — بيشتغل لوحده على الشاشات الذكية أو من الإعدادات",
+  "🌀 البوابة: شخصيتك بقت بألوان الأفاتار بتاعك في المدينة، وفوق كل بوابة عدد السيرفرات المفتوحة دلوقتي"
  ],
  "en": [
-  "🏗️ New cities: every new city now starts as empty land with its own theme (seaside, desert, snow, forest, mountain, future) — players buy plots and build a house/villa/shop/café/tower/garden in their colour",
-  "➕ Found your own city for 2000 and pick its theme; a city grows a new ring of plots when 75% are sold",
-  "👥 Players in the same new city see each other walking"
+  "⚡ The 3D town is much lighter: it drew 7,600 pieces a frame, now about 800 — far less lag with players, molotovs and the fountain",
+  "📺 TV mode: bigger text and buttons, move with the remote's arrows (yellow ring), OK and Back — on by itself on smart TVs or from Settings",
+  "🌀 Portal: your character wears your town avatar's colours, and each gate shows how many servers are open now"
  ],
  "features": 3
 }

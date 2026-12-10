@@ -418,7 +418,7 @@
     setTimeout(function () { t && t.remove(); }, 12000);
   }, 600000);
   // V10: in-app updates — the app checks by itself, shows "new update" with what changed, one tap updates
-  var APP_V = 'V76';
+  var APP_V = 'V77';
   var UPD = { box: null, shown: '' };
   function wipeAndReload() {
     var p = [];
@@ -535,6 +535,14 @@
     };
     wrap.appendChild(vv); wrap.appendChild(bt); opt.appendChild(lb); opt.appendChild(wrap);
     acc.parentNode.parentNode.insertBefore(opt, acc.parentNode.nextSibling);
+    // V76: 📺 TV mode (remote control + big UI). On by itself on smart TVs; here you can force it on or off.
+    var o4 = document.createElement('div'); o4.className = 'opt';
+    var l4 = document.createElement('b'); l4.textContent = DSA.t('📺 TV mode (remote)', '📺 وضع التلفزيون (الريموت)');
+    var b4 = document.createElement('button'); b4.type = 'button'; b4.className = 'btn ghost'; b4.style.cssText = 'padding:8px 12px';
+    var tvOn = function () { try { var v = localStorage.getItem('ds_tv'); return v === 'on' || (v !== 'off' && window.DS_TV && window.DS_TV.detected); } catch (e) { return false; } };
+    var paint4 = function () { b4.textContent = tvOn() ? DSA.t('On ✓', 'شغّال ✓') : DSA.t('Off', 'مقفول'); };
+    b4.onclick = function () { var v = !tvOn(); try { localStorage.setItem('ds_tv', v ? 'on' : 'off'); } catch (e) {} if (window.DS_TV) window.DS_TV.set(v); else if (v) { var s = document.createElement('script'); s.src = 'assets/js/ds_tv.js?v=V01'; document.head.appendChild(s); } paint4(); };
+    paint4(); o4.appendChild(l4); o4.appendChild(b4); acc.parentNode.parentNode.insertBefore(o4, opt.nextSibling);
     var o3 = document.createElement('div'); o3.className = 'opt';
     var l3 = document.createElement('b'); l3.textContent = DSA.t('Update movie', 'فيلم التحديث');
     var b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'btn ghost'; b3.style.cssText = 'padding:8px 12px'; b3.textContent = DSA.t('▶ Watch again', '▶ شوفه تاني');

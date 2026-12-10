@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© 2026 Aser World. All rights reserved.">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V04"></script><meta name="copyright" content="© 2026 Aser World. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>THE PORTAL — ASER WORLD</title>
 <link rel="icon" href="../favicon.svg"><meta name="theme-color" content="#050816">
@@ -164,7 +164,7 @@ GATES.forEach((g, i) => {
   const arch = new THREE.Mesh(new THREE.TorusGeometry(2.1, .32, 14, 48), new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: .8, roughness: .25, emissive: col, emissiveIntensity: .9 })); arch.position.y = 2.45; gp.add(arch);
   const disc = new THREE.Mesh(new THREE.CircleGeometry(1.95, 48), new THREE.MeshBasicMaterial({ map: swirlT, color: col, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); disc.position.y = 2.45; gp.add(disc);
   const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.6, .3, 40), new THREE.MeshStandardMaterial({ color: '#111827', metalness: .5, roughness: .4, emissive: col, emissiveIntensity: .25 })); ped.position.y = .15; gp.add(ped);
-  const lab = label(g.ic + ' ' + (EN ? g.en : g.ar), g.srv ? '🌐 ' + T('فيه سيرفرات أونلاين', 'online servers') : '', g.col); lab.position.y = 5.5; gp.add(lab);
+  const lab = label(g.ic + ' ' + (EN ? g.en : g.ar), g.srv ? '🌐 ' + T('فيه سيرفرات أونلاين', 'online servers') : '', g.col); lab.position.y = 5.5; gp.add(lab); g.lab = lab; g.gp = gp;
   const glow = new THREE.Mesh(new THREE.CircleGeometry(2.6, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .25, depthWrite: false })); glow.rotation.x = -Math.PI / 2; glow.position.y = .32; gp.add(glow);
   gp.scale.setScalar(.001);
   gates.push({ g, gp, disc, arch, glow, pos: gp.position, a, i });
@@ -177,8 +177,11 @@ let limbs = [];
   const b = new THREE.Mesh(new THREE.CapsuleGeometry(.35, .9, 4, 10), new THREE.MeshStandardMaterial({ color: '#f97316' })); b.position.y = .85; me.add(b); me.userData.tmp = b; }
 new GLTFLoader().load('../games/models/person.glb', g => {
   const m = g.scene; m.scale.setScalar(1.05);
-  let shirt = '#f97316'; try { const c = localStorage.getItem('ds_hero_col'); if (c) shirt = c; } catch (e) {}
-  m.traverse(o => { if (o.isMesh && o.material && o.material.name === 'Shirt') { o.material = o.material.clone(); o.material.color.set(shirt); } });
+  // V02: your town avatar's colours (skin, hair, top, trousers, shoes) on the character
+  let shirt = '#f97316', av = null; try { const c = localStorage.getItem('ds_hero_col'); if (c) shirt = c; av = JSON.parse(localStorage.getItem('aser_av') || 'null'); } catch (e) {}
+  const ok = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+  const AV = av ? { Shirt: av.topC, ShirtDark: av.topC, Skin: av.skin, Hair: av.hairC, Pants: av.botC, Shoe: av.shoeC, Collar: av.accC } : { Shirt: shirt };
+  m.traverse(o => { if (!o.isMesh || !o.material) return; const c = AV[o.material.name]; if (!ok(c)) return; o.material = o.material.clone(); o.material.color.set(c); if (o.material.name === 'ShirtDark') o.material.color.multiplyScalar(.7); });
   if (me.userData.tmp) me.remove(me.userData.tmp);
   me.add(m); limbs = ['ArmL', 'ArmR', 'LegL', 'LegR'].map(n => m.getObjectByName(n));
 }, undefined, () => {});
@@ -238,9 +241,20 @@ function goUrl(u) { location.href = u; }
 let tab = 'find', list = [], stopList = null, filt = '';
 function openSv(g) {
   $('bg').classList.add('on'); filt = g ? g.id : ''; tab = 'find';
-  if (!stopList && window.DSNet && !DSNet.offline()) stopList = DSNet.servers(l => { list = l; if (tab === 'find') drawSv(); });
+  if (!stopList && window.DSNet && !DSNet.offline()) stopList = DSNet.servers(l => { list = l; gateCounts(l); if (tab === 'find') drawSv(); });
   drawSv();
 }
+// V02: live count of open servers above every gate (updates by itself)
+function gateCounts(l) {
+  GATES.forEach(g => {
+    if (!g.srv || !g.gp) return; const ids = (g.srv || []).map(x => x[1]);
+    const n = (l || []).filter(x => ids.indexOf(x.g) >= 0 && x.p !== false).length;
+    if (g.svN === n) return; g.svN = n;
+    const old = g.lab, lab = label(g.ic + ' ' + (EN ? g.en : g.ar), '🌐 ' + (n ? n + ' ' + T('سيرفر مفتوح دلوقتي', n === 1 ? 'server open now' : 'servers open now') : T('مفيش سيرفرات — اعمل واحد', 'no servers — make one')), g.col);
+    lab.position.copy(old.position); lab.scale.copy(old.scale); g.gp.remove(old); old.material.map && old.material.map.dispose(); old.material.dispose(); g.gp.add(lab); g.lab = lab;
+  });
+}
+setTimeout(() => { if (!stopList && window.DSNet && !DSNet.offline()) stopList = DSNet.servers(l => { list = l; gateCounts(l); if (tab === 'find' && $('bg').classList.contains('on')) drawSv(); }); }, 1200);
 function closeSv() { $('bg').classList.remove('on'); }
 $('svX').onclick = closeSv; $('svBtn').onclick = () => openSv(near && near.g.srv ? near.g : null);
 $('bg').addEventListener('pointerdown', e => { if (e.target === $('bg')) closeSv(); });

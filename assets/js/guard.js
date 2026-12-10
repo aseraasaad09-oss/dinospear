@@ -77,3 +77,13 @@
   document.addEventListener('DOMContentLoaded', block);
   setTimeout(function () { location.replace(REAL); }, 8000);
 })();
+
+// V05 (10/12): TV mode (remote control, big UI) on every page — only loaded on a TV or when switched on in Settings
+(function () {
+  try {
+    var v = localStorage.getItem('ds_tv'), q = /[?&]tv=1/.test(location.search);
+    if (!(v === 'on' || q || (v !== 'off' && /SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[A-Z]|Android TV|GoogleTV|CrKey|Roku|VIDAA|Viera|AQUOS|PhilipsTV|DTV/i.test(navigator.userAgent)))) return;
+    var me = document.currentScript, src = me && me.src ? me.src.replace(/guard\.js(\?.*)?$/, 'ds_tv.js?v=V01') : null; if (!src) return;
+    var s = document.createElement('script'); s.src = src; s.async = true; (document.head || document.documentElement).appendChild(s);
+  } catch (e) {}
+})();
