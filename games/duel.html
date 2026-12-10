@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><script src="../assets/js/guard.js?v=V04"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V05"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
 <title>BOSS DUEL — DINOSPEAR V01</title>
@@ -365,7 +365,7 @@ body.playing .lang{display:none}
 
   // ---------- ONLINE V01: two devices. The host's device runs the fight; the guest sends its buttons and draws what the host sends ----------
   var NET = null;
-  function netLoad(cb) { if (window.DSNet) return cb(); var s = document.createElement('script'); s.src = '../assets/js/ds_net.js?v=V08'; s.onload = cb; document.head.appendChild(s); }
+  function netLoad(cb) { if (window.DSNet) return cb(); var s = document.createElement('script'); s.src = '../assets/js/ds_net.js?v=V09'; s.onload = cb; document.head.appendChild(s); }
   $('goNet').onclick = function () {
     netLoad(function () {
       DSNet.lobby({ game: 'duel', title: 'BOSS DUEL', max: 2, onJoin: function (room) {

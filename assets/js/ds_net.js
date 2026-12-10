@@ -64,7 +64,7 @@
   // V04: 📶 play next to a friend with no internet (assets/js/ds_local.js, direct phone-to-phone)
   function playMode() { try { return localStorage.getItem('ds_play_mode') || 'on'; } catch (e) { return 'on'; } }
   // V06: 📡 nearest device (assets/js/ds_nearby.js) — same network first, then a direct phone-to-phone link
-  function loadNear(cb) { if (window.DSNear && window.DSNear.find) return cb(); load(ROOT + 'assets/js/ds_nearby.js?v=V03').then(cb).catch(function () { toast(T('Could not load nearest device', 'معرفتش أحمّل أقرب جهاز')); }); }
+  function loadNear(cb) { if (window.DSNear && window.DSNear.find) return cb(); load(ROOT + 'assets/js/ds_nearby.js?v=V04').then(cb).catch(function () { toast(T('Could not load nearest device', 'معرفتش أحمّل أقرب جهاز')); }); }
   function nearest(o) {
     loadNear(function () { loadLocal(function () {
       DSNear.find({ game: o.game, title: o.title, onClose: o.onClose,

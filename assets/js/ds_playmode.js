@@ -87,7 +87,7 @@
     paint();
   }
   // ---------- V02: home ⚙ sheet — effects on/off, sound sliders, 📡 nearest device (and a 📡 button on the home page) ----------
-  function nearOpen() { function g() { window.DSNear.radar(); } if (window.DSNear && window.DSNear.find) return g(); var s = document.createElement('script'); s.src = 'assets/js/ds_nearby.js?v=V03'; s.onload = g; document.head.appendChild(s); }
+  function nearOpen() { function g() { window.DSNear.radar(); } if (window.DSNear && window.DSNear.find) return g(); var s = document.createElement('script'); s.src = 'assets/js/ds_nearby.js?v=V04'; s.onload = g; document.head.appendChild(s); }
   window.DS_nearOpen = nearOpen;
   function lsg(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function lss(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }

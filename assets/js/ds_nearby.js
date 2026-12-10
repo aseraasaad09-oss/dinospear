@@ -1,4 +1,4 @@
-/* DINOSPEAR NEARBY V03 (Dec 2026) — "📡 nearest device to me", the site's Bluetooth-like mode.
+/* DINOSPEAR NEARBY V04 (10/12: invite to the game you are already on now reloads it; one row per person) · V03 (Dec 2026) — "📡 nearest device to me", the site's Bluetooth-like mode.
    V03: 1) SAME NETWORK first: phones on one Wi-Fi / hotspot find each other with no permission (hashed public address, never sent);
         2) the ~1 km area only if location was allowed (or the person taps 📍);
         3) not on one network / no internet → "make a small network between us": a phone hotspot (no data needed, 2.4GHz ≈ 10 m+)
@@ -97,7 +97,7 @@
     paintPeople();
   }
   function tag(p) { return p.via === 'lan' ? '<small style="color:#4ade80;font-weight:800">📶 ' + T('نفس الشبكة · جنبك', 'Same network · next to you') + '</small>' : '<small style="opacity:.65;font-weight:600">📍 ' + T('في منطقتك', 'In your area') + '</small>'; }
-  function list() { return Object.keys(S.people).map(function (k) { return S.people[k]; }).filter(function (p) { return p.id !== myId && (S.opt.game === '*' || p.game === S.opt.game); }).sort(function (a, b) { return (a.via === 'lan' ? 0 : 1) - (b.via === 'lan' ? 0 : 1); }); }
+  function list() { var seen = {}; return Object.keys(S.people).map(function (k) { return S.people[k]; }).reverse().filter(function (p) { var k = (p.user || p.name || p.id) + '|' + (S.opt.game === '*' ? '' : p.game); if (seen[k]) return false; seen[k] = 1; return true; }).reverse().filter(function (p) { return p.id !== myId && (S.opt.game === '*' || p.game === S.opt.game); }).sort(function (a, b) { return (a.via === 'lan' ? 0 : 1) - (b.via === 'lan' ? 0 : 1); }); }
   function paintPeople() {
     if (!S.panel) return;
     var L = list(), el = S.panel.querySelector('[data-ppl]'); if (!el) return;
@@ -131,7 +131,12 @@
       S.wait = w; w.querySelector('[data-x]').onclick = function () { S.pend = null; w.remove(); S.wait = null; };
     }; });
   }
-  function goGame(url, c) { location.href = ROOT + url + '#near=' + c; }
+  // V04: if you are already on that game, only the #hash would change and nothing would happen → reload the page
+  function goGame(url, c) {
+    var to = new URL(ROOT + url, location.href);
+    if (to.pathname === location.pathname) { try { history.replaceState(null, '', to.pathname + location.search + '#near=' + c); } catch (e) { location.hash = 'near=' + c; } location.reload(); return; }
+    location.href = to.href + '#near=' + c;
+  }
   function onGameInvite(m) {
     if (m.to !== myId) return;
     var b = box('<h3>📡 ' + esc(m.name) + T(' عازمك تلعبوا', ' invites you to play') + '</h3><p style="font-size:18px;font-weight:800">' + esc(m.title) + '</p><p>' + T('هو جنبك دلوقتي.', 'They are near you right now.') + '</p><button class="dnr-b" data-y>' + T('يلا نلعب', "Let's play") + '</button><button class="dnr-b g" data-n>' + T('مش دلوقتي', 'Not now') + '</button>');

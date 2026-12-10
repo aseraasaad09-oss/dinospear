@@ -16,7 +16,7 @@
   function need() {
     var p = Promise.resolve();
     if (!window.DSBoss) p = p.then(function () { return load('assets/js/ds_bosses.js?v=V02'); });
-    if (!window.DSNet) p = p.then(function () { return load('assets/js/ds_net.js?v=V08'); });
+    if (!window.DSNet) p = p.then(function () { return load('assets/js/ds_net.js?v=V09'); });
     return p;
   }
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
