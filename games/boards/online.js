@@ -5,7 +5,7 @@
    Solo games (Battleship, Code Breaker) become a race: same puzzle for both, first one to win wins. */
 (function () {
   if (offline()) return;
-  var s = document.createElement('script'); s.src = '../../assets/js/ds_net.js?v=V06'; document.head.appendChild(s);
+  var s = document.createElement('script'); s.src = '../../assets/js/ds_net.js?v=V07'; document.head.appendChild(s);
   var R0 = Math.random, N = null, pend = 0, q = [];   // N = { room, me, gen, p0 }
   var mb = document.createElement('button'); mb.className = 'btn'; mb.type = 'button'; mb.id = 'mNet'; mb.setAttribute('data-online', '1');
   $('m2p').parentNode.insertBefore(mb, $('m2p').nextSibling);

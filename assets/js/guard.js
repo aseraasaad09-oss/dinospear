@@ -48,7 +48,7 @@
       addEventListener('load', function () { setTimeout(function () {
         if (window.DSNet || document.querySelector('script[src*="ds_net.js"]') || window.DS_NO_RACE) return;   // games with their own online (hide, mm, killer, duel, the 3D town) skip it
         var pg = (location.pathname.split('/').pop() || '').replace(/\.html$/, ''); if (/^(hide|mm|killer|duel)$/.test(pg) || /\/town\//.test(location.pathname)) return;
-        var dn = document.createElement('script'); dn.src = gb.replace(/guard\.js.*$/, 'ds_net.js?v=V06');
+        var dn = document.createElement('script'); dn.src = gb.replace(/guard\.js.*$/, 'ds_net.js?v=V07');
         dn.onload = function () { if (window.DSNet && !window.DS_NO_RACE) DSNet.race({ game: 'g-' + pg, title: document.title, autoTime: true }); };
         document.head.appendChild(dn);
       }, 1500); });

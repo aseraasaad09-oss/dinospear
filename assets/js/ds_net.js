@@ -1,4 +1,4 @@
-/* DINOSPEAR ONLINE V01 — one shared online layer for every game.
+/* DINOSPEAR ONLINE V01 — one shared online layer for every game. (V07 10/12: clear steps, Arabic-keyboard codes, auto-join at 4 letters, find a room by a friend's name)
    Rooms with a 4-letter code + a list of public rooms, over Supabase Realtime (anon key only, never service_role).
    API:
      DSNet.lobby({ game, title, max, onJoin(room) })   -> shows the "Play online" panel
@@ -8,6 +8,9 @@
    Offline (offline.html / ?offline=1 / no internet): nothing is shown. */
 (function () {
   if (window.DSNet) return;
+  // V07: room codes typed on an Arabic keyboard become the English letter on the same key (ض→Q, ش→A …)
+  var AR_KEYS = { 'ض': 'Q', 'ص': 'W', 'ث': 'E', 'ق': 'R', 'ف': 'T', 'غ': 'Y', 'ع': 'U', 'ه': 'I', 'خ': 'O', 'ح': 'P', 'ش': 'A', 'س': 'S', 'ي': 'D', 'ب': 'F', 'ل': 'G', 'ا': 'H', 'أ': 'H', 'إ': 'H', 'آ': 'H', 'ت': 'J', 'ن': 'K', 'م': 'L', 'ئ': 'Z', 'ء': 'X', 'ؤ': 'C', 'ر': 'V', 'ى': 'N', 'ة': 'M', 'لا': 'B' };
+  function fixCode(v) { v = String(v || '').replace(/لا/g, 'B'); var o = ''; for (var i = 0; i < v.length; i++) o += AR_KEYS[v[i]] || v[i]; return o.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); }
   var SB_URL = 'https://djpgranztcqxyfehynux.supabase.co';
   var me = document.currentScript, ROOT = '../';
   try { if (me && me.src) ROOT = me.src.replace(/assets\/js\/ds_net\.js.*$/, ''); } catch (e) {}
@@ -47,7 +50,7 @@
       '.dsn-b{border:3px solid #0b0b12;border-radius:14px;padding:10px 14px;font-weight:800;font-size:16px;background:#22c55e;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0b0b12}.dsn-b:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0b12}' +
       '.dsn-b.sec{background:#3b82f6}.dsn-b.gray{background:#e2e8f0;color:#0f172a}.dsn-b[disabled]{opacity:.45;cursor:default}' +
       '.dsn-i{border:3px solid #0b0b12;border-radius:12px;padding:9px 10px;font-size:16px;font-weight:700;min-width:0;flex:1}' +
-      '.dsn-pub{display:flex;flex-direction:column;gap:6px;margin-top:6px}.dsn-pr{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f1f5f9;border-radius:12px;padding:8px 10px}' +
+      '.dsn-steps{margin:6px 0 4px;padding-inline-start:20px;font-size:13px;line-height:1.55;opacity:.9}.dsn-steps li{margin:1px 0}.dsn-pub{display:flex;flex-direction:column;gap:6px;margin-top:6px}.dsn-pr{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f1f5f9;border-radius:12px;padding:8px 10px}' +
       '.dsn-ppl{display:flex;flex-direction:column;gap:6px;margin:8px 0}.dsn-p{display:flex;align-items:center;gap:8px;background:#f1f5f9;border-radius:12px;padding:8px 10px;font-weight:700}' +
       '.dsn-dot{width:14px;height:14px;border-radius:50%;border:2px solid #0b0b12;flex:none}' +
       '.dsn-code{font-size:34px;font-weight:900;letter-spacing:6px;text-align:center;background:#fef3c7;border:3px dashed #0b0b12;border-radius:14px;padding:6px;margin:8px 0}' +
@@ -140,39 +143,44 @@
     }
     var game = o.game, max = o.max || 8, bg = modal(
       '<h3>🌐 ' + esc(T('Play online', 'العب أونلاين')) + (o.title ? ' · ' + esc(o.title) : '') + '</h3>' +
-      '<small>' + esc(T('Make a room and send the code to your friends, or join one.', 'اعمل أوضة وابعت الكود لصحابك، أو ادخل أوضة.')) + '</small>' +
+      '<ol class="dsn-steps"><li>' + esc(T('One friend taps «Make a room».', 'واحد بس فيكم يدوس «اعمل أوضة».')) + '</li><li>' + esc(T('A 4-letter code shows at the top of their room (like KQRT).', 'هيظهر له كود من 4 حروف فوق في الأوضة (زي KQRT).')) + '</li><li>' + esc(T('The others write that code here — or find the room below by their friend\'s name.', 'الباقيين يكتبوا الكود هنا — أو يلاقوا الأوضة تحت باسم صاحبهم.')) + '</li></ol>' +
       '<div class="dsn-r"><button class="dsn-b" id="dsnNear" type="button" style="flex:1;background:linear-gradient(135deg,#22c55e,#0ea5e9)">📡 ' + esc(T('Nearest device to me', 'أقرب جهاز ليا')) + '</button></div>' +
       '<div class="dsn-r"><input class="dsn-i" id="dsnName" maxlength="14" placeholder="' + esc(T('Your name', 'اسمك')) + '"></div>' +
       '<div class="dsn-r"><label style="font-weight:700"><input type="checkbox" id="dsnPub" checked> ' + esc(T('Public room', 'أوضة عامة')) + '</label></div>' +
       '<div class="dsn-r"><button class="dsn-b" id="dsnMake" type="button">' + esc(T('Make a room', 'اعمل أوضة')) + '</button>' +
-      '<input class="dsn-i" id="dsnCode" maxlength="4" placeholder="ABCD" style="max-width:96px;text-transform:uppercase">' +
+      '<input class="dsn-i" id="dsnCode" maxlength="4" placeholder="' + esc(T('CODE', 'الكود')) + '" autocomplete="off" autocapitalize="characters" spellcheck="false" style="max-width:110px;text-transform:uppercase;letter-spacing:3px;text-align:center;font-weight:900">' +
       '<button class="dsn-b sec" id="dsnJoin" type="button">' + esc(T('Join', 'ادخل')) + '</button></div>' +
-      '<b>' + esc(T('Public rooms now', 'الأوض العامة دلوقتي')) + '</b><div class="dsn-pub" id="dsnPubL"><small>' + esc(T('Looking…', 'بدوّر…')) + '</small></div>' +
+      '<b>' + esc(T('Public rooms now', 'الأوض العامة دلوقتي')) + '</b><div class="dsn-r"><input class="dsn-i" id="dsnFind" placeholder="🔎 ' + esc(T('Friend\'s name or code', 'اسم صاحبك أو الكود')) + '" autocomplete="off"></div><div class="dsn-pub" id="dsnPubL"><small>' + esc(T('Looking…', 'بدوّر…')) + '</small></div>' +
       localBtn() + '<div class="dsn-r"><small id="dsnMsg"></small></div><div class="dsn-r"><button class="dsn-b gray" id="dsnX" type="button">' + esc(T('Close', 'اقفل')) + '</button></div>');
     var $ = function (id) { return bg.querySelector('#' + id); };
     $('dsnName').value = myName();
     $('dsnName').oninput = $('dsnName').onchange = function () { try { localStorage.setItem('ds_name', $('dsnName').value.trim().slice(0, 14)); } catch (e) {} };
-    var lob = null;
+    var lob = null, lastRooms = [];
     function close() { if (lob && !(DSNet.room && DSNet.room.lob === lob)) try { lob.unsubscribe(); } catch (e) {} bg.remove(); if (o.onClose) o.onClose(); }
     $('dsnX').onclick = close;
     $('dsnNear').onclick = function () { close(); nearest(o); };
     $('dsnLocal').onclick = function () { close(); loadLocal(function () { DSLocal.open({ game: game, title: o.title, max: Math.min(max, 4), onJoin: o.onJoin, onClose: o.onClose }); }); };
     client().then(function (c) {
       lob = c.channel('dsn-lobby-' + game, { config: { presence: { key: myId } } });
-      lob.on('presence', { event: 'sync' }, function () {
+      var sync;
+      $('dsnFind').oninput = function () { sync && sync(); };
+      lob.on('presence', { event: 'sync' }, sync = function () {
         var st = lob.presenceState(), L = $('dsnPubL'), rooms = []; if (!L) return;
         Object.keys(st).forEach(function (k) { (st[k] || []).forEach(function (x) { if (x.code) rooms.push(x); }); });
         L.innerHTML = rooms.length ? '' : '<small>' + esc(T('No public rooms right now — make one!', 'مفيش أوض عامة دلوقتي — اعمل واحدة!')) + '</small>';
+        lastRooms = rooms; var f = ($('dsnFind') && $('dsnFind').value || '').trim().toLowerCase();
+        if (f) rooms = rooms.filter(function (x) { return String(x.host || '').toLowerCase().indexOf(f) >= 0 || String(x.code || '').toLowerCase().indexOf(f) >= 0; });
+        if (f && !rooms.length) L.innerHTML = '<small>' + esc(T('No public room with that name — ask your friend for the code.', 'مفيش أوضة عامة بالاسم ده — اطلب الكود من صاحبك.')) + '</small>';
         rooms.forEach(function (x) {
           var d = document.createElement('div'); d.className = 'dsn-pr';
-          d.innerHTML = '<span><b>' + esc(x.code) + '</b> · ' + esc(x.host) + (x.title ? ' · ' + esc(x.title) : '') + ' · ' + (x.n || 1) + (x.max ? '/' + x.max : '') + ' 👤</span>';
+          d.innerHTML = '<span>🏠 <b>' + esc(T('Room of ', 'أوضة ')) + esc(x.host) + '</b> · ' + esc(x.code) + (x.title ? ' · ' + esc(x.title) : '') + ' · ' + (x.n || 1) + (x.max ? '/' + x.max : '') + ' 👤</span>';
           var b = document.createElement('button'); b.type = 'button'; b.className = 'dsn-b'; b.textContent = T('Join', 'ادخل'); b.onclick = function () { go(x.code, false); };
           d.appendChild(b); L.appendChild(d);
         });
       }).subscribe(function (s) { if (s === 'SUBSCRIBED') lob.track({ v: 1 }); });
     }).catch(function () { var L = $('dsnPubL'); if (L) L.innerHTML = '<small>' + esc(T('Online is not available here (no key).', 'الأونلاين مش متاح هنا (مفيش مفتاح).')) + '</small>'; });
     function go(code, make) {
-      code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (code.length !== 4) { $('dsnMsg').textContent = T('Write the 4-letter code', 'اكتب الكود (4 حروف)'); return; }
+      code = fixCode(code); if (code.length !== 4) { $('dsnMsg').textContent = T('The code is 4 English letters — your friend sees it at the top of their room', 'الكود 4 حروف إنجليزي — صاحبك بيلاقيه فوق في الأوضة بتاعته'); return; }
       $('dsnMsg').textContent = T('Connecting…', 'بوصل…'); $('dsnMake').disabled = $('dsnJoin').disabled = true;
       makeRoom(game, code, make ? { pub: $('dsnPub').checked, max: max, title: o.title || '' } : null).then(function (room) {
         if (make && room.cfg.pub && lob) { room.lob = lob; lob.untrack().then(function () { room.track({}); }); }
@@ -187,6 +195,8 @@
     $('dsnMake').onclick = function () { go(code4(), true); };
     $('dsnJoin').onclick = function () { go($('dsnCode').value, false); };
     $('dsnCode').onkeydown = function (e) { if (e.key === 'Enter') go($('dsnCode').value, false); };
+    // V07: small letters, the Arabic keyboard (same keys) and spaces all work; 4 letters = join right away
+    $('dsnCode').oninput = function () { var v = fixCode($('dsnCode').value); if ($('dsnCode').value !== v) $('dsnCode').value = v; $('dsnMsg').textContent = ''; if (v.length === 4 && !$('dsnJoin').disabled) go(v, false); };
     // V03: invited from the 📡 nearby radar (page opened with #near=CODE) -> both phones go straight into the same private room
     var nh = o.__near ? [0, o.__near] : /[#&]near=([A-Z]{4})/.exec(location.hash || '');
     var jh = /[#&]join=([A-Z]{4})/.exec(location.hash || '');

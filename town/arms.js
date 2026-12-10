@@ -1,4 +1,4 @@
-// TOWN DINOSPEAR — arsenal + online fights (V01; V08 10/12: pooled blast lights, no freeze with many molotovs)
+// TOWN DINOSPEAR — arsenal + online fights (V01; V08 10/12: pooled blast lights, no freeze with many molotovs; aim with the camera, mouse fire, fire button keeps firing)
 // Weapons: fists, blades, pistols, rifles, RPG, grenades, molotov, mines, flamethrower, nuke.
 // Online: every player in the town sees the others, their shots, explosions and hits (Supabase realtime broadcast).
 // The shooter decides who was hit; the victim owns their own HP.
@@ -237,8 +237,15 @@ function spawnShot(w, o, d, own, id, n) {
   m.position.copy(o); m.userData.arms = true; scene().add(m);
   shots.push({ m, v, g, life, age: 0, w, own, id, max: n == null ? 1e9 : n, dist: 0, rest: false });
 }
+// V08: shots go where the CAMERA looks (turn the hero to it), not only where the hero happens to face
+function faceCamera(m) {
+  const c = window.DS_CAM, t3 = T3(); if (!c || (t3 && t3.selfie && t3.selfie())) return;
+  c.getWorldDirection(tmp2); if (Math.hypot(tmp2.x, tmp2.z) < .05) return;
+  m.rotation.y = Math.atan2(tmp2.x, tmp2.z);
+}
 function fire(t) {
   const m = me(); if (!cur || !m || dead > 0) return;
+  if (cur.k !== 'nuke' && cd <= 0) faceCamera(m);
   if (cur.k === 'nuke') { if (nukeCd > 0) { if (cd <= 0) { TA.toast('☢️ ' + Math.ceil(nukeCd) + 's'); cd = .8; } return; } } else if (cd > 0) return;
   cd = cur.k === 'nuke' ? 1 : cur.cd; const w = cur;
   const o = v3(m.position.x, m.position.y + 1.45, m.position.z);
@@ -450,7 +457,7 @@ function equip(w) {
 function arsenal() {
   TA.panel('🔫 ' + L('أوضة السلاح', 'Weapons room'), el => {
     const p = document.createElement('p'); p.className = 'lead';
-    p.textContent = L('اختار سلاح. اضرب بـ F أو زرار 🔥، وبدّل بـ Q. أي ضربة بتوصل للاعب التاني وكل اللي في المدينة بيشوفوها.', 'Pick a weapon. Fire with F or the 🔥 button, switch with Q. Every hit reaches the other player and everyone in town sees it.');
+    p.textContent = L('اختار سلاح. اضرب بـ F أو كليك الماوس أو زرار 🔥، وبدّل بـ Q. أي ضربة بتوصل للاعب التاني وكل اللي في المدينة بيشوفوها.', 'Pick a weapon. Fire with F, a mouse click or the 🔥 button, switch with Q. Every hit reaches the other player and everyone in town sees it.');
     el.appendChild(p);
     const g = document.createElement('div'); g.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px';
     W.forEach(w => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (cur === w ? '' : ' ghost'); b.style.cssText = 'padding:10px 6px;font-size:14px'; b.textContent = w.ic + ' ' + nm(w); b.onclick = () => { equip(w); TA.closeAll(); TA.toast(w.ic + ' ' + nm(w) + ' — F'); }; g.appendChild(b); });
@@ -480,8 +487,17 @@ function ui() {
   flashEl = document.createElement('div'); flashEl.id = 'armFlash'; document.body.appendChild(flashEl);
   deadEl = document.createElement('div'); deadEl.id = 'armDead'; deadEl.hidden = true; deadEl.textContent = '💀 ' + L('وقعت! هترجع حالاً…', 'Down! Back in a moment…'); document.body.appendChild(deadEl);
   const fb = $('fireBtn');
-  fb.addEventListener('pointerdown', e => { if (cur) { e.preventDefault(); firing = true; } });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => fb.addEventListener(n, () => { firing = false; }));
+  // V08: the finger can slide off the button and it keeps firing until lifted (pointer capture)
+  fb.addEventListener('pointerdown', e => { if (cur) { e.preventDefault(); firing = true; fire(T); try { fb.setPointerCapture(e.pointerId); } catch (x) {} } });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => fb.addEventListener(n, () => { firing = false; }));
+  // V08: computer — hold the left mouse button on the town to fire (dragging still turns the camera)
+  const cvEl = $('cv');
+  if (cvEl) {
+    let md = null;   // a click (or a hold without moving) fires; once the mouse moves it is a camera drag and stops firing
+    cvEl.addEventListener('pointerdown', e => { if (cur && e.pointerType === 'mouse' && e.button === 0 && T3().on()) { md = [e.clientX, e.clientY]; firing = true; fire(T); } });   // a quick click still fires one shot
+    addEventListener('pointermove', e => { if (md && Math.hypot(e.clientX - md[0], e.clientY - md[1]) > 8) { md = null; firing = false; } });
+    addEventListener('pointerup', e => { if (e.pointerType === 'mouse') { md = null; firing = false; } });
+  }
   addEventListener('keydown', e => {
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || !T3().on()) return;
     if (e.code === 'KeyF' && cur) firing = true;

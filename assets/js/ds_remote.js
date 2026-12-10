@@ -104,7 +104,7 @@
         } else attach(room);
       } });
     }
-    if (window.DSNet) go(); else load(ROOT + 'assets/js/ds_net.js?v=V06').then(go).catch(function () { alert(T('Could not load', 'معرفتش أحمّل')); });
+    if (window.DSNet) go(); else load(ROOT + 'assets/js/ds_net.js?v=V07').then(go).catch(function () { alert(T('Could not load', 'معرفتش أحمّل')); });
   }
   function button() {
     if (document.getElementById('dsRemoteBtn') || /[?&]embed=1/.test(location.search)) return;

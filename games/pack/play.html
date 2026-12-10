@@ -68,7 +68,7 @@ body.touch #pad.on{display:flex}@media (orientation:portrait){body.touch.padon #
   if (def.o) {
     var OFF = (function () { try { return !navigator.onLine || /[?&]offline=1/.test(location.search) || sessionStorage.getItem('ds_offline') === '1' || localStorage.getItem('ds_play_mode') === 'off'; } catch (e) { return true; } })();
     var mr = Math.random, raced = false;
-    if (!OFF) { var sn = document.createElement('script'); sn.src = '../../assets/js/ds_net.js?v=V06'; sn.onload = function () {
+    if (!OFF) { var sn = document.createElement('script'); sn.src = '../../assets/js/ds_net.js?v=V07'; sn.onload = function () {
       if (!window.DSNet) return;
       DSNet.race({ game: 'pack_' + def.id, title: PK.name(def), fabStyle: 'top:auto!important;bottom:calc(env(safe-area-inset-bottom) + var(--padh,0px) + 14px)!important;left:auto!important;right:10px!important', onGo: function (seed) { var r = DSNet.rng ? DSNet.rng(seed) : null; Math.random = r || mr; raced = true; start(); DSNet.status('play'); } });
     }; document.head.appendChild(sn); }

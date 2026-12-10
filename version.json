@@ -1,22 +1,18 @@
 {
- "v": "V73",
- "ver": "V2.1.3",
+ "v": "V74",
+ "ver": "V2.1.4",
  "date": "2026-12-10",
  "ar": [
-  "© حقوق Aser World ورقم الإصدار بالشكل الجديد V2.1.3 تحت الموقع وفي الإعدادات",
-  "🐶 الكلاب والقطط والديناصورات الصغيرة وأصحابهم في المدينة 3D بقوا يمشوا بوشّهم مش بضهرهم",
-  "🔥 المولوتوف والقنابل والـRPG ما بقوش يهنّجوا المدينة لما يترموا كتير ورا بعض",
-  "🏷️ الأسماء في المدينة 3D ما بقتش تختفي: الاسم الطويل بيصغر عشان يدخل، والشبورة ما بقتش تمسح الأسماء البعيدة",
-  "👀 تقدر تبص لفوق في المدينة 3D، والزوم بعجلة الماوس / التاتش باد بقى ناعم",
-  "🔥 ستريك يومي: كل يوم تفتح فيه الموقع أو الألعاب أو المدينة بيتحسب، ويتحفظ على حسابك في كل الأجهزة"
+  "🏠 «طوّر» بتاع البيت بقى بيكبّر بيتك في المدينة 3D فعلاً (كل تطوير = مرحلة زيادة)، والضغطة الواحدة ما بقتش بتدفع مرتين",
+  "🎯 الضرب بيروح مكان ما الكاميرا بصّة، كليك الماوس بيضرب على الكمبيوتر، وزرار 🔥 ما بيقفش لو صباعك اتزحلق",
+  "🔄 زرار رسبون في المدينة: لو علقت أو الشاشة بقت سودا يرجّعك عند النافورة، ولو كارت الشاشة وقّف الصورة بترجع لوحدها",
+  "🌐 دخول الأوض أونلاين أسهل: خطوات واضحة، الكود بيتكتب حتى بالكيبورد العربي وبيدخل أول ما تكمّل 4 حروف، وتقدر تدوّر على أوضة صاحبك باسمه"
  ],
  "en": [
-  "© Aser World copyright line and the new version number V2.1.3 under the site and in settings",
-  "🐶 Dogs, cats, baby dinos and their owners in the 3D town walk facing forward, not backwards",
-  "🔥 Molotovs, grenades and RPGs no longer freeze the town when many are thrown",
-  "🏷️ Names in the 3D town no longer vanish: long names shrink to fit and fog no longer hides far names",
-  "👀 You can look up in the 3D town, and mouse-wheel / trackpad zoom is smooth",
-  "🔥 Daily streak: every day you open the site, the games or the town counts, saved to your account on every device"
+  "🏠 House «Upgrade» now really grows your 3D town house (each upgrade = one more stage), and one tap no longer pays twice",
+  "🎯 Shots go where the camera looks, a mouse click fires on computers, and the 🔥 button keeps firing if your finger slides",
+  "🔄 Respawn button in the town: stuck or black screen → back at the fountain; if the graphics card drops the picture it comes back by itself",
+  "🌐 Joining online rooms is easier: clear steps, codes work even on an Arabic keyboard and join as soon as you type 4 letters, and you can find a friend's room by name"
  ],
- "features": 6
+ "features": 4
 }

@@ -1,4 +1,4 @@
-/* DINOSPEAR CITY LIFE V01 (9/12) — the 🪪 button in the 3D town.
+/* DINOSPEAR CITY LIFE V02 (10/12: house upgrades really grow the 3D house) — V01 (9/12) — the 🪪 button in the 3D town.
    ID card (or a forged one), Visa card, passport, jobs (doctor, engineer, government clerk, factory, shop, hitman),
    licences, inspectors, wanted level, court with evidence, fines and jail, killed = hospital for 5 minutes,
    travel by plane or car to another city (nobody can chase you there), daily moral choices, your house path (changing = 1000).
@@ -146,8 +146,13 @@
       var m = MORAL[Math.floor(Date.now() / 18e5) % MORAL.length];
       h += '<div class="card"><h4>🧭 ' + T(m[0], m[1]) + '</h4><button class="b" data-mr="good">😇 ' + T(m[2], m[3]) + '</button><button class="b r" data-mr="bad">😈 ' + T(m[4], m[5]) + '</button><p>' + T('اختياراتك بتغيّر سمعتك: السمعة الوحشة بتخلي البوليس يشك فيك والقاضي يقسى عليك، والحلوة بتفتحلك شغل أحسن.', 'Your choices change your karma: bad karma makes police suspicious and judges harsh; good karma opens better jobs.') + '</p></div>';
     } else if (tab === 'home') {
-      h += '<p>' + T('اختار بيتك هيتطور إزاي. تقدر تغيّر المسار بعدين، بس بيرجع من الصفر وبتدفع 1000.', 'Pick how your house grows. You can change it later, but it restarts from zero and costs 1000.') + '</p>';
-      h += Object.keys(PATHS).map(function (k) { var p = PATHS[k], on = S.home_path === k; return '<div class="card"><h4>' + p[0] + ' ' + T(p[1], p[2]) + (on ? ' ✅ · ' + T('مستوى ', 'level ') + (S.home_level || 0) + '/5' : '') + '</h4>' + (on ? ((S.home_level || 0) < 5 ? '<button class="b p" data-hu>⬆️ ' + T('طوّر', 'Upgrade') + ' (' + 250 * ((S.home_level || 0) + 1) + ')</button>' : '') : '<button class="b' + (S.home_path ? ' r' : '') + '" data-hp="' + k + '">' + (S.home_path ? T('غيّر (1000 ومن الصفر)', 'Switch (1000, from zero)') : T('اختار', 'Choose')) + '</button>') + '</div>'; }).join('');
+      // V02 (10/12): this upgrade now really grows your 3D house — each level adds one stage on top of your streak stage.
+      // The house style is the one you picked in the phone's 🏠 House app (one style system, not two).
+      var w = (window.Town && Town.wallet && Town.wallet()) || {}, hp = w.house_path || 'classic', lv = S.home_level || 0;
+      h += '<p>' + T('كل تطوير بيكبّر بيتك في المدينة مرحلة زيادة فوق مرحلة الستريك (لحد آخر مرحلة).', 'Every upgrade grows your town house one stage above your streak stage (up to the last stage).') + '</p>';
+      h += '<div class="card"><h4>🏠 ' + T('بيتك', 'Your house') + ' · ' + esc(hp) + ' · ' + T('تطوير ', 'upgrades ') + lv + '/5</h4>' +
+        (lv < 5 ? '<button class="b p" data-hu>⬆️ ' + T('طوّر', 'Upgrade') + ' (' + 250 * (lv + 1) + ' 🪙)</button>' : '<p>✅ ' + T('وصلت لأعلى تطوير', 'Fully upgraded') + '</p>') +
+        '<button class="b" data-hstyle>🎨 ' + T('غيّر شكل البيت', 'Change house style') + '</button></div>';
     }
     P.innerHTML = h + '</div>';
     var q = function (s) { return P.querySelectorAll(s); };
@@ -166,8 +171,12 @@
     q('[data-ct]').forEach(function (b) { b.onclick = function () { act('court', { id: +b.getAttribute('data-ct'), pick: b.getAttribute('data-pk') }, function (r) { toast(r.guilty ? '⚖️ ' + T('مذنب — غرامة ', 'Guilty — fine ') + r.fine + (r.jail ? T(' وسجن ', ' and jail ') + r.jail + T(' دقيقة', ' min') : '') : '⚖️ ' + T('براءة!', 'Not guilty!')); }); }; });
     q('[data-tr]').forEach(function (b) { b.onclick = function () { act('travel', { city: +b.getAttribute('data-tr'), mode: b.getAttribute('data-md') }, function (r) { toast(r.ok === false ? '🛂 ' + T('المطار كشف البطاقة المزورة!', 'The airport caught your forged ID!') : '✈️ ' + T('وصلت ', 'Arrived in ') + (r.city || '')); }); }; });
     q('[data-mr]').forEach(function (b) { b.onclick = function () { act('moral', { pick: b.getAttribute('data-mr') }, function () { toast(b.getAttribute('data-mr') === 'good' ? '😇 +5' : '😈 −5 · +40🪙'); }); }; });
-    q('[data-hp]').forEach(function (b) { b.onclick = function () { if (S.home_path && !confirm(T('هتدفع 1000 وبيتك يرجع من الصفر. متأكد؟', 'Pay 1000 and restart your house from zero?'))) return; act('home_path', { path: b.getAttribute('data-hp') }); }; });
-    var hu = P.querySelector('[data-hu]'); if (hu) hu.onclick = function () { act('home_up', {}); };
+    var hu = P.querySelector('[data-hu]'); if (hu) hu.onclick = function () {
+      hu.disabled = true;   // one tap = one upgrade (double taps used to pay twice)
+      var up = function () { return act('home_up', {}, function () { toast('🏠⬆️ ' + T('بيتك اتطوّر!', 'Your house grew!')); }).then(function () { if (window.Town && Town.refreshWorld) Town.refreshWorld(); }); };
+      if (S.home_path) up(); else act('home_path', { path: 'classic' }).then(up);   // the server needs a path before the first upgrade
+    };
+    var hs = P.querySelector('[data-hstyle]'); if (hs) hs.onclick = function () { close && close(); if (window.Town && Town.phoneApp) Town.phoneApp('house'); };
     lockCheck();
   }
   function crimeName(c) { return { murder: T('قتل', 'Murder'), wanted: T('مطلوب للبوليس', 'Wanted by police'), no_licence: T('محل من غير رخصة', 'Shop without licence'), forged_id: T('بطاقة مزورة', 'Forged ID') }[c] || c; }
@@ -191,7 +200,9 @@
     br.insertBefore(b, br.firstChild); return true;
   }
   var tries = 0; (function wait() { if (!addBtn() && tries++ < 60) setTimeout(wait, 500); })();
-  load().then(lockCheck).catch(function () {});   // if you were killed or jailed, the town shows it the moment you come back
+  load().then(function () { lockCheck(); if (S && S.home_level > 0 && window.Town && Town.refreshWorld) setTimeout(function () { Town.refreshWorld(); }, 1500); }).catch(function () {});   // V02: redraw the town once so bought house stages show · if you were killed or jailed, the town shows it the moment you come back
   setInterval(function () { if (!P) load().then(lockCheck).catch(function () {}); }, 30000);
   window.DSLife = { open: open, reload: function () { return load().then(draw); } };
+  // V02: extra house stages bought in 🪪 → home; the 3D town adds them to the owner's streak stage
+  window.DS_houseBoost = function (name) { var me = window.Town && Town.myName && Town.myName(); return S && me && name && String(name).toLowerCase() === String(me).toLowerCase() ? Math.max(0, Math.min(5, S.home_level || 0)) : 0; };
 })();
