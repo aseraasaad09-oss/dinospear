@@ -7,7 +7,13 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const OFF = (() => { try { return localStorage.getItem('ds_merge') === 'off'; } catch (e) { return false; } })();
+// V02: on a computer (graphics "High") the town keeps its full original look — the merge only runs on phones / "Fast" graphics
+const OFF = (() => { try {
+  const m = localStorage.getItem('ds_merge'), q = localStorage.getItem('town_q');
+  if (m === 'off') return true; if (m === 'on') return false;
+  if (q === 'low') return false; if (q === 'high') return true;
+  return !(matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));
+} catch (e) { return false; } })();
 let scene = null, merged = [], busy = false, stats = { before: 0, after: 0, groups: 0, ms: 0 };
 
 function root() { const T = window.Town3D; if (!T || !T.me) return null; let s = T.me(); if (!s) return null; while (s.parent) s = s.parent; return s.isScene ? s : null; }
@@ -73,7 +79,7 @@ function guard() {
     if (broken) { for (const o of src) if (o.parent && o.userData.dsHidden) { o.visible = true; o.userData.dsHidden = false; } m.parent && m.parent.remove(m); m.geometry.dispose(); merged.splice(i, 1); }
   }
 }
-setInterval(() => { if (merged.length) guard(); }, 250);   // V02: guard() was never called — doors stayed drawn closed
+setInterval(() => { if (merged.length) guard(); }, 250);   // V02: check 4×/s — and moving parts (doors) now break their merge too
 function unmerge() { merged.forEach(m => { m.userData.src.forEach(o => { if (o.userData.dsHidden) { o.visible = true; o.userData.dsHidden = false; } }); m.parent && m.parent.remove(m); m.geometry.dispose(); }); merged = []; }
 
 async function run() {

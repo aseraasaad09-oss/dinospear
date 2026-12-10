@@ -1,20 +1,20 @@
 {
- "v": "V81",
- "ver": "V2.6.0",
+ "v": "V82",
+ "ver": "V2.7.0",
  "date": "2026-12-10",
  "ar": [
-  "🏙️ المدينة أونلاين: بقيت تشوف صحابك بيمشوا ويحرّكوا رجليهم وإيديهم وبينطّوا ويرقصوا 💃 (قبل كده كانوا بيتزحلقوا واقفين)",
-  "🧍 سكن صاحبك بيظهر على طول ولما يغيّره (مش بعد 6 ثواني أو بعد تحديث)، ولو النت قطع بيرجع يوصل لوحده",
-  "🏗️ لما حد يبني أو يغيّر بيته، المدينة بتترسم عند الكل من غير تحديث",
-  "🚪 الباب بقى بيتفتح ويتقفل بجد (كان بيعدّيك وهو شكله مقفول)",
-  "🏠 تطوير البيت: كل يوم ستريك = مرحلة جديدة، والأدمن كمان بيتطوّر بالستريك"
+  "🏙️ سبير تاون: المدينة السرية 3D ومدينة آسر ومدينة ليجاسي و ASER WORLD بقوا بوابة واحدة في البورتال",
+  "🗺️ المدن بقت 3 بس: المدينة السرية، مدينة آسر، مدينة ليجاسي",
+  "⚡ «العب أونلاين على طول»: دوسة واحدة وتدخل أوضة عامة فيها صحابك والكل — من غير كود ولا تعمل سيرفر الأول",
+  "🌐 لما تدخل لعبة من البورتال، زرار الأونلاين بيتداس لوحده",
+  "✨ على الكمبيوتر المدينة رجعت بشكلها الكامل الفخم (التسريع بقى للموبايل بس)"
  ],
  "en": [
-  "🏙️ Town online: you now see friends walk, swing arms and legs, jump and dance 💃 (before they slid standing still)",
-  "🧍 A friend's skin shows at once and when they change it; the connection rejoins by itself after a drop",
-  "🏗️ When someone builds or changes their house, everyone's town redraws without a reload",
-  "🚪 Doors really open and close now (you walked through a door that looked shut)",
-  "🏠 House growth: every streak day = a new stage, admins too"
+  "🏙️ SPEAR TOWN: the secret 3D city, Aser City, Legacy City and ASER WORLD are one gate in the portal",
+  "🗺️ Only 3 cities now: the secret city, Aser City, Legacy City",
+  "⚡ «Play online now»: one tap puts you in a public room with your friends and everyone — no code, no server to make first",
+  "🌐 Opening a game from the portal presses its Online button by itself",
+  "✨ On a computer the town is back to its full original look (the speed-up is for phones only)"
  ],
  "features": 3
 }

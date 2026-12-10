@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V05"></script><meta name="copyright" content="© 2026 Aser World. All rights reserved.">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V06"></script><meta name="copyright" content="© 2026 Aser World. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>NEW CITIES — TOWN DINOSPEAR</title>
 <link rel="icon" href="../favicon.svg"><meta name="theme-color" content="#0f172a">
@@ -90,7 +90,10 @@ const BUILD = {
 const COLORS = ['#ffffff', '#fde68a', '#fca5a5', '#93c5fd', '#86efac', '#c4b5fd', '#f9a8d4', '#fdba74'];
 // local trial cities (same ids as the 🪪 travel list until the server is on)
 // V02: the world starts with 3 cities only; every other city is founded — and designed — by a player
-const LOCAL_CITIES = [{ id: 2, name: T('مدينة البحر', 'Sea City'), theme: 'sea', starter: true }, { id: 3, name: T('مدينة الصحرا', 'Desert City'), theme: 'desert', starter: true }, { id: 4, name: T('مدينة التلج', 'Snow City'), theme: 'snow', starter: true }];
+// V03 10/12: only Aser City and Legacy City (+ a city you founded yourself) — the 3D town is the third
+const LOCAL_CITIES = [{ id: 11, name: T('مدينة آسر', 'Aser City'), theme: 'land', starter: true }, { id: 12, name: T('مدينة ليجاسي', 'Legacy City'), theme: 'future', starter: true }];
+const KEEP = { 11: ['مدينة آسر', 'Aser City'], 12: ['مدينة ليجاسي', 'Legacy City'] };
+const keepName = c => (KEEP[c.id] ? { ...c, name: T(KEEP[c.id][0], KEEP[c.id][1]), starter: true } : c);
 const STARTER_NAMES = ['مدينة البحر', 'مدينة الصحرا', 'مدينة التلج'];
 // ---- city layouts: the founder designs the streets. One letter per tile (12 m):
 // . empty  r road  p plot for sale  m mosque  k park  s market  f fountain  w water
@@ -176,9 +179,9 @@ const isTown = c => LOCAL && c.is_main;   // server: the world's cities all get 
 async function loadCities() {
   if (!LOCAL && sb) {
     const r2 = await sb.rpc('city_land_cities2');
-    if (!r2.error) { CITIES = (r2.data || []).filter(c => c.starter || c.founded); return CITIES; }
+    if (!r2.error) { CITIES = (r2.data || []).filter(c => KEEP[c.id] || c.mine).map(keepName); return CITIES; }
     const all = (await rpc('city_land_cities')) || [];
-    if (!LOCAL) { let st = all.filter(c => STARTER_NAMES.includes(c.name)); if (st.length < 3) st = all.slice(0, 3); CITIES = st.map(c => ({ ...c, starter: true })); return CITIES; }
+    if (!LOCAL) { CITIES = all.filter(c => KEEP[c.id]).map(keepName); return CITIES; }
   }
   CITIES = (await rpc('city_land_cities')) || []; return CITIES;
 }

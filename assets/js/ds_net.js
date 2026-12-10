@@ -1,4 +1,4 @@
-/* DINOSPEAR ONLINE V01 — one shared online layer for every game. (V08 10/12: server directory for the portal + #host links; V07: clear steps, Arabic-keyboard codes, auto-join at 4 letters, find a room by a friend's name)
+/* DINOSPEAR ONLINE V01 — one shared online layer for every game. (V09 10/12: ⚡ Play now = join the best public room or make one, #quick=1; V08 10/12: server directory for the portal + #host links; V07: clear steps, Arabic-keyboard codes, auto-join at 4 letters, find a room by a friend's name)
    Rooms with a 4-letter code + a list of public rooms, over Supabase Realtime (anon key only, never service_role).
    API:
      DSNet.lobby({ game, title, max, onJoin(room) })   -> shows the "Play online" panel
@@ -162,7 +162,7 @@
     var nh0 = /[#&]near=([A-Z]{4})/.exec(location.hash || '');
     if (nh0 && !window.__dsNearUsed && !o.__plain && window.RTCPeerConnection && !offline()) { window.__dsNearUsed = 1; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} var c0 = nh0[1]; loadLocal(function () { DSLocal.pairCode(c0, o, function () { lobby(Object.assign({}, o, { __near: c0, __plain: 1 })); }); }); return; }
     // V06: 📶 Nearby mode (⚙ settings) is the MAIN way: the nearest device opens first
-    if (playMode() === 'near' && !o.__plain && !o.__near && !/[#&](join=[A-Z]{4}|host=1)/.test(location.hash || '')) {
+    if (playMode() === 'near' && !o.__plain && !o.__near && !/[#&](join=[A-Z]{4}|host=1|quick=1)/.test(location.hash || '')) {
       if (offline()) { loadLocal(function () { DSLocal.open({ game: o.game, title: o.title, max: Math.min(o.max || 2, 4), onJoin: o.onJoin, onClose: o.onClose }); }); return; }
       return nearest(o);
     }
@@ -175,6 +175,7 @@
     var game = o.game, max = o.max || 8, bg = modal(
       '<h3>🌐 ' + esc(T('Play online', 'العب أونلاين')) + (o.title ? ' · ' + esc(o.title) : '') + '</h3>' +
       '<ol class="dsn-steps"><li>' + esc(T('One friend taps «Make a room».', 'واحد بس فيكم يدوس «اعمل أوضة».')) + '</li><li>' + esc(T('A 4-letter code shows at the top of their room (like KQRT).', 'هيظهر له كود من 4 حروف فوق في الأوضة (زي KQRT).')) + '</li><li>' + esc(T('The others write that code here — or find the room below by their friend\'s name.', 'الباقيين يكتبوا الكود هنا — أو يلاقوا الأوضة تحت باسم صاحبهم.')) + '</li></ol>' +
+      '<div class="dsn-r"><button class="dsn-b" id="dsnQuick" type="button" style="flex:1;font-size:18px;padding:14px;background:linear-gradient(135deg,#f59e0b,#ef4444)">⚡ ' + esc(T('Play now — with friends & everyone', 'العب دلوقتي — مع صحابك والكل')) + '</button></div>' +
       '<div class="dsn-r"><button class="dsn-b" id="dsnNear" type="button" style="flex:1;background:linear-gradient(135deg,#22c55e,#0ea5e9)">📡 ' + esc(T('Nearest device to me', 'أقرب جهاز ليا')) + '</button></div>' +
       '<div class="dsn-r"><input class="dsn-i" id="dsnName" maxlength="14" placeholder="' + esc(T('Your name', 'اسمك')) + '"></div>' +
       '<div class="dsn-r"><label style="font-weight:700"><input type="checkbox" id="dsnPub" checked> ' + esc(T('Public room', 'أوضة عامة')) + '</label></div>' +
@@ -224,6 +225,24 @@
       }).catch(function () { $('dsnMsg').textContent = T('Could not connect — try again', 'ما عرفتش أوصل — جرّب تاني'); $('dsnMake').disabled = $('dsnJoin').disabled = false; });
     }
     $('dsnMake').onclick = function () { go(code4(), true); };
+    // V09 10/12: ⚡ one tap = you're playing. Joins the fullest open public room of this game (a friend's room first),
+    // or makes a public room everyone sees in their list. No code, no portal, no server to make first.
+    var friends = null;
+    client().then(function () {   // this client keeps no login, so ask with the saved login of the site
+      var k = Object.keys(localStorage).find(function (x) { return /^sb-.*-auth-token$/.test(x); }), j = k && JSON.parse(localStorage.getItem(k)), tok = j && j.access_token;
+      if (!tok) return { data: [] };
+      return fetch(SB_URL + '/rest/v1/rpc/my_friends', { method: 'POST', headers: { apikey: window.ASER_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.ok ? r.json().then(function (d) { return { data: d }; }) : { data: [] }; });
+    }).then(function (r) { friends = ((r && r.data) || []).map(function (f) { return String(f.username || f.name || '').toLowerCase(); }).filter(Boolean); }).catch(function () { friends = []; });
+    function quick() {
+      $('dsnMsg').textContent = T('Finding a room…', 'بدوّر على أوضة…');
+      setTimeout(function () {
+        var fr = friends || [], open = lastRooms.filter(function (x) { return x.code && (!x.max || (x.n || 1) < x.max); });
+        open.sort(function (a, b) { var fa = fr.indexOf(String(a.host || '').toLowerCase()) >= 0, fb = fr.indexOf(String(b.host || '').toLowerCase()) >= 0; return (fb - fa) || ((b.n || 1) - (a.n || 1)); });
+        if (open.length) go(open[0].code, false); else { $('dsnPub').checked = true; go(code4(), true); }
+      }, lastRooms.length ? 0 : 1500);   // the public list needs a moment the first time
+    }
+    $('dsnQuick').onclick = quick;
+    if (/[#&]quick=1/.test(location.hash || '') && !window.__dsQuickUsed) { window.__dsQuickUsed = 1; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} quick(); }
     $('dsnJoin').onclick = function () { go($('dsnCode').value, false); };
     $('dsnCode').onkeydown = function (e) { if (e.key === 'Enter') go($('dsnCode').value, false); };
     // V07: small letters, the Arabic keyboard (same keys) and spaces all work; 4 letters = join right away
@@ -315,12 +334,12 @@
 
   // V08: opened from the portal (#join / #host) in a game whose online button is in its own menu → say where to tap
   setTimeout(function () {
-    var m = /[#&](join=([A-Z]{4})|host=1)/.exec(location.hash || ''); if (!m || window.__dsLobbyCalled || !document.body) return;
+    var m = /[#&](join=([A-Z]{4})|host=1|quick=1)/.exec(location.hash || ''); if (!m || window.__dsLobbyCalled || !document.body) return;
     toast(m[2] ? T('🌐 Tap the game\'s Online button — the code ' + m[2] + ' is filled in by itself', '🌐 دوس زرار «أونلاين» في اللعبة — الكود ' + m[2] + ' هيتكتب لوحده') : T('🌐 Tap the game\'s Online button — your server is made by itself', '🌐 دوس زرار «أونلاين» في اللعبة — السيرفر بتاعك هيتعمل لوحده'), 6000);
   }, 2500);
 
   window.DSNet = {
-    ver: 'V08', id: myId, servers: servers, nearest: nearest, mode: playMode, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
+    ver: 'V10', id: myId, servers: servers, nearest: nearest, mode: playMode, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
     lobby: lobby, waiting: waiting, join: makeRoom, race: race, rng: rng, client: client,
     score: function (n) { if (!R.on) return; R.score = n; push(false); },
     status: function (s) { if (!R.on) return; R.st = s; push(true); },

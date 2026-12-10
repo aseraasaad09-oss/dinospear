@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V05"></script><meta name="copyright" content="© 2026 Aser World. All rights reserved.">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V06"></script><meta name="copyright" content="© 2026 Aser World. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>THE PORTAL — ASER WORLD</title>
 <link rel="icon" href="../favicon.svg"><meta name="theme-color" content="#050816">
@@ -71,6 +71,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050816;color:#fff;fon
 <div id="card" class="glass" role="dialog" aria-live="polite">
   <h3 id="cT"></h3><p id="cD"></p>
   <div class="row"><button class="bt go" id="cGo" type="button"></button><button class="bt sv" id="cSv" type="button"></button></div>
+  <div class="row"><button class="bt go" id="cQ" type="button" style="background:linear-gradient(135deg,#f59e0b,#ef4444)"></button></div>
 </div>
 <div id="bg"><div id="sv" class="glass" role="dialog" aria-modal="true">
   <header><b>🌐 <span data-t="servers">السيرفرات</span></b><button class="bt gh" id="svX" type="button" style="flex:none;padding:8px 12px">✕</button></header>
@@ -78,7 +79,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050816;color:#fff;fon
   <div id="svb"></div>
 </div></div>
 <div id="toast" class="glass"></div>
-<script src="../assets/js/ds_net.js?v=V09"></script>
+<script src="../assets/js/ds_net.js?v=V10"></script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -96,9 +97,12 @@ $('help').textContent = T('WASD / الأسهم: امشي · اسحب: لف ال�
 // ---------- the gates (one per zone) ----------
 // srv: the online games of that zone (id used by DSNet, the page, how many players)
 const GATES = [
-  { id: 'town', ic: '🏙️', ar: 'المدينة 3D', en: '3D Town', da: 'اتمشى في المدينة، اشتري أرض، ابني بيتك، والعب مع كل اللي أونلاين.', de: 'Walk the town, buy land, build your house and play with everyone online.', url: '../town/index.html', col: '#3b82f6' },
-  { id: 'lands', ic: '🏗️', ar: 'المدن الجديدة', en: 'New Cities', da: 'مدن بتبدأ أرض فاضية بطابع خاص — اشتري أرض وابني، أو أسّس مدينتك.', de: 'Cities that start as empty land with their own theme — buy a plot and build, or found your own.', url: '../town/land.html', col: '#f59e0b' },
-  { id: 'aser', ic: '🌍', ar: 'ASER WORLD', en: 'ASER WORLD', da: 'ازرع، عدّن، حارب، اركب عربيات وادخل الدانجن.', de: 'Farm, mine, fight, drive and raid dungeons.', url: '../games/aserworld.html', col: '#22c55e' },
+  // V03 10/12: the secret city — the 3D town, Aser City, Legacy City, the new cities and ASER WORLD are ONE gate now: SPEAR TOWN
+  { id: 'town', ic: '🏙️', ar: 'سبير تاون', en: 'SPEAR TOWN', da: 'المدينة السرية: المدينة 3D، مدينة آسر، مدينة ليجاسي و ASER WORLD — كله من بوابة واحدة.', de: 'The secret city: the 3D town, Aser City, Legacy City and ASER WORLD — all from one gate.', url: '../town/index.html', col: '#3b82f6', pick: [
+    ['🏙️', 'المدينة السرية 3D', 'Secret city 3D', '../town/index.html'],
+    ['👑', 'مدينة آسر', 'Aser City', '../town/land.html?city=11'],
+    ['🏛️', 'مدينة ليجاسي', 'Legacy City', '../town/land.html?city=12'],
+    ['🌍', 'ASER WORLD', 'ASER WORLD', '../games/aserworld.html']] },
   { id: 'arcade', ic: '🕹️', ar: 'ARCADE 150', en: 'ARCADE 150', da: '150 لعبة سريعة — 50 منهم سباق أونلاين مع صحابك.', de: '150 quick games — 50 of them online races with friends.', url: '../games/pack/index.html', col: '#f97316', srv: [['killer', 'g-killer', '../games/killer.html', 8, 'THE KILLER WINNER'], ['duo', 'g-duo', '../games/duo.html', 8, 'TWO PAGES']] },
   { id: 'chess', ic: '♟️', ar: 'الشطرنج', en: 'Chess', da: 'شطرنج 500 بذكاء اصطناعي، أو العب أونلاين لحد 4.', de: 'Chess 500 with an AI, or play online up to 4.', url: '../games/chess/index.html', col: '#eab308', srv: [['chess', 'chess500', '../games/chess/index.html', 4, 'CHESS 500']] },
   { id: 'boards', ic: '🎲', ar: 'ألعاب الترابيزة', en: 'Board games', da: 'دومينو وطاولة وألعاب ترابيزة اتنين ضد بعض.', de: 'Dominoes, backgammon and table games, one vs one.', url: '../games/boards/index.html', col: '#14b8a6', srv: [['boards', 'boards', '../games/boards/index.html', 2, 'BOARD GAMES']] },
@@ -227,15 +231,29 @@ function showCard(gt) {
   $('cD').textContent = EN ? g.de : g.da;
   $('cGo').textContent = '▶ ' + T('ادخل', 'Enter') + (matchMedia('(pointer:coarse)').matches ? '' : ' (E)');
   $('cSv').hidden = !g.srv; $('cSv').textContent = '🌐 ' + T('السيرفرات', 'Servers');
+  $('cQ').parentNode.hidden = !g.srv; $('cQ').textContent = '⚡ ' + T('العب أونلاين على طول', 'Play online now');
   $('card').style.borderColor = g.col; $('card').classList.add('on'); sfxBlip(520);
 }
 $('cGo').onclick = () => near && enter(near.g);
 $('cSv').onclick = () => near && openSv(near.g);
+$('cQ').onclick = () => near && near.g.srv && enter(near.g, '#quick=1');   // V03: straight into a public room with friends
 function enter(g, hash) {
+  if (g && g.pick && !hash && !g._go) return pickIn(g);
   if (entering) return; closeSv(); entering = { g, t: 0, url: g.url + (hash || '') };
   const gt = gates.find(x => x.g === g); entering.gt = gt; $('card').classList.remove('on'); sfxWhoosh(true);
 }
 function goUrl(u) { location.href = u; }
+// SPEAR TOWN: one gate, then pick where inside
+function pickIn(g) {
+  let b = document.getElementById('spPick'); if (b) b.remove();
+  b = document.createElement('div'); b.id = 'spPick';
+  b.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(5,8,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit';
+  b.innerHTML = '<div style="background:#111833;border:1px solid #334;border-radius:18px;padding:16px;max-width:420px;width:100%;color:#fff;text-align:center"><h3 style="margin:4px 0 12px">' + g.ic + ' ' + (EN ? g.en : g.ar) + '</h3>' +
+    g.pick.map((x, i) => '<button data-i="' + i + '" style="display:block;width:100%;margin:8px 0;padding:14px;border-radius:14px;border:0;font:inherit;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,#3b82f6,#a855f7);cursor:pointer">' + x[0] + ' ' + (EN ? x[2] : x[1]) + '</button>').join('') +
+    '<button data-x style="margin-top:6px;background:none;border:0;color:#aab;font:inherit;cursor:pointer">' + T('رجوع', 'Back') + '</button></div>';
+  document.body.appendChild(b);
+  b.onclick = e => { const t = e.target.closest('button'); if (!t) { if (e.target === b) b.remove(); return; } b.remove(); if (t.hasAttribute('data-x')) return; const x = g.pick[+t.dataset.i], u0 = g.url; g._go = 1; g.url = x[3]; enter(g); g.url = u0; g._go = 0; };
+}
 
 // ---------- servers panel ----------
 let tab = 'find', list = [], stopList = null, filt = '';

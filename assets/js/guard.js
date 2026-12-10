@@ -48,7 +48,7 @@
       addEventListener('load', function () { setTimeout(function () {
         if (window.DSNet || document.querySelector('script[src*="ds_net.js"]') || window.DS_NO_RACE) return;   // games with their own online (hide, mm, killer, duel, the 3D town) skip it
         var pg = (location.pathname.split('/').pop() || '').replace(/\.html$/, ''); if (/^(hide|mm|killer|duel)$/.test(pg) || /\/town\//.test(location.pathname)) return;
-        var dn = document.createElement('script'); dn.src = gb.replace(/guard\.js.*$/, 'ds_net.js?v=V09');
+        var dn = document.createElement('script'); dn.src = gb.replace(/guard\.js.*$/, 'ds_net.js?v=V10');
         dn.onload = function () { if (window.DSNet && !window.DS_NO_RACE) DSNet.race({ game: 'g-' + pg, title: document.title, autoTime: true }); };
         document.head.appendChild(dn);
       }, 1500); });
@@ -59,7 +59,8 @@
     try { var me = document.currentScript, s = document.createElement('script'); s.src = me.src.replace(/guard\.js.*$/, 'lock912.js?v=V02'); document.head.appendChild(s); } catch (e) {}
   }
   // 9/12 nearby: a page opened from a 📡 invite (#near=CODE) presses its own online button so the two phones meet in the same room
-  if (/[#&](near=[A-Z]{4}|nl=1)/.test(location.hash || '')) addEventListener('load', function () { var n = 0; (function f() { var b = document.querySelector('#dsnFab,[data-online],#near'); if (b) b.click(); else if (++n < 15) setTimeout(f, 600); })(); });
+  // V06 10/12: the same for the portal links (#join=CODE, #host=1, ⚡ #quick=1) — no more «tap the Online button» step
+  if (/[#&](near=[A-Z]{4}|nl=1|join=[A-Z]{4}|host=1|quick=1)/.test(location.hash || '')) addEventListener('load', function () { var n = 0; (function f() { if (window.__dsLobbyCalled) return; var b = document.querySelector('#dsnFab,[data-online],#near'); if (b) b.click(); else if (++n < 15) setTimeout(f, 600); })(); });
   // V05: an invite that lands on the page you are already on (only the #hash changes) → reload so the online button is pressed
   addEventListener('hashchange', function () { if (/[#&]near=[A-Z]{4}/.test(location.hash || '')) location.reload(); });
   // 9/12 nearby: if you chose "visible to people near me", every page quietly keeps you on the nearby radar
