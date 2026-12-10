@@ -315,8 +315,11 @@ function loadItem(it) {
       var v = document.createElement('video'); v.playsInline = true; v.muted = true; v.preload = 'auto';
       v.onloadedmetadata = function () {
         m.el = v; m.w = v.videoWidth || m.w; m.h = v.videoHeight || m.h;
-        if (!isFinite(v.duration)) { v.ontimeupdate = function () { v.ontimeupdate = null; v.currentTime = 0; m.dur = v.duration; media[it.id] = m; ok(m); }; v.currentTime = 1e9; }
-        else { m.dur = v.duration; media[it.id] = m; ok(m); }
+        // V12: wait until the first frame is really there — before, the editor preview stayed black until ▶
+        var ready = function () { media[it.id] = m; ok(m); };
+        var first = function () { if (v.readyState >= 2) ready(); else { v.onloadeddata = function () { v.onloadeddata = null; ready(); }; setTimeout(ready, 2500); } };
+        if (!isFinite(v.duration)) { v.ontimeupdate = function () { v.ontimeupdate = null; m.dur = v.duration; v.onseeked = function () { v.onseeked = null; first(); }; v.currentTime = 0; }; v.currentTime = 1e9; }
+        else { m.dur = v.duration; first(); }
       };
       v.onerror = function () { m.el = null; media[it.id] = m; ok(m); };
       v.src = url;
@@ -370,11 +373,11 @@ function Player(cv, onTick) {
   function at(t) { var a = 0; for (var i = 0; i < P.clips.length; i++) { var l = clipLen(P.clips[i]); if (t < a + l || i === P.clips.length - 1) return { i: i, local: Math.min(l, t - a), len: l }; a += l; } return null; }
   this.at = function (t) { return P && P.clips.length ? at(t) : null; };
   function stopVid(i) { if (i < 0 || !P || !P.clips[i]) return; var m = media[P.clips[i].id]; if (m && m.el && m.type === 'video') m.el.pause(); }
-  function drawMedia(m, c, local, len) {
+  function drawMedia(m, c, local, len, idx) {
     if (!m || !m.el) return;
     var W = 540, H = 960, w = m.w, h = m.h, s = c.fit === 'whole' ? Math.min(W / w, H / h) : Math.max(W / w, H / h);
     if (c.type === 'image' && !(c.kf && c.kf.length)) s *= 1 + 0.06 * (local / Math.max(0.1, len)); // slow zoom when no keyframes
-    var tr = P.trans || 'fade', k = Math.min(1, local / 0.3), dx = 0;
+    var tr = idx === 0 ? 'none' : (P.trans || 'fade'), k = Math.min(1, local / 0.3), dx = 0;
     if (tr === 'zoom' && local < 0.3) s *= 1.25 - 0.25 * k;
     if (tr === 'slide' && local < 0.3) dx = (1 - k) * W * (L === 'ar' ? -1 : 1);
     if (c.fit === 'whole') { g.save(); g.filter = 'blur(18px) brightness(.6)'; var s2 = Math.max(W / w, H / h); try { g.drawImage(m.el, (W - w * s2) / 2, (H - h * s2) / 2, w * s2, h * s2); } catch (e) {} g.restore(); }
@@ -426,7 +429,7 @@ function Player(cv, onTick) {
         else if (Math.abs(v.currentTime - want) > 0.35) v.currentTime = want;
       } else { if (!v.paused) v.pause(); if (Math.abs(v.currentTime - want) > 0.05) v.currentTime = want; }
     }
-    drawMedia(m, c, a.local, a.len); drawText();
+    drawMedia(m, c, a.local, a.len, a.i); drawText();
   }
   function loop(now) {
     raf = 0; if (!playing) return;
@@ -443,7 +446,7 @@ function Player(cv, onTick) {
   this.seek = function (t) { T = Math.max(0, Math.min(t, P ? total(P) : 0)); render(); onTick && onTick(T); };
   this.redraw = render;
   this.stop = function () { this.pause(); cur = -1; };
-  this.hook = function (m) { if (m && m.el && m.type === 'video' && !m._h) { m._h = 1; m.el.addEventListener('seeked', function () { if (!playing) render(); }); } };
+  this.hook = function (m) { if (m && m.el && m.type === 'video' && !m._h) { m._h = 1; m.el.addEventListener('seeked', function () { if (!playing) render(); }); m.el.addEventListener('loadeddata', function () { if (!playing) render(); }); try { if (m.el.paused) m.el.currentTime = m.el.currentTime + 0.001; } catch (e) {} } };
 }
 
 /* ---------- render an edit into one video file (real time) ---------- */

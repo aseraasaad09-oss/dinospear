@@ -1,14 +1,12 @@
 {
- "v": "V79",
- "ver": "V2.5.1",
+ "v": "V80",
+ "ver": "V2.5.2",
  "date": "2026-12-10",
  "ar": [
-  "📡 وضع البلوتوث (أقرب جهاز) اتصلّح: لما تعزم حد وانتوا الاتنين جوه نفس اللعبة، العزومة بقت بتدخّلكم نفس الأوضة على طول (كانت بتقف ومحصلش حاجة)",
-  "📡 كل شخص بيظهر مرة واحدة في القايمة بدل ما يتكرر مع كل تاب مفتوح"
+  "🎬 المونتاج: أول لقطة في المحرر كانت بتبان سودا لحد ما تدوس ▶ — دلوقتي بتبان على طول"
  ],
  "en": [
-  "📡 Bluetooth-like mode (nearest device) fixed: inviting someone while you are both in the same game now puts you in the same room (before, nothing happened)",
-  "📡 Each person shows once in the list instead of once per open tab"
+  "🎬 Editor: the first frame showed black until you pressed ▶ — now it shows right away"
  ],
  "features": 3
 }
