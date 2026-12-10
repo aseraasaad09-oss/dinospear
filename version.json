@@ -1,20 +1,14 @@
 {
- "v": "V82",
- "ver": "V2.7.0",
+ "v": "V83",
+ "ver": "V2.8.0",
  "date": "2026-12-10",
  "ar": [
-  "🏙️ سبير تاون: المدينة السرية 3D ومدينة آسر ومدينة ليجاسي و ASER WORLD بقوا بوابة واحدة في البورتال",
-  "🗺️ المدن بقت 3 بس: المدينة السرية، مدينة آسر، مدينة ليجاسي",
-  "⚡ «العب أونلاين على طول»: دوسة واحدة وتدخل أوضة عامة فيها صحابك والكل — من غير كود ولا تعمل سيرفر الأول",
-  "🌐 لما تدخل لعبة من البورتال، زرار الأونلاين بيتداس لوحده",
-  "✨ على الكمبيوتر المدينة رجعت بشكلها الكامل الفخم (التسريع بقى للموبايل بس)"
+  "🗺️ خريطة العالم بقت قارات: المدن اللي من نفس النوع (بحر، صحرا، جبل، تلج، غابة) بتتجمّع على قارة واحدة، والبحر بينهم — بدل جزر مدوّرة متشابهة",
+  "💰 (قريب) كل مدينة ليها عملتها واقتصادها — مستني تشغيل ملف العملات على السيرفر"
  ],
  "en": [
-  "🏙️ SPEAR TOWN: the secret 3D city, Aser City, Legacy City and ASER WORLD are one gate in the portal",
-  "🗺️ Only 3 cities now: the secret city, Aser City, Legacy City",
-  "⚡ «Play online now»: one tap puts you in a public room with your friends and everyone — no code, no server to make first",
-  "🌐 Opening a game from the portal presses its Online button by itself",
-  "✨ On a computer the town is back to its full original look (the speed-up is for phones only)"
+  "🗺️ The world map is continents now: cities of the same land (sea, desert, mountain, snow, forest) gather on one landmass with ocean between — instead of identical round islands",
+  "💰 (soon) each city gets its own currency and economy — waiting for the currencies file to run on the server"
  ],
  "features": 3
 }

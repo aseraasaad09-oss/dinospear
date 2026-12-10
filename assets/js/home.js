@@ -418,7 +418,7 @@
     setTimeout(function () { t && t.remove(); }, 12000);
   }, 600000);
   // V10: in-app updates — the app checks by itself, shows "new update" with what changed, one tap updates
-  var APP_V = 'V82';
+  var APP_V = 'V83';
   var UPD = { box: null, shown: '' };
   function wipeAndReload() {
     var p = [];

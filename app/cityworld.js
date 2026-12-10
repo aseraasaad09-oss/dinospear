@@ -1,7 +1,7 @@
-// DINOSPEAR world map V02 (9/12) — every city as a little low-poly town on its own land (sea, desert, mountain, snow, forest),
-// seen from above at an angle. Buildings, roofs, trees, roads and 50 people walking the streets are made here from simple
-// shapes (no downloads), one InstancedMesh per kind so even a phone keeps 60 fps. A city starts small and grows with its
-// players and houses; its army (tanks) shows from 25 players on. The ruler's look sets the colours. Plays tanks driving to war.
+// DINOSPEAR world map V03 (10/12) — the world as CONTINENTS: cities of the same land (sea, desert, mountain, snow, forest)
+// sit together on one big landmass, with ocean between the continents. Each city is still its own little low-poly town
+// (buildings, roofs, trees, roads, 50 people walking), one InstancedMesh per kind so even a phone keeps 60 fps. A city starts
+// small and grows with its players and houses; its army (tanks) shows from 25 players on. The ruler's look sets the colours.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -10,6 +10,7 @@ const TER = {
   mountain: { g: '#9aa57a', e: '#7c7f6b' }, snow: { g: '#eef4fb', e: '#c9d6e6' }, forest: { g: '#4f9a4a', e: '#3d7a3a' }
 };
 let R, scene, cam, ctl, host, clock = new THREE.Clock(), water, cities = {}, fx = [], onPick = null, ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let conts = [], LAYOUT = { pos: {}, continents: [] };   // V03: continent grounds + per-city positions
 const tmp = new THREE.Object3D(), col = new THREE.Color();
 
 // the ruler picks the look: wall colours, roof colours and the tower
@@ -63,14 +64,14 @@ export function init(el, pick) {
   host = el; onPick = pick; geos(); mats();
   R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; host.appendChild(R.domElement);
-  scene = new THREE.Scene(); scene.background = new THREE.Color('#9fd3f0'); scene.fog = new THREE.Fog('#9fd3f0', 60, 140);
-  cam = new THREE.PerspectiveCamera(38, 1, 0.5, 400); cam.position.set(0, 46, 52);
-  ctl = new OrbitControls(cam, R.domElement); ctl.enableDamping = true; ctl.maxPolarAngle = 1.15; ctl.minPolarAngle = 0.35; ctl.minDistance = 10; ctl.maxDistance = 110; ctl.target.set(0, 0, 0);
+  scene = new THREE.Scene(); scene.background = new THREE.Color('#9fd3f0'); scene.fog = new THREE.Fog('#9fd3f0', 170, 470);   // V03: wider world, fog pushed back
+  cam = new THREE.PerspectiveCamera(42, 1, 0.5, 900); cam.position.set(0, 120, 150);
+  ctl = new OrbitControls(cam, R.domElement); ctl.enableDamping = true; ctl.maxPolarAngle = 1.15; ctl.minPolarAngle = 0.3; ctl.minDistance = 10; ctl.maxDistance = 300; ctl.target.set(0, 0, 0);
   scene.add(new THREE.HemisphereLight('#fff7e6', '#5b7a55', 1.1));
   const sun = new THREE.DirectionalLight('#fff1d6', 2.4); sun.position.set(-30, 50, 20); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, far: 160 }); sun.shadow.bias = -0.0005; scene.add(sun);
   // the sea everywhere, gently moving
-  const wg = new THREE.PlaneGeometry(400, 400, 80, 80); wg.rotateX(-Math.PI / 2);
+  const wg = new THREE.PlaneGeometry(1400, 1400, 90, 90); wg.rotateX(-Math.PI / 2);
   water = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ color: '#2b8cc4', roughness: 0.25, metalness: 0.1, transparent: true, opacity: 0.92 })); water.position.y = -0.35; water.receiveShadow = true; scene.add(water);
   let down = null;
   R.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
@@ -84,11 +85,34 @@ export function init(el, pick) {
   R.setAnimationLoop(loop);
 }
 
-// where city number i sits (10 main cities on an inner ring, the rest outside)
-function spot(i) { const ring = i < 10 ? 0 : 1, k = i < 10 ? i : i - 10, n = ring ? Math.max(10, 16) : 10, rad = ring ? 52 : 28, a = k / n * Math.PI * 2 + (ring ? 0.3 : 0); return new THREE.Vector3(Math.cos(a) * rad, 0, Math.sin(a) * rad); }
+// V03: the world laid out as continents — cities with the same terrain gather on one landmass, oceans between.
+function worldLayout(list) {
+  const groups = {}; list.forEach(c => { const b = c.terrain || 'land'; (groups[b] = groups[b] || []).push(c); });
+  const biomes = Object.keys(groups), pos = {}, continents = [];
+  const BR = biomes.length <= 1 ? 0 : biomes.length <= 3 ? 50 : biomes.length <= 5 ? 72 : 92;   // how far the continents sit from the centre
+  biomes.forEach((b, bi) => {
+    const g = groups[b], m = g.length;
+    const ca = bi / Math.max(1, biomes.length) * Math.PI * 2 + 0.6;
+    const center = new THREE.Vector3(Math.cos(ca) * BR, 0, Math.sin(ca) * BR);
+    const cr = m <= 1 ? 0 : 16 / (2 * Math.sin(Math.PI / m));   // cities spaced so their islands touch into one landmass
+    g.forEach((c, k) => { const a = m <= 1 ? 0 : k / m * Math.PI * 2 + bi * 0.5; pos[c.id] = new THREE.Vector3(center.x + Math.cos(a) * cr, 0, center.z + Math.sin(a) * cr); });
+    continents.push({ center, biome: b, r: cr + 11 });
+  });
+  return { pos, continents };
+}
+// a big landmass under a cluster of cities, tinted by its biome, with a beach rim
+function continentGround(cn) {
+  const t = TER[cn.biome] || TER.land, grp = new THREE.Group(), rr = rng(Math.round(cn.center.x * 7 + cn.center.z * 3) + 99);
+  const lg = new THREE.CylinderGeometry(cn.r, cn.r + 2.5, 1.3, 40, 1); lg.translate(0, 0.05, 0);
+  const p = lg.attributes.position; for (let k = 0; k < p.count; k++) if (p.getY(k) > 0.4) { const f = 0.84 + rr() * 0.28; p.setX(k, p.getX(k) * f); p.setZ(k, p.getZ(k) * f); }
+  lg.computeVertexNormals();
+  const land = new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ color: t.g, roughness: 1, flatShading: true })); land.receiveShadow = true;
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(cn.r + 3, cn.r + 5, 0.8, 40), new THREE.MeshStandardMaterial({ color: t.e || '#e9d8a6', roughness: 1, flatShading: true })); rim.position.y = -0.5;
+  grp.add(land, rim); grp.position.copy(cn.center); grp.position.y = -0.55; return grp;
+}
 
 function town(c, i) {
-  const g = new THREE.Group(), r = rng(c.id * 97 + 13), t = TER[c.terrain] || TER.land, P = spot(i); g.position.copy(P);
+  const g = new THREE.Group(), r = rng(c.id * 97 + 13), t = TER[c.terrain] || TER.land, P = LAYOUT.pos[c.id] || new THREE.Vector3(0, 0, 0); g.position.copy(P);
   // land
   const lg = new THREE.CylinderGeometry(9, 10.5, 1, 9); lg.translate(0, 0.15, 0);
   const pos = lg.attributes.position; for (let k = 0; k < pos.count; k++) if (pos.getY(k) > 0.5) { pos.setX(k, pos.getX(k) * (0.9 + r() * 0.2)); pos.setZ(k, pos.getZ(k) * (0.9 + r() * 0.2)); }
@@ -149,6 +173,14 @@ function label(c) {
 
 export function setCities(list) {
   const keep = {};
+  // V03: rebuild the continents (positions depend on the whole list, so redraw cities when the layout changes)
+  const lkey = list.map(c => c.id + ':' + (c.terrain || 'land')).sort().join(',');
+  if (lkey !== LAYOUT.key) {
+    LAYOUT = worldLayout(list); LAYOUT.key = lkey;
+    conts.forEach(m => { scene.remove(m); dispose(m); }); conts = [];
+    LAYOUT.continents.forEach(cn => { const m = continentGround(cn); scene.add(m); conts.push(m); });
+    Object.keys(cities).forEach(id => { scene.remove(cities[id].g); dispose(cities[id].g); delete cities[id]; });
+  }
   list.forEach((c, i) => {
     const key = [c.id, c.name, c.members, c.tanks, c.power, c.terrain, !!c.occupied_by, c.houses, c.look, c.coin_icon, c.econ >= 70 ? 2 : c.econ >= 40 ? 1 : 0].join('|');
     keep[c.id] = 1;
@@ -160,7 +192,7 @@ export function setCities(list) {
 }
 function dispose(o) { o.traverse(x => { if (x.geometry && !Object.values(GEO).includes(x.geometry)) x.geometry.dispose(); if (x.material && x.material.map && x.material.map !== WT) x.material.map.dispose(); }); }
 export function focus(id) { const c = cities[id]; if (!c) return; ctl.target.copy(c.g.position); cam.position.set(c.g.position.x, 26, c.g.position.z + 26); }
-export function overview() { ctl.target.set(0, 0, 0); cam.position.set(0, 46, 52); }
+export function overview() { ctl.target.set(0, 0, 0); cam.position.set(0, 120, 150); }
 
 // ---------- effects ----------
 function add(kind, obj, life, upd) { scene.add(obj); fx.push({ kind, obj, t: 0, life, upd }); }
