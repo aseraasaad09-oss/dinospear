@@ -1,5 +1,19 @@
 [
  {
+  "v": "V78",
+  "date": "2026-12-10",
+  "ar": [
+   "✏️ صمّم مدينتك: لما تأسّس مدينة بترسم الشوارع بنفسك، وتحط أراضي البيوت اللي الناس هتشتريها، والجوامع والجناين والسوق والنافورة والمية — وفيه قوالب جاهزة (شبكة، دواير، فاضي)",
+   "🗺️ العالم بيبدأ بـ 3 مدن بس (البحر، الصحرا، التلج)، وأي مدينة تانية بيعملها لاعب",
+   "🕌 جوامع بقبة ومئذنة، وأسواق بفرش ملونة، وجناين ونافورات جوه المدن"
+  ],
+  "en": [
+   "✏️ Design your city: when you found a city you draw the streets, place the house plots people will buy, mosques, parks, the market, the fountain and water — with ready templates (grid, rings, empty)",
+   "🗺️ The world starts with 3 cities (Sea, Desert, Snow); every other city is made by a player",
+   "🕌 Mosques with a dome and minaret, colourful market stalls, parks and fountains inside cities"
+  ]
+ },
+ {
   "v": "V77",
   "date": "2026-12-10",
   "ar": [

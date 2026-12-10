@@ -1,16 +1,16 @@
 {
- "v": "V77",
- "ver": "V2.4.0",
+ "v": "V78",
+ "ver": "V2.5.0",
  "date": "2026-12-10",
  "ar": [
-  "⚡ المدينة 3D بقت أخف بكتير: كانت بترسم 7,600 حتة كل فريم، دلوقتي حوالي 800 — التهنيج مع اللاعيبة والمولوتوف والنافورة قلّ جامد",
-  "📺 وضع التلفزيون: كتابة وزراير أكبر، وتتحرك بأسهم الريموت (حلقة صفرا) و OK و رجوع — بيشتغل لوحده على الشاشات الذكية أو من الإعدادات",
-  "🌀 البوابة: شخصيتك بقت بألوان الأفاتار بتاعك في المدينة، وفوق كل بوابة عدد السيرفرات المفتوحة دلوقتي"
+  "✏️ صمّم مدينتك: لما تأسّس مدينة بترسم الشوارع بنفسك، وتحط أراضي البيوت اللي الناس هتشتريها، والجوامع والجناين والسوق والنافورة والمية — وفيه قوالب جاهزة (شبكة، دواير، فاضي)",
+  "🗺️ العالم بيبدأ بـ 3 مدن بس (البحر، الصحرا، التلج)، وأي مدينة تانية بيعملها لاعب",
+  "🕌 جوامع بقبة ومئذنة، وأسواق بفرش ملونة، وجناين ونافورات جوه المدن"
  ],
  "en": [
-  "⚡ The 3D town is much lighter: it drew 7,600 pieces a frame, now about 800 — far less lag with players, molotovs and the fountain",
-  "📺 TV mode: bigger text and buttons, move with the remote's arrows (yellow ring), OK and Back — on by itself on smart TVs or from Settings",
-  "🌀 Portal: your character wears your town avatar's colours, and each gate shows how many servers are open now"
+  "✏️ Design your city: when you found a city you draw the streets, place the house plots people will buy, mosques, parks, the market, the fountain and water — with ready templates (grid, rings, empty)",
+  "🗺️ The world starts with 3 cities (Sea, Desert, Snow); every other city is made by a player",
+  "🕌 Mosques with a dome and minaret, colourful market stalls, parks and fountains inside cities"
  ],
  "features": 3
 }
