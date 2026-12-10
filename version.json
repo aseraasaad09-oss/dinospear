@@ -1,16 +1,16 @@
 {
- "v": "V75",
- "ver": "V2.2.0",
+ "v": "V76",
+ "ver": "V2.3.0",
  "date": "2026-12-10",
  "ar": [
-  "🌀 البوابة: بوابة رئيسية 3D بتدخلها بشخصيتك بعد فيلم دخول، وتتمشى بين بوابات كل الألعاب (المدينة، ASER WORLD، ARCADE، الشطرنج، الوحوش…) وتختار تلعب إيه",
-  "🌐 السيرفرات: اعمل سيرفر عام أو خاص باسمك، أو دوّر في قايمة السيرفرات العامة اللي الناس عاملاها في كل الألعاب (بالاسم أو اسم صاحبه أو الكود)، أو ادخل سيرفر خاص بالكود",
-  "🔗 زرار «ادخل البوابة» في أول الموقع وفي صفحة الألعاب"
+  "🏗️ المدن الجديدة: كل مدينة جديدة بقت أرض فاضية بطابع خاص (ساحلية، صحراوية، جليدية، غابة، جبلية، مستقبلية) — اللاعبين يشتروا أراضي ويبنوا بيت/فيلا/محل/كافيه/برج/جنينة بلونهم",
+  "➕ أسّس مدينتك بـ 2000 واختار طابعها، والمدينة بتكبر حلقة جديدة لما 75% من أراضيها تتباع",
+  "👥 اللاعبين في نفس المدينة الجديدة بيشوفوا بعض وهما ماشيين"
  ],
  "en": [
-  "🌀 The Portal: a 3D main gate you enter as your character after an intro film, walking between the gates of every game (Town, ASER WORLD, ARCADE, Chess, Bosses…) to pick what to play",
-  "🌐 Servers: make a public or private server with your own name, browse the public servers people made in every game (by name, host or code), or join a private one by its code",
-  "🔗 «Enter the Portal» button at the top of the site and in the games page"
+  "🏗️ New cities: every new city now starts as empty land with its own theme (seaside, desert, snow, forest, mountain, future) — players buy plots and build a house/villa/shop/café/tower/garden in their colour",
+  "➕ Found your own city for 2000 and pick its theme; a city grows a new ring of plots when 75% are sold",
+  "👥 Players in the same new city see each other walking"
  ],
  "features": 3
 }

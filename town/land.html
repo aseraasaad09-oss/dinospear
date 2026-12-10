@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© 2026 Aser World. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NEW CITIES — TOWN DINOSPEAR</title>
+<link rel="icon" href="../favicon.svg"><meta name="theme-color" content="#0f172a">
+<!-- CITY LANDS V01 (10/12): a new 3D city is NOT a copy of the main town. It starts as empty land (roads + plots for sale)
+     with its own theme (sea / desert / snow / forest / mountain / future). Players buy plots and build, so every city
+     grows its own look. A new ring of plots opens when 75% are taken. Server: sql/city_lands_v01.sql — until it is run,
+     everything works as a trial on this device. Players in the same city see each other (Supabase presence). -->
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0f172a;color:#fff;font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.glass{background:rgba(10,16,40,.74);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#top{position:fixed;z-index:5;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+#top>*{pointer-events:auto}
+.tb{border:0;border-radius:14px;padding:8px 12px;color:#fff;font:800 14px inherit;font-family:inherit;cursor:pointer;display:flex;gap:6px;align-items:center;text-decoration:none}
+.tb.hl{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+#coins{margin-inline-start:auto}
+#cityName{font-weight:900}
+#card{position:fixed;z-index:6;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,150%);width:min(460px,calc(100% - 24px));box-sizing:border-box;border-radius:22px;padding:14px 16px;transition:transform .3s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#card.on{transform:translate(-50%,0)}
+#card h3{margin:0 0 4px;font-size:19px}#card p{margin:2px 0 10px;opacity:.85;font-size:13.5px;line-height:1.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.bt{flex:1;border:0;border-radius:14px;padding:11px 12px;font:900 15px inherit;font-family:inherit;color:#fff;cursor:pointer;background:#334155}
+.bt.go{background:linear-gradient(135deg,#22c55e,#16a34a)}.bt.or{background:linear-gradient(135deg,#f59e0b,#ef4444)}.bt.gh{background:rgba(255,255,255,.1)}
+.bt[disabled]{opacity:.45;cursor:default}
+.bl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.bl button{border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.06);color:#fff;padding:8px 4px;font:800 12.5px inherit;font-family:inherit;cursor:pointer;line-height:1.35}
+.bl button b{display:block;font-size:22px}.bl button.on{background:#22c55e;border-color:#22c55e}
+.sw{display:flex;gap:6px;margin:6px 0}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.4);cursor:pointer}.sw button.on{border-color:#fff;transform:scale(1.15)}
+#joy{position:fixed;z-index:4;left:max(18px,env(safe-area-inset-left));bottom:max(56px,calc(env(safe-area-inset-bottom) + 44px));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);display:none;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.55)}
+#help{position:fixed;z-index:4;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:12px;padding:5px 12px;border-radius:999px;opacity:.85;white-space:nowrap}
+@media (pointer:coarse){#joy{display:block}#help{display:none}#card{bottom:max(186px,calc(env(safe-area-inset-bottom) + 176px))}}
+#bg{position:fixed;inset:0;z-index:40;background:rgba(2,6,23,.7);display:none;align-items:center;justify-content:center;padding:12px}
+#bg.on{display:flex}
+#pn{width:min(500px,100%);box-sizing:border-box;max-height:min(88vh,760px);overflow:auto;border-radius:22px;padding:14px 16px}
+#pn h3{margin:0 0 6px}
+.in{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:10px 12px;font:700 15px inherit;font-family:inherit;margin:6px 0}
+.crow{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);margin:6px 0}
+.crow .tx{flex:1}.crow small{opacity:.75}.crow .bt{flex:none;padding:8px 14px;font-size:14px}
+.note{font-size:12.5px;opacity:.75;line-height:1.55}
+#toast{position:fixed;z-index:50;left:50%;top:18%;transform:translateX(-50%);padding:10px 16px;border-radius:14px;font-weight:800;display:none;max-width:86vw;text-align:center}
+#trial{position:fixed;z-index:5;top:calc(max(10px,env(safe-area-inset-top)) + 46px);left:10px;font-size:12px;padding:4px 10px;border-radius:999px;color:#fde68a;display:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script src="../assets/vendor/supabase-2.45.4.js"></script><script src="../key.js"></script>
+</head><body>
+<canvas id="cv"></canvas>
+<div id="top">
+  <a class="tb glass" id="back" href="index.html">🏙️ <span id="backT"></span></a>
+  <button class="tb hl" id="cities" type="button">🗺️ <span id="citiesT"></span></button>
+  <span class="tb glass" id="cityName"></span>
+  <span class="tb glass" id="coins">🪙 …</span>
+</div>
+<div id="trial" class="glass"></div>
+<div id="help" class="glass"></div>
+<div id="joy"><i></i></div>
+<div id="card" class="glass"><h3 id="cT"></h3><p id="cD"></p><div id="cB"></div></div>
+<div id="bg"><div id="pn" class="glass"></div></div>
+<div id="toast" class="glass"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const EN = (() => { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })();
+const T = (a, e) => EN ? e : a;
+document.documentElement.lang = EN ? 'en' : 'ar'; document.documentElement.dir = EN ? 'ltr' : 'rtl';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+$('backT').textContent = T('المدينة الأساسية', 'Main town'); $('citiesT').textContent = T('المدن', 'Cities');
+$('help').textContent = T('WASD: امشي · اسحب: لف الكاميرا · قرّب من أرض: اشتري وابني · E: الكارت', 'WASD: walk · drag: camera · walk to a plot: buy & build · E: card');
+function toast(m, ms) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', ms || 2400); }
+
+// ---------- themes: what gives each city its own character ----------
+const THEMES = {
+  sea:      { ic: '🏖️', ar: 'ساحلية', en: 'Seaside', sky: '#8fd3ff', fog: '#cbe9ff', ground: '#e8d6a6', grass: '#9ad07a', road: '#64748b', walls: ['#ffffff', '#e0f2fe', '#bae6fd', '#fef9c3'], roofs: ['#0284c7', '#0ea5e9', '#1d4ed8'], deco: 'palm', water: '#1e90ff' },
+  desert:   { ic: '🏜️', ar: 'صحراوية', en: 'Desert', sky: '#ffd8a8', fog: '#f5deb3', ground: '#e3bc7a', grass: '#d9a55f', road: '#8b6b4a', walls: ['#f3dfb5', '#e9c98f', '#f6e7c8', '#d9b380'], roofs: ['#b7791f', '#a16207', '#d6a756'], deco: 'cactus' },
+  snow:     { ic: '❄️', ar: 'جليدية', en: 'Snow', sky: '#cfe3f5', fog: '#eef4fb', ground: '#f4f8fc', grass: '#e2ebf5', road: '#94a3b8', walls: ['#8b5a2b', '#a0522d', '#7c4a24', '#f1f5f9'], roofs: ['#f8fafc', '#e2e8f0', '#334155'], deco: 'pine', snow: true },
+  forest:   { ic: '🌲', ar: 'غابة', en: 'Forest', sky: '#a7d8b8', fog: '#cfe8d6', ground: '#4f8a3f', grass: '#5fa04c', road: '#6b5b45', walls: ['#a16207', '#92400e', '#d6d3d1', '#78350f'], roofs: ['#166534', '#14532d', '#7c2d12'], deco: 'tree' },
+  mountain: { ic: '⛰️', ar: 'جبلية', en: 'Mountain', sky: '#b4c7d9', fog: '#d4dde6', ground: '#8a8f7a', grass: '#7d8b63', road: '#57534e', walls: ['#a8a29e', '#d6d3d1', '#78716c', '#e7e5e4'], roofs: ['#44403c', '#7f1d1d', '#365314'], deco: 'rock' },
+  future:   { ic: '🛸', ar: 'مستقبلية', en: 'Future', sky: '#1e1b4b', fog: '#312e81', ground: '#0f172a', grass: '#1e293b', road: '#020617', walls: ['#e0e7ff', '#a5b4fc', '#f0abfc', '#67e8f9'], roofs: ['#22d3ee', '#a855f7', '#f472b6'], deco: 'neon', night: true },
+  land:     { ic: '🌳', ar: 'عادية', en: 'Classic', sky: '#9fd2ff', fog: '#d8ecff', ground: '#7cbf5e', grass: '#8cc26b', road: '#6b7280', walls: ['#f1e6d2', '#f5d0a9', '#e7e5e4', '#fde68a'], roofs: ['#c2410c', '#b91c1c', '#475569'], deco: 'tree' }
+};
+const BUILD = {
+  garden: { ic: '🌷', ar: 'جنينة', en: 'Garden', cost: 50 }, house: { ic: '🏠', ar: 'بيت', en: 'House', cost: 200 }, shop: { ic: '🏪', ar: 'محل', en: 'Shop', cost: 300 },
+  cafe: { ic: '☕', ar: 'كافيه', en: 'Café', cost: 300 }, villa: { ic: '🏡', ar: 'فيلا', en: 'Villa', cost: 450 }, tower: { ic: '🏢', ar: 'برج', en: 'Tower', cost: 600 }
+};
+const COLORS = ['#ffffff', '#fde68a', '#fca5a5', '#93c5fd', '#86efac', '#c4b5fd', '#f9a8d4', '#fdba74'];
+// local trial cities (same ids as the 🪪 travel list until the server is on)
+const LOCAL_CITIES = [{ id: 1, name: T('القاهرة', 'Cairo'), theme: 'land', is_main: true }, { id: 2, name: T('إسكندرية', 'Alexandria'), theme: 'sea' }, { id: 3, name: T('دبي', 'Dubai'), theme: 'future' }, { id: 4, name: T('الرياض', 'Riyadh'), theme: 'desert' }];
+
+// ---------- server (or local trial) ----------
+const SB_URL = 'https://djpgranztcqxyfehynux.supabase.co';
+let sb = null, LOCAL = false, myName = 'Player';
+try { if (window.supabase && window.ASER_KEY) sb = window.supabase.createClient(SB_URL, window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } }); } catch (e) {}
+try { const k = Object.keys(localStorage).find(x => /^sb-.*-auth-token$/.test(x)), j = k && JSON.parse(localStorage.getItem(k)); myName = (j && j.user && j.user.user_metadata && j.user.user_metadata.username) || localStorage.getItem('ds_name') || myName; } catch (e) {}
+const LK = 'ds_land_local_v1';
+function lget() { let s; try { s = JSON.parse(localStorage.getItem(LK)); } catch (e) {} s = s || { coins: 1500, cities: LOCAL_CITIES.slice(), land: {} }; return s; }
+function lset(s) { try { localStorage.setItem(LK, JSON.stringify(s)); } catch (e) {} }
+function rings(n) { let r = 2; while (n >= .75 * (2 * r) * (2 * r) && r < 12) r++; return r; }
+const ERR = { LOGIN: T('سجّل دخول الأول', 'Sign in first'), NO_COINS: T('فلوسك مش مكفّية', 'Not enough coins'), TAKEN: T('حد سبقك واشتراها', 'Someone bought it first'), MAX_PLOTS: T('عندك 6 أراضي في المدينة دي (الحد الأقصى)', 'You have 6 plots in this city (the max)'), NOT_YOURS: T('الأرض دي مش بتاعتك', 'Not your plot'), OUTSIDE: T('الأرض دي لسه ما اتفتحتش', 'That plot is not open yet'), HAVE_CITY: T('انت أسّست مدينة قبل كده', 'You already founded a city'), NAME_TAKEN: T('الاسم ده متاخد', 'That name is taken'), BAD_NAME: T('الاسم من 2 لـ 24 حرف', 'Name: 2 to 24 letters'), MAIN_CITY: T('المدينة الأساسية ليها أراضيها في المدينة نفسها', 'The main town has its own plots') };
+const errMsg = e => { const m = String((e && e.message) || e || ''); const k = Object.keys(ERR).find(k => m.includes(k)); return k ? ERR[k] : T('حصلت مشكلة — جرّب تاني', 'Something went wrong — try again'); };
+async function rpc(fn, args) {
+  if (!LOCAL && sb) {
+    const r = await sb.rpc(fn, args || {});
+    if (!r.error) return r.data;
+    if (/function .* does not exist|schema cache|city_land|PGRST202|404/i.test(r.error.message + ' ' + (r.error.code || ''))) LOCAL = true; else throw r.error;
+  } else LOCAL = true;
+  return local(fn, args || {});
+}
+function local(fn, a) {
+  const s = lget(), key = c => 'c' + c;
+  const L = c => (s.land[key(c)] = s.land[key(c)] || []);
+  if (fn === 'city_land_cities') return s.cities.map(c => ({ ...c, plots: L(c.id).length, built: L(c.id).filter(p => p.building).length, rings: rings(L(c.id).length) }));
+  if (fn === 'city_land_get') return L(a.p_city).map(p => ({ ...p, owner_name: p.owner_name || myName, mine: p.mine !== false }));
+  if (fn === 'city_land_coins') return s.coins;
+  if (fn === 'city_land_buy') {
+    const l = L(a.p_city), r = rings(l.length); if (a.p_gx < -r || a.p_gx >= r || a.p_gz < -r || a.p_gz >= r) throw new Error('OUTSIDE');
+    if (l.some(p => p.gx === a.p_gx && p.gz === a.p_gz)) throw new Error('TAKEN');
+    const n = l.filter(p => p.mine !== false).length; if (n >= 6) throw new Error('MAX_PLOTS'); const cost = 100 + 50 * n; if (s.coins < cost) throw new Error('NO_COINS');
+    s.coins -= cost; l.push({ gx: a.p_gx, gz: a.p_gz, owner_name: myName, mine: true, building: null, color: null }); lset(s); return cost;
+  }
+  if (fn === 'city_land_build') {
+    const p = L(a.p_city).find(p => p.gx === a.p_gx && p.gz === a.p_gz && p.mine !== false); if (!p) throw new Error('NOT_YOURS');
+    const cost = BUILD[a.p_building].cost; if (s.coins < cost) throw new Error('NO_COINS'); s.coins -= cost; p.building = a.p_building; p.color = a.p_color; lset(s); return cost;
+  }
+  if (fn === 'city_land_found') {
+    if (s.cities.some(c => c.mine)) throw new Error('HAVE_CITY'); const nm = String(a.p_name || '').trim(); if (nm.length < 2 || nm.length > 24) throw new Error('BAD_NAME');
+    if (s.cities.some(c => c.name === nm)) throw new Error('NAME_TAKEN'); if (s.coins < 2000) throw new Error('NO_COINS');
+    s.coins -= 2000; const id = Math.max(...s.cities.map(c => c.id)) + 1; s.cities.push({ id, name: nm, theme: a.p_theme, mine: true }); lset(s); return id;
+  }
+  throw new Error('?');
+}
+
+// ---------- which city ----------
+const qs = new URLSearchParams(location.search);
+let CITY = null, CITIES = [], PLOTS = [], RINGS = 2, COINS = 0;
+async function loadCities() { CITIES = (await rpc('city_land_cities')) || []; return CITIES; }
+async function loadCoins() { try { COINS = await rpc('city_land_coins'); } catch (e) { COINS = 0; } $('coins').textContent = '🪙 ' + COINS; }
+
+// ---------- scene ----------
+const cv = $('cv'), low = matchMedia('(pointer:coarse)').matches && innerWidth < 1000;
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: !low });
+R.setPixelRatio(Math.min(devicePixelRatio, low ? 1.5 : 2)); R.setSize(innerWidth, innerHeight, false);
+R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = !low; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const S = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 70 : 55, innerWidth / innerHeight, .1, 500);
+const hemi = new THREE.HemisphereLight('#ffffff', '#556b2f', 1.3); S.add(hemi);
+const sun = new THREE.DirectionalLight('#ffffff', 2.2); sun.position.set(40, 70, 30); sun.castShadow = !low; sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, far: 200 }); S.add(sun, sun.target);
+const world = new THREE.Group(); S.add(world);   // everything of the city (rebuilt when you change city)
+const STEP = 16, PLOT = 12;                         // plot every 16 m: 12 m land + 4 m road
+const center = (g) => (g + .5) * STEP;
+function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .85 }, o || {})); }
+const G = { box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(.5, .5, 1, 12), cone: new THREE.ConeGeometry(.5, 1, 4), cone8: new THREE.ConeGeometry(.5, 1, 10), sph: new THREE.SphereGeometry(.5, 14, 10) };
+function M(geo, c, x, y, z, sx, sy, sz, o) { const m = new THREE.Mesh(geo, typeof c === 'string' ? mat(c, o) : c); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = m.receiveShadow = !low; return m; }
+function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function sign(text, sub, col) {
+  const t = tex(512, 170, (x, w, h) => { x.fillStyle = 'rgba(8,12,32,.84)'; x.beginPath(); x.roundRect(6, 6, w - 12, h - 12, 26); x.fill(); x.lineWidth = 6; x.strokeStyle = col; x.stroke(); x.textAlign = 'center'; x.direction = /[؀-ۿ]/.test(text + sub) ? 'rtl' : 'ltr'; x.fillStyle = '#fff'; let z = 60; do { x.font = '900 ' + z + 'px Cairo, system-ui, sans-serif'; } while (x.measureText(text).width > w - 44 && (z -= 4) > 20); x.fillText(text, w / 2, sub ? 86 : 104); if (sub) { let z2 = 34; do { x.font = '700 ' + z2 + 'px Cairo, system-ui, sans-serif'; } while (x.measureText(sub).width > w - 44 && (z2 -= 3) > 14); x.fillStyle = 'rgba(255,255,255,.78)'; x.fillText(sub, w / 2, 138); } });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false })); s.scale.set(5, 1.66, 1); return s;
+}
+// decorations per theme
+function deco(kind, x, z, s = 1) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s);
+  if (kind === 'palm') { g.add(M(G.cyl, '#8b5a2b', 0, 2.2, 0, .35, 4.4, .35)); for (let i = 0; i < 6; i++) { const l = M(G.box, '#2f9e44', 0, 4.4, 0, .3, .08, 2.6); l.rotation.y = i * 1.05; l.rotation.x = .35; l.position.x = Math.sin(i * 1.05) * 1; l.position.z = Math.cos(i * 1.05) * 1; g.add(l); } }
+  else if (kind === 'cactus') { g.add(M(G.cyl, '#3f7f3f', 0, 1.3, 0, .55, 2.6, .55)); g.add(M(G.cyl, '#3f7f3f', .55, 1.5, 0, .32, 1, .32)); g.add(M(G.cyl, '#3f7f3f', -.5, 1.9, 0, .3, .9, .3)); }
+  else if (kind === 'pine') { g.add(M(G.cyl, '#5b3a1e', 0, .6, 0, .3, 1.2, .3)); g.add(M(G.cone8, '#1f5f3a', 0, 2.2, 0, 2.2, 2.6, 2.2)); g.add(M(G.cone8, '#f8fafc', 0, 3.3, 0, 1.4, 1.2, 1.4)); }
+  else if (kind === 'rock') { g.add(M(G.sph, '#78716c', 0, .5, 0, 2.2, 1.3, 1.8)); g.add(M(G.sph, '#a8a29e', .9, .4, .5, 1.2, .9, 1.1)); }
+  else if (kind === 'neon') { g.add(M(G.cyl, '#0f172a', 0, 2, 0, .2, 4, .2)); g.add(M(G.sph, new THREE.MeshBasicMaterial({ color: ['#22d3ee', '#f472b6', '#a855f7'][Math.floor(Math.abs(x + z)) % 3] }), 0, 4.1, 0, .7, .7, .7)); }
+  else { g.add(M(G.cyl, '#6b4423', 0, .9, 0, .35, 1.8, .35)); g.add(M(G.sph, '#3f9a4a', 0, 2.6, 0, 2.6, 2.4, 2.6)); }
+  return g;
+}
+// one building, coloured by the city's theme and the owner's colour
+function building(kind, th, col, seed) {
+  const g = new THREE.Group(), wall = col || th.walls[seed % th.walls.length], roof = th.roofs[seed % th.roofs.length];
+  const glass = th.night ? new THREE.MeshStandardMaterial({ color: '#67e8f9', emissive: '#22d3ee', emissiveIntensity: .6 }) : mat('#9ed8ff', { roughness: .15, metalness: .4 });
+  const win = (w, h, d, y) => { for (let i = -1; i <= 1; i += 2) g.add(M(G.box, glass, i * w * .25, y, d / 2 + .02, w * .22, h * .3, .05)); };
+  if (kind === 'garden') {
+    g.add(M(G.box, th.grass, 0, .1, 0, 10, .2, 10));
+    for (let i = 0; i < 4; i++) g.add(M(G.box, '#a16207', (i % 2 ? 1 : -1) * 4.9, .45, i < 2 ? 0 : 0, .15, .7, 10).rotateY(i < 2 ? 0 : Math.PI / 2));
+    g.add(deco(th.deco === 'neon' ? 'neon' : th.deco === 'cactus' ? 'cactus' : 'tree', -2.5, -2, .8)); g.add(deco(th.deco === 'pine' ? 'pine' : 'tree', 2.6, 2, .7));
+    const fl = ['#f43f5e', '#facc15', '#a855f7', '#fb923c']; for (let i = 0; i < 14; i++) g.add(M(G.sph, fl[i % 4], -4 + (i % 7) * 1.3, .35, i < 7 ? 3.6 : -3.8, .45, .45, .45));
+  } else if (kind === 'house') {
+    g.add(M(G.box, wall, 0, 1.75, 0, 6, 3.5, 5)); const r = M(G.cone, roof, 0, 4.6, 0, 6.2 * 1.42, 2.4, 5.2 * 1.42); r.rotation.y = Math.PI / 4; g.add(r);
+    g.add(M(G.box, '#7c4a24', 0, 1.1, 2.52, 1.2, 2.2, .1)); win(6, 3.5, 5, 2);
+    if (th.snow) g.add(M(G.box, '#ffffff', 0, 5.6, 0, 1.2, .3, 1.2));
+  } else if (kind === 'villa') {
+    g.add(M(G.box, wall, -1, 2, -.5, 8, 4, 6)); g.add(M(G.box, wall, 2.5, 4.6, -1, 4, 2.6, 4)); g.add(M(G.box, roof, -1, 4.15, -.5, 8.4, .3, 6.4)); g.add(M(G.box, roof, 2.5, 6, -1, 4.4, .3, 4.4));
+    win(8, 4, 6, 2.2); g.add(M(G.box, new THREE.MeshStandardMaterial({ color: '#38bdf8', roughness: .1, metalness: .2 }), -1.5, .12, 3.6, 5, .1, 2.2));
+  } else if (kind === 'shop') {
+    g.add(M(G.box, wall, 0, 2, 0, 8, 4, 6)); const aw = M(G.box, roof, 0, 2.9, 3.4, 8.2, .15, 1.6); aw.rotation.x = .25; g.add(aw);
+    g.add(M(G.box, glass, 0, 1.4, 3.02, 6, 2.2, .06)); g.add(M(G.box, roof, 0, 4.4, 0, 8.4, .6, 6.4));
+  } else if (kind === 'cafe') {
+    g.add(M(G.box, wall, 0, 1.6, -1.5, 7, 3.2, 5)); g.add(M(G.box, roof, 0, 3.4, -1.5, 7.4, .4, 5.4)); win(7, 3.2, 5, 1.8);
+    for (let i = -1; i <= 1; i += 2) { g.add(M(G.cyl, '#e5e7eb', i * 2.4, .9, 2.8, .08, 1.8, .08)); g.add(M(G.cone8, roof, i * 2.4, 2, 2.8, 2.4, .7, 2.4)); g.add(M(G.cyl, '#a16207', i * 2.4, .55, 2.8, 1.2, .08, 1.2)); }
+  } else if (kind === 'tower') {
+    const fl = 6 + (seed % 5); g.add(M(G.box, wall, 0, fl * 1.5, 0, 6, fl * 3, 6));
+    for (let f = 0; f < fl; f++) for (let s = 0; s < 4; s++) { const w = M(G.box, glass, 0, 1.6 + f * 3, 0, 4.6, 1.4, .05); w.rotation.y = s * Math.PI / 2; w.position.x = Math.sin(s * Math.PI / 2) * 3.02; w.position.z = Math.cos(s * Math.PI / 2) * 3.02; g.add(w); }
+    g.add(M(G.box, roof, 0, fl * 3 + .3, 0, 6.3, .6, 6.3));
+  }
+  return g;
+}
+
+let plotObjs = new Map(), others = new Map();
+function buildCity() {
+  while (world.children.length) world.remove(world.children[0]);
+  plotObjs = new Map();
+  const th = THEMES[CITY.theme] || THEMES.land, size = RINGS * STEP;
+  S.background = new THREE.Color(th.sky); S.fog = new THREE.Fog(th.fog, 60, 220);
+  hemi.color.set(th.night ? '#a5b4fc' : '#ffffff'); hemi.groundColor.set(th.ground); hemi.intensity = th.night ? .8 : 1.3; sun.intensity = th.night ? .5 : 2.2;
+  // ground + water (sea cities) + the road grid
+  const gr = M(G.box, th.ground, 0, -.5, 0, size * 2 + 120, 1, size * 2 + 120); world.add(gr);
+  if (th.water) { const w = M(G.box, new THREE.MeshStandardMaterial({ color: th.water, roughness: .15, metalness: .3, transparent: true, opacity: .9 }), 0, -.3, size + 50, size * 2 + 160, .6, 60); world.add(w); }
+  for (let i = -RINGS; i <= RINGS; i++) { world.add(M(G.box, th.road, i * STEP, .02, 0, 4, .05, size * 2 + 4)); world.add(M(G.box, th.road, 0, .021, i * STEP, size * 2 + 4, .05, 4)); }
+  if (th.night) for (let i = -RINGS; i <= RINGS; i++) { world.add(M(G.box, new THREE.MeshBasicMaterial({ color: '#22d3ee' }), i * STEP, .06, 0, .15, .02, size * 2)); world.add(M(G.box, new THREE.MeshBasicMaterial({ color: '#a855f7' }), 0, .061, i * STEP, size * 2, .02, .15)); }
+  // the arrival spot in the middle: welcome sign with the city's name and theme
+  const wel = sign(th.ic + ' ' + CITY.name, T('مدينة ', 'A ') + (EN ? th.en.toLowerCase() : th.ar) + T(' · بتكبر مع ناسها', ' city · it grows with its people'), '#fbbf24'); wel.position.set(0, 7.5, 0); wel.scale.set(9, 3, 1); world.add(wel);
+  world.add(M(G.cyl, th.roofs[0], 0, .3, 0, 5, .6, 5)); world.add(M(G.cyl, th.walls[0], 0, 1.6, 0, 1.2, 2.6, 1.2)); world.add(deco(th.deco, 0, 0, .9).translateY(2.9));
+  // decorations around the edge, in the theme's style (the inside is for the players)
+  for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, r = size + 14 + (i % 3) * 6; world.add(deco(th.deco, Math.cos(a) * r, Math.sin(a) * r, .9 + (i % 4) * .15)); }
+  if (th.deco === 'rock') for (let i = 0; i < 6; i++) { const m = M(G.cone8, '#6b7280', Math.cos(i) * (size + 70), 18, Math.sin(i) * (size + 70), 50, 40, 50); world.add(m); if (i % 2) world.add(M(G.cone8, '#f8fafc', m.position.x, 34, m.position.z, 18, 10, 18)); }
+  if (th.snow) addSnow(size);
+  // plots
+  const byKey = new Map(PLOTS.map(p => [p.gx + ',' + p.gz, p]));
+  for (let gx = -RINGS; gx < RINGS; gx++) for (let gz = -RINGS; gz < RINGS; gz++) {
+    const p = byKey.get(gx + ',' + gz), x = center(gx), z = center(gz), g = new THREE.Group(); g.position.set(x, 0, z);
+    g.add(M(G.box, '#ffffff', 0, .04, 0, PLOT + .3, .08, PLOT + .3)); g.add(M(G.box, p ? th.grass : th.grass, 0, .07, 0, PLOT, .1, PLOT));
+    if (!p) { const post = M(G.box, '#ffffff', 4.5, 1, 4.5, .15, 2, .15); g.add(post); const tg = sign('🏷️ ' + T('للبيع', 'For sale'), '', '#22c55e'); tg.position.set(4.5, 2.6, 4.5); tg.scale.set(2.6, .86, 1); g.add(tg); }
+    else if (!p.building) { g.add(M(G.box, '#f59e0b', 0, .12, 0, PLOT - .6, .04, PLOT - .6)); const fl = sign('🚩 ' + (p.owner_name || '?'), T('أرض متملوكة · لسه ما اتبنتش', 'owned · not built yet'), p.mine ? '#fbbf24' : '#7fe3ff'); fl.position.set(0, 2.4, 0); fl.scale.set(4, 1.33, 1); g.add(fl); }
+    else { const b = building(p.building, th, p.color, Math.abs(gx * 7 + gz * 13)); g.add(b); const nm = sign((BUILD[p.building] || {}).ic + ' ' + (p.owner_name || '?'), '', p.mine ? '#fbbf24' : '#7fe3ff'); const bb = new THREE.Box3().setFromObject(b); nm.position.set(0, bb.max.y + 1.4, 0); nm.scale.set(3.4, 1.13, 1); g.add(nm); }
+    world.add(g); plotObjs.set(gx + ',' + gz, { gx, gz, x, z, p });
+  }
+  $('cityName').textContent = th.ic + ' ' + CITY.name;
+  const taken = PLOTS.length, all = (2 * RINGS) ** 2;
+  $('trial').style.display = LOCAL ? 'block' : 'none'; $('trial').textContent = '🧪 ' + T('تجربة على جهازك (السيرفر لسه ما اتفعّلش)', 'Trial on this device (server not switched on yet)');
+  toast(th.ic + ' ' + CITY.name + ' · ' + taken + '/' + all + ' ' + T('أرض متباعة', 'plots sold'), 2600);
+}
+let snow = null;
+function addSnow(size) { const n = low ? 500 : 1200, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() - .5) * size * 2.4; p[i * 3 + 1] = Math.random() * 40; p[i * 3 + 2] = (Math.random() - .5) * size * 2.4; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); snow = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: .25 })); world.add(snow); }
+
+// ---------- the player ----------
+const me = new THREE.Group(); me.position.set(0, 0, 9); me.rotation.y = Math.PI; S.add(me);
+let limbs = [], PERSON = null;
+const loader = new GLTFLoader();
+loader.load('../games/models/person.glb', g => {
+  PERSON = g.scene; const m = PERSON.clone(true); let shirt = '#f97316'; try { shirt = localStorage.getItem('ds_hero_col') || shirt; } catch (e) {}
+  m.traverse(o => { if (o.isMesh) { o.castShadow = true; if (o.material && o.material.name === 'Shirt') { o.material = o.material.clone(); o.material.color.set(shirt); } } });
+  me.add(m); limbs = ['ArmL', 'ArmR', 'LegL', 'LegR'].map(n => m.getObjectByName(n));
+}, undefined, () => { me.add(M(G.box, '#f97316', 0, 1, 0, .7, 2, .5)); });
+const myTag = sign(myName, '', '#fbbf24'); myTag.scale.set(1.6, .53, 1); myTag.position.y = 2.35; me.add(myTag);
+
+// ---------- other players in this city (presence) ----------
+let chan = null;
+function joinPresence() {
+  if (chan) { try { chan.unsubscribe(); } catch (e) {} chan = null; }
+  others.forEach(o => S.remove(o.g)); others.clear();
+  if (!sb || !navigator.onLine) return;
+  const id = Math.random().toString(36).slice(2, 10);
+  chan = sb.channel('land-' + CITY.id, { config: { broadcast: { self: false }, presence: { key: id } } });
+  chan.on('broadcast', { event: 'p' }, ({ payload: d }) => {
+    if (!d || !d.i || d.i === id) return; let o = others.get(d.i);
+    if (!o) { const g = new THREE.Group(); if (PERSON) { const m = PERSON.clone(true); g.add(m); g.userData.limbs = ['ArmL', 'ArmR', 'LegL', 'LegR'].map(n => m.getObjectByName(n)); } const tg = sign(String(d.n || '?').slice(0, 14), '', '#7fe3ff'); tg.scale.set(1.6, .53, 1); tg.position.y = 2.35; g.add(tg); S.add(g); o = { g, tx: d.x, tz: d.z, ry: d.r, at: 0 }; others.set(d.i, o); g.position.set(d.x, 0, d.z); }
+    o.tx = d.x; o.tz = d.z; o.ry = d.r; o.at = performance.now();
+  }).on('presence', { event: 'leave' }, ({ key }) => { const o = others.get(key); if (o) { S.remove(o.g); others.delete(key); } })
+    .subscribe(st => { if (st === 'SUBSCRIBED') chan.track({ n: myName }); });
+  chan.__id = id;
+}
+let sendT = 0, lastSent = '';
+function sendPos(dt) {
+  if (!chan || !chan.__id) return; sendT += dt; if (sendT < .2) return; sendT = 0;
+  const s = [me.position.x.toFixed(1), me.position.z.toFixed(1), me.rotation.y.toFixed(2)].join(); if (s === lastSent) return; lastSent = s;
+  try { chan.send({ type: 'broadcast', event: 'p', payload: { i: chan.__id, n: myName, x: +me.position.x.toFixed(1), z: +me.position.z.toFixed(1), r: +me.rotation.y.toFixed(2) } }); } catch (e) {}
+}
+
+// ---------- input (same feel as the portal) ----------
+const keys = {}; let yaw = 0, pitch = .42, dist = innerWidth < innerHeight ? 12 : 10, joy = { x: 0, y: 0 };
+addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; keys[e.code] = true; if (e.code === 'Escape') closePn(); });
+addEventListener('keyup', e => { keys[e.code] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; yaw -= (e.clientX - drag.x) * .006; pitch = Math.max(.12, Math.min(1.25, pitch + (e.clientY - drag.y) * .004)); drag.x = e.clientX; drag.y = e.clientY; });
+addEventListener('pointerup', e => { if (drag && drag.id === e.pointerId) drag = null; });
+cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(5, Math.min(40, dist + Math.max(-2.5, Math.min(2.5, e.deltaY * (e.deltaMode === 1 ? .5 : .02))))); }, { passive: false });
+{ const J = $('joy'), K = J.firstElementChild; let id = null;
+  const mv = e => { const r = J.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy = { x, y }; K.style.transform = 'translate(' + x * 34 + 'px,' + y * 34 + 'px)'; };
+  J.addEventListener('pointerdown', e => { id = e.pointerId; J.setPointerCapture(id); mv(e); }); J.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
+  const up = () => { id = null; joy = { x: 0, y: 0 }; K.style.transform = ''; }; J.addEventListener('pointerup', up); J.addEventListener('pointercancel', up); }
+
+// ---------- the plot card ----------
+let near = null, pickB = 'house', pickC = null;
+function card(pl) {
+  if (pl === near && !card.force) return; card.force = false; near = pl;
+  if (!pl) { $('card').classList.remove('on'); return; }
+  const p = pl.p, B = $('cB'), owned = PLOTS.filter(x => x.mine).length, price = 100 + 50 * owned;
+  if (!p) {
+    $('cT').textContent = '🏷️ ' + T('أرض للبيع', 'Plot for sale') + ' (' + pl.gx + ',' + pl.gz + ')';
+    $('cD').textContent = T('اشتريها وابني عليها اللي انت عايزه. كل أرض بتشتريها في المدينة دي بتغلى 50.', 'Buy it and build what you want. Each plot you buy in this city costs 50 more.');
+    B.innerHTML = '<div class="row"><button class="bt go" id="buy" type="button">🪙 ' + T('اشتري بـ ', 'Buy for ') + price + '</button></div>';
+    $('buy').onclick = () => act('city_land_buy', { p_city: CITY.id, p_gx: pl.gx, p_gz: pl.gz }, c => '🎉 ' + T('الأرض بقت بتاعتك! (−', 'The plot is yours! (−') + c + ')');
+  } else if (p.mine) {
+    $('cT').textContent = (p.building ? BUILD[p.building].ic + ' ' + T('أرضك', 'Your plot') : '🚩 ' + T('أرضك — ابني عليها', 'Your plot — build on it'));
+    $('cD').textContent = p.building ? T('تقدر تهدّه وتبني حاجة تانية (بتدفع تمن الجديد).', 'You can replace it with something else (you pay the new price).') : T('اختار تبني إيه ولونه:', 'Pick what to build and its colour:');
+    B.innerHTML = '<div class="bl">' + Object.keys(BUILD).map(k => '<button type="button" data-b="' + k + '" class="' + (k === pickB ? 'on' : '') + '"><b>' + BUILD[k].ic + '</b>' + (EN ? BUILD[k].en : BUILD[k].ar) + '<br>🪙 ' + BUILD[k].cost + '</button>').join('') + '</div>' +
+      '<div class="sw">' + COLORS.map(c => '<button type="button" data-c="' + c + '" style="background:' + c + '" class="' + (c === pickC ? 'on' : '') + '" aria-label="' + c + '"></button>').join('') + '</div>' +
+      '<div class="row"><button class="bt or" id="bld" type="button">🏗️ ' + T('ابني', 'Build') + ' ' + BUILD[pickB].ic + '</button></div>';
+    B.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { pickB = b.dataset.b; card.force = true; card(pl); });
+    B.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { pickC = pickC === b.dataset.c ? null : b.dataset.c; card.force = true; card(pl); });
+    $('bld').onclick = () => act('city_land_build', { p_city: CITY.id, p_gx: pl.gx, p_gz: pl.gz, p_building: pickB, p_color: pickC }, c => '🏗️ ' + T('اتبنى! (−', 'Built! (−') + c + ')');
+  } else {
+    $('cT').textContent = (p.building ? BUILD[p.building].ic + ' ' : '🚩 ') + T('أرض ', 'Plot of ') + (p.owner_name || '?');
+    $('cD').textContent = p.building ? T('ده مبني بتاع لاعب في المدينة.', 'A building of a player in this city.') : T('الأرض دي متباعة ولسه صاحبها ما بناش عليها.', 'Sold — the owner has not built yet.');
+    B.innerHTML = '';
+  }
+  $('card').classList.add('on');
+}
+async function act(fn, args, msg) {
+  const bs = $('cB').querySelectorAll('button'); bs.forEach(b => b.disabled = true);
+  try { const c = await rpc(fn, args); toast(msg(c)); await reload(); } catch (e) { toast('⚠️ ' + errMsg(e)); bs.forEach(b => b.disabled = false); }
+}
+async function reload() { PLOTS = (await rpc('city_land_get', { p_city: CITY.id })) || []; RINGS = rings(PLOTS.length); buildCity(); await loadCoins(); card.force = true; const n = near; near = null; if (n) card(plotObjs.get(n.gx + ',' + n.gz)); }
+
+// ---------- cities panel (pick a city / found a new one) ----------
+function closePn() { $('bg').classList.remove('on'); }
+$('bg').addEventListener('pointerdown', e => { if (e.target === $('bg')) closePn(); });
+$('cities').onclick = () => openCities();
+async function openCities(found) {
+  $('bg').classList.add('on'); const P = $('pn'); P.innerHTML = '<p>…</p>';
+  try { await loadCities(); } catch (e) {}
+  if (found) return foundForm();
+  P.innerHTML = '<h3>🗺️ ' + T('المدن', 'Cities') + '</h3><p class="note">' + T('كل مدينة جديدة بتبدأ أرض فاضية بطابع خاص بيها، والناس بيشتروا ويبنوا لحد ما تتشكّل. لما 75% من الأراضي تتباع بتتفتح حلقة جديدة.', 'Every new city starts as empty land with its own theme; people buy and build until it takes shape. At 75% sold a new ring of plots opens.') + '</p><div id="cl"></div>' +
+    '<div class="row" style="margin-top:8px"><button class="bt or" id="fnd" type="button">🏗️ ' + T('أسّس مدينة جديدة (2000 🪙)', 'Found a new city (2000 🪙)') + '</button><button class="bt gh" id="cx" type="button" style="flex:none">✕</button></div>';
+  const cl = $('cl');
+  CITIES.forEach(c => {
+    const th = THEMES[c.theme] || THEMES.land, d = document.createElement('div'); d.className = 'crow';
+    d.innerHTML = '<span style="font-size:28px">' + th.ic + '</span><span class="tx"><b>' + esc(c.name) + '</b><br><small>' + (c.is_main ? T('المدينة الأساسية', 'The main town') : (EN ? th.en : th.ar) + ' · ' + (c.plots || 0) + ' ' + T('أرض متباعة', 'plots sold') + ' · ' + (c.built || 0) + ' ' + T('مبنى', 'built')) + '</small></span>';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'bt go'; b.textContent = CITY && c.id === CITY.id ? T('انت هنا', 'You are here') : T('روح', 'Go'); b.disabled = !!(CITY && c.id === CITY.id);
+    b.onclick = () => { if (c.is_main) { location.href = 'index.html'; return; } closePn(); enterCity(c); }; d.appendChild(b); cl.appendChild(d);
+  });
+  $('fnd').onclick = foundForm; $('cx').onclick = closePn;
+}
+function foundForm() {
+  const P = $('pn'); let theme = 'sea';
+  P.innerHTML = '<h3>🏗️ ' + T('أسّس مدينة جديدة', 'Found a new city') + '</h3><p class="note">' + T('المدينة الجديدة مش نسخة من المدينة الأساسية: بتبدأ أرض فاضية بطرق وأراضي للبيع، بالطابع اللي هتختاره. انت أول ساكن فيها.', 'A new city is not a copy of the main town: it starts as empty land with roads and plots for sale, in the theme you pick. You are its first citizen.') + '</p>' +
+    '<input class="in" id="fn" maxlength="24" placeholder="' + T('اسم المدينة', 'City name') + '"><div class="bl" id="ft">' + Object.keys(THEMES).filter(k => k !== 'land').map(k => '<button type="button" data-t="' + k + '" class="' + (k === theme ? 'on' : '') + '"><b>' + THEMES[k].ic + '</b>' + (EN ? THEMES[k].en : THEMES[k].ar) + '</button>').join('') + '</div>' +
+    '<div class="row"><button class="bt or" id="fg" type="button">🏗️ ' + T('أسّس (2000 🪙)', 'Found it (2000 🪙)') + '</button><button class="bt gh" id="fb" type="button" style="flex:none">←</button></div>';
+  P.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { theme = b.dataset.t; P.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); });
+  $('fb').onclick = () => openCities(); $('fn').focus();
+  $('fg').onclick = async () => {
+    $('fg').disabled = true;
+    try { const id = await rpc('city_land_found', { p_name: $('fn').value, p_theme: theme }); await loadCities(); const c = CITIES.find(x => x.id === id) || { id, name: $('fn').value.trim(), theme }; closePn(); toast('🎉 ' + T('مدينتك اتأسست!', 'Your city is founded!')); enterCity(c); }
+    catch (e) { toast('⚠️ ' + errMsg(e)); $('fg').disabled = false; }
+  };
+}
+async function enterCity(c) {
+  CITY = c; try { history.replaceState(null, '', location.pathname + '?city=' + c.id); } catch (e) {}
+  me.position.set(0, 0, 9); me.rotation.y = Math.PI; yaw = 0;
+  await reload(); joinPresence();
+}
+
+// ---------- loop ----------
+const clock = new THREE.Clock(), v = new THREE.Vector3(), goal = new THREE.Vector3();
+let walkT = 0;
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, clock.getDelta());
+  let mx = 0, mz = 0;
+  if (!$('bg').classList.contains('on')) { if (keys.KeyW || keys.ArrowUp) mz += 1; if (keys.KeyS || keys.ArrowDown) mz -= 1; if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1; mx += joy.x; mz -= joy.y; }
+  const mv = Math.min(1, Math.hypot(mx, mz));
+  if (mv > .08) {
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw); v.set(fx * mz - fz * mx, 0, fz * mz + fx * mx).normalize();
+    const sp = (keys.ShiftLeft || mv > .95 ? 9 : 5.5) * mv; me.position.addScaledVector(v, sp * dt);
+    let dy = Math.atan2(v.x, v.z) - me.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); me.rotation.y += dy * Math.min(1, dt * 12); walkT += dt * sp * 1.5;
+  } else walkT *= .9;
+  const lim = RINGS * STEP + 10; me.position.x = Math.max(-lim, Math.min(lim, me.position.x)); me.position.z = Math.max(-lim, Math.min(lim, me.position.z));
+  const sw = Math.sin(walkT) * .7 * Math.min(1, mv * 3); if (limbs[0]) { limbs[0].rotation.x = sw; limbs[1].rotation.x = -sw; limbs[2].rotation.x = -sw; limbs[3].rotation.x = sw; }
+  // nearest plot (standing on it)
+  if (CITY) { const gx = Math.floor(me.position.x / STEP), gz = Math.floor(me.position.z / STEP), pl = plotObjs.get(gx + ',' + gz); const inside = pl && Math.abs(me.position.x - pl.x) < PLOT / 2 + 1 && Math.abs(me.position.z - pl.z) < PLOT / 2 + 1; if (!$('bg').classList.contains('on')) card(inside ? pl : null); }
+  // others glide to where they are
+  const now = performance.now();
+  others.forEach((o, k) => { const g = o.g, dx = o.tx - g.position.x, dz = o.tz - g.position.z, d = Math.hypot(dx, dz); g.position.x += dx * Math.min(1, dt * 8); g.position.z += dz * Math.min(1, dt * 8); g.rotation.y = o.ry; o.w = (o.w || 0) + d * dt * 6; const L = g.userData.limbs; if (L && L[0]) { const s = Math.sin(o.w) * .7 * Math.min(1, d); L[0].rotation.x = s; L[1].rotation.x = -s; L[2].rotation.x = -s; L[3].rotation.x = s; } if (now - o.at > 15000) { S.remove(g); others.delete(k); } });
+  if (snow) { const a = snow.geometry.attributes.position.array; for (let i = 1; i < a.length; i += 3) { a[i] -= dt * 3; if (a[i] < 0) a[i] = 40; } snow.geometry.attributes.position.needsUpdate = true; }
+  sendPos(dt);
+  goal.set(me.position.x + Math.sin(yaw) * Math.cos(pitch) * dist, 1.6 + Math.sin(pitch) * dist, me.position.z + Math.cos(yaw) * Math.cos(pitch) * dist);
+  cam.position.lerp(goal, Math.min(1, dt * 8)); cam.lookAt(me.position.x, 1.5, me.position.z);
+  sun.position.set(me.position.x + 40, 70, me.position.z + 30); sun.target.position.copy(me.position);
+  R.render(S, cam);
+}
+frame();
+addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < innerHeight ? 70 : 55; cam.updateProjectionMatrix(); });
+
+// ---------- start: ?city=ID, else the city you travelled to in 🪪, else the list ----------
+(async () => {
+  try { await loadCities(); } catch (e) { LOCAL = true; await loadCities(); }
+  await loadCoins();
+  let id = +qs.get('city') || 0;
+  if (!id) try { const ls = JSON.parse(localStorage.getItem('ds_life_local_V01') || 'null'); if (ls && ls.at_city > 1) id = ls.at_city; } catch (e) {}
+  const c = CITIES.find(x => x.id === id && !x.is_main) || CITIES.find(x => !x.is_main);
+  if (qs.get('found') === '1') { if (c) await enterCity(c); openCities(true); return; }
+  if (c) await enterCity(c); else openCities();
+})();
+window.DS_LAND = { me, rpc, enterCity, cities: () => CITIES, plots: () => PLOTS, view: (d, p) => { dist = d; pitch = p; } };
+</script>
+<script src="../assets/js/ds_ver.js?v=V03"></script>
+</body></html>

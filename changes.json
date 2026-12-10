@@ -1,5 +1,19 @@
 [
  {
+  "v": "V76",
+  "date": "2026-12-10",
+  "ar": [
+   "🏗️ المدن الجديدة: كل مدينة جديدة بقت أرض فاضية بطابع خاص (ساحلية، صحراوية، جليدية، غابة، جبلية، مستقبلية) — اللاعبين يشتروا أراضي ويبنوا بيت/فيلا/محل/كافيه/برج/جنينة بلونهم",
+   "➕ أسّس مدينتك بـ 2000 واختار طابعها، والمدينة بتكبر حلقة جديدة لما 75% من أراضيها تتباع",
+   "👥 اللاعبين في نفس المدينة الجديدة بيشوفوا بعض وهما ماشيين"
+  ],
+  "en": [
+   "🏗️ New cities: every new city now starts as empty land with its own theme (seaside, desert, snow, forest, mountain, future) — players buy plots and build a house/villa/shop/café/tower/garden in their colour",
+   "➕ Found your own city for 2000 and pick its theme; a city grows a new ring of plots when 75% are sold",
+   "👥 Players in the same new city see each other walking"
+  ]
+ },
+ {
   "v": "V75",
   "date": "2026-12-10",
   "ar": [
