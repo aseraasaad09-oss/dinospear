@@ -24,7 +24,7 @@
   try { if (me && me.src && !window.DS_LUCK_ON && !inFrame && !(/\/(index\.html)?$/.test(location.pathname) && !/\/games\//.test(location.pathname))) { var lk = document.createElement('script'); lk.src = me.src.split('rotate.js')[0] + 'ds_luck.js?v=V01'; lk.defer = true; document.head.appendChild(lk); } } catch (e) {}
   // V06: ONLINE for every game — race your friends in a room (ds_net.js next to this file). Games with their own online (hide, mm, killer, duel) skip it.
   try { var pg = (location.pathname.split("/").pop() || "").replace(/.html$/, ""); var home = me && me.src && location.href.split(/[?#]/)[0].replace(/[^\/]*$/, "") === me.src.split("assets/js/")[0];   // 9/12: the home page is not a game, so no floating 🌐 race button over the logo
-  if (me && me.src && !home && !/^(hide|mm|killer|duel)$/.test(pg)) { var dn = document.createElement("script"); dn.src = me.src.split("rotate.js")[0] + "ds_net.js?v=V07"; dn.onload = function () { if (window.DSNet && !window.DS_NO_RACE) DSNet.race({ game: "g-" + pg, title: document.title, autoTime: true }); }; document.head.appendChild(dn); } } catch (e) {}
+  if (me && me.src && !home && !/^(hide|mm|killer|duel)$/.test(pg)) { var dn = document.createElement("script"); dn.src = me.src.split("rotate.js")[0] + "ds_net.js?v=V08"; dn.onload = function () { if (window.DSNet && !window.DS_NO_RACE) DSNet.race({ game: "g-" + pg, title: document.title, autoTime: true }); }; document.head.appendChild(dn); } } catch (e) {}
   window.DS_rotBtn = function () {};
   window.DS_KEYS_NOBTN = true;   // V09: the side dock has the ⚙ now — ds_keys.js does not add its own button
   var BASE = (me && me.src) ? me.src.split('assets/js/')[0] : '../';

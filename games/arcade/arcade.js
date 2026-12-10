@@ -119,7 +119,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   try { if (window.DSHowTo) howto(); else { const hs = document.createElement('script'); hs.src = new URL('../../assets/js/ds_howto.js?v=V68', import.meta.url).href; hs.onload = howto; document.head.appendChild(hs); } } catch (e) {}
   // ONLINE V01: race your friends in the same arcade game (room code, live score board) — ../../assets/js/ds_net.js
   const netReady = (n) => { if (window.DSNet) DSNet.race({ game: 'arc-' + cfg.id, title: T(cfg.title[0], cfg.title[1]), onGo: () => start() }); else if ((n || 0) < 40) setTimeout(() => netReady((n || 0) + 1), 300); };
-  try { if (!window.DSNet) { const s = document.createElement('script'); s.src = new URL('../../assets/js/ds_net.js?v=V07', import.meta.url).href; document.head.appendChild(s); } netReady(0); } catch (e) {}
+  try { if (!window.DSNet) { const s = document.createElement('script'); s.src = new URL('../../assets/js/ds_net.js?v=V08', import.meta.url).href; document.head.appendChild(s); } netReady(0); } catch (e) {}
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   let last = performance.now();
   (function frame(now) {

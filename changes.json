@@ -1,5 +1,19 @@
 [
  {
+  "v": "V75",
+  "date": "2026-12-10",
+  "ar": [
+   "🌀 البوابة: بوابة رئيسية 3D بتدخلها بشخصيتك بعد فيلم دخول، وتتمشى بين بوابات كل الألعاب (المدينة، ASER WORLD، ARCADE، الشطرنج، الوحوش…) وتختار تلعب إيه",
+   "🌐 السيرفرات: اعمل سيرفر عام أو خاص باسمك، أو دوّر في قايمة السيرفرات العامة اللي الناس عاملاها في كل الألعاب (بالاسم أو اسم صاحبه أو الكود)، أو ادخل سيرفر خاص بالكود",
+   "🔗 زرار «ادخل البوابة» في أول الموقع وفي صفحة الألعاب"
+  ],
+  "en": [
+   "🌀 The Portal: a 3D main gate you enter as your character after an intro film, walking between the gates of every game (Town, ASER WORLD, ARCADE, Chess, Bosses…) to pick what to play",
+   "🌐 Servers: make a public or private server with your own name, browse the public servers people made in every game (by name, host or code), or join a private one by its code",
+   "🔗 «Enter the Portal» button at the top of the site and in the games page"
+  ]
+ },
+ {
   "v": "V74",
   "date": "2026-12-10",
   "ar": [

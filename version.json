@@ -1,18 +1,16 @@
 {
- "v": "V74",
- "ver": "V2.1.4",
+ "v": "V75",
+ "ver": "V2.2.0",
  "date": "2026-12-10",
  "ar": [
-  "🏠 «طوّر» بتاع البيت بقى بيكبّر بيتك في المدينة 3D فعلاً (كل تطوير = مرحلة زيادة)، والضغطة الواحدة ما بقتش بتدفع مرتين",
-  "🎯 الضرب بيروح مكان ما الكاميرا بصّة، كليك الماوس بيضرب على الكمبيوتر، وزرار 🔥 ما بيقفش لو صباعك اتزحلق",
-  "🔄 زرار رسبون في المدينة: لو علقت أو الشاشة بقت سودا يرجّعك عند النافورة، ولو كارت الشاشة وقّف الصورة بترجع لوحدها",
-  "🌐 دخول الأوض أونلاين أسهل: خطوات واضحة، الكود بيتكتب حتى بالكيبورد العربي وبيدخل أول ما تكمّل 4 حروف، وتقدر تدوّر على أوضة صاحبك باسمه"
+  "🌀 البوابة: بوابة رئيسية 3D بتدخلها بشخصيتك بعد فيلم دخول، وتتمشى بين بوابات كل الألعاب (المدينة، ASER WORLD، ARCADE، الشطرنج، الوحوش…) وتختار تلعب إيه",
+  "🌐 السيرفرات: اعمل سيرفر عام أو خاص باسمك، أو دوّر في قايمة السيرفرات العامة اللي الناس عاملاها في كل الألعاب (بالاسم أو اسم صاحبه أو الكود)، أو ادخل سيرفر خاص بالكود",
+  "🔗 زرار «ادخل البوابة» في أول الموقع وفي صفحة الألعاب"
  ],
  "en": [
-  "🏠 House «Upgrade» now really grows your 3D town house (each upgrade = one more stage), and one tap no longer pays twice",
-  "🎯 Shots go where the camera looks, a mouse click fires on computers, and the 🔥 button keeps firing if your finger slides",
-  "🔄 Respawn button in the town: stuck or black screen → back at the fountain; if the graphics card drops the picture it comes back by itself",
-  "🌐 Joining online rooms is easier: clear steps, codes work even on an Arabic keyboard and join as soon as you type 4 letters, and you can find a friend's room by name"
+  "🌀 The Portal: a 3D main gate you enter as your character after an intro film, walking between the gates of every game (Town, ASER WORLD, ARCADE, Chess, Bosses…) to pick what to play",
+  "🌐 Servers: make a public or private server with your own name, browse the public servers people made in every game (by name, host or code), or join a private one by its code",
+  "🔗 «Enter the Portal» button at the top of the site and in the games page"
  ],
- "features": 4
+ "features": 3
 }

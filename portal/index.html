@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© 2026 Aser World. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>THE PORTAL — ASER WORLD</title>
+<link rel="icon" href="../favicon.svg"><meta name="theme-color" content="#050816">
+<!-- PORTAL V01 (10/12): the main gate to every game. You walk as your character between glowing gates (one per zone),
+     step up to one to play it or to see its servers, and the 🌐 Servers panel makes / finds public and private servers
+     (live list from DSNet.servers — every room any player made in any game). -->
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#050816;color:#fff;font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.glass{background:rgba(10,16,40,.72);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#top{position:fixed;z-index:5;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+#top>*{pointer-events:auto}
+.tb{border:0;border-radius:14px;padding:9px 13px;color:#fff;font:800 14px inherit;font-family:inherit;cursor:pointer;display:flex;gap:6px;align-items:center;text-decoration:none}
+.tb.srv{background:linear-gradient(135deg,#22c55e,#0ea5e9);box-shadow:0 6px 20px rgba(14,165,233,.4)}
+#ttl{margin-inline-start:auto;font-weight:900;letter-spacing:1px;font-size:14px;padding:8px 12px;border-radius:14px}
+#help{position:fixed;z-index:4;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:12.5px;padding:6px 12px;border-radius:999px;opacity:.85;white-space:nowrap}
+#card{position:fixed;z-index:6;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,140%);width:min(440px,calc(100% - 24px));border-radius:22px;padding:14px 16px;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#card.on{transform:translate(-50%,0)}
+#card h3{margin:0;font-size:21px;display:flex;align-items:center;gap:8px}#card p{margin:4px 0 10px;opacity:.85;font-size:13.5px;line-height:1.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.bt{flex:1;border:0;border-radius:14px;padding:12px 14px;font:900 16px inherit;font-family:inherit;color:#fff;cursor:pointer;background:#334155}
+.bt.go{background:linear-gradient(135deg,#f97316,#ef4444)}.bt.sv{background:linear-gradient(135deg,#22c55e,#0ea5e9)}.bt.gh{background:rgba(255,255,255,.1)}
+.bt:active{transform:scale(.97)}.bt[disabled]{opacity:.45}
+#joy{position:fixed;z-index:4;left:max(18px,env(safe-area-inset-left));bottom:max(56px,calc(env(safe-area-inset-bottom) + 44px));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);display:none;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.55)}
+@media (pointer:coarse){#joy{display:block}#help{display:none}#card{bottom:max(186px,calc(env(safe-area-inset-bottom) + 176px))}}
+@media (max-width:560px){#ttl{display:none}}
+#card,#sv,.in{box-sizing:border-box}
+#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#000;transition:opacity 1s;pointer-events:auto;cursor:pointer}
+#intro.out{opacity:0;pointer-events:none}
+#intro h1{margin:0;font-size:clamp(38px,9vw,92px);letter-spacing:.18em;font-weight:900;background:linear-gradient(90deg,#60a5fa,#a78bfa,#f472b6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(167,139,250,.6));animation:rise 1.4s cubic-bezier(.2,.9,.3,1) both}
+#intro p{text-align:center;opacity:0;animation:fade .9s .9s forwards;font-size:clamp(15px,3.4vw,22px);letter-spacing:.06em}
+#intro small{display:block;text-align:center;margin-top:18px;opacity:0;animation:fade .6s 1.8s forwards;font-size:12px;opacity:.0}
+@keyframes rise{from{opacity:0;transform:scale(1.6);filter:blur(14px)}to{opacity:1;transform:none}}
+@keyframes fade{to{opacity:.85}}
+#flash{position:fixed;inset:0;z-index:30;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s}
+#bg{position:fixed;inset:0;z-index:40;background:rgba(2,6,23,.7);display:none;align-items:center;justify-content:center;padding:12px}
+#bg.on{display:flex}
+#sv{width:min(520px,100%);max-height:min(88vh,760px);display:flex;flex-direction:column;border-radius:22px;overflow:hidden}
+#sv header{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}#sv header b{font-size:19px;flex:1}
+.tabs{display:flex;gap:6px;padding:0 12px 8px}.tabs button{flex:1;border:0;border-radius:12px;padding:9px 6px;font:800 13.5px inherit;font-family:inherit;color:#cbd5e1;background:rgba(255,255,255,.07);cursor:pointer}
+.tabs button.on{background:#fff;color:#0f172a}
+#svb{overflow:auto;padding:4px 14px 14px}
+.in{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:11px 12px;font:700 15px inherit;font-family:inherit;margin:6px 0}
+.in::placeholder{color:rgba(255,255,255,.5)}select.in option{color:#000}
+.code{text-transform:uppercase;letter-spacing:6px;text-align:center;font-size:24px;font-weight:900}
+.srow{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);margin:6px 0}
+.srow .ic{font-size:26px}.srow .tx{flex:1;min-width:0}.srow .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .tx small{opacity:.75;font-size:12px}.srow .bt{flex:none;padding:9px 14px;font-size:14px}
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(34,197,94,.25);margin-inline-start:4px}
+.pill.pr{background:rgba(234,179,8,.25)}
+.chips{display:flex;gap:6px;overflow:auto;padding:4px 0}.chips button{flex:none;border:0;border-radius:999px;padding:6px 11px;font:800 12.5px inherit;font-family:inherit;color:#e2e8f0;background:rgba(255,255,255,.08);cursor:pointer}.chips button.on{background:#38bdf8;color:#0f172a}
+.note{font-size:12.5px;opacity:.75;line-height:1.55;margin:6px 0}
+.tg{display:flex;gap:6px;margin:6px 0}.tg button{flex:1;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px;font:800 14px inherit;font-family:inherit;color:#fff;background:transparent;cursor:pointer}.tg button.on{background:#22c55e;border-color:#22c55e}
+#toast{position:fixed;z-index:50;left:50%;top:22%;transform:translateX(-50%);padding:10px 16px;border-radius:14px;font-weight:800;display:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="cv"></canvas>
+<div id="intro"><div><h1>ASER WORLD</h1><p id="introSub">البوابة · كل الألعاب في مكان واحد</p><small id="introSkip">اضغط في أي حتة</small></div></div>
+<div id="flash"></div>
+<div id="top">
+  <a class="tb glass" id="back" href="../index.html">← <span data-t="back">الموقع</span></a>
+  <button class="tb srv" id="svBtn" type="button">🌐 <span data-t="servers">السيرفرات</span></button>
+  <span id="ttl" class="glass">🌀 THE PORTAL</span>
+</div>
+<div id="help" class="glass"></div>
+<div id="joy"><i></i></div>
+<div id="card" class="glass" role="dialog" aria-live="polite">
+  <h3 id="cT"></h3><p id="cD"></p>
+  <div class="row"><button class="bt go" id="cGo" type="button"></button><button class="bt sv" id="cSv" type="button"></button></div>
+</div>
+<div id="bg"><div id="sv" class="glass" role="dialog" aria-modal="true">
+  <header><b>🌐 <span data-t="servers">السيرفرات</span></b><button class="bt gh" id="svX" type="button" style="flex:none;padding:8px 12px">✕</button></header>
+  <div class="tabs"><button type="button" data-tab="find" class="on"></button><button type="button" data-tab="code"></button><button type="button" data-tab="make"></button></div>
+  <div id="svb"></div>
+</div></div>
+<div id="toast" class="glass"></div>
+<script src="../assets/js/ds_net.js?v=V08"></script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const EN = (() => { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })();
+const T = (a, e) => EN ? e : a;
+document.documentElement.lang = EN ? 'en' : 'ar'; document.documentElement.dir = EN ? 'ltr' : 'rtl';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+document.querySelectorAll('[data-t]').forEach(el => { const k = el.dataset.t; el.textContent = { back: T('الموقع', 'Site'), servers: T('السيرفرات', 'Servers') }[k] || el.textContent; });
+$('introSub').textContent = T('البوابة · كل الألعاب في مكان واحد', 'The Portal · every game in one place');
+$('introSkip').textContent = T('اضغط في أي حتة', 'Tap anywhere');
+$('help').textContent = T('WASD / الأسهم: امشي · اسحب: لف الكاميرا · E: ادخل البوابة · Tab: السيرفرات', 'WASD / arrows: walk · drag: turn camera · E: enter gate · Tab: servers');
+
+// ---------- the gates (one per zone) ----------
+// srv: the online games of that zone (id used by DSNet, the page, how many players)
+const GATES = [
+  { id: 'town', ic: '🏙️', ar: 'المدينة 3D', en: '3D Town', da: 'اتمشى في المدينة، اشتري أرض، ابني بيتك، والعب مع كل اللي أونلاين.', de: 'Walk the town, buy land, build your house and play with everyone online.', url: '../town/index.html', col: '#3b82f6' },
+  { id: 'aser', ic: '🌍', ar: 'ASER WORLD', en: 'ASER WORLD', da: 'ازرع، عدّن، حارب، اركب عربيات وادخل الدانجن.', de: 'Farm, mine, fight, drive and raid dungeons.', url: '../games/aserworld.html', col: '#22c55e' },
+  { id: 'arcade', ic: '🕹️', ar: 'ARCADE 150', en: 'ARCADE 150', da: '150 لعبة سريعة — 50 منهم سباق أونلاين مع صحابك.', de: '150 quick games — 50 of them online races with friends.', url: '../games/pack/index.html', col: '#f97316', srv: [['killer', 'g-killer', '../games/killer.html', 8, 'THE KILLER WINNER'], ['duo', 'g-duo', '../games/duo.html', 8, 'TWO PAGES']] },
+  { id: 'chess', ic: '♟️', ar: 'الشطرنج', en: 'Chess', da: 'شطرنج 500 بذكاء اصطناعي، أو العب أونلاين لحد 4.', de: 'Chess 500 with an AI, or play online up to 4.', url: '../games/chess/index.html', col: '#eab308', srv: [['chess', 'chess500', '../games/chess/index.html', 4, 'CHESS 500']] },
+  { id: 'boards', ic: '🎲', ar: 'ألعاب الترابيزة', en: 'Board games', da: 'دومينو وطاولة وألعاب ترابيزة اتنين ضد بعض.', de: 'Dominoes, backgammon and table games, one vs one.', url: '../games/boards/index.html', col: '#14b8a6', srv: [['boards', 'boards', '../games/boards/index.html', 2, 'BOARD GAMES']] },
+  { id: 'boss', ic: '👹', ar: 'الوحوش', en: 'Bosses', da: 'اتعاونوا لحد 5 ضد وحش واحد.', de: 'Team up (up to 5) against one boss.', url: '../games/boss/index.html', col: '#ef4444', srv: [['boss', 'boss', '../games/boss/index.html', 5, 'BOSS']] },
+  { id: 'duel', ic: '⚔️', ar: 'مبارزة الوحش', en: 'Boss Duel', da: 'واحد وحش وواحد بطل — اغلب صاحبك.', de: 'One is the boss, one the hero — beat your friend.', url: '../games/duel.html', col: '#ec4899', srv: [['duel', 'duel', '../games/duel.html', 2, 'BOSS DUEL']] },
+  { id: 'hue', ic: '🎨', ar: 'HUE HERO', en: 'HUE HERO', da: 'ألوان ووحوش — العب مع 3 من صحابك.', de: 'Colours and bosses — play with 3 friends.', url: '../games/colors.html', col: '#a855f7', srv: [['colors', 'colors', '../games/colors.html', 4, 'HUE HERO']] },
+  { id: 'moto', ic: '🏍️', ar: 'موتو', en: 'Moto', da: 'موتوسيكلات وتلال و100 مرحلة.', de: 'Bikes, hills and 100 levels.', url: '../games/moto_zone/index.html', col: '#64748b' },
+  { id: 'all', ic: '🎮', ar: 'كل الألعاب', en: 'All games', da: 'المكتبة كلها: كل ألعاب DINOSPEAR في صفحة واحدة.', de: 'The whole library: every DINOSPEAR game on one page.', url: '../demo/index.html', col: '#0ea5e9' }
+];
+const ONLINE = GATES.flatMap(g => (g.srv || []).map(s => ({ key: s[0], game: s[1], url: s[2], max: s[3], title: s[4], gate: g })));
+const gateOf = game => { const o = ONLINE.find(x => x.game === game || (x.game === 'boss' && /^boss-/.test(game))); return o ? o.gate : null; };
+
+// ---------- scene ----------
+const cv = $('cv');
+const low = matchMedia('(pointer:coarse)').matches && innerWidth < 1000;
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: !low, powerPreference: 'high-performance' });
+R.setPixelRatio(Math.min(devicePixelRatio, low ? 1.5 : 2)); R.setSize(innerWidth, innerHeight, false);
+R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
+const S = new THREE.Scene(); S.background = new THREE.Color('#050816'); S.fog = new THREE.FogExp2('#0b1030', .022);
+const cam = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 72 : 58, innerWidth / innerHeight, .1, 400);
+S.add(new THREE.HemisphereLight('#a5b4fc', '#1e1b4b', 1.4));
+const sun = new THREE.DirectionalLight('#ffffff', 1.6); sun.position.set(12, 30, 10); S.add(sun);
+
+function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+// floor: a glowing circular plaza
+const floorT = tex(1024, 1024, (x, w, h) => {
+  const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#1e293b'); g.addColorStop(.75, '#0f172a'); g.addColorStop(1, '#020617'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.strokeStyle = 'rgba(96,165,250,.35)'; x.lineWidth = 3; for (let r = 60; r < 512; r += 70) { x.beginPath(); x.arc(w / 2, h / 2, r, 0, 7); x.stroke(); }
+  x.strokeStyle = 'rgba(167,139,250,.22)'; for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; x.beginPath(); x.moveTo(w / 2 + Math.cos(a) * 60, h / 2 + Math.sin(a) * 60); x.lineTo(w / 2 + Math.cos(a) * 500, h / 2 + Math.sin(a) * 500); x.stroke(); }
+});
+const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 72), new THREE.MeshStandardMaterial({ map: floorT, roughness: .55, metalness: .3, emissive: '#1e1b4b', emissiveIntensity: .35 }));
+floor.rotation.x = -Math.PI / 2; S.add(floor);
+const rim = new THREE.Mesh(new THREE.TorusGeometry(30, .18, 8, 120), new THREE.MeshBasicMaterial({ color: '#60a5fa' })); rim.rotation.x = Math.PI / 2; rim.position.y = .05; S.add(rim);
+// stars
+{ const n = low ? 700 : 1600, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, b = Math.random() * 1.3, r = 120 + Math.random() * 120; p[i * 3] = Math.cos(a) * Math.cos(b) * r; p[i * 3 + 1] = Math.sin(b) * r + 5; p[i * 3 + 2] = Math.sin(a) * Math.cos(b) * r; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); S.add(new THREE.Points(g, new THREE.PointsMaterial({ color: '#e0e7ff', size: .9, sizeAttenuation: true, fog: false }))); }
+// centre: a slowly turning hologram of the world
+const holo = new THREE.Group(); S.add(holo);
+const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 1), new THREE.MeshBasicMaterial({ color: '#a78bfa', wireframe: true, transparent: true, opacity: .7 })); orb.position.y = 3.2; holo.add(orb);
+const orb2 = new THREE.Mesh(new THREE.SphereGeometry(1.05, 24, 16), new THREE.MeshBasicMaterial({ color: '#60a5fa', transparent: true, opacity: .35 })); orb2.position.y = 3.2; holo.add(orb2);
+const base = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.8, .5, 40), new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: .6, roughness: .3, emissive: '#312e81', emissiveIntensity: .6 })); base.position.y = .25; holo.add(base);
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(.9, 1.6, 6, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#818cf8', transparent: true, opacity: .14, side: THREE.DoubleSide, depthWrite: false })); beam.position.y = 3.2; holo.add(beam);
+
+function label(text, sub, col) {
+  const t = tex(512, 170, (x, w, h) => {
+    x.fillStyle = 'rgba(8,12,32,.82)'; x.beginPath(); x.roundRect(6, 6, w - 12, h - 12, 30); x.fill(); x.lineWidth = 6; x.strokeStyle = col; x.stroke();
+    x.textAlign = 'center'; x.direction = /[\u0600-\u06FF]/.test(text + sub) ? 'rtl' : 'ltr'; x.fillStyle = '#fff'; let z = 64; do { x.font = '900 ' + z + 'px Cairo, system-ui, sans-serif'; } while (x.measureText(text).width > w - 50 && (z -= 4) > 22);
+    x.fillText(text, w / 2, sub ? 88 : 104); if (sub) { x.font = '700 32px Cairo, system-ui, sans-serif'; x.fillStyle = 'rgba(255,255,255,.75)'; x.fillText(sub, w / 2, 140); }
+  });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false })); s.scale.set(5.2, 1.73, 1); return s;
+}
+// gate swirl texture (one, tinted per gate)
+const swirlT = tex(256, 256, (x, w, h) => {
+  const g = x.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.globalCompositeOperation = 'lighter'; x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 7;
+  for (let k = 0; k < 5; k++) { x.beginPath(); for (let i = 0; i < 90; i++) { const a = k / 5 * 6.28 + i * .07, r = i * 1.35; const px = w / 2 + Math.cos(a) * r, py = h / 2 + Math.sin(a) * r; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); }
+});
+const RING_R = 17, gates = [];
+GATES.forEach((g, i) => {
+  const a = i / GATES.length * Math.PI * 2 + Math.PI;    // the first gate is straight ahead of you
+  const gp = new THREE.Group(); gp.position.set(Math.sin(a) * RING_R, 0, Math.cos(a) * RING_R); gp.rotation.y = a + Math.PI; S.add(gp);
+  const col = new THREE.Color(g.col);
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(2.1, .32, 14, 48), new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: .8, roughness: .25, emissive: col, emissiveIntensity: .9 })); arch.position.y = 2.45; gp.add(arch);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.95, 48), new THREE.MeshBasicMaterial({ map: swirlT, color: col, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); disc.position.y = 2.45; gp.add(disc);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.6, .3, 40), new THREE.MeshStandardMaterial({ color: '#111827', metalness: .5, roughness: .4, emissive: col, emissiveIntensity: .25 })); ped.position.y = .15; gp.add(ped);
+  const lab = label(g.ic + ' ' + (EN ? g.en : g.ar), g.srv ? '🌐 ' + T('فيه سيرفرات أونلاين', 'online servers') : '', g.col); lab.position.y = 5.5; gp.add(lab);
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(2.6, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .25, depthWrite: false })); glow.rotation.x = -Math.PI / 2; glow.position.y = .32; gp.add(glow);
+  gp.scale.setScalar(.001);
+  gates.push({ g, gp, disc, arch, glow, pos: gp.position, a, i });
+});
+
+// ---------- the player (the game character) ----------
+const me = new THREE.Group(); me.position.set(0, 0, -11); me.rotation.y = Math.PI; S.add(me);
+let limbs = [];
+{ // a simple stand-in until the model loads
+  const b = new THREE.Mesh(new THREE.CapsuleGeometry(.35, .9, 4, 10), new THREE.MeshStandardMaterial({ color: '#f97316' })); b.position.y = .85; me.add(b); me.userData.tmp = b; }
+new GLTFLoader().load('../games/models/person.glb', g => {
+  const m = g.scene; m.scale.setScalar(1.05);
+  let shirt = '#f97316'; try { const c = localStorage.getItem('ds_hero_col'); if (c) shirt = c; } catch (e) {}
+  m.traverse(o => { if (o.isMesh && o.material && o.material.name === 'Shirt') { o.material = o.material.clone(); o.material.color.set(shirt); } });
+  if (me.userData.tmp) me.remove(me.userData.tmp);
+  me.add(m); limbs = ['ArmL', 'ArmR', 'LegL', 'LegR'].map(n => m.getObjectByName(n));
+}, undefined, () => {});
+const nameS = label(DSNet ? DSNet.name() : 'Player', '', '#fbbf24'); nameS.scale.set(1.5, .5, 1); nameS.position.y = 2.35; me.add(nameS);
+
+// ---------- input ----------
+const keys = {}; let yaw = 0, pitch = .32, dist = innerWidth < innerHeight ? 9.5 : 7.5, joy = { x: 0, y: 0 };
+addEventListener('keydown', e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  keys[e.code] = true;
+  if ((e.code === 'KeyE' || e.code === 'Enter') && near && !$('bg').classList.contains('on')) enter(near.g);
+  if (e.code === 'Tab') { e.preventDefault(); $('bg').classList.contains('on') ? closeSv() : openSv(near && near.g.srv ? near.g : null); }
+  if (e.code === 'Escape') closeSv();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; skipIntro(); });
+addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; yaw -= (e.clientX - drag.x) * .006; pitch = Math.max(.08, Math.min(1.1, pitch + (e.clientY - drag.y) * .004)); drag.x = e.clientX; drag.y = e.clientY; });
+addEventListener('pointerup', e => { if (drag && drag.id === e.pointerId) drag = null; });
+cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(4, Math.min(14, dist + Math.max(-1, Math.min(1, e.deltaY * .01)))); }, { passive: false });
+{ const J = $('joy'), K = J.firstElementChild; let id = null;
+  const mv = e => { const r = J.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy = { x, y }; K.style.transform = 'translate(' + x * 34 + 'px,' + y * 34 + 'px)'; };
+  J.addEventListener('pointerdown', e => { id = e.pointerId; J.setPointerCapture(id); mv(e); skipIntro(); });
+  J.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
+  const up = () => { id = null; joy = { x: 0, y: 0 }; K.style.transform = ''; }; J.addEventListener('pointerup', up); J.addEventListener('pointercancel', up); }
+
+// ---------- intro: black → title → the camera flies down from the stars to you, the gates light up one by one ----------
+let introT = 0, introOn = true, seen = false;
+try { seen = !!localStorage.getItem('ds_portal_seen'); localStorage.setItem('ds_portal_seen', '1'); } catch (e) {}
+const INTRO = seen ? 2.2 : 4.6;
+setTimeout(() => $('intro').classList.add('out'), seen ? 500 : 1900);
+function skipIntro() { if (!introOn) return; introT = Math.max(introT, INTRO - .6); $('intro').classList.add('out'); }
+$('intro').addEventListener('pointerdown', skipIntro);
+
+// ---------- the card when you stand at a gate ----------
+let near = null, entering = null;
+function showCard(gt) {
+  if (gt === near) return; near = gt;
+  if (!gt) { $('card').classList.remove('on'); return; }
+  const g = gt.g;
+  $('cT').innerHTML = esc(g.ic + ' ' + (EN ? g.en : g.ar));
+  $('cD').textContent = EN ? g.de : g.da;
+  $('cGo').textContent = '▶ ' + T('ادخل', 'Enter') + (matchMedia('(pointer:coarse)').matches ? '' : ' (E)');
+  $('cSv').hidden = !g.srv; $('cSv').textContent = '🌐 ' + T('السيرفرات', 'Servers');
+  $('card').style.borderColor = g.col; $('card').classList.add('on'); sfxBlip(520);
+}
+$('cGo').onclick = () => near && enter(near.g);
+$('cSv').onclick = () => near && openSv(near.g);
+function enter(g, hash) {
+  if (entering) return; closeSv(); entering = { g, t: 0, url: g.url + (hash || '') };
+  const gt = gates.find(x => x.g === g); entering.gt = gt; $('card').classList.remove('on'); sfxWhoosh(true);
+}
+function goUrl(u) { location.href = u; }
+
+// ---------- servers panel ----------
+let tab = 'find', list = [], stopList = null, filt = '';
+function openSv(g) {
+  $('bg').classList.add('on'); filt = g ? g.id : ''; tab = 'find';
+  if (!stopList && window.DSNet && !DSNet.offline()) stopList = DSNet.servers(l => { list = l; if (tab === 'find') drawSv(); });
+  drawSv();
+}
+function closeSv() { $('bg').classList.remove('on'); }
+$('svX').onclick = closeSv; $('svBtn').onclick = () => openSv(near && near.g.srv ? near.g : null);
+$('bg').addEventListener('pointerdown', e => { if (e.target === $('bg')) closeSv(); });
+document.querySelectorAll('.tabs button').forEach(b => { b.textContent = { find: '🔎 ' + T('دوّر', 'Browse'), code: '🔑 ' + T('سيرفر خاص', 'Private'), make: '➕ ' + T('اعمل سيرفر', 'Make one') }[b.dataset.tab]; b.onclick = () => { tab = b.dataset.tab; drawSv(); }; });
+function joinSrv(x) { const g = gateOf(x.g) || { url: '', id: '' }; const url = (x.u ? x.u : g.url) + '#join=' + x.c; toast('🌐 ' + T('داخل السيرفر ', 'Joining ') + (x.nm || x.c) + '…'); enter(g.url ? g : { url: '' }, ''); entering.url = url; }
+function drawSv() {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const B = $('svb'); const off = !window.DSNet || DSNet.offline();
+  if (off) { B.innerHTML = '<p class="note">📶 ' + T('مفيش نت دلوقتي — السيرفرات محتاجة إنترنت. تقدر تلعب مع صاحبك اللي جنبك من زرار «جنب بعض» جوه أي لعبة أونلاين.', 'No internet right now — servers need it. You can still play with a friend next to you from «Nearby» inside any online game.') + '</p>'; return; }
+  if (tab === 'find') {
+    const q = (B.querySelector('#q') || {}).value || '';
+    B.innerHTML = '<input class="in" id="q" placeholder="🔎 ' + T('اسم السيرفر أو اسم صاحبه أو الكود', 'Server name, host or code') + '" autocomplete="off">' +
+      '<div class="chips" id="chips"></div><div id="rows"></div>' +
+      '<p class="note">' + T('دي السيرفرات العامة اللي ناس عاملاها دلوقتي في كل الألعاب. السيرفر بيختفي لما صاحبه يخرج.', 'These are the public servers people have open right now, in every game. A server disappears when its host leaves.') + '</p>';
+    const qi = B.querySelector('#q'); qi.value = q; qi.oninput = rows;
+    const ch = B.querySelector('#chips'); const opts = [['', T('الكل', 'All')]].concat(GATES.filter(g => g.srv).map(g => [g.id, g.ic + ' ' + (EN ? g.en : g.ar)]));
+    opts.forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o[1]; b.className = filt === o[0] ? 'on' : ''; b.onclick = () => { filt = o[0]; drawSv(); }; ch.appendChild(b); });
+    rows(); if (q) { qi.focus(); qi.setSelectionRange(q.length, q.length); }
+    function rows() {
+      const R2 = B.querySelector('#rows'), s = qi.value.trim().toLowerCase();
+      if (list === null) { R2.innerHTML = '<p class="note">⚠️ ' + T('مش قادر أوصل للسيرفرات دلوقتي — جرّب تاني بعد شوية.', 'Can not reach the server list right now — try again soon.') + '</p>'; return; }
+      let L = list.filter(x => x.p !== false && (!filt || (gateOf(x.g) || {}).id === filt));
+      if (s) L = L.filter(x => [x.nm, x.h, x.c, x.t].some(v => String(v || '').toLowerCase().includes(s)));
+      if (!L.length) { R2.innerHTML = '<p class="note">' + (list.length || s ? T('مفيش سيرفر عام بالشكل ده دلوقتي.', 'No public server like that right now.') : T('مفيش سيرفرات عامة دلوقتي — اعمل انت أول واحد من «اعمل سيرفر»!', 'No public servers right now — make the first one from «Make one»!')) + '</p>'; return; }
+      R2.innerHTML = ''; L.slice(0, 60).forEach(x => {
+        const g = gateOf(x.g), full = x.m && x.n >= x.m, d = document.createElement('div'); d.className = 'srow';
+        d.innerHTML = '<span class="ic">' + (g ? g.ic : '🎮') + '</span><span class="tx"><b>' + esc(x.nm || (T('سيرفر ', 'Server of ') + x.h)) + '</b><small>' + esc(x.t || (g ? (EN ? g.en : g.ar) : x.g)) + ' · 👑 ' + esc(x.h) + ' · ' + (x.n || 1) + (x.m ? '/' + x.m : '') + ' 👤 · <b dir="ltr">' + esc(x.c) + '</b></small></span>';
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'bt sv'; b.textContent = full ? T('مليان', 'Full') : T('ادخل', 'Join'); b.disabled = full; b.onclick = () => joinSrv(x); d.appendChild(b); R2.appendChild(d);
+      });
+    }
+  } else if (tab === 'code') {
+    B.innerHTML = '<p class="note">' + T('السيرفر الخاص مش بيظهر في القايمة. اطلب من صاحبه الكود (4 حروف بيظهروا فوق في الأوضة بتاعته) واكتبه هنا.', 'A private server is not in the list. Ask its host for the code (4 letters shown at the top of their room) and type it here.') + '</p>' +
+      '<input class="in code" id="cd" maxlength="6" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false"><div id="cr"></div>';
+    const ci = B.querySelector('#cd'); ci.focus();
+    const AR = { 'ض': 'Q', 'ص': 'W', 'ث': 'E', 'ق': 'R', 'ف': 'T', 'غ': 'Y', 'ع': 'U', 'ه': 'I', 'خ': 'O', 'ح': 'P', 'ش': 'A', 'س': 'S', 'ي': 'D', 'ب': 'F', 'ل': 'G', 'ا': 'H', 'أ': 'H', 'ت': 'J', 'ن': 'K', 'م': 'L', 'ئ': 'Z', 'ء': 'X', 'ؤ': 'C', 'ر': 'V', 'ى': 'N', 'ة': 'M' };
+    ci.oninput = () => {
+      const v = [...ci.value.replace(/لا/g, 'B')].map(c => AR[c] || c).join('').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (ci.value !== v) ci.value = v;
+      const cr = B.querySelector('#cr'); if (v.length < 4) { cr.innerHTML = ''; return; }
+      const hits = (list || []).filter(x => x.c === v);
+      if (!hits.length) { cr.innerHTML = '<p class="note">❌ ' + T('مفيش سيرفر شغّال بالكود ده دلوقتي. اتأكد من الكود، وإن صاحبه لسه جوه.', 'No server with this code is open right now. Check the code and that the host is still in it.') + '</p>'; return; }
+      cr.innerHTML = ''; hits.forEach(x => { const g = gateOf(x.g), d = document.createElement('div'); d.className = 'srow'; d.innerHTML = '<span class="ic">' + (g ? g.ic : '🎮') + '</span><span class="tx"><b>' + esc(x.nm || x.t || x.g) + (x.p === false ? '<span class="pill pr">🔒 ' + T('خاص', 'private') + '</span>' : '') + '</b><small>👑 ' + esc(x.h) + ' · ' + (x.n || 1) + (x.m ? '/' + x.m : '') + ' 👤</small></span>'; const b = document.createElement('button'); b.type = 'button'; b.className = 'bt sv'; b.textContent = T('ادخل', 'Join'); b.onclick = () => joinSrv(x); d.appendChild(b); cr.appendChild(d); });
+    };
+  } else {
+    const pre = ONLINE.find(o => o.gate.id === filt) || ONLINE[0];
+    B.innerHTML = '<p class="note">' + T('اختار اللعبة واسم السيرفر. العام بيظهر لكل الناس في القايمة، والخاص بيدخله بس اللي معاه الكود.', 'Pick the game and a server name. Public shows in everyone\'s list; private is only for people with the code.') + '</p>' +
+      '<select class="in" id="mg">' + ONLINE.map(o => '<option value="' + o.key + '"' + (o === pre ? ' selected' : '') + '>' + o.gate.ic + ' ' + esc(o.title) + ' · ' + T('لحد ', 'up to ') + o.max + ' 👤</option>').join('') + '</select>' +
+      '<input class="in" id="mn" maxlength="30" placeholder="' + T('اسم السيرفر (مثلاً: شلة أسر)', 'Server name (e.g. Aser\'s squad)') + '">' +
+      '<div class="tg"><button type="button" data-p="1" class="on">🌍 ' + T('عام', 'Public') + '</button><button type="button" data-p="0">🔒 ' + T('خاص', 'Private') + '</button></div>' +
+      '<button class="bt go" id="mk" type="button" style="width:100%;margin-top:6px">🚀 ' + T('اعمل السيرفر وادخل', 'Make the server and go') + '</button>' +
+      '<p class="note">' + T('هتدخل اللعبة والسيرفر بيتعمل لوحده، وبيطلعلك كود من 4 حروف تبعته لصحابك.', 'The game opens and the server is made by itself, with a 4-letter code to send your friends.') + '</p>';
+    let pub = 1; B.querySelectorAll('.tg button').forEach(b => b.onclick = () => { pub = +b.dataset.p; B.querySelectorAll('.tg button').forEach(x => x.classList.toggle('on', x === b)); });
+    try { B.querySelector('#mn').value = localStorage.getItem('ds_srv_name') || ''; } catch (e) {}
+    B.querySelector('#mk').onclick = () => {
+      const o = ONLINE.find(x => x.key === B.querySelector('#mg').value); if (!o) return;
+      const nm = B.querySelector('#mn').value.trim().slice(0, 30) || (T('سيرفر ', 'Server of ') + DSNet.name()); try { localStorage.setItem('ds_srv_name', B.querySelector('#mn').value.trim()); } catch (e) {}
+      enter(o.gate, ''); entering.url = o.url + '#host=1&sn=' + encodeURIComponent(nm) + '&pub=' + pub;
+    };
+  }
+}
+function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2200); }
+
+// ---------- tiny synth sounds (no files) ----------
+let AC = null;
+function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
+function sfxBlip(f) { const a = ac(); if (!a || a.state !== 'running') return; const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, a.currentTime); o.frequency.exponentialRampToValueAtTime(f * 1.6, a.currentTime + .12); g.gain.setValueAtTime(.08, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .2); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + .22); }
+function sfxWhoosh(big) { const a = ac(); if (!a || a.state !== 'running') return; const n = a.sampleRate * (big ? 1.2 : .8), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.setValueAtTime(300, a.currentTime); f.frequency.exponentialRampToValueAtTime(2400, a.currentTime + n / a.sampleRate); g.gain.value = big ? .35 : .18; s.connect(f).connect(g).connect(a.destination); s.start(); }
+addEventListener('pointerdown', ac, { once: true }); addEventListener('keydown', ac, { once: true });
+
+// ---------- loop ----------
+const clock = new THREE.Clock(), v = new THREE.Vector3(), camGoal = new THREE.Vector3(), look = new THREE.Vector3();
+let walkT = 0;
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
+  // intro timeline
+  if (introOn) { introT += dt; if (introT >= INTRO) introOn = false; }
+  const k = Math.min(1, introT / INTRO), ease = 1 - Math.pow(1 - k, 3);
+  gates.forEach(gt => { const on = Math.max(0, Math.min(1, (introT - .5 - gt.i * (INTRO * .5 / GATES.length)) * 3)); const sc = on < 1 ? on * (1 + .25 * Math.sin(on * Math.PI)) : 1; gt.gp.scale.setScalar(Math.max(.001, sc)); gt.disc.rotation.z -= dt * (1.2 + (gt === near ? 2.5 : 0)); gt.glow.material.opacity = .18 + .12 * Math.sin(t * 2 + gt.i) + (gt === near ? .25 : 0); });
+  orb.rotation.y += dt * .4; orb.rotation.x += dt * .15; orb2.scale.setScalar(1 + .06 * Math.sin(t * 2)); holo.position.y = .02 * Math.sin(t);
+  // walking (relative to the camera)
+  let mx = 0, mz = 0;
+  if (!introOn && !entering && !$('bg').classList.contains('on')) {
+    if (keys.KeyW || keys.ArrowUp) mz += 1; if (keys.KeyS || keys.ArrowDown) mz -= 1; if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
+    mx += joy.x; mz -= joy.y;
+  }
+  const mv = Math.min(1, Math.hypot(mx, mz)), run = keys.ShiftLeft || keys.ShiftRight || mv > .95;
+  if (mv > .08) {
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx;     // camera forward / right on the ground
+    v.set(fx * mz + rx * mx, 0, fz * mz + rz * mx).normalize();
+    const sp = (run ? 7 : 4.5) * mv; me.position.addScaledVector(v, sp * dt);
+    let dy = Math.atan2(v.x, v.z) - me.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); me.rotation.y += dy * Math.min(1, dt * 12);
+    walkT += dt * sp * 1.6;
+  } else walkT *= .9;
+  // stay on the plaza, don't walk through the centre or the gates
+  const r = Math.hypot(me.position.x, me.position.z); if (r > 28) me.position.multiplyScalar(28 / r); if (r < 3.2 && r > .01) me.position.multiplyScalar(3.2 / r);
+  const sw = Math.sin(walkT) * .7 * Math.min(1, mv * 3); if (limbs[0]) { limbs[0].rotation.x = sw; limbs[1].rotation.x = -sw; limbs[2].rotation.x = -sw; limbs[3].rotation.x = sw; }
+  me.position.y = Math.abs(Math.sin(walkT)) * .06 * Math.min(1, mv * 3);
+  // nearest gate
+  let best = null, bd = 4.2; for (const gt of gates) { const d = Math.hypot(gt.pos.x - me.position.x, gt.pos.z - me.position.z); if (d < bd) { bd = d; best = gt; } }
+  if (!introOn && !entering) showCard(best);
+  // entering a gate: walk into it, the camera dives in, white flash, go
+  if (entering) {
+    entering.t += dt; const gt = entering.gt;
+    if (gt) { v.set(gt.pos.x, 0, gt.pos.z).sub(me.position); if (v.length() > .3) { me.position.addScaledVector(v.normalize(), 6 * dt); me.rotation.y = Math.atan2(v.x, v.z); walkT += dt * 8; } gt.disc.rotation.z -= dt * 12; gt.disc.scale.setScalar(1 + entering.t * .6); }
+    if (entering.t > .55) $('flash').style.opacity = '1';
+    if (entering.t > 1.05 && !entering.gone) { entering.gone = true; goUrl(entering.url); }
+  }
+  // camera
+  const d2 = entering ? Math.max(2.5, dist - entering.t * 5) : dist;
+  camGoal.set(me.position.x + Math.sin(yaw) * Math.cos(pitch) * d2, 1.6 + Math.sin(pitch) * d2, me.position.z + Math.cos(yaw) * Math.cos(pitch) * d2);
+  look.set(me.position.x, 1.5, me.position.z);
+  if (introOn) { // from high in the stars, spiralling down to behind the player
+    const a = yaw + (1 - ease) * 2.4, h = 1.6 + Math.sin(pitch) * dist + (1 - ease) * 70, dd = dist + (1 - ease) * 40;
+    cam.position.set(me.position.x + Math.sin(a) * dd, h, me.position.z + Math.cos(a) * dd);
+    look.set(0, 3 * (1 - ease) + 1.5 * ease, 0).lerp(me.position.clone().setY(1.5), ease); cam.lookAt(look);
+  } else { cam.position.lerp(camGoal, Math.min(1, dt * 8)); cam.lookAt(look); }
+  R.render(S, cam);
+}
+frame();
+addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < innerHeight ? 72 : 58; cam.updateProjectionMatrix(); });
+// back from a game with the browser's back button: the page may come from the cache with the white flash still on
+addEventListener('pageshow', e => { if (e.persisted) { $('flash').style.opacity = '0'; entering = null; } });
+// #servers opens the list straight away (links from the site)
+if (/[#&]servers\b/.test(location.hash)) setTimeout(() => { skipIntro(); openSv(null); }, 400);
+window.DS_PORTAL = { gates: GATES, enter: id => enter(GATES.find(g => g.id === id)), openSv, me };
+</script>
+<script src="../assets/js/ds_ver.js?v=V03"></script>
+</body></html>

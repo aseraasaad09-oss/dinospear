@@ -1,4 +1,4 @@
-/* DINOSPEAR ONLINE V01 — one shared online layer for every game. (V07 10/12: clear steps, Arabic-keyboard codes, auto-join at 4 letters, find a room by a friend's name)
+/* DINOSPEAR ONLINE V01 — one shared online layer for every game. (V08 10/12: server directory for the portal + #host links; V07: clear steps, Arabic-keyboard codes, auto-join at 4 letters, find a room by a friend's name)
    Rooms with a 4-letter code + a list of public rooms, over Supabase Realtime (anon key only, never service_role).
    API:
      DSNet.lobby({ game, title, max, onJoin(room) })   -> shows the "Play online" panel
@@ -92,6 +92,35 @@
     }).catch(function () { return null; });
   }
 
+  // ---------- V08: server directory (the portal's server list) ----------
+  // Every room's host announces it on one shared presence channel 'ds-servers': name, game, host, players, public/private,
+  // and the page to open. It disappears by itself when the host leaves. Private rooms are listed with p:false, so the
+  // portal only shows them to someone who types the exact code.
+  function dirTrack(room) { try { room.dir.track({ c: room.code, g: room.game, t: String(room.cfg.title || '').slice(0, 40), nm: String(room.cfg.name || '').slice(0, 30), h: myName(), n: room.dirN || 1, m: room.cfg.max || 0, p: room.cfg.pub !== false, u: location.pathname, at: Date.now() }); } catch (e) {} }
+  function dirPub(room, n) {
+    room.dirN = n;
+    if (room.dir) { if (room.dirOk) dirTrack(room); return; }
+    client().then(function (c) {
+      if (room.left || room.dir) return;
+      room.dir = c.channel('ds-servers', { config: { presence: { key: room.game + '-' + room.code } } });
+      room.dir.subscribe(function (st) { if (st === 'SUBSCRIBED') { room.dirOk = true; dirTrack(room); } });
+    }).catch(function () {});
+  }
+  function servers(fn) {   // live list of every room: fn(list) on each change; returns a stop function
+    var ch = null, stop = false;
+    client().then(function (c) {
+      if (stop) return;
+      ch = c.channel('ds-servers', { config: { presence: { key: 'v-' + myId } } });
+      ch.on('presence', { event: 'sync' }, function () {
+        var st = ch.presenceState(), out = [];
+        Object.keys(st).forEach(function (k) { var x = (st[k] || [])[0]; if (x && x.c) out.push(x); });
+        out.sort(function (a, b) { return (b.n || 0) - (a.n || 0) || (b.at || 0) - (a.at || 0); });
+        fn(out);
+      }).subscribe(function (st) { if (st === 'SUBSCRIBED') try { ch.track({ v: 1 }); } catch (e) {} });   // like the lobby: a viewer must join presence to get the list
+    }).catch(function () { fn(null); });
+    return function () { stop = true; try { ch && ch.unsubscribe(); } catch (e) {} };
+  }
+
   // ---------- rooms ----------
   function makeRoom(game, code, cfg) {
     return client().then(function (c) {
@@ -102,7 +131,7 @@
         on: function (ev, fn) { (hs[ev] = hs[ev] || []).push(fn); return room; },
         onPeople: function (fn) { ph.push(fn); fn(room.people); return room; },
         track: function (extra) { var o = { n: myName(), at: at, cfg: room.cfg }; for (var k in extra) o[k] = extra[k]; room.mine = o; try { ch.track(o); } catch (e) {} },
-        leave: function () { try { ch.unsubscribe(); } catch (e) {} if (room.fr) room.fr.then(function (f) { try { f && f.unsubscribe(); } catch (e) {} }); if (room.lob) try { room.lob.unsubscribe(); } catch (e) {} if (DSNet.room === room) DSNet.room = null; room.left = true; }
+        leave: function () { try { ch.unsubscribe(); } catch (e) {} if (room.fr) room.fr.then(function (f) { try { f && f.unsubscribe(); } catch (e) {} }); if (room.lob) try { room.lob.unsubscribe(); } catch (e) {} if (room.dir) try { room.dir.unsubscribe(); } catch (e) {} if (DSNet.room === room) DSNet.room = null; room.left = true; }
       };
       ch.on('broadcast', { event: 'm' }, function (m) { var p = m.payload || {}; (hs[p.e] || []).forEach(function (fn) { try { fn(p.d, p.f); } catch (e) { console.error(e); } }); });
       ch.on('presence', { event: 'sync' }, function () {
@@ -110,7 +139,8 @@
         ppl.forEach(function (p, i) { p.col = COLS[i % COLS.length]; });
         room.people = ppl; room.isHost = !!ppl.length && ppl[0].id === myId;
         if (!room.isHost && ppl[0] && ppl[0].cfg) room.cfg = ppl[0].cfg;
-        if (room.isHost && room.lob && room.cfg.pub) try { room.lob.track({ code: code, host: myName(), n: ppl.length, max: room.cfg.max || 0, title: room.cfg.title || '' }); } catch (e) {}
+        if (room.isHost && room.lob && room.cfg.pub) try { room.lob.track({ code: code, host: myName(), n: ppl.length, max: room.cfg.max || 0, title: room.cfg.name || room.cfg.title || '' }); } catch (e) {}
+        if (room.isHost && room.cfg && room.cfg.max != null) dirPub(room, ppl.length);
         ph.forEach(function (fn) { try { fn(ppl); } catch (e) { console.error(e); } });
       });
       return new Promise(function (ok, no) {
@@ -123,6 +153,7 @@
 
   // lobby panel: make / join / public list, then a waiting room until onJoin is called
   function lobby(o) {
+    window.__dsLobbyCalled = 1;
     var lo0 = /[#&]lo=([^&]+)/.exec(location.hash || '');
     if (lo0 && !window.__dsLoUsed) { window.__dsLoUsed = 1; var offer = decodeURIComponent(lo0[1]); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} loadLocal(function () { DSLocal.open({ game: o.game, title: o.title, max: o.max || 2, offer: offer, onJoin: o.onJoin, onClose: o.onClose }); }); return; }
     // V06: opened from the 📶 small-network guide (#nl=1) → straight to the direct QR link
@@ -131,7 +162,7 @@
     var nh0 = /[#&]near=([A-Z]{4})/.exec(location.hash || '');
     if (nh0 && !window.__dsNearUsed && !o.__plain && window.RTCPeerConnection && !offline()) { window.__dsNearUsed = 1; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} var c0 = nh0[1]; loadLocal(function () { DSLocal.pairCode(c0, o, function () { lobby(Object.assign({}, o, { __near: c0, __plain: 1 })); }); }); return; }
     // V06: 📶 Nearby mode (⚙ settings) is the MAIN way: the nearest device opens first
-    if (playMode() === 'near' && !o.__plain && !o.__near && !/[#&]join=[A-Z]{4}/.test(location.hash || '')) {
+    if (playMode() === 'near' && !o.__plain && !o.__near && !/[#&](join=[A-Z]{4}|host=1)/.test(location.hash || '')) {
       if (offline()) { loadLocal(function () { DSLocal.open({ game: o.game, title: o.title, max: Math.min(o.max || 2, 4), onJoin: o.onJoin, onClose: o.onClose }); }); return; }
       return nearest(o);
     }
@@ -155,7 +186,7 @@
     var $ = function (id) { return bg.querySelector('#' + id); };
     $('dsnName').value = myName();
     $('dsnName').oninput = $('dsnName').onchange = function () { try { localStorage.setItem('ds_name', $('dsnName').value.trim().slice(0, 14)); } catch (e) {} };
-    var lob = null, lastRooms = [];
+    var lob = null, lastRooms = [], sname = '';
     function close() { if (lob && !(DSNet.room && DSNet.room.lob === lob)) try { lob.unsubscribe(); } catch (e) {} bg.remove(); if (o.onClose) o.onClose(); }
     $('dsnX').onclick = close;
     $('dsnNear').onclick = function () { close(); nearest(o); };
@@ -182,7 +213,7 @@
     function go(code, make) {
       code = fixCode(code); if (code.length !== 4) { $('dsnMsg').textContent = T('The code is 4 English letters — your friend sees it at the top of their room', 'الكود 4 حروف إنجليزي — صاحبك بيلاقيه فوق في الأوضة بتاعته'); return; }
       $('dsnMsg').textContent = T('Connecting…', 'بوصل…'); $('dsnMake').disabled = $('dsnJoin').disabled = true;
-      makeRoom(game, code, make ? { pub: $('dsnPub').checked, max: max, title: o.title || '' } : null).then(function (room) {
+      makeRoom(game, code, make ? { pub: $('dsnPub').checked, max: max, title: o.title || '', name: sname } : null).then(function (room) {
         if (make && room.cfg.pub && lob) { room.lob = lob; lob.untrack().then(function () { room.track({}); }); }
         setTimeout(function () {
           if (!make && room.people.length > max) { room.leave(); $('dsnMsg').textContent = T('The room is full', 'الأوضة مليانة'); $('dsnMake').disabled = $('dsnJoin').disabled = false; return; }
@@ -200,6 +231,9 @@
     // V03: invited from the 📡 nearby radar (page opened with #near=CODE) -> both phones go straight into the same private room
     var nh = o.__near ? [0, o.__near] : /[#&]near=([A-Z]{4})/.exec(location.hash || '');
     var jh = /[#&]join=([A-Z]{4})/.exec(location.hash || '');
+    // V08: «Make a server» in the portal opens the game with #host=1&sn=NAME&pub=0|1 → the room is made right away
+    var hh = /[#&]host=1/.test(location.hash || ''), snm = /[#&]sn=([^&]*)/.exec(location.hash || '');
+    if (hh && !window.__dsHostUsed) { window.__dsHostUsed = 1; try { sname = decodeURIComponent(snm ? snm[1] : '').slice(0, 30); } catch (e) {} $('dsnPub').checked = !/[#&]pub=0/.test(location.hash); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(function () { go(code4(), true); }, 300); }
     if (jh && !window.__dsJoinUsed) { window.__dsJoinUsed = 1; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(function () { go(jh[1], false); }, 300); }
     if (nh && (o.__near || !window.__dsNearUsed)) { window.__dsNearUsed = 1; try { $('dsnPub').checked = false; } catch (e) {} max = Math.max(2, max); go(nh[1], true); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
   }
@@ -245,6 +279,7 @@
     R.last = t; room.send('sc', { s: Math.floor(R.score), st: R.st }); raceBoard();
   }
   function race(o) {
+    window.__dsLobbyCalled = 1;
     if (R.o) return; R.o = o; R.scores = {};
     // games without points: the score is how many seconds you stayed alive / playing since GO
     if (o.autoTime) setInterval(function () { if (R.on && R.st === 'play' && R.t0) { R.score = Math.floor((Date.now() - R.t0) / 1000); push(false); } }, 1000);
@@ -264,7 +299,7 @@
       };
       if (o.fabStyle) b.style.cssText += ';' + o.fabStyle;
       document.body.appendChild(b);
-      if (/[#&](lo|join)=/.test(location.hash || '') && !window.__dsRemoteLo) setTimeout(function () { b.click(); }, 700);
+      if (/[#&](lo|join|host)=/.test(location.hash || '') && !window.__dsRemoteLo) setTimeout(function () { b.click(); }, 700);
       // V02: games with the corner arrow bar (rotate.js) show 🌐 inside the bar instead; elsewhere you can drag this button out of the way
       if (window.DS_dock) window.DS_dock();
       var dg = null;
@@ -278,8 +313,14 @@
   // seeded random so everyone in a room gets the same dice / the same level
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
+  // V08: opened from the portal (#join / #host) in a game whose online button is in its own menu → say where to tap
+  setTimeout(function () {
+    var m = /[#&](join=([A-Z]{4})|host=1)/.exec(location.hash || ''); if (!m || window.__dsLobbyCalled || !document.body) return;
+    toast(m[2] ? T('🌐 Tap the game\'s Online button — the code ' + m[2] + ' is filled in by itself', '🌐 دوس زرار «أونلاين» في اللعبة — الكود ' + m[2] + ' هيتكتب لوحده') : T('🌐 Tap the game\'s Online button — your server is made by itself', '🌐 دوس زرار «أونلاين» في اللعبة — السيرفر بتاعك هيتعمل لوحده'), 6000);
+  }, 2500);
+
   window.DSNet = {
-    ver: 'V07', id: myId, nearest: nearest, mode: playMode, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
+    ver: 'V08', id: myId, servers: servers, nearest: nearest, mode: playMode, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
     lobby: lobby, waiting: waiting, join: makeRoom, race: race, rng: rng, client: client,
     score: function (n) { if (!R.on) return; R.score = n; push(false); },
     status: function (s) { if (!R.on) return; R.st = s; push(true); },
