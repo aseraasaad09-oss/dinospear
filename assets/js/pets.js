@@ -1,4 +1,4 @@
-// DINOSPEAR pets V01 (a player idea picked by the admin): dogs, cats and baby dinos made in Blender walk around the 3D town.
+// DINOSPEAR pets V02 (10/12: pets and owners no longer walk backwards) — was V01 (a player idea picked by the admin): dogs, cats and baby dinos made in Blender walk around the 3D town.
 // Walk up to one: pet it, feed it, adopt it — or steal one from its owner (the owner runs after you!). Your pet follows you and is saved.
 import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/GLTFLoader.js';
@@ -13,7 +13,7 @@ await Promise.all(['dog', 'cat', 'dinopet', 'person'].map(load)); await wait();
 const scene = window.DS_SCENE, me = window.DS_ME, pets = [];
 let mine = null; try { mine = JSON.parse(localStorage.getItem('ds_pet') || 'null'); } catch (e) {}
 function petMesh(kind) {
-  const m = M[kind].clone(true); m.scale.setScalar(1.35); m.rotation.y = Math.PI;
+  const m = M[kind].clone(true); m.scale.setScalar(1.35); // V02: the models already face +Z (head at +Z) — the old 180° turn made every pet walk backwards
   const g = new THREE.Group(); g.add(m); m.traverse(o => { if (o.isMesh) o.castShadow = true; });
   g.userData.legs = ['LegFL', 'LegBR', 'LegFR', 'LegBL'].map(n => m.getObjectByName(n)); g.userData.tail = m.getObjectByName('Tail');
   return g;
@@ -61,7 +61,7 @@ let last = performance.now();
     p.t += dt; p.hop = Math.max(0, p.hop - dt);
     let target = null, sp = 1.2;
     if (p.follow) { const d = p.pos.distanceTo(me); if (d > 2.2) { target = me; sp = Math.min(7, 1.5 + d * 1.2); } }
-    else if (p.owner) { const o = p.owner; o.pos.y = p.pos.y; if (o.pos.distanceTo(p.pos) > 1.6) { const v = p.pos.clone().sub(o.pos).setY(0).normalize(); o.pos.addScaledVector(v, dt * 1.4); } }
+    else if (p.owner) { const o = p.owner; o.pos.y = p.pos.y; o.walkDir = null; if (o.pos.distanceTo(p.pos) > 1.6) { const v = p.pos.clone().sub(o.pos).setY(0).normalize(); o.pos.addScaledVector(v, dt * 1.4); o.walkDir = Math.atan2(v.x, v.z); } }
     if (!target && !p.follow) { if (p.t > 4) { p.t = 0; p.dir += (Math.random() - 0.5) * 2.4; } const fwd = new THREE.Vector3(Math.sin(p.dir), 0, Math.cos(p.dir)); p.pos.addScaledVector(fwd, sp * 0.6 * dt); }
     if (target) { const v = target.clone().sub(p.pos).setY(0); p.dir = Math.atan2(v.x, v.z); p.pos.addScaledVector(v.normalize(), sp * dt); }
     p.pos.y += (me.y - p.pos.y) * Math.min(1, dt * 3);
@@ -72,7 +72,8 @@ let last = performance.now();
     if (p.owner) {
       const o = p.owner, oa = o.arms;
       if (o.angry > 0) { o.angry -= dt; const v = me.clone().sub(o.pos).setY(0); if (v.length() > 1.2) o.pos.addScaledVector(v.normalize(), 5.2 * dt); else if (p.follow) { p.follow = false; save(); o.angry = 0; toast(T('صاحبه مسكك ورجّعه!', 'The owner caught you and took it back!')); } o.mesh.rotation.y = Math.atan2(v.x, v.z); }
-      else o.mesh.rotation.y = p.dir;
+      else { // V02: the owner faces where they walk (turning smoothly), not where the pet looks
+        const want = o.walkDir != null ? o.walkDir : p.dir; let dy = want - o.mesh.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); o.mesh.rotation.y += dy * Math.min(1, dt * 8); }
       o.mesh.position.copy(o.pos); const s2 = Math.sin(now / (o.angry > 0 ? 70 : 140)) * 0.6; if (oa[0]) { oa[0].rotation.x = -s2; oa[1].rotation.x = s2; oa[2].rotation.x = s2; oa[3].rotation.x = -s2; }
     }
     const d = p.pos.distanceTo(me); if (d < best) { best = d; near = p; }

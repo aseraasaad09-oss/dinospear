@@ -417,7 +417,7 @@
     setTimeout(function () { t && t.remove(); }, 12000);
   }, 600000);
   // V10: in-app updates — the app checks by itself, shows "new update" with what changed, one tap updates
-  var APP_V = 'V72';
+  var APP_V = 'V73';
   var UPD = { box: null, shown: '' };
   function wipeAndReload() {
     var p = [];
@@ -521,7 +521,7 @@
     var opt = document.createElement('div'); opt.className = 'opt';
     var lb = document.createElement('b'); lb.setAttribute('data-i', 'st_ver'); lb.textContent = DSA.t('App version', 'إصدار البرنامج');
     var wrap = document.createElement('span'); wrap.style.cssText = 'display:flex;gap:8px;align-items:center';
-    var vv = document.createElement('span'); vv.textContent = APP_V; vv.style.direction = 'ltr';
+    var vv = document.createElement('span'); vv.textContent = window.DS_VER || APP_V; vv.style.direction = 'ltr';
     var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn ghost'; bt.style.cssText = 'padding:8px 12px'; bt.textContent = DSA.t('Check for update', 'دوّر على تحديث');
     bt.onclick = function () {
       bt.textContent = DSA.t('Checking…', 'بدوّر…');

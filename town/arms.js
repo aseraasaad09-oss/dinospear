@@ -1,4 +1,4 @@
-// TOWN DINOSPEAR — arsenal + online fights (V01)
+// TOWN DINOSPEAR — arsenal + online fights (V01; V08 10/12: pooled blast lights, no freeze with many molotovs)
 // Weapons: fists, blades, pistols, rifles, RPG, grenades, molotov, mines, flamethrower, nuke.
 // Online: every player in the town sees the others, their shots, explosions and hits (Supabase realtime broadcast).
 // The shooter decides who was hit; the victim owns their own HP.
@@ -92,6 +92,19 @@ function model(w) {
 
 // ---------- effects ----------
 function addFx(o, dur, up) { scene().add(o); fx.push({ o, t: 0, d: dur, up }); return o; }
+// V08 (10/12): blasts and fires borrow one of 3 lights that always stay in the scene. Adding or removing a light makes
+// three.js rebuild every material in the town, so a few molotovs at once froze the game.
+const LPOOL = []; let lTok = 0;
+function poolLight(col, inten, dist, pos, dur, up) {
+  const sc = scene(); if (!sc) return;
+  if (!LPOOL.length) for (let i = 0; i < 3; i++) { const l = new THREE.PointLight('#ffffff', 0, 1); l.userData.until = 0; LPOOL.push(l); }
+  for (const l of LPOOL) if (l.parent !== sc) sc.add(l);
+  const now = performance.now(); let l = LPOOL[0];
+  for (const q of LPOOL) { if (q.userData.until < now) { l = q; break; } if (q.userData.until < l.userData.until) l = q; }
+  l.color.set(col); l.intensity = inten; l.distance = dist; l.position.copy(pos);
+  const tok = l.userData.tok = ++lTok; l.userData.until = now + dur * 1000;
+  fx.push({ o: l, t: 0, d: dur, pooled: tok, up: (o, k, dt, t) => { if (o.userData.tok === tok) up(o, k, dt, t); } });
+}
 function killObj(o) { if (o.parent) o.parent.remove(o); o.traverse(m => { if (m.material && m.material.dispose) m.material.dispose(); if (m.material && m.material.map) m.material.map.dispose(); }); }
 function spark(p, c, n, sp) {
   for (let i = 0; i < n; i++) {
@@ -106,7 +119,7 @@ function boomFx(p, r, big) {
   const s = glow(G_SPH, '#33302c', .55); s.position.copy(p); addFx(s, 1.5, (o, k) => { o.scale.setScalar(r * (.4 + k * .8)); o.position.y = p.y + k * r * .9; o.material.opacity = .55 * (1 - k); });
   const ring = glow(G_RING, '#ffe2a8', .8); ring.material.side = THREE.DoubleSide; ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, .35, p.z);
   addFx(ring, .55, (o, k) => { o.scale.setScalar(r * (.3 + k * 1.6)); o.material.opacity = .8 * (1 - k); });
-  const l = new THREE.PointLight('#ffb060', big ? 900 : 260, r * 6); l.position.copy(p).y += 1.5; addFx(l, .4, (o, k) => { o.intensity = (big ? 900 : 260) * (1 - k); });
+  poolLight('#ffb060', big ? 900 : 260, r * 6, v3(p.x, p.y + 1.5, p.z), .4, (o, k) => { o.intensity = (big ? 900 : 260) * (1 - k); });
   spark(p, '#ffb347', big ? 26 : 12, r * 1.6);
   const m = me(); if (m) { const d = m.position.distanceTo(p); shake = Math.max(shake, Math.min(1.2, r * 2.2 / (d + 3))); }
   sfx('boom');
@@ -116,8 +129,8 @@ function fireFx(p, r, dur) {
   const fl = [];
   for (let i = 0; i < 14; i++) { const c = glow(G_CONE, i % 3 ? '#ff7b00' : '#ffd040', .8); const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * r; c.position.set(Math.cos(a) * d, .5, Math.sin(a) * d); c.userData.s = .5 + Math.random() * .8; c.userData.p = Math.random() * 6; g.add(c); fl.push(c); }
   const disc = glow(new THREE.CircleGeometry(r, 24), '#3a1500', .55); disc.rotation.x = -Math.PI / 2; disc.position.y = .03; g.add(disc);
-  const l = new THREE.PointLight('#ff7b00', 60, r * 5); l.position.y = 1.2; g.add(l);
-  addFx(g, dur, (o, k, dt, t) => { const f = k > .85 ? (1 - k) / .15 : 1; for (const c of fl) { const h = c.userData.s * (1 + .35 * Math.sin(t * 14 + c.userData.p)) * f; c.scale.set(.35 * f, h * 1.6, .35 * f); c.position.y = h * .8; } l.intensity = 60 * f * (.8 + .2 * Math.sin(t * 20)); });
+  poolLight('#ff7b00', 60, r * 5, v3(p.x, 1.5, p.z), dur, (o, k, dt, t) => { const f = k > .85 ? (1 - k) / .15 : 1; o.intensity = 60 * f * (.8 + .2 * Math.sin(t * 20)); });
+  addFx(g, dur, (o, k, dt, t) => { const f = k > .85 ? (1 - k) / .15 : 1; for (const c of fl) { const h = c.userData.s * (1 + .35 * Math.sin(t * 14 + c.userData.p)) * f; c.scale.set(.35 * f, h * 1.6, .35 * f); c.position.y = h * .8; } });
 }
 let flashEl, vigEl, hudEl, deadEl;
 function nukeFx(p) {
@@ -128,7 +141,7 @@ function nukeFx(p) {
   const cap = glow(G_SPH, '#8a5a3c', .92); addFx(cap, 9, (o, k) => { const u = Math.min(1, k * 2.5); o.scale.set(R * .55 * (.3 + u), R * .3 * (.3 + u), R * .55 * (.3 + u)); o.position.set(p.x, R * 1.5 * u, p.z); o.material.opacity = .92 * (1 - Math.max(0, k - .6) / .4); });
   const core = glow(G_SPH, '#ffb347', .9); addFx(core, 5, (o, k) => { const u = Math.min(1, k * 4.5); o.scale.set(R * .4 * (.3 + u), R * .2 * (.3 + u), R * .4 * (.3 + u)); o.position.set(p.x, R * 1.5 * u * .95, p.z); o.material.opacity = .9 * (1 - k); });
   for (let i = 0; i < 2; i++) { const ring = glow(G_RING, i ? '#ffffff' : '#ffd9a0', .85); ring.material.side = THREE.DoubleSide; ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, .4 + i * 6, p.z); addFx(ring, 2.6 + i, (o, k) => { o.scale.setScalar(R * (.2 + k * 3.2)); o.material.opacity = .85 * (1 - k); }); }
-  const l = new THREE.PointLight('#ffd9a0', 6000, R * 8); l.position.copy(p).y += 12; addFx(l, 3, (o, k) => { o.intensity = 6000 * (1 - k); });
+  poolLight('#ffd9a0', 6000, R * 8, v3(p.x, p.y + 12, p.z), 3, (o, k) => { o.intensity = 6000 * (1 - k); });
   spark(p, '#ffb347', 40, 30);
   const m = me(); if (m) shake = Math.max(shake, Math.min(3, R * 5 / (m.position.distanceTo(p) + 8)));
   sfx('boom'); setTimeout(() => sfx('boom'), 250); setTimeout(() => sfx('boom'), 600);
@@ -138,7 +151,7 @@ function nukeFx(p) {
 // ---------- remote players ----------
 function label(r) {
   const c = r.cv, x = c.getContext('2d'); x.clearRect(0, 0, 256, 64);
-  x.font = '800 26px system-ui,sans-serif'; x.textAlign = 'center'; x.lineWidth = 5; x.strokeStyle = 'rgba(0,0,0,.75)'; x.fillStyle = '#fff';
+  let fz = 26; do { x.font = '800 ' + fz + 'px system-ui,sans-serif'; } while (x.measureText(r.name || '').width > 244 && (fz -= 2) > 12); x.textAlign = 'center'; // V08: long names shrink instead of being cut off x.lineWidth = 5; x.strokeStyle = 'rgba(0,0,0,.75)'; x.fillStyle = '#fff';
   x.strokeText(r.name, 128, 28); x.fillText(r.name, 128, 28);
   x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(48, 40, 160, 14); x.fillStyle = r.hp > 50 ? '#4ade80' : r.hp > 25 ? '#facc15' : '#ef4444'; x.fillRect(50, 42, 156 * Math.max(0, r.hp) / 100, 10);
   r.tex.needsUpdate = true;
@@ -153,7 +166,7 @@ function getRemote(id, name) {
   let r = remotes.get(id); if (r) return r;
   r = { id, name: String(name || '?').slice(0, 18), g: new THREE.Group(), tp: v3(), ty: 0, hp: 100, seen: 0, w: '', held: null, hurt: 0, kx: 0, kz: 0, dead: false, sw: 0, first: true };
   r.cv = document.createElement('canvas'); r.cv.width = 256; r.cv.height = 64; r.tex = new THREE.CanvasTexture(r.cv);
-  r.sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: r.tex, depthTest: false, transparent: true })); r.sp.scale.set(3.2, .8, 1); r.sp.position.y = 3.5; r.sp.renderOrder = 9;
+  r.sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: r.tex, depthTest: false, transparent: true, fog: false })); r.sp.scale.set(3.2, .8, 1); r.sp.position.y = 3.5; r.sp.renderOrder = 9;
   r.red = glow(G_SPH, '#ff2020', 0); r.red.scale.set(.9, 1.5, .9); r.red.position.y = 1.4; r.g.add(r.red);
   r.root = new THREE.Group(); r.root.add(r.g); r.root.add(r.sp); r.root.userData.arms = true;
   buildRemote(r, null); label(r); scene().add(r.root); remotes.set(id, r); return r;
@@ -498,7 +511,7 @@ function frame(now) {
   } else if (firing && T3().on()) fire(T);
   if (hp < 100 && dead <= 0 && T - hudT > 1) { /* slow heal */ hp = Math.min(100, hp + 1); }
   stepShots(dt);
-  for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; f.up && f.up(f.o, Math.min(1, f.t / f.d), dt, f.t); if (f.t >= f.d) { killObj(f.o); fx.splice(i, 1); } }
+  for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; f.up && f.up(f.o, Math.min(1, f.t / f.d), dt, f.t); if (f.t >= f.d) { if (f.pooled) { if (f.o.userData.tok === f.pooled) f.o.intensity = 0; } else killObj(f.o); fx.splice(i, 1); } }
   for (let i = fires.length - 1; i >= 0; i--) { const f = fires[i]; f.t -= dt; f.tick -= dt; if (f.tick <= 0) { f.tick = .5; blast(f.p, f.r, f.dmg, f.w, true); } if (f.t <= 0) fires.splice(i, 1); }
   const pn = performance.now();
   for (const r of remotes.values()) {

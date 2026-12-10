@@ -1,13 +1,22 @@
 {
- "v": "V72",
- "date": "2026-12-04",
+ "v": "V73",
+ "ver": "V2.1.3",
+ "date": "2026-12-10",
  "ar": [
-  "🔽 المناطق اتخبّت في سهم واحد تحت الشريط اللي فوق: مكتوب عليه انت فين، تدوس عليه السهم يطلع لفوق وتظهر كل المناطق، تختار واحدة والقائمة تتقفل",
-  "📱 منطقة الألعاب بقت مظبوطة على التليفون: لعبتين جنب بعض بدل كارت عملاق، الأزرار مش مقطوعة، والفلاتر سطر واحد بيتسحب بالجنب"
+  "© حقوق Aser World ورقم الإصدار بالشكل الجديد V2.1.3 تحت الموقع وفي الإعدادات",
+  "🐶 الكلاب والقطط والديناصورات الصغيرة وأصحابهم في المدينة 3D بقوا يمشوا بوشّهم مش بضهرهم",
+  "🔥 المولوتوف والقنابل والـRPG ما بقوش يهنّجوا المدينة لما يترموا كتير ورا بعض",
+  "🏷️ الأسماء في المدينة 3D ما بقتش تختفي: الاسم الطويل بيصغر عشان يدخل، والشبورة ما بقتش تمسح الأسماء البعيدة",
+  "👀 تقدر تبص لفوق في المدينة 3D، والزوم بعجلة الماوس / التاتش باد بقى ناعم",
+  "🔥 ستريك يومي: كل يوم تفتح فيه الموقع أو الألعاب أو المدينة بيتحسب، ويتحفظ على حسابك في كل الأجهزة"
  ],
  "en": [
-  "🔽 The zones fold into one arrow tab under the top bar: it shows where you are, tap it and the arrow turns up with every zone, pick one and it folds again",
-  "📱 The games zone fits phones: two games per row instead of one giant card, nothing cut off, and the filters are one row you swipe"
+  "© Aser World copyright line and the new version number V2.1.3 under the site and in settings",
+  "🐶 Dogs, cats, baby dinos and their owners in the 3D town walk facing forward, not backwards",
+  "🔥 Molotovs, grenades and RPGs no longer freeze the town when many are thrown",
+  "🏷️ Names in the 3D town no longer vanish: long names shrink to fit and fog no longer hides far names",
+  "👀 You can look up in the 3D town, and mouse-wheel / trackpad zoom is smooth",
+  "🔥 Daily streak: every day you open the site, the games or the town counts, saved to your account on every device"
  ],
- "features": 2
+ "features": 6
 }
