@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020">
+<title>🕺 استوديو الحركات · MOVES STUDIO — DINOSPEAR</title><link rel="icon" href="../favicon.svg">
+<script src="../assets/js/ds_char2d.js?v=V04"></script><script src="../assets/js/ds_anim.js"></script><script src="../assets/js/ds_moves.js?v=V01"></script>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 10% 0,#7c3aed55,transparent 45%),radial-gradient(circle at 90% 60%,#f59e0b33,transparent 40%),#0b1020;color:#fff;font-family:system-ui,'Segoe UI',Tahoma,sans-serif}
+.wrap{max-width:980px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 40px;display:grid;gap:12px}
+.top{display:flex;justify-content:space-between;gap:8px}.top a,.top button{color:#fff;text-decoration:none;background:#ffffff14;border:1px solid #ffffff26;border-radius:999px;padding:8px 14px;font:800 14px system-ui,Tahoma}
+h1{margin:0;font-size:clamp(22px,6vw,34px)}.sub{margin:0;opacity:.8;line-height:1.6}
+.stage{display:grid;grid-template-columns:1fr;gap:10px}
+canvas{width:100%;max-width:640px;aspect-ratio:16/10;justify-self:center;background:linear-gradient(#1e1b4b,#312e81 70%,#4c1d95);border-radius:22px;border:3px solid #0b0b12;box-shadow:0 8px 0 #0b0b12}
+.now{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
+.now b{font-size:20px}.btn{border:0;border-radius:999px;padding:10px 16px;font:800 15px system-ui,Tahoma;color:#fff;background:#7c3aed;cursor:pointer}.btn.alt{background:#334155}.btn.gold{background:#ca8a04}
+h2{margin:6px 0 0;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.m{border:2px solid #ffffff1f;background:#ffffff0d;border-radius:16px;color:#fff;padding:8px 4px;font:700 12px system-ui,Tahoma;cursor:pointer;display:grid;gap:2px;justify-items:center}
+.m i{font-style:normal;font-size:26px}.m.on{border-color:#facc15;background:#facc1522}.m.sig{box-shadow:0 0 0 2px #22c55e inset}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+.ch{border:2px solid #ffffff1f;background:#ffffff0d;border-radius:14px;padding:2px;cursor:pointer}.ch.on{border-color:#facc15}
+.ch canvas{width:100%;aspect-ratio:1;border:0;box-shadow:none;border-radius:10px;background:#ffffff0a}
+.msg{min-height:1.2em;text-align:center;color:#86efac;font-weight:700}
+</style></head><body>
+<div class="wrap">
+ <div class="top"><a href="chars.html" id="back"></a><button type="button" id="lang"></button></div>
+ <h1 id="h"></h1><p class="sub" id="sub"></p>
+ <div class="stage"><canvas id="cv" width="640" height="400"></canvas>
+  <div class="now"><b id="nm"></b><button class="btn" id="play"></button><button class="btn gold" id="sig"></button><button class="btn alt" id="rnd"></button></div>
+  <div class="msg" id="msg"></div></div>
+ <h2 id="h2a"></h2><div class="grid" id="moves"></div>
+ <h2 id="h2b"></h2><div class="chars" id="chars"></div>
+</div>
+<script>
+/* 🕺 MOVES STUDIO (stage 28): 50 moves × 50 characters. Your signature move is saved (ds_sig_move) and the character you pick is the hero of every 2D game (DSChar). */
+(function () {
+  var en = false; try { en = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  if (en) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+  var T = function (a, e) { return en ? e : a; }, $ = function (i) { return document.getElementById(i); };
+  $('back').textContent = T('معمل الشخصيات →', '← Character Lab'); $('lang').textContent = en ? 'عربي' : 'English';
+  $('lang').onclick = function () { try { localStorage.setItem('aser_lang', en ? 'ar' : 'en'); } catch (e) {} location.reload(); };
+  $('h').textContent = '🕺 ' + T('استوديو الحركات', 'Moves Studio');
+  $('sub').textContent = T('50 حركة جاهزة على 50 شخصية. اختار شخصيتك وجرّب الحركات، وخلّي واحدة منهم «حركتك» الخاصة.', '50 ready moves on 50 characters. Pick your hero, try the moves and make one your signature move.');
+  $('h2a').textContent = '💃 ' + T('الحركات', 'Moves') + ' (' + DSMoves.list.length + ')';
+  var kinds = (window.DSChar ? DSChar.kinds : []).filter(function (k) { return k.skins; }), all = [];
+  kinds.forEach(function (K) { K.skins.forEach(function (s, i) { all.push({ kind: K.k, skin: i, n: T(K.n[0], K.n[1]) + ' · ' + T(s.n[0], s.n[1]) }); }); });
+  $('h2b').textContent = '🦖 ' + T('الشخصيات', 'Characters') + ' (' + all.length + ')';
+  var st = window.DSChar ? DSChar.state() : { k: 'dino', s: {} }, cur = { kind: st.k && st.k !== 'game' && st.k !== 'mine' && st.k !== 'pixel' ? st.k : 'dino' };
+  cur.skin = (st.s && st.s[cur.kind]) || 0;
+  var mv = DSMoves.mine() || 'dance', t0 = performance.now();
+  $('play').textContent = '▶ ' + T('تاني', 'Again'); $('rnd').textContent = '🎲 ' + T('عشوائي', 'Random');
+  function name() { var m = DSMoves.get(mv); $('nm').textContent = m.i + ' ' + T(m.n[0], m.n[1]); $('sig').textContent = DSMoves.mine() === mv ? '⭐ ' + T('دي حركتك', 'Your signature') : '⭐ ' + T('خليها حركتي', 'Make it mine'); }
+  var box = $('moves');
+  DSMoves.list.forEach(function (m) { var b = document.createElement('button'); b.className = 'm'; b.dataset.k = m.k; b.innerHTML = '<i></i><span></span>'; b.querySelector('i').textContent = m.i; b.querySelector('span').textContent = T(m.n[0], m.n[1]); box.appendChild(b); });
+  function marks() { [].forEach.call(box.children, function (b) { b.classList.toggle('on', b.dataset.k === mv); b.classList.toggle('sig', b.dataset.k === DSMoves.mine()); }); [].forEach.call($('chars').children, function (c, i) { c.classList.toggle('on', all[i].kind === cur.kind && all[i].skin === cur.skin); }); }
+  box.onclick = function (e) { var b = e.target.closest('.m'); if (!b) return; mv = b.dataset.k; t0 = performance.now(); name(); marks(); };
+  $('play').onclick = function () { t0 = performance.now(); };
+  $('rnd').onclick = function () { mv = DSMoves.list[Math.floor(Math.random() * DSMoves.list.length)].k; t0 = performance.now(); name(); marks(); };
+  $('sig').onclick = function () { DSMoves.setMine(mv); name(); marks(); $('msg').textContent = T('✔ اتحفظت حركتك الخاصة', '✔ Signature move saved'); };
+  // characters (small live previews)
+  var cbox = $('chars'), minis = [];
+  all.forEach(function (c, i) { var d = document.createElement('div'); d.className = 'ch'; d.title = c.n; var k = document.createElement('canvas'); k.width = k.height = 120; d.appendChild(k); cbox.appendChild(d); minis.push(k);
+    d.onclick = function () { cur = { kind: c.kind, skin: c.skin }; if (window.DSChar) { var s = DSChar.state(); s.k = c.kind; s.s = s.s || {}; s.s[c.kind] = c.skin; try { localStorage.setItem('ds_char2d', JSON.stringify({ k: s.k, s: s.s })); } catch (e) {} } marks(); $('msg').textContent = '✔ ' + c.n; }; });
+  var cv = $('cv'), cx = cv.getContext('2d');
+  function frame(now) {
+    var t = (now - t0) / 1000; cx.clearRect(0, 0, 640, 400);
+    cx.fillStyle = '#ffffff10'; for (var i = 0; i < 30; i++) cx.fillRect((i * 97) % 640, (i * 53) % 260, 2, 2);
+    cx.fillStyle = '#0b0b1288'; cx.fillRect(0, 330, 640, 70);
+    DSMoves.draw(cx, mv, t, 320, 330, 150, cur);
+    var tt = now / 1000; minis.forEach(function (k, i) { var c = k.getContext('2d'); c.clearRect(0, 0, 120, 120); if (window.DSChar) DSChar.draw(c, 60, 108, 80, { kind: all[i].kind, skin: all[i].skin, walk: i % 3 === 0 ? tt * 6 : 0 }); });
+    requestAnimationFrame(frame);
+  }
+  name(); marks(); requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

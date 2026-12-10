@@ -13,19 +13,34 @@
     { k: 'dino', ic: '🦖', n: ['داينو', 'Dino'], skins: [
       { n: ['أخضر', 'Green'], a: '#22c55e', b: '#bbf7d0', c: '#15803d' }, { n: ['نار', 'Fire'], a: '#ef4444', b: '#fed7aa', c: '#f59e0b' },
       { n: ['تلج', 'Ice'], a: '#38bdf8', b: '#e0f2fe', c: '#0369a1' }, { n: ['بنفسجي', 'Purple'], a: '#8b5cf6', b: '#ede9fe', c: '#facc15' },
-      { n: ['دهب', 'Gold'], a: '#facc15', b: '#fef9c3', c: '#b45309', x: 'crown' }, { n: ['ضل', 'Shadow'], a: '#1e293b', b: '#475569', c: '#a855f7', x: 'shades' }] },
+      { n: ['دهب', 'Gold'], a: '#facc15', b: '#fef9c3', c: '#b45309', x: 'crown' }, { n: ['ضل', 'Shadow'], a: '#1e293b', b: '#475569', c: '#a855f7', x: 'shades' },
+      { n: ['نيلي', 'Nile'], a: '#0d9488', b: '#ccfbf1', c: '#0f766e' }, { n: ['فرعوني', 'Pharaoh'], a: '#ca8a04', b: '#fef08a', c: '#1e3a8a', x: 'crown' },
+      { n: ['زومبي', 'Zombie'], a: '#65a30d', b: '#d9f99d', c: '#7f1d1d', x: 'band' }, { n: ['حلاوة', 'Candy'], a: '#f472b6', b: '#fdf2f8', c: '#22d3ee' },
+      { n: ['صحرا', 'Desert'], a: '#d6a35c', b: '#fef3c7', c: '#92400e', x: 'scarf' }, { n: ['روبوت', 'Robot'], a: '#94a3b8', b: '#e2e8f0', c: '#0ea5e9', x: 'shades' },
+      { n: ['حمم', 'Lava'], a: '#7f1d1d', b: '#fb923c', c: '#facc15' }] },
     { k: 'cat', ic: '🐱', n: ['القطة', 'Cat'], skins: [
       { n: ['برتقاني', 'Ginger'], a: '#fb923c', b: '#ffedd5', c: '#c2410c' }, { n: ['سودة', 'Black'], a: '#1f2937', b: '#4b5563', c: '#facc15' },
       { n: ['بيضة', 'White'], a: '#f8fafc', b: '#ffffff', c: '#94a3b8' }, { n: ['رمادي', 'Grey'], a: '#94a3b8', b: '#e2e8f0', c: '#475569', x: 'scarf' },
-      { n: ['بمبي', 'Pink'], a: '#f9a8d4', b: '#fce7f3', c: '#db2777' }, { n: ['نينجا', 'Ninja'], a: '#312e81', b: '#6366f1', c: '#ef4444', x: 'band' }] },
+      { n: ['بمبي', 'Pink'], a: '#f9a8d4', b: '#fce7f3', c: '#db2777' }, { n: ['نينجا', 'Ninja'], a: '#312e81', b: '#6366f1', c: '#ef4444', x: 'band' },
+      { n: ['شيرازي', 'Persian'], a: '#e7e5e4', b: '#fafaf9', c: '#a8a29e', x: 'scarf' }, { n: ['مصري', 'Mau'], a: '#a3a3a3', b: '#f5f5f4', c: '#166534' },
+      { n: ['فضاء', 'Space'], a: '#1e1b4b', b: '#818cf8', c: '#f0abfc', x: 'shades' }, { n: ['ملكة', 'Queen'], a: '#fde68a', b: '#fffbeb', c: '#be123c', x: 'crown' },
+      { n: ['نمر', 'Tiger'], a: '#ea580c', b: '#fed7aa', c: '#1c1917' }, { n: ['نعناع', 'Mint'], a: '#86efac', b: '#f0fdf4', c: '#15803d' },
+      { n: ['شبح', 'Ghost'], a: '#cbd5e1', b: '#f8fafc', c: '#6366f1', x: 'band' }] },
     { k: 'badger', ic: '🦡', n: ['غرير العسل', 'Honey badger'], skins: [
       { n: ['الأصلي', 'Classic'], a: '#1f2937', b: '#e5e7eb', c: '#111827' }, { n: ['عسل', 'Honey'], a: '#78350f', b: '#fde68a', c: '#f59e0b' },
       { n: ['تلج', 'Snow'], a: '#64748b', b: '#ffffff', c: '#38bdf8' }, { n: ['غضبان', 'Angry'], a: '#450a0a', b: '#fecaca', c: '#ef4444', x: 'band' },
-      { n: ['ملك', 'King'], a: '#1e1b4b', b: '#fef3c7', c: '#facc15', x: 'crown' }] },
+      { n: ['ملك', 'King'], a: '#1e1b4b', b: '#fef3c7', c: '#facc15', x: 'crown' },
+      { n: ['نينجا', 'Ninja'], a: '#0f172a', b: '#334155', c: '#ef4444', x: 'band' }, { n: ['صحراوي', 'Sand'], a: '#a16207', b: '#fde68a', c: '#713f12', x: 'scarf' },
+      { n: ['نيون', 'Neon'], a: '#0f172a', b: '#22d3ee', c: '#a3e635', x: 'shades' }, { n: ['غابة', 'Forest'], a: '#14532d', b: '#bbf7d0', c: '#365314' },
+      { n: ['بحر', 'Ocean'], a: '#1e3a8a', b: '#bae6fd', c: '#0ea5e9' }, { n: ['ورد', 'Rose'], a: '#831843', b: '#fbcfe8', c: '#f43f5e' }] },
     { k: 'lion', ic: '🦁', n: ['الأسد', 'Lion'], skins: [
       { n: ['الأصلي', 'Classic'], a: '#fbbf24', b: '#fef3c7', c: '#b45309' }, { n: ['أبيض', 'White'], a: '#f1f5f9', b: '#ffffff', c: '#cbd5e1' },
       { n: ['أسود', 'Black'], a: '#374151', b: '#6b7280', c: '#111827' }, { n: ['نار', 'Fire'], a: '#f97316', b: '#fde68a', c: '#dc2626' },
-      { n: ['ملك الغابة', 'Jungle king'], a: '#eab308', b: '#fef9c3', c: '#7c2d12', x: 'crown' }, { n: ['مجرّة', 'Galaxy'], a: '#6366f1', b: '#c7d2fe', c: '#ec4899', x: 'shades' }] },
+      { n: ['ملك الغابة', 'Jungle king'], a: '#eab308', b: '#fef9c3', c: '#7c2d12', x: 'crown' }, { n: ['مجرّة', 'Galaxy'], a: '#6366f1', b: '#c7d2fe', c: '#ec4899', x: 'shades' },
+      { n: ['أبو الهول', 'Sphinx'], a: '#d4a373', b: '#faedcd', c: '#1e3a8a', x: 'crown' }, { n: ['تلج', 'Snow'], a: '#e0f2fe', b: '#ffffff', c: '#38bdf8', x: 'scarf' },
+      { n: ['ليلي', 'Night'], a: '#312e81', b: '#a5b4fc', c: '#fde047' }, { n: ['زمرد', 'Emerald'], a: '#059669', b: '#d1fae5', c: '#064e3b' },
+      { n: ['محارب', 'Warrior'], a: '#9a3412', b: '#fdba74', c: '#1c1917', x: 'band' }, { n: ['بركان', 'Volcano'], a: '#292524', b: '#f97316', c: '#facc15' },
+      { n: ['قطني', 'Cotton'], a: '#fae8ff', b: '#ffffff', c: '#c026d3' }] },
     { k: 'mine', ic: '✏️', n: ['رسمتي', 'My drawing'] },
     { k: 'pixel', ic: '🟦', n: ['بكسلات متحركة', 'Pixel animation'] }];
   function kind(k) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i].k === k) return KINDS[i]; return KINDS[0]; }
