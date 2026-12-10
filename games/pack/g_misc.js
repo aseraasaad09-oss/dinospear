@@ -59,7 +59,7 @@
   } });
 
   // ------------------------------------------------------------------ moon lander
-  PK.add({ id: 'lander', n: ['هبوط على القمر', 'Moon Lander'], i: '🚀', c: 'misc', h: 4, t: 'k', d: ['فوق = دفع · يمين/شمال = لف. انزل على المنصة الخضرا بهدوء (سرعة واطية وعدل). الوقود محدود!', 'Up = thrust · Left/Right = rotate. Land softly and upright on the green pad. Fuel is limited!'], make: function (G) {
+  PK.add({ id: 'lander', n: ['هبوط على القمر', 'Moon Lander'], i: '🛸', c: 'misc', h: 4, t: 'k', d: ['فوق = دفع · يمين/شمال = لف. انزل على المنصة الخضرا بهدوء (سرعة واطية وعدل). الوقود محدود!', 'Up = thrust · Left/Right = rotate. Land softly and upright on the green pad. Fuel is limited!'], make: function (G) {
     var s, lv = 0, pad, ter, fuel, msg = '', wait = 0;
     function mk() { s = { x: 100 + PK.rnd(0, 100), y: 60, vx: PK.rnd(20, 50), vy: 0, a: -Math.PI / 2 }; fuel = 100; var px = PK.rnd(300, 700); pad = { x: px, w: 90 - lv * 12, y: 440 - PK.ri(0, 60) }; ter = []; for (var i = 0; i <= 16; i++) { var x = i * 50; ter.push([x, (x > pad.x - 50 && x < pad.x + pad.w + 50) ? pad.y : 380 + PK.rnd(0, 90)]); } ter = ter.map(function (p) { return [p[0], p[1]]; }); }
     mk();

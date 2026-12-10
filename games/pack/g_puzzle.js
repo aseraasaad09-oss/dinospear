@@ -37,7 +37,7 @@
     };
   } });
 
-  PK.add({ id: 'lights', n: ['طفّي النور', 'Lights Out'], i: '💡', c: 'puzzle', h: 3, t: 'p', d: ['دوس على مربع بيقلب لونه ولون جيرانه. طفّي كل المربعات!', 'Tapping a cell flips it and its neighbours. Turn every light off!'], make: function (G) {
+  PK.add({ id: 'lights', n: ['طفّي النور', 'Lights Out'], i: '🔦', c: 'puzzle', h: 3, t: 'p', d: ['دوس على مربع بيقلب لونه ولون جيرانه. طفّي كل المربعات!', 'Tapping a cell flips it and its neighbours. Turn every light off!'], make: function (G) {
     var N = 5, g = [], moves = 0, lv = 0;
     function flip(x, y) { [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var a = x + d[0], b = y + d[1]; if (a >= 0 && a < N && b >= 0 && b < N) g[b * N + a] ^= 1; }); }
     function mk() { g = []; for (var i = 0; i < 25; i++) g.push(0); for (var k = 0; k < 6 + lv * 2; k++) flip(PK.ri(0, 4), PK.ri(0, 4)); if (!g.some(function (v) { return v; })) flip(2, 2); moves = 0; }

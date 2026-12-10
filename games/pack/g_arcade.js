@@ -2,7 +2,7 @@
 (function () {
   var PK = window.PK, txt = PK.txt, bg = PK.bg, circ = PK.circ, box = PK.box, hit = PK.hit;
 
-  PK.add({ id: 'dinorun', n: ['ركضة الديناصور', 'Dino Run'], i: '🦖', c: 'run', h: 2, t: 'k', d: ['فوق/مسافة = نطّة · تحت = انحناء (أو المس الشاشة للنط).', 'Up/Space = jump · Down = duck (or tap to jump).'], make: function (G) {
+  PK.add({ id: 'dinorun', n: ['ركضة الديناصور', 'Dino Run'], i: '🦕', c: 'run', h: 2, t: 'k', d: ['فوق/مسافة = نطّة · تحت = انحناء (أو المس الشاشة للنط).', 'Up/Space = jump · Down = duck (or tap to jump).'], make: function (G) {
     var gy = 400, y = gy, vy = 0, sp = 320, obs = [], nt = 1, dist = 0, duck = false;
     function jump() { if (y >= gy) { vy = -760; G.beep(520, .08); } }
     return {
@@ -42,7 +42,7 @@
     };
   } });
 
-  PK.add({ id: 'stack', n: ['برج الطوب', 'Tower Stack'], i: '🧱', c: 'run', h: 3, t: 'k', d: ['دوس مسافة/المس في اللحظة الصح عشان الطوبة تتسند على اللي تحتها.', 'Press Space/tap at the right moment to drop the block on the tower.'], make: function (G) {
+  PK.add({ id: 'stack', n: ['برج الطوب', 'Tower Stack'], i: '🥞', c: 'run', h: 3, t: 'k', d: ['دوس مسافة/المس في اللحظة الصح عشان الطوبة تتسند على اللي تحتها.', 'Press Space/tap at the right moment to drop the block on the tower.'], make: function (G) {
     var layers = [{ x: 300, w: 200 }], cur = { x: 0, w: 200, dir: 1 }, sp = 260, cam = 0, h = 26;
     function drop() {
       var top = layers[layers.length - 1], l = Math.max(cur.x, top.x), r = Math.min(cur.x + cur.w, top.x + top.w), w = r - l;
@@ -92,7 +92,7 @@
     };
   } });
 
-  PK.add({ id: 'aim', n: ['مدرّب التصويب', 'Aim Trainer'], i: '🎯', c: 'run', h: 2, t: 'p', d: ['اضغط على الهدف قبل ما يختفي. بيصغّر ويسرّع!', 'Click the target before it vanishes. It shrinks and speeds up!'], make: function (G) {
+  PK.add({ id: 'aim', n: ['مدرّب التصويب', 'Aim Trainer'], i: '🎳', c: 'run', h: 2, t: 'p', d: ['اضغط على الهدف قبل ما يختفي. بيصغّر ويسرّع!', 'Click the target before it vanishes. It shrinks and speeds up!'], make: function (G) {
     var tg = null, miss = 0, nt = 0, life = 1.4;
     function spawn() { tg = { x: PK.rnd(80, 720), y: PK.rnd(90, 430), r: Math.max(16, 44 - G.score / 12), t: life }; }
     spawn();
@@ -148,7 +148,7 @@
       draw: function (c) { bg(c, '#fef08a', '#f59e0b'); circ(c, 400, 260, 120 + pulse * 20, '#ef4444'); circ(c, 400, 260, 90 + pulse * 15, '#fca5a5'); txt(c, String(n), 400, 260, 70, '#7f1d1d'); txt(c, on ? '⏱ ' + tl.toFixed(1) : PK.T('ابدأ بالدوس!', 'Start tapping!'), 400, 60, 34, '#78350f'); } };
   } });
 
-  PK.add({ id: 'reflex', n: ['لون ولا كلمة؟', 'Colour or Word?'], i: '🎨', c: 'run', h: 3, t: 'k', d: ['بصّ على لون الحبر مش على المكتوب: لو الحبر نفس اسم اللون اللي الكلمة بتقوله دوس يمين ✔، غير كده شمال ✘.', 'Look at the INK colour: if it equals the colour the word names, press Right ✔, otherwise Left ✘.'], make: function (G) {
+  PK.add({ id: 'reflex', n: ['لون ولا كلمة؟', 'Colour or Word?'], i: '⏱️', c: 'run', h: 3, t: 'k', d: ['بصّ على لون الحبر مش على المكتوب: لو الحبر نفس اسم اللون اللي الكلمة بتقوله دوس يمين ✔، غير كده شمال ✘.', 'Look at the INK colour: if it equals the colour the word names, press Right ✔, otherwise Left ✘.'], make: function (G) {
     var N = [['أحمر', 'RED', '#ef4444'], ['أخضر', 'GREEN', '#22c55e'], ['أزرق', 'BLUE', '#3b82f6'], ['أصفر', 'YELLOW', '#eab308']], cur = null, tl = 1.6, flash = 0, lives = 3;
     function nxt() { var a = PK.ri(0, 3), b = Math.random() < .5 ? a : PK.ri(0, 3); cur = { name: a, ink: b, ok: a === b }; tl = Math.max(.7, 1.7 - G.score / 300); }
     function ans(y) { if (y === cur.ok) { G.add(10); G.beep(800, .05); flash = .15; } else { lives--; G.beep(140, .2, 'sawtooth'); flash = -.2; if (lives <= 0) { G.end(false); return; } } nxt(); }

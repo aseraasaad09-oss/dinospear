@@ -84,7 +84,7 @@
     };
   } });
 
-  PK.add({ id: 'asteroids', n: ['طيّار النيازك', 'Asteroid Pilot'], i: '☄️', c: 'shoot', h: 3, t: 'k', d: ['يمين/شمال = لف · فوق = دفع · مسافة = نار. فجّر النيازك.', 'Left/Right = turn · Up = thrust · Space = fire. Blast the rocks.'], make: function (G) {
+  PK.add({ id: 'asteroids', n: ['طيّار النيازك', 'Asteroid Pilot'], i: '🌑', c: 'shoot', h: 3, t: 'k', d: ['يمين/شمال = لف · فوق = دفع · مسافة = نار. فجّر النيازك.', 'Left/Right = turn · Up = thrust · Space = fire. Blast the rocks.'], make: function (G) {
     var s = { x: 400, y: 250, vx: 0, vy: 0, a: -Math.PI / 2 }, bl = [], ro = [], cd = 0, hp = 3, inv = 2, wave = 0;
     function spawn(n) { for (var i = 0; i < n; i++) { var e = Math.random() < .5; ro.push({ x: e ? PK.rnd(0, 800) : (Math.random() < .5 ? 0 : 800), y: e ? (Math.random() < .5 ? 0 : 500) : PK.rnd(0, 500), vx: PK.rnd(-60, 60), vy: PK.rnd(-60, 60), r: 40 }); } }
     spawn(4);
@@ -109,7 +109,7 @@
     };
   } });
 
-  PK.add({ id: 'turret', n: ['حارس القلعة', 'Castle Turret'], i: '🏰', c: 'shoot', h: 3, t: 'p', d: ['المس/اضغط عشان تضرب ناحية المكان. الأعداء بيجروا على القلعة!', 'Tap/click to fire toward that spot. Enemies rush the castle!'], make: function (G) {
+  PK.add({ id: 'turret', n: ['حارس القلعة', 'Castle Turret'], i: '🛡️', c: 'shoot', h: 3, t: 'p', d: ['المس/اضغط عشان تضرب ناحية المكان. الأعداء بيجروا على القلعة!', 'Tap/click to fire toward that spot. Enemies rush the castle!'], make: function (G) {
     var en = [], bl = [], cd = 0, nt = 0, hp = 10, ang = -Math.PI / 2;
     function fire() { bl.push({ x: 400, y: 440, vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760 }); cd = .28; G.beep(500, .05); }
     return {

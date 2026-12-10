@@ -2,7 +2,7 @@
 (function () {
   var PK = window.PK, txt = PK.txt, bg = PK.bg, circ = PK.circ, box = PK.box;
 
-  PK.add({ id: 'breakout', n: ['طوب النيون', 'Neon Bricks'], i: '🧱', c: 'ball', h: 2, t: 'k', d: ['يمين/شمال (أو اسحب) تحرّك المضرب · مسافة/لمسة = إطلاق. اكسر كل الطوب.', 'Left/Right (or drag) moves the paddle · Space/tap = launch. Break all the bricks.'], make: function (G) {
+  PK.add({ id: 'breakout', n: ['طوب النيون', 'Neon Bricks'], i: '🏐', c: 'ball', h: 2, t: 'k', d: ['يمين/شمال (أو اسحب) تحرّك المضرب · مسافة/لمسة = إطلاق. اكسر كل الطوب.', 'Left/Right (or drag) moves the paddle · Space/tap = launch. Break all the bricks.'], make: function (G) {
     var px = 400, b = { x: 400, y: 460, vx: 0, vy: 0, on: 0 }, br = [], lives = 3, lv = 1;
     function mk() { br = []; for (var r = 0; r < 4 + Math.min(3, lv); r++) for (var i = 0; i < 10; i++) br.push({ x: 40 + i * 72, y: 60 + r * 28, w: 66, h: 22, r: r }); b.on = 0; }
     mk();
