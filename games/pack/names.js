@@ -7,9 +7,9 @@ window.PK_NAMES = {
   turret: ['آخر برج', 'Last Tower'], tank: ['دبابة الرمال', 'Sand Tank'], breakout: ['حيطة النيون', 'Neon Wall'], airhockey: ['هوكي الليزر', 'Laser Hockey'],
   snake: ['ثعبان الأرقام', 'Pixel Serpent'], muncher: ['آكل المتاهة', 'Maze Gobbler'], g2048: ['دمج الأرقام', 'Number Merge'], memory: ['كروت الذاكرة', 'Card Recall'],
   lights: ['اطفي النور', 'Lights Off'], slide15: ['زحلقة الأرقام', 'Number Slide'], simon: ['الأستاذ قال', 'Teacher Says'], mines: ['حقل الألغام', 'Mine Field'],
-  ttt: ['إكس أو ضد الروبوت', 'X-O vs Robot'], connect4: ['أربعة على الخط', 'Four in a Line'], flood: ['فيضان الألوان', 'Colour Flood'], hanoi: ['أبراج الفراعنة', 'Pharaoh Towers'],
+  ttt: ['إكس أو ضد الروبوت', 'X-O vs Robot'], connect4: ['أربعة على الخط', 'Four in a Line'], flood: ['طوفان الألوان', 'Paint Tide'], hanoi: ['أبراج الفراعنة', 'Pharaoh Towers'],
   numlock: ['الخزنة', 'The Vault'], sokoban: ['شيّال الصناديق', 'Crate Porter'], tetris: ['مطر الطوب', 'Brick Rain'], maze: ['متاهة المعبد', 'Temple Maze'],
-  s_knight: ['فارس الرماد ☠', 'Ash Knight ☠'], s_king: ['الملك الفاضي ☠', 'Empty King ☠'], s_watcher: ['عين الهاوية ☠', 'Abyss Eye ☠'], s_dragon: ['تنين الجمر ☠', 'Ember Dragon ☠'],
+  s_knight: ['فارس الرماد ☠', 'Ash Knight ☠'], s_king: ['الملك الفاضي ☠', 'Empty King ☠'], s_watcher: ['عين الهاوية ☠', 'Abyss Eye ☠'], s_dragon: ['تنين البركان ☠', 'Volcano Dragon ☠'],
   s_witch: ['ساحرة الهلال ☠', 'Crescent Witch ☠'], s_titan: ['أبو الهول الغاضب ☠', 'Angry Sphinx ☠'], s_rush: ['ماراثون الزعما ☠☠', 'Boss Marathon ☠☠'],
   tower: ['حرّاس البوابة', 'Gate Guardians'], dungeon: ['سرداب الكنز', 'Treasure Crypt'], lander: ['نزول القمر', 'Moon Drop'], racer: ['طريق الساحل', 'Coast Road Racer'],
   cannon: ['مدفع الإفطار', 'Iftar Cannon'], plinko: ['مطر الحظ', 'Luck Drop'], golf: ['جولف السطوح', 'Rooftop Golf'],
@@ -19,8 +19,8 @@ window.PK_NAMES = {
   bubble1: ['فقاقيع الصبح', 'Morning Bubbles'], bubble2: ['قوس قزح فقاقيع', 'Rainbow Pop'], bubble3: ['فقاقيع النمل', 'Ant Bubbles'], bubble4: ['الفقاعة السودا', 'Black Bubble'], bubble5: ['الهدف الهربان', 'Runaway Target'],
   gates1: ['بوابات قوس قزح', 'Rainbow Gates'], gates2: ['تلات بوابات', 'Triple Gates'], gates3: ['أربع بوابات', 'Quad Gates'], gates4: ['طابور البوابات', 'Gate Train'], gates5: ['ورا ورا', 'Back Pedal'],
   penalty1: ['ركلة الجزا', 'Spot Kick'], penalty2: ['الحارس الأخطبوط', 'Octopus Keeper'], penalty3: ['هوا الإسكندرية', 'Alex Breeze'], penalty4: ['المرمى الرفيع', 'Slim Goal'], penalty5: ['زوايا الدهب', 'Golden Corners'],
-  pattern1: ['ذاكرة البلاط', 'Tile Memory'], pattern2: ['شبكة 4×4', 'Grid of 16'], pattern3: ['شبكة 5×5', 'Grid of 25'], pattern4: ['واحدة ورا واحدة', 'One by One'], pattern5: ['لمحة عين', 'Blink'],
-  orbit1: ['قفز الكواكب', 'Planet Leap'], orbit2: ['لفة سريعة', 'Quick Spin'], orbit3: ['كواكب بعيدة', 'Far Worlds'], orbit4: ['كواكب تايهة', 'Lost Planets'], orbit5: ['أقمار صغيرة', 'Mini Moons'],
-  fish1: ['صنارة النيل', 'Nile Rod'], fish2: ['مية القرش', 'Shark Bay'], fish3: ['السمكة الدهب', 'Gold Fin'], fish4: ['قاع البحر', 'Sea Floor'], fish5: ['صيد تحت القمر', 'Moonlit Catch'],
-  hoops1: ['رمية السلة', 'Hoop Shot'], hoops2: ['السلة الرحّالة', 'Wandering Hoop'], hoops3: ['سلة في الهوا', 'Breezy Court'], hoops4: ['رمية من بعيد', 'Downtown Shot'], hoops5: ['سلة الخاتم', 'Ring Hoop']
+  pattern1: ['ذاكرة البلاط', 'Tile Memory'], pattern2: ['مربعات الـ16', 'Grid of 16'], pattern3: ['مربعات الـ25', 'Grid of 25'], pattern4: ['واحدة ورا واحدة', 'One by One'], pattern5: ['لمحة عين', 'Blink'],
+  orbit1: ['قفز الكواكب', 'Planet Leap'], orbit2: ['لفة سريعة', 'Quick Spin'], orbit3: ['عوالم بعيدة', 'Far Worlds'], orbit4: ['كواكب تايهة', 'Lost Planets'], orbit5: ['أقمار الجيب', 'Mini Moons'],
+  fish1: ['صنارة النيل', 'Nile Rod'], fish2: ['مية القرش', 'Shark Bay'], fish3: ['زعنفة الدهب', 'Gold Fin'], fish4: ['قاع البحر', 'Sea Floor'], fish5: ['صيد تحت القمر', 'Moonlit Catch'],
+  hoops1: ['تصويبة السلة', 'Swish Shot'], hoops2: ['السلة الرحّالة', 'Wandering Hoop'], hoops3: ['سلة في الهوا', 'Breezy Court'], hoops4: ['رمية من بعيد', 'Downtown Shot'], hoops5: ['سلة الخاتم', 'Ring Hoop']
 };
