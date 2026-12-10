@@ -1,4 +1,4 @@
-// TOWN DINOSPEAR — arsenal + online fights (V01; V08 10/12: pooled blast lights, no freeze with many molotovs; aim with the camera, mouse fire, fire button keeps firing)
+// TOWN DINOSPEAR — arsenal + online fights (V09 10/12: the others walk/jump/dance, looks sent on change, rejoin after a drop, builds redraw for everyone; V01; V08 10/12: pooled blast lights, no freeze with many molotovs; aim with the camera, mouse fire, fire button keeps firing)
 // Weapons: fists, blades, pistols, rifles, RPG, grenades, molotov, mines, flamethrower, nuke.
 // Online: every player in the town sees the others, their shots, explosions and hits (Supabase realtime broadcast).
 // The shooter decides who was hit; the victim owns their own HP.
@@ -169,7 +169,7 @@ function getRemote(id, name) {
   r.sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: r.tex, depthTest: false, transparent: true, fog: false })); r.sp.scale.set(3.2, .8, 1); r.sp.position.y = 3.5; r.sp.renderOrder = 9;
   r.red = glow(G_SPH, '#ff2020', 0); r.red.scale.set(.9, 1.5, .9); r.red.position.y = 1.4; r.g.add(r.red);
   r.root = new THREE.Group(); r.root.add(r.g); r.root.add(r.sp); r.root.userData.arms = true;
-  buildRemote(r, null); label(r); scene().add(r.root); remotes.set(id, r); return r;
+  buildRemote(r, null); label(r); scene().add(r.root); remotes.set(id, r); lastAv = -99; return r;
 }
 function dropRemote(id) { const r = remotes.get(id); if (!r) return; killObj(r.root); r.tex.dispose(); remotes.delete(id); }
 function remoteHurt(r, kx, kz) { r.hurt = .3; r.kx = (kx || 0) * .6; r.kz = (kz || 0) * .6; tmp.copy(r.root.position).y += 1.5; spark(tmp, '#ff4040', 6, 3); }
@@ -393,13 +393,37 @@ function stepArmory(m, sc) {
 }
 
 // ---------- network ----------
-let ch = null, joined = false, lastSend = 0, lastP = '', lastAv = 0;
+let ch = null, joined = false, lastSend = 0, lastP = '', lastAv = 0, lastAvS = '';
+// ---------- V09 (10/12): the others move their arms and legs, dance, and builds show without a reload ----------
+function animRemote(r, sp, dt) {
+  const b = r.body, P = b && b.userData && b.userData.P; if (!P || r.dead) return;
+  r.at = (r.at || 0) + dt; const t = r.at, s = Math.min(1, sp / 4), w = t * (6 + 1.2 * sp), sw = .9 * Math.sin(w) * s;
+  const K = x => (x && x.userData && x.userData.knee) || { rotation: {} };
+  const air = r.root.position.y > .55;
+  let q;
+  if (r.dance > 0) { r.dance -= dt; const d = Math.sin(t * 9); q = [.25 * d, .3, -.25 * d, .3, -2.6 + .5 * d, -2.6 - .5 * d, -.3, -.3, .95 + .07 * Math.abs(d)]; }
+  else if (air) q = [-1, 1.5, -.55, 1.1, -2.3, -2.1, -.5, -.5, .95];
+  else q = [sw, Math.max(0, -Math.sin(w)) * 1.2 * s + .05, -sw, Math.max(0, Math.sin(w)) * 1.2 * s + .05, .9 * -sw, .9 * sw, -.12 - .4 * s, -.12 - .4 * s, .95 + (s > .05 ? .08 * Math.abs(Math.sin(w)) : .02 * Math.sin(2 * t))];
+  const L8 = [P.legL, K(P.legL), P.legR, K(P.legR), P.armL, P.armR, K(P.armL), K(P.armR)], f = Math.min(1, dt * 14);
+  for (let i = 0; i < 8; i++) { const c = L8[i] && L8[i].rotation; if (c) c.x = (c.x || 0) + (q[i] - (c.x || 0)) * f; }
+  const H = b.userData.hip && b.userData.hip.position; if (H) H.y += (q[8] - H.y) * f;
+}
+let worldT = 0;
+function worldSoon() { clearTimeout(worldT); worldT = setTimeout(() => { try { TA.refreshWorld && TA.refreshWorld(); } catch (e) {} }, 1500); }
+// a build, a house change or a plot sale here → tell the others so their town redraws it
+(function () {
+  const BLD = /\/rpc\/(town_(set_house|buy_plot|sell_plot|move_home|unlock_path|buy|cafe_name)|city_land_(buy|build))\b/;
+  const f0 = window.fetch; if (!f0 || f0.__dsBld) return;
+  const f1 = function (u, o) { const p = f0.apply(this, arguments); try { const s = String(u && u.url || u); if (BLD.test(s) || (/\/rpc\/life_do\b/.test(s) && /home_(up|path)/.test(String(o && o.body || '')))) p.then(r => { if (r.ok) out.push({ t: 'o', k: 'bld' }); }).catch(() => {}); } catch (e) {} return p; };
+  f1.__dsBld = 1; window.fetch = f1;
+})();
+document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#bDance')) out.push({ t: 'o', k: 'dance' }); }, true);
 function connect() {
   const db = TA && TA.db; if (!db || !db.channel) return;
   try {
     ch = db.channel('town-arms-1', { config: { broadcast: { self: false } } });
     ch.on('broadcast', { event: 'm' }, x => { try { recv(x.payload); } catch (e) {} });
-    ch.subscribe(s => { joined = s === 'SUBSCRIBED'; });
+    ch.subscribe(s => { joined = s === 'SUBSCRIBED'; if (/CLOSED|TIMED_OUT|CHANNEL_ERROR/.test(s)) { const old = ch; ch = null; setTimeout(() => { try { db.removeChannel(old); } catch (e) {} if (!ch) connect(); }, 3000); } });
   } catch (e) { ch = null; }
 }
 const num = (x, d) => { x = +x; return isFinite(x) ? x : (d || 0); };
@@ -420,6 +444,8 @@ function recv(m) {
     else if (e.t === 'x') { const w = WB[e.w]; if (!w || !Array.isArray(e.p)) continue; for (let i = shots.length - 1; i >= 0; i--) if (shots[i].id === e.s) { killObj(shots[i].m); shots.splice(i, 1); } explode(v3(num(e.p[0]), num(e.p[1]), num(e.p[2])), w, false); }
     else if (e.t === 'h') { const k = Array.isArray(e.k) ? e.k : [0, 0]; if (e.to === myId) takeDamage(num(e.d), num(k[0]), num(k[1])); else { const v = remotes.get(e.to); if (v) remoteHurt(v, num(k[0]), num(k[1])); } }
     else if (e.t === 'm') r.sw = .25;
+    else if (e.t === 'o' && e.k === 'dance') r.dance = 3;
+    else if (e.t === 'o' && e.k === 'bld') worldSoon();
     else if (e.t === 'o') {
       if (e.k === 'cmd') cmdFx(r.root, num(e.c) | 0);
       else if (e.k === 'air' && Array.isArray(e.p)) { planeFx(num(e.p[0]), num(e.p[1]), num(e.r)); TA.toast('✈️ ' + L('ضربة طيران!', 'Airstrike!')); }
@@ -434,7 +460,8 @@ function send(t) {
   if (!out.length && ps === lastP && t - lastSend < 1) return;
   if (t - lastSend < .12) return;
   const msg = { i: myId, n: (TA.myName && TA.myName()) || L('زائر', 'Guest'), p, h: Math.round(hp), a: Math.round(armor), w: cur ? cur.id : '', e: out.splice(0, 40) };
-  if (t - lastAv > 6) { lastAv = t; try { const a = JSON.parse(localStorage.getItem('aser_av') || 'null'); if (a && JSON.stringify(a).length < 900) msg.av = a; } catch (e) {} }
+  const avNow = localStorage.getItem('aser_av') || '';
+  if (t - lastAv > 6 || avNow !== lastAvS) { lastAv = t; lastAvS = avNow; try { const a = JSON.parse(avNow || 'null'); if (a && JSON.stringify(a).length < 900) msg.av = a; } catch (e) {} }
   lastSend = t; lastP = ps;
   try { ch.send({ type: 'broadcast', event: 'm', payload: msg }); } catch (e) {}
 }
@@ -533,7 +560,9 @@ function frame(now) {
   for (const r of remotes.values()) {
     if (pn - r.seen > 7000) { dropRemote(r.id); continue; }
     if (r.root.parent !== sc) sc.add(r.root);
+    const ox = r.root.position.x, oz = r.root.position.z;
     r.root.position.lerp(r.tp, Math.min(1, dt * 10));
+    animRemote(r, dt > 0 ? Math.hypot(r.root.position.x - ox, r.root.position.z - oz) / dt : 0, dt);
     let dy = r.ty - r.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); r.g.rotation.y += dy * Math.min(1, dt * 10);
     r.hurt = Math.max(0, r.hurt - dt); r.red.material.opacity = r.hurt > 0 ? .55 * r.hurt / .3 : 0;
     const tx = r.dead ? -1.45 : -(r.hurt / .3) * .45; r.g.rotation.x += (tx - r.g.rotation.x) * Math.min(1, dt * 14);

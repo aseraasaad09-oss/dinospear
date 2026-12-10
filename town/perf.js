@@ -55,7 +55,7 @@ async function merge(s, a, b) {
     const m = new THREE.Mesh(geo, g.mat); m.castShadow = g.cast; m.receiveShadow = g.recv; m.matrixAutoUpdate = false; m.updateMatrix();
     m.userData.dsMerged = true; m.raycast = () => {};       // clicks still hit the hidden originals
     m.userData.src = g.list; s.add(m); merged.push(m);
-    for (const o of g.list) { o.visible = false; o.userData.dsHidden = true; }
+    for (const o of g.list) { o.visible = false; o.userData.dsHidden = true; o.userData.dsW = o.matrixWorld.elements.slice(); }
     after -= g.list.length - 1; made++;
   }
   stats = { before, after, groups: made, ms: Math.round(performance.now() - t0) };
@@ -65,10 +65,15 @@ async function merge(s, a, b) {
 function guard() {
   for (let i = merged.length - 1; i >= 0; i--) {
     const m = merged[i], src = m.userData.src; let broken = false;
-    for (const o of src) { if (!o.parent || o.visible || !upShown(o)) { broken = true; break; } }
+    for (const o of src) {
+      if (!o.parent || o.visible || !upShown(o)) { broken = true; break; }
+      const w = o.userData.dsW, e = o.matrixWorld.elements;   // V02: it moved (a door opening, a car…) → draw it by itself from now on
+      if (w && (Math.abs(w[0] - e[0]) + Math.abs(w[2] - e[2]) + Math.abs(w[8] - e[8]) + Math.abs(w[12] - e[12]) + Math.abs(w[13] - e[13]) + Math.abs(w[14] - e[14]) > 1e-3)) { o.userData.noMerge = true; broken = true; break; }
+    }
     if (broken) { for (const o of src) if (o.parent && o.userData.dsHidden) { o.visible = true; o.userData.dsHidden = false; } m.parent && m.parent.remove(m); m.geometry.dispose(); merged.splice(i, 1); }
   }
 }
+setInterval(() => { if (merged.length) guard(); }, 250);   // V02: guard() was never called — doors stayed drawn closed
 function unmerge() { merged.forEach(m => { m.userData.src.forEach(o => { if (o.userData.dsHidden) { o.visible = true; o.userData.dsHidden = false; } }); m.parent && m.parent.remove(m); m.geometry.dispose(); }); merged = []; }
 
 async function run() {

@@ -1,5 +1,23 @@
 [
  {
+  "v": "V81",
+  "date": "2026-12-10",
+  "ar": [
+   "🏙️ المدينة أونلاين: بقيت تشوف صحابك بيمشوا ويحرّكوا رجليهم وإيديهم وبينطّوا ويرقصوا 💃 (قبل كده كانوا بيتزحلقوا واقفين)",
+   "🧍 سكن صاحبك بيظهر على طول ولما يغيّره (مش بعد 6 ثواني أو بعد تحديث)، ولو النت قطع بيرجع يوصل لوحده",
+   "🏗️ لما حد يبني أو يغيّر بيته، المدينة بتترسم عند الكل من غير تحديث",
+   "🚪 الباب بقى بيتفتح ويتقفل بجد (كان بيعدّيك وهو شكله مقفول)",
+   "🏠 تطوير البيت: كل يوم ستريك = مرحلة جديدة، والأدمن كمان بيتطوّر بالستريك"
+  ],
+  "en": [
+   "🏙️ Town online: you now see friends walk, swing arms and legs, jump and dance 💃 (before they slid standing still)",
+   "🧍 A friend's skin shows at once and when they change it; the connection rejoins by itself after a drop",
+   "🏗️ When someone builds or changes their house, everyone's town redraws without a reload",
+   "🚪 Doors really open and close now (you walked through a door that looked shut)",
+   "🏠 House growth: every streak day = a new stage, admins too"
+  ]
+ },
+ {
   "v": "V80",
   "date": "2026-12-10",
   "ar": [
