@@ -4,8 +4,8 @@
 <meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
-<title>SHADOW DASH V09 — DINOSPEAR</title>
-<meta property="og:title" content="SHADOW DASH V09 — DINOSPEAR"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
+<title>SHADOW DASH V10 — DINOSPEAR</title>
+<meta property="og:title" content="SHADOW DASH V10 — DINOSPEAR"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
 <script src="../assets/js/ds_howto.js?v=V68" defer></script>
 <link rel="stylesheet" href="ui.css">
 <script src="../assets/js/rotate.js?v=V912g" defer></script><script src="../assets/js/ds_char2d.js?v=V03" defer></script>
@@ -74,16 +74,18 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
 
 <div class="screen" id="menu">
  <div class="card">
-  <div style="opacity:.8;font-weight:800">DINOSPEAR · V09</div>
+  <div style="opacity:.8;font-weight:800">DINOSPEAR · V10</div>
   <h1>SHADOW DASH</h1>
-  <p data-en="The Shadow stole the colours of 52 lands. Run the parkour, rest on the bench, pick your charms — then beat the boss of each land. Every boss gives you a new ability." data-ar="الظل سرق ألوان 52 أرض. عدّي الباركور، ارتاح على الدكة، اختار التشارمز — وبعدين اهزم زعيم كل أرض. كل زعيم بيديك قدرة جديدة."></p>
+  <p data-en="The Shadow stole the colours of 104 lands. Run the parkour, rest on the bench, pick your charms — then beat the boss of each land. Every boss gives you a new ability." data-ar="الظل سرق ألوان 104 أرض. عدّي الباركور، ارتاح على الدكة، اختار التشارمز — وبعدين اهزم زعيم كل أرض. كل زعيم بيديك قدرة جديدة."></p>
   <div class="row"><button class="big on" type="button" id="p1">👤 <span data-en="1 player" data-ar="لاعب واحد"></span></button><button class="big sec" type="button" id="p2">👥 <span data-en="2 players (same keyboard)" data-ar="2 لاعيبة (نفس الكيبورد)"></span></button></div>
   <div class="diffs" id="diffs"></div>
   <div class="grid" id="stages"></div>
-  <div class="row"><button class="big sec" type="button" id="bCharms">✧ <span data-en="Charms" data-ar="التشارمز"></span></button><button class="big sec" type="button" id="bAbil">⚡ <span data-en="Abilities" data-ar="القدرات"></span></button><button class="big sec" type="button" id="bSet">⚙ <span data-en="Move buttons" data-ar="مكان الأزرار"></span></button><a class="big sec" href="../demo/index.html" style="text-decoration:none" data-en="All games" data-ar="كل الألعاب"></a></div>
+  <div class="row"><button class="big" type="button" id="bHub" style="background:linear-gradient(135deg,#7c3aed,#f59e0b)">🏪 <span data-en="Shadow Market (upgrades)" data-ar="عالم التطويرات"></span> <b id="geoTxt"></b></button><button class="big sec" type="button" id="bCharms">✧ <span data-en="Charms" data-ar="التشارمز"></span></button><button class="big sec" type="button" id="bAbil">⚡ <span data-en="Abilities" data-ar="القدرات"></span></button><button class="big sec" type="button" id="bSet">⚙ <span data-en="Move buttons" data-ar="مكان الأزرار"></span></button><a class="big sec" href="../demo/index.html" style="text-decoration:none" data-en="All games" data-ar="كل الألعاب"></a></div>
   <div class="keys" id="keysTxt"></div>
  </div>
 </div>
+<div class="screen" id="shopS" hidden><div class="card"><h2 id="shopTitle"></h2><p id="shopGeo" style="font-weight:900;color:#fde047;font-size:20px"></p><div class="grid" id="shopList"></div><div class="row"><button class="big sec" type="button" id="shopCharms">✧ <span data-en="Wear charms" data-ar="لبس التشارمز"></span></button><button class="big" type="button" id="shopClose" data-en="Back to the market" data-ar="ارجع للسوق"></button></div></div></div>
+<button type="button" id="hubAct" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:30;border:0;border-radius:16px;padding:14px 22px;font:900 17px system-ui;color:#111;background:#fde047;box-shadow:0 8px 24px rgba(0,0,0,.5)"></button>
 <div class="screen" id="charmS" hidden><div class="card"><h2 id="cTitle"></h2><p id="cInfo"></p><div class="grid" id="charmGrid"></div><div class="row"><button class="big" type="button" id="cGo"></button></div></div></div>
 <div class="screen" id="pause" hidden><div class="card"><h2 data-en="Paused" data-ar="إيقاف مؤقت"></h2><div class="row"><button class="big" type="button" id="paGo" data-en="Continue" data-ar="كمّل"></button><button class="big sec" type="button" id="paSet" data-en="⚙ Move buttons" data-ar="⚙ حرّك الأزرار"></button><button class="big sec" type="button" id="paMenu" data-en="Menu" data-ar="القائمة"></button></div><div class="keys" id="keysTxt2"></div></div></div>
 <div class="screen" id="end" hidden><div class="card"><h2 id="eTitle"></h2><p id="eText"></p><div class="row" id="eBtns"></div></div></div>
@@ -139,12 +141,65 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
     { id: 'blinkinv', ic: '✧', c: 1, n: ['Long Blink', 'رمشة طويلة'], d: ['Safe longer after you get hit', 'بتفضل محمي وقت أطول بعد ما تتضرب'] },
     { id: 'spring', ic: '♒', c: 1, n: ['Soul Spring', 'نبع الروح'], d: ['+3 soul every second', '+3 روح كل ثانية'] },
     { id: 'magnet', ic: '🧲', c: 1, n: ['Soul Magnet', 'مغناطيس الروح'], d: ['Pull soul orbs from far · +20% soul', 'بتشد كور الروح من بعيد · +20% روح'] },
-    { id: 'last', ic: '☠', c: 1, n: ['Last Stand', 'الوقفة الأخيرة'], d: ['On your last heart: double damage', 'على آخر قلب: ضربك الضعف'] }
+    { id: 'last', ic: '☠', c: 1, n: ['Last Stand', 'الوقفة الأخيرة'], d: ['On your last heart: double damage', 'على آخر قلب: ضربك الضعف'] },
+    // ---- V10: 26 more charms (50 in all) — fx = what they change ----
+    { id: 'steel', ic: '🛡', c: 3, fx: { hp: 2 }, n: ['Steel Heart', 'قلب الحديد'], d: ['+2 hearts', '+2 قلب'] },
+    { id: 'ember', ic: '🔥', c: 1, fx: { dmg: 1.2 }, n: ['Ember Fang', 'ناب الجمر'], d: ['+20% damage', '+20% ضرب'] },
+    { id: 'titan', ic: '🗿', c: 3, fx: { dmg: 1.35, reach: 1.15 }, n: ['Titan Edge', 'سيف العملاق'], d: ['+35% damage, slash +15%', '+35% ضرب، السيف أكبر 15%'] },
+    { id: 'font', ic: '⛲', c: 1, fx: { soul: 1.3 }, n: ['Soul Font', 'نافورة الروح'], d: ['+30% soul', '+30% روح'] },
+    { id: 'well', ic: '🌊', c: 2, fx: { soul: 1.6 }, n: ['Deep Well', 'البير العميق'], d: ['+60% soul', '+60% روح'] },
+    { id: 'step', ic: '👣', c: 1, fx: { spd: 1.1 }, n: ['Feather Step', 'خطوة الريشة'], d: ['Run 10% faster', 'تجري أسرع 10%'] },
+    { id: 'gale', ic: '🌪', c: 2, fx: { spd: 1.25 }, n: ['Gale', 'العاصفة'], d: ['Run 25% faster', 'تجري أسرع 25%'] },
+    { id: 'calm', ic: '🧘', c: 1, fx: { heal: 1.25 }, n: ['Calm Mind', 'عقل هادي'], d: ['Heal 25% faster', 'الهيل أسرع 25%'] },
+    { id: 'monk', ic: '📿', c: 2, fx: { heal: 1.5 }, n: ['Monk Beads', 'سبحة الراهب'], d: ['Heal 50% faster', 'الهيل أسرع 50%'] },
+    { id: 'qdraw', ic: '💨', c: 1, fx: { dcd: 0.75 }, n: ['Quickdraw', 'السحب السريع'], d: ['Dash comes back 25% sooner', 'الاندفاع يرجع أسرع 25%'] },
+    { id: 'phase', ic: '👻', c: 2, fx: { dcd: 0.6 }, n: ['Phantom Step', 'خطوة الشبح'], d: ['Dash comes back 40% sooner', 'الاندفاع يرجع أسرع 40%'] },
+    { id: 'cloud', ic: '☁', c: 2, fx: { jump: 1 }, n: ['Cloud Shoe', 'جزمة السحاب'], d: ['+1 jump in the air', '+1 نطة في الهوا'] },
+    { id: 'reach', ic: '📏', c: 1, fx: { reach: 1.2 }, n: ['Long Reach', 'الإيد الطويلة'], d: ['Slash 20% bigger', 'السيف أكبر 20%'] },
+    { id: 'giant', ic: '⚒', c: 2, fx: { reach: 1.5 }, n: ['Giant Blade', 'سيف ضخم'], d: ['Slash 50% bigger', 'السيف أكبر 50%'] },
+    { id: 'berserk', ic: '😡', c: 2, fx: { dmg: 1.5, hp: -1 }, n: ['Berserker', 'الهايج'], d: ['+50% damage, −1 heart', '+50% ضرب، −1 قلب'] },
+    { id: 'iron', ic: '⛓', c: 1, fx: { hp: 1, spd: 0.9 }, n: ['Iron Skin', 'جلد الحديد'], d: ['+1 heart, run 10% slower', '+1 قلب، أبطأ 10%'] },
+    { id: 'lucky', ic: '🍀', c: 1, fx: { soul: 1.15, dmg: 1.05, geo: 1.2 }, n: ['Lucky Clover', 'البرسيم'], d: ['+15% soul, +5% damage, +20% shards', '+15% روح، +5% ضرب، +20% شظايا'] },
+    { id: 'storm', ic: '⛈', c: 2, fx: { dmg: 1.12, spd: 1.08 }, n: ['Storm Heart', 'قلب العاصفة'], d: ['+12% damage, +8% speed', '+12% ضرب، +8% سرعة'] },
+    { id: 'kmark', ic: '👑', c: 3, fx: { hp: 1, dmg: 1.1, soul: 1.1 }, n: ['King\'s Mark', 'علامة الملك'], d: ['+1 heart, +10% damage, +10% soul', '+1 قلب، +10% ضرب، +10% روح'] },
+    { id: 'moon', ic: '🌙', c: 3, fx: { dmg: 1.1, soul: 1.1, spd: 1.1, heal: 1.1, reach: 1.1 }, n: ['Moon Shard', 'شظية القمر'], d: ['+10% to everything', '+10% لكل حاجة'] },
+    { id: 'echo', ic: '🔔', c: 1, fx: { soul: 1.2, heal: 1.1 }, n: ['Echo Bell', 'جرس الصدى'], d: ['+20% soul, heal 10% faster', '+20% روح، هيل أسرع 10%'] },
+    { id: 'lamp', ic: '🏮', c: 1, fx: { dmg: 1.05, spd: 1.05, soul: 1.05 }, n: ['Little Lantern', 'الفانوس الصغير'], d: ['+5% damage, speed and soul', '+5% ضرب وسرعة وروح'] },
+    { id: 'coin', ic: '🪙', c: 1, fx: { geo: 1.5 }, n: ['Old Coin', 'العملة القديمة'], d: ['+50% shards ◆', '+50% شظايا ◆'] },
+    { id: 'thief', ic: '🦝', c: 2, fx: { geo: 2 }, n: ['Thief Glove', 'جوانتي الحرامي'], d: ['Double shards ◆', 'شظايا ◆ الضعف'] },
+    { id: 'hunter', ic: '🏹', c: 2, fx: { dmg: 1.15, reach: 1.1 }, n: ['Hunter Eye', 'عين الصياد'], d: ['+15% damage, slash +10%', '+15% ضرب، السيف +10%'] },
+    { id: 'void', ic: '🕳', c: 4, fx: { dmg: 1.6, soul: 1.3, hp: -2 }, n: ['Void Heart', 'قلب الفراغ'], d: ['+60% damage, +30% soul, −2 hearts', '+60% ضرب، +30% روح، −2 قلب'] }
   ];
+  // V10 SHADOW MARKET (a world on the side): shards ◆ buy upgrades for everything
+  var UPS = {
+    slot: { ic: '✧', max: 10, base: 60, n: ['Charm notch', 'خانة تشارم'], d: ['+1 charm notch', '+1 خانة تشارم'] },
+    heart: { ic: '❤', max: 5, base: 90, n: ['Heart', 'قلب'], d: ['+1 max heart', '+1 قلب'] },
+    dmg: { ic: '⚔', max: 10, base: 50, n: ['Power', 'قوة'], d: ['+8% damage', '+8% ضرب'] },
+    reach: { ic: '📏', max: 8, base: 40, n: ['Blade length', 'طول السيف'], d: ['+6% slash size', '+6% حجم السيف'] },
+    soul: { ic: '◉', max: 10, base: 40, n: ['Soul', 'روح'], d: ['+10% soul', '+10% روح'] },
+    heal: { ic: '✚', max: 8, base: 45, n: ['Heal speed', 'سرعة الهيل'], d: ['Heal 8% faster', 'الهيل أسرع 8%'] },
+    spd: { ic: '»', max: 8, base: 40, n: ['Speed', 'سرعة'], d: ['Run 4% faster', 'تجري أسرع 4%'] },
+    dash: { ic: '➤', max: 8, base: 40, n: ['Dash', 'اندفاع'], d: ['Dash back 6% sooner', 'الاندفاع يرجع أسرع 6%'] },
+    jump: { ic: '⇈', max: 2, base: 220, n: ['Extra jump', 'نطة زيادة'], d: ['+1 jump in the air', '+1 نطة في الهوا'] },
+    geo: { ic: '◆', max: 5, base: 70, n: ['Shard luck', 'حظ الشظايا'], d: ['+15% shards', '+15% شظايا'] }
+  };
+  var STALLS = [
+    { x: 520, ic: '✧', col: '#a78bfa', n: ['Charm Smith', 'صانع التشارمز'], ups: ['slot'], charms: 1 },
+    { x: 980, ic: '❤', col: '#f43f5e', n: ['Heart Well', 'بير القلوب'], ups: ['heart', 'heal'] },
+    { x: 1440, ic: '⚔', col: '#f59e0b', n: ['Blade Forge', 'ورشة السيوف'], ups: ['dmg', 'reach'] },
+    { x: 1900, ic: '🌪', col: '#22d3ee', n: ['Wind Shop', 'محل الريح'], ups: ['spd', 'dash', 'jump'] },
+    { x: 2360, ic: '◉', col: '#60a5fa', n: ['Soul Altar', 'مذبح الروح'], ups: ['soul', 'geo'] }
+  ];
+  var ups = store.get('sd10_ups', {}), geo = store.get('sd10_geo', 0);
+  function up(k) { return ups[k] || 0; }
+  function upCost(k) { return Math.round(UPS[k].base * Math.pow(1.45, up(k))); }
+  function cfx(k) { var add = k === 'hp' || k === 'jump', v = add ? 0 : 1; equip.forEach(function (i) { var f = CHARMS[i] && CHARMS[i].fx; if (f && f[k] != null) { if (add) v += f[k]; else v *= f[k]; } }); return v; }
+  function addGeo(n) { geo += Math.round(n * cfx('geo') * (1 + 0.15 * up('geo'))); store.set('sd10_geo', geo); }
+  function charmCost(k) { return 80 + k * 12; }
   var owned = store.get('sd8_charms', [0]), equip = store.get('sd8_eq', [0]);
   // Soul Dot is yours from the start (and equipped once, the first time you open V09)
   (function () { var di = CHARMS.findIndex(function (c) { return c.id === 'dot'; }); if (owned.indexOf(di) < 0) owned.push(di); if (!store.get('sd9_dot', 0)) { var used = equip.reduce(function (s, i) { return s + (CHARMS[i] ? CHARMS[i].c : 0); }, 0); if (equip.indexOf(di) < 0 && used + 1 <= notches()) equip.push(di); store.set('sd9_dot', 1); store.set('sd8_eq', equip); } store.set('sd8_charms', owned); })();
-  function notches() { return 3 + Math.floor(store.get('sd8_won', []).length / 5); }
+  function notches() { return 3 + Math.min(12, Math.floor(store.get('sd8_won', []).length / 5)) + (typeof up === 'function' ? up('slot') : 0); }
   function has(id) { return equip.some(function (i) { return CHARMS[i] && CHARMS[i].id === id; }); }
 
   // ---------- the 20 lands + bosses ----------
@@ -204,6 +259,19 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
     { n: ['Shadow Eye', 'عين الظل'], s: 'eye', fly: 1, hue: 300, col: '#4c1d95', eye: '#f43f5e', hp: 215, w: 150, h: 150, moves: ['laser', 'ring', 'homing', 'pillar'], land: ['It sees everything you do.', 'شايفة كل حاجة بتعملها.'] },
     { n: ['Shadow King', 'ملك الظل'], s: 'shadow', hue: 280, col: '#020617', eye: '#f472b6', hp: 260, w: 90, h: 130, moves: ['charge', 'aim', 'pillar', 'teleport', 'rain', 'ring', 'laser'], land: ['The last land. Bring the colours home.', 'آخر أرض. رجّع الألوان.'] }
   ];
+  // ---- V10: 52 more lands (53 → 104): each old land comes back twisted, with a new move ----
+  (function () {
+    var KING = BOSSES.pop(), base = BOSSES.slice(), MV = ['charge', 'hop', 'aim', 'bombs', 'rain', 'laser', 'homing', 'ring', 'teleport', 'summon', 'spikes', 'pillar', 'wave', 'swoop'];
+    var TW = [[['Plague', 'الطاعون'], 95, ['The plague reached this land.', 'الطاعون وصل للأرض دي.']], [['Sunken', 'الغرقان'], 200, ['The sea swallowed everything.', 'البحر بلع كل حاجة.']], [['Neon', 'النيون'], 310, ['A city that never turns off.', 'مدينة عمرها ما بتطفي.']],
+      [['Cursed', 'الملعون'], 0, ['An old curse woke up.', 'لعنة قديمة صحيت.']], [['Ash', 'الرماد'], 20, ['Only ash is left.', 'مفضلش غير رماد.']], [['Crystal', 'الكريستال'], 180, ['Everything turned to glass.', 'كل حاجة بقت إزاز.']],
+      [['Rust', 'الصدا'], 28, ['Metal that eats itself.', 'حديد بياكل نفسه.']], [['Dream', 'الحلم'], 285, ['Is this a dream?', 'هو ده حلم؟']], [['Blood Moon', 'القمر الدموي'], 350, ['The moon turned red.', 'القمر بقى أحمر.']],
+      [['Toxic', 'السام'], 110, ['Green rain falls.', 'مطر أخضر بينزل.']], [['Star', 'النجوم'], 230, ['It fell from the stars.', 'وقع من النجوم.']], [['Bone', 'العضم'], 40, ['The land of bones.', 'أرض العضم.']], [['Storm', 'العاصفة'], 210, ['Lightning never stops here.', 'البرق هنا مش بيقف.']]];
+    for (var k = 0; k < 52; k++) {
+      var b = base[k % base.length], tw = TW[k % TW.length], extra = MV[(k * 5 + 3) % MV.length], mv = b.moves.slice(); if (mv.indexOf(extra) < 0) mv.push(extra);
+      BOSSES.push({ n: [tw[0][0] + ' ' + b.n[0], b.n[1] + ' ' + tw[0][1]], s: b.s, fly: b.fly, twin: b.twin, hue: (b.hue + tw[1]) % 360, col: b.col, eye: b.eye, hp: Math.round((b.twin ? 0.55 : 1) * (215 + k * 2.6)), w: b.w, h: b.h, moves: mv, land: tw[2], v10: 1 });
+    }
+    KING.hp = 360; KING.land = ['The very last land. Bring the colours home.', 'آخر أرض خالص. رجّع الألوان.']; BOSSES.push(KING);
+  })();
   var LAST = BOSSES.length - 1;
 
   // ---------- V09: every boss you beat gives you a NEW ABILITY ----------
@@ -291,9 +359,9 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
   // ---------- state ----------
   var state = 'menu', time = 0, stage = 0, phaseName = 'park', P = [], bosses = [], shots = [], hz = [], enemies = [], orbs = [], parts = [], texts = [], plats = [], spikes = [], camX = 0, levelLen = W, gateX = 0, shake = 0, stop = 0, banner = null, stageT = 0;
   var D = function () { return DIFF[diff]; };
-  function maxHp() { return Math.max(1, D().hp + (has('heart') ? 1 : 0) + ab('heart') - (has('glass') ? 2 : 0)); }
-  function dmgMul() { return (1 + 0.06 * ab('dmg')) * (has('glass') ? 1.6 : 1) * (has('last') && alive().some(function (p) { return p.hp === 1; }) ? 2 : 1); }
-  function maxJumps() { return 2 + (ab('jump3') ? 1 : 0) + (has('wing') ? 1 : 0); }
+  function maxHp() { return Math.max(1, D().hp + (has('heart') ? 1 : 0) + ab('heart') - (has('glass') ? 2 : 0) + up('heart') + cfx('hp')); }
+  function dmgMul() { return (1 + 0.06 * ab('dmg')) * (1 + 0.08 * up('dmg')) * cfx('dmg') * (has('glass') ? 1.6 : 1) * (has('last') && alive().some(function (p) { return p.hp === 1; }) ? 2 : 1); }
+  function maxJumps() { return 2 + (ab('jump3') ? 1 : 0) + (has('wing') ? 1 : 0) + up('jump') + cfx('jump'); }
   function makePlayer(i) { var h = maxHp(); return { i: i, x: 120 + i * 50, y: FLOOR, vx: 0, vy: 0, face: 1, ground: true, coy: 0, buf: 0, jumps: 0, dash: 0, dashCd: 0, inv: 1, hp: h, max: h, soul: 0, cd: 0, scd: 0, slash: 0, sdir: null, focus: 0, dead: false, col: i ? '#38bdf8' : '#f472b6', kb: 0, sq: 1, safe: { x: 120, y: FLOOR }, aimX: 1, aimY: 0, recoil: 0, dot: false, regenT: 0, wind: 1, slam: false }; }
   function rnd(seed) { var s = seed >>> 0 || 1; return function () { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 
@@ -337,12 +405,52 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
     var B = BOSSES[stage], n = B.twin ? 2 : 1;
     P.forEach(function (p, i) { p.max = maxHp(); p.x = 140 + i * 50; p.y = FLOOR; p.vx = p.vy = 0; p.inv = 1.5; p.dead = false; p.hp = Math.min(p.max, Math.max(1, p.hp) + D().refill); p.safe = { x: 140, y: FLOOR }; p.wind = 1; p.dot = false; });
     for (var k = 0; k < n; k++) {
-      var hp = Math.round(B.hp * D().boss * (1 + Math.min(stage, 19) * 0.02 + Math.max(0, stage - 19) * 0.035));
+      var hp = Math.round(B.hp * D().boss * (1 + Math.min(stage, 19) * 0.02 + Math.max(0, Math.min(stage, 51) - 19) * 0.035));
       bosses.push({ B: B, i: k, x: W - 200 - k * 160, y: B.fly ? 230 + k * 40 : FLOOR, vx: 0, vy: 0, w: B.w, h: B.h, hp: hp, max: hp, face: -1, st: 'idle', t: 1.2 + k * 0.7, mv: null, last: '', phase: 0, flash: 0, hurts: false, alpha: 1, marks: [] });
     }
     banner = { t: 2, a: T(B.n[0], B.n[1]), b: T('BOSS', 'زعيم') }; beep(110, 0.5, 'sawtooth', 0.05);
   }
-  function hideScreens() { ['menu', 'charmS', 'pause', 'end'].forEach(function (s) { $(s).hidden = true; }); }
+  // ---------- V10: SHADOW MARKET — a quiet world on the side: walk to a stall, buy upgrades ----------
+  function hubEnter() {
+    stage = Math.max(0, Math.min(LAST, won.length ? Math.max.apply(null, won) : 0)); time = 0; shots = []; hz = []; parts = []; texts = []; bosses = []; enemies = []; orbs = []; spikes = [];
+    P = [makePlayer(0)]; if (players === 2) P.push(makePlayer(1));
+    plats = [{ x: -200, y: FLOOR, w: 3000, h: 90 }]; STALLS.forEach(function (S) { plats.push({ x: S.x - 70, y: FLOOR - 190, w: 140, h: 18 }); });
+    levelLen = 2700; gateX = 0; camX = 0; phaseName = 'hub'; hideScreens(); state = 'play'; hud(true); last = performance.now();
+    banner = { t: 2.4, a: '🏪 ' + T('Shadow Market', 'عالم التطويرات'), b: T('Walk to a stall · ◆ ', 'امشي لحد أي محل · ◆ ') + geo };
+  }
+  function nearStall() { var p = alive()[0]; if (!p || phaseName !== 'hub') return null; for (var i = 0; i < STALLS.length; i++) if (Math.abs(p.x - STALLS[i].x) < 110) return STALLS[i]; return null; }
+  function drawStalls() {
+    var ns = nearStall();
+    cx.save(); cx.translate(60, FLOOR); rr(-34, -150, 68, 150, 30, '#1e1b4b', 3); cx.fillStyle = '#fff'; cx.font = '900 16px system-ui'; cx.textAlign = 'center'; cx.fillText('🚪', 0, -80); cx.font = '800 12px system-ui'; cx.fillText(T('Exit', 'خروج'), 0, -56); cx.restore();
+    STALLS.forEach(function (S) {
+      cx.save(); cx.translate(S.x, FLOOR);
+      rr(-90, -170, 180, 170, 12, '#2a1f3d', 4); tri([-110, -165], [110, -165], [0, -235], S.col, 4);
+      for (var k = 0; k < 6; k++) { cx.fillStyle = k % 2 ? '#fff' : S.col; cx.fillRect(-90 + k * 30, -170, 30, 16); }
+      cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.font = '900 46px system-ui'; cx.fillText(S.ic, 0, -80);
+      cx.font = '900 15px system-ui'; cx.fillText(T(S.n[0], S.n[1]), 0, -32);
+      if (ns === S) { cx.globalAlpha = 0.6 + 0.4 * Math.sin(time * 6); cx.fillStyle = '#fde047'; cx.font = '900 14px system-ui'; cx.fillText(isTouch ? T('tap 🛒', 'دوس 🛒') : T('E / ↑ to shop', 'E أو ↑ للشرا'), 0, -255); cx.globalAlpha = 1; }
+      cx.restore();
+    });
+    cx.save(); cx.translate(camX, 0); cx.fillStyle = '#fde047'; cx.font = '900 20px system-ui'; cx.textAlign = 'right'; cx.fillText('◆ ' + geo, W - 24, 70); cx.restore();
+  }
+  function openShop(S) {
+    state = 'shop'; var box = $('shopList'); box.innerHTML = ''; $('shopTitle').textContent = S.ic + ' ' + T(S.n[0], S.n[1]); $('shopGeo').textContent = '◆ ' + geo;
+    S.ups.forEach(function (k) {
+      var U = UPS[k], lv = up(k), full = lv >= U.max, c = upCost(k), b = document.createElement('button'); b.type = 'button'; b.disabled = full || geo < c;
+      b.innerHTML = '<span style="font-size:22px">' + U.ic + '</span><br><b>' + T(U.n[0], U.n[1]) + '</b> · ' + lv + '/' + U.max + '<small>' + T(U.d[0], U.d[1]) + '<br>' + (full ? T('MAX', 'آخر مستوى') : '◆ ' + c) + '</small>';
+      b.onclick = function () { if (geo < c || full) return; geo -= c; store.set('sd10_geo', geo); ups[k] = lv + 1; store.set('sd10_ups', ups); beep(880, 0.12, 'triangle'); P.forEach(function (p) { p.max = maxHp(); p.hp = p.max; }); openShop(S); };
+      box.appendChild(b);
+    });
+    if (S.charms) CHARMS.forEach(function (C, k) { if (owned.indexOf(k) >= 0) return; var c = charmCost(k), b = document.createElement('button'); b.type = 'button'; b.disabled = geo < c;
+      b.innerHTML = '<span style="font-size:22px">' + C.ic + '</span><br><b>' + T(C.n[0], C.n[1]) + '</b> · ' + C.c + '✧<small>' + T(C.d[0], C.d[1]) + '<br>◆ ' + c + '</small>';
+      b.onclick = function () { if (geo < c) return; geo -= c; store.set('sd10_geo', geo); owned.push(k); store.set('sd8_charms', owned); beep(990, 0.15, 'triangle'); openShop(S); }; box.appendChild(b); });
+    $('shopS').hidden = false;
+  }
+  $('shopClose').onclick = function () { $('shopS').hidden = true; state = 'play'; last = performance.now(); };
+  $('shopCharms').onclick = function () { $('shopS').hidden = true; showCharms(T('✧ Charms', '✧ التشارمز'), '', function () { hideScreens(); state = 'play'; hud(true); last = performance.now(); }); };
+  $('hubAct').onclick = function () { var S = nearStall(); if (S && state === 'play') openShop(S); };
+  $('bHub').onclick = hubEnter;
+  function hideScreens() { ['menu', 'charmS', 'pause', 'end', 'shopS'].forEach(function (s) { $(s).hidden = true; }); }
   function hud(on) { document.body.classList.toggle('playing', on); $('hudD').hidden = !on; $('kSpell').hidden = !ab('spell'); }
   function pause() { if (state !== 'play') return; state = 'pause'; $('pause').hidden = false; $('keysTxt2').innerHTML = keysHelp(); }
   $('bPause').onclick = pause; $('paGo').onclick = function () { $('pause').hidden = true; state = 'play'; last = performance.now(); };
@@ -361,7 +469,7 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
   function popText(x, y, s, col) { texts.push({ x: x, y: y, s: s, col: col || '#fff', t: 0.9 }); }
   function alive() { return P.filter(function (p) { return !p.dead; }); }
   function target(b) { var a = alive(); if (!a.length) return P[0]; return a.reduce(function (m, p) { return Math.abs(p.x - b.x) < Math.abs(m.x - b.x) ? p : m; }); }
-  function addSoul(p, n) { if (p) p.soul = Math.min(99, p.soul + n * D().soul * (has('soul') ? 1.5 : 1) * (1 + 0.08 * ab('soulp')) * (has('magnet') ? 1.2 : 1)); }
+  function addSoul(p, n) { if (p) p.soul = Math.min(99, p.soul + n * D().soul * (has('soul') ? 1.5 : 1) * (1 + 0.08 * ab('soulp')) * (has('magnet') ? 1.2 : 1) * (1 + 0.1 * up('soul')) * cfx('soul')); }
   function shoot(x, y, vx, vy, o) {
     o = o || {}; if (!o.good && shots.filter(function (q) { return !q.good; }).length >= D().cap + (bosses[0] ? bosses[0].phase * 4 : 0)) return;
     shots.push({ x: x, y: y, vx: vx, vy: vy, r: o.r || 9, good: !!o.good, pink: !!o.pink, col: o.col || '#f43f5e', grav: o.grav || 0, life: o.life || 5, home: o.home || 0, hp: o.hp || 0, dmg: o.dmg || 1, by: o.by, bomb: !!o.bomb, pierce: !!o.pierce, seek: !!o.seek, blast: !!o.blast, hit: [] });
@@ -443,14 +551,14 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
   }
   function stepPlayer(p, dt) {
     if (p.dead) return; var c = ctl(p.i, p);
-    var sp = 330 * (has('swift') ? 1.2 : 1) * (1 + 0.03 * ab('speed'));
+    var sp = 330 * (has('swift') ? 1.2 : 1) * (1 + 0.03 * ab('speed')) * (1 + 0.04 * up('spd')) * cfx('spd');
     p.cd -= dt; p.scd -= dt; p.dashCd -= dt; p.inv -= dt; p.slash -= dt; p.coy -= dt; p.buf -= dt; p.recoil -= dt;
     var al = Math.hypot(c.ax, c.ay) || 1; p.aimX = c.ax / al; p.aimY = c.ay / al;
     if (has('spring')) addSoul(p, 3 * dt);
     if (has('regen') && p.hp < p.max) { p.regenT += dt; if (p.regenT >= 12) { p.regenT = 0; p.hp++; popText(p.x, p.y - 80, '+❤', '#86efac'); beep(600, 0.15, 'sine', 0.04); } } else p.regenT = 0;
     // SOUL DOT (charm): one tap on Heal → you stop in place and keep healing (33 soul per heart) until full / out of soul.
     // Any move (walk, jump, dash, shoot, slash, blast) or getting hit stops it at once.
-    var healTime = has('focus') ? 0.45 : 0.9;
+    var healTime = (has('focus') ? 0.45 : 0.9) / ((1 + 0.08 * up('heal')) * cfx('heal'));
     if (has('dot')) {
       if (!p.dot && c.hp && p.ground && p.dash <= 0) { if (p.soul < 33) popText(p.x, p.y - 90, T('Need 33 soul ◉', 'محتاج 33 روح ◉'), '#93c5fd'); else if (p.hp >= p.max) popText(p.x, p.y - 90, T('Hearts are full', 'القلوب مليانة'), '#93c5fd'); else { p.dot = true; p.focus = 0; p.vx = 0; p.kb = 0; beep(520, 0.12, 'sine', 0.04); } }
       else if (p.dot && (Math.abs(c.mx) > 0.25 || c.jp || c.dp || c.sp || c.cp || c.shoot || c.hp || !p.ground)) { p.dot = false; p.focus = 0; popText(p.x, p.y - 96, T('Heal stopped', 'الهيل وقف'), '#93c5fd'); beep(300, 0.08, 'triangle', 0.03); }
@@ -466,7 +574,7 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
       p.focus = 0;
       if (p.dash > 0) { p.dash -= dt; p.vx = p.dface * 900; p.vy = 0; parts.push({ x: p.x, y: p.y - 30, vx: -p.dface * 60, vy: 0, t: 0.25, col: p.col, r: 6, ghost: 1 }); }
       else { var tv = c.mx * sp; p.vx += (tv - p.vx) * Math.min(1, dt * (p.ground ? 16 : 9)); if (Math.abs(c.mx) > 0.2) p.face = c.mx > 0 ? 1 : -1; }
-      if (c.dp && p.dashCd <= 0) { p.dash = ab('blink') ? 0.24 : 0.17; p.slam = false; p.dface = Math.abs(c.mx) > 0.2 ? Math.sign(c.mx) : p.face; p.dashCd = has('dash') ? 0.28 : 0.55; beep(320, 0.06, 'triangle'); p.shadeHit = false; }
+      if (c.dp && p.dashCd <= 0) { p.dash = ab('blink') ? 0.24 : 0.17; p.slam = false; p.dface = Math.abs(c.mx) > 0.2 ? Math.sign(c.mx) : p.face; p.dashCd = (has('dash') ? 0.28 : 0.55) * Math.max(0.3, 1 - 0.06 * up('dash')) * cfx('dcd'); beep(320, 0.06, 'triangle'); p.shadeHit = false; }
     }
     if (p.kb) { p.vx = p.kb; p.kb *= Math.pow(0.001, dt); if (Math.abs(p.kb) < 30) p.kb = 0; }
     // jump: coyote time + buffer + double jump + short hop when you let go
@@ -495,7 +603,7 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
     // SLASH up / down (in the air = pogo) / left / right
     if (c.sp && p.scd <= 0) {
       p.scd = has('quick') ? 0.16 : 0.3; p.slash = 0.14; var dir = Math.abs(p.aimY) > Math.abs(p.aimX) * 1.1 ? (p.aimY < 0 ? 'up' : (p.ground ? (p.face > 0 ? 'r' : 'l') : 'down')) : (p.aimX > 0 ? 'r' : 'l'); p.sdir = dir; if (dir === 'r') p.face = 1; if (dir === 'l') p.face = -1;
-      var L = (has('nail') ? 1.4 : 1) * (has('arc') ? 1.3 : 1), box = dir === 'up' ? { x: p.x - 50 * L, y: p.y - 60 - 100 * L, w: 100 * L, h: 100 * L } : dir === 'down' ? { x: p.x - 45 * L, y: p.y - 10, w: 90 * L, h: 90 * L } : { x: dir === 'r' ? p.x : p.x - 100 * L, y: p.y - 80, w: 100 * L, h: 80 };
+      var L = (has('nail') ? 1.4 : 1) * (has('arc') ? 1.3 : 1) * (1 + 0.06 * up('reach')) * cfx('reach'), box = dir === 'up' ? { x: p.x - 50 * L, y: p.y - 60 - 100 * L, w: 100 * L, h: 100 * L } : dir === 'down' ? { x: p.x - 45 * L, y: p.y - 10, w: 90 * L, h: 90 * L } : { x: dir === 'r' ? p.x : p.x - 100 * L, y: p.y - 80, w: 100 * L, h: 80 };
       p.sbox = box; beep(240, 0.06, 'sawtooth', 0.03); var hit = false;
       bosses.forEach(function (b) { if (b.hp > 0 && overlap(box, bodyBox(b))) { damageBoss(b, 2.6 * (1 + 0.1 * ab('edge'))); addSoul(p, 11); hit = true; } });
       enemies.forEach(function (e) { if (e.hp > 0 && overlap(box, { x: e.x - 22, y: e.y - 40, w: 44, h: 44 })) { e.hp -= 2; e.hitT = 0.12; addSoul(p, 8); hit = true; if (e.hp <= 0) killEnemy(e); } });
@@ -518,7 +626,7 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
   function overlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
   function bodyBox(b) { return { x: b.x - b.w / 2, y: b.y - b.h, w: b.w, h: b.h }; }
   function pBox(p) { return { x: p.x - 14, y: p.y - 56, w: 28, h: 56 }; }
-  function killEnemy(e) { burst(e.x, e.y - 20, '#be123c', 14); P.forEach(function (p) { addSoul(p, 4); }); }
+  function killEnemy(e) { burst(e.x, e.y - 20, '#be123c', 14); P.forEach(function (p) { addSoul(p, 4); }); addGeo(2); popText(e.x, e.y - 50, '+◆', '#fde047'); }
 
   // ---------- world step ----------
   function step(dt) {
@@ -561,9 +669,14 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
     parts.forEach(function (q) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!q.ghost) q.vy += 500 * dt; }); parts = parts.filter(function (q) { return q.t > 0; }); if (parts.length > 400) parts.splice(0, parts.length - 400);
     texts.forEach(function (t) { t.t -= dt; t.y -= 40 * dt; }); texts = texts.filter(function (t) { return t.t > 0; });
     P.forEach(function (p) { if (p.dead && players === 2 && alive().length) { p.deadT = (p.deadT || 0) + dt; if (p.deadT > 8) { var a = alive()[0]; p.dead = false; p.hp = 1; p.inv = 2; p.x = a.x; p.y = a.y - 60; p.vy = 0; p.deadT = 0; banner = { t: 1.2, a: T('Back in the fight!', 'رجع للمعركة!'), b: '' }; } } });
-    if (phaseName === 'park') {
+    if (phaseName === 'hub') {
+      var ns = nearStall(); $('hubAct').hidden = !ns || state !== 'play'; if (ns) $('hubAct').textContent = '🛒 ' + T(ns.n[0], ns.n[1]);
+      if (ns && state === 'play' && (pressed.KeyE || pressed.ArrowUp || pressed.KeyW)) openShop(ns);
+      var a0 = alive()[0]; if (a0 && a0.x < 70 && state === 'play') { $('hubAct').hidden = true; pressed = {}; menu(); return; }
+    } else $('hubAct').hidden = true;
+    if (phaseName === 'park' || phaseName === 'hub') {
       var al = alive(); if (al.length) { var mx = al.reduce(function (s, p) { return s + p.x; }, 0) / al.length; camX += (Math.max(0, Math.min(levelLen - W, mx - W * 0.4)) - camX) * Math.min(1, dt * 6); }
-      if (state === 'play' && al.some(function (p) { return p.x > gateX; })) bench();
+      if (state === 'play' && phaseName === 'park' && al.some(function (p) { return p.x > gateX; })) bench();
     }
     shake = Math.max(0, shake - dt * 1.6);
     pressed = {}; touch.jp = touch.dp = touch.sp = touch.hp = touch.cp = false; mouse.rp = false;
@@ -600,6 +713,7 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
     if (state !== 'play') return; state = 'end'; hud(false); if (window.DSNet && DSNet.status) try { DSNet.status('win'); } catch (e) {}
     beep(523, 0.2, 'triangle'); setTimeout(function () { beep(784, 0.3, 'triangle'); }, 180); setTimeout(function () { beep(1046, 0.4, 'triangle'); }, 400);
     var newA = won.indexOf(stage) < 0 ? ABIL_INFO[ABIL[stage]] : null;
+    var first = won.indexOf(stage) < 0, g0 = geo; addGeo((first ? 30 : 12) + stage * 2); var gotGeo = geo - g0;
     if (won.indexOf(stage) < 0) won.push(stage); store.set('sd8_won', won); calcAb();
     var newC = null; for (var k = 0; k < CHARMS.length; k++) if (owned.indexOf(k) < 0) { if (won.length >= k) { owned.push(k); newC = CHARMS[k]; } break; } store.set('sd8_charms', owned);
     var lost = P.reduce(function (a, p) { return a + (p.max - Math.max(0, p.hp)); }, 0), grade = lost === 0 ? 'S' : lost <= 1 ? 'A' : lost <= 3 ? 'B' : 'C', best = store.get('sd8_best_' + stage, 0), tt = Math.round(stageT);
@@ -607,8 +721,8 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
     var nxt = stage < LAST ? stage + 1 : 0;
     setTimeout(function () {
       hideScreens(); $('end').hidden = false; $('eTitle').textContent = (stage === LAST ? T('THE COLOURS ARE BACK! ', 'الألوان رجعت! ') : T('Boss beaten! ', 'هزمت الزعيم! ')) + '★ ' + grade;
-      $('eText').innerHTML = T(BOSSES[stage].n[0], BOSSES[stage].n[1]) + ' · ⏱ ' + tt + 's' + ' · ' + won.length + '/' + BOSSES.length + (newA ? '<br>⚡ ' + T('New ability: ', 'قدرة جديدة: ') + '<b>' + newA.ic + ' ' + T(newA.n[0], newA.n[1]) + '</b><br><small style="opacity:.8">' + T(newA.d[0], newA.d[1]) + '</small>' : '') + (newC ? '<br>✧ ' + T('New charm: ', 'تشارم جديد: ') + '<b>' + newC.ic + ' ' + T(newC.n[0], newC.n[1]) + '</b>' : '') + (won.length % 5 === 0 ? '<br>' + T('+1 charm notch!', '+1 خانة تشارم!') : '');
-      btns([[stage < LAST ? T('Next land ▶', 'الأرض الجاية ▶') : T('Play again', 'العب تاني'), function () { start(nxt); }], [T('Charms', 'التشارمز'), function () { showCharms('', '', function () { start(nxt); }); }, 1], [T('Menu', 'القائمة'), menu, 1]]);
+      $('eText').innerHTML = T(BOSSES[stage].n[0], BOSSES[stage].n[1]) + ' · ⏱ ' + tt + 's' + ' · ' + won.length + '/' + BOSSES.length + (newA ? '<br>⚡ ' + T('New ability: ', 'قدرة جديدة: ') + '<b>' + newA.ic + ' ' + T(newA.n[0], newA.n[1]) + '</b><br><small style="opacity:.8">' + T(newA.d[0], newA.d[1]) + '</small>' : '') + (newC ? '<br>✧ ' + T('New charm: ', 'تشارم جديد: ') + '<b>' + newC.ic + ' ' + T(newC.n[0], newC.n[1]) + '</b>' : '') + '<br>◆ +' + gotGeo + T(' shards (', ' شظية (') + geo + ')' + (won.length % 5 === 0 ? '<br>' + T('+1 charm notch!', '+1 خانة تشارم!') : '');
+      btns([[stage < LAST ? T('Next land ▶', 'الأرض الجاية ▶') : T('Play again', 'العب تاني'), function () { start(nxt); }], [T('Charms', 'التشارمز'), function () { showCharms('', '', function () { start(nxt); }); }, 1], ['🏪 ' + T('Shadow Market', 'عالم التطويرات'), hubEnter, 1], [T('Menu', 'القائمة'), menu, 1]]);
     }, 700);
   }
   function lose() {
@@ -631,7 +745,7 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
       + (players === 2 ? '<br>' + T('P2: arrows move/aim · <kbd>.</kbd> jump · <kbd>,</kbd> shoot · <kbd>/</kbd> slash · <kbd>\'</kbd> dash · <kbd>;</kbd> heal · <kbd>Enter</kbd> blast (or Numpad 0-5)', 'لاعب 2: الأسهم حركة/نيشان · <kbd>.</kbd> نط · <kbd>,</kbd> ضرب · <kbd>/</kbd> سيف · <kbd>\'</kbd> اندفاع · <kbd>;</kbd> هيل · <kbd>Enter</kbd> كورة (أو نامباد 0-5)') : '');
   }
   function menu() {
-    state = 'menu'; hud(false); hideScreens(); $('menu').hidden = false; bosses = []; shots = []; hz = []; phaseName = 'park';
+    state = 'menu'; hud(false); hideScreens(); $('menu').hidden = false; bosses = []; shots = []; hz = []; phaseName = 'park'; $('hubAct').hidden = true; $('geoTxt').textContent = '◆ ' + geo + ' · ' + T('notches ', 'خانات ') + notches();
     var dr = $('diffs'); dr.innerHTML = '';
     DIFF.forEach(function (d, i) { var b = document.createElement('button'); b.type = 'button'; if (diff === i) b.className = 'on'; b.innerHTML = '<b>' + T(d.n[0], d.n[1]) + ' · ' + d.hp + '❤</b><span>' + T(d.d[0], d.d[1]) + '</span>'; b.onclick = function () { diff = i; store.set('sd8_diff', i); menu(); }; dr.appendChild(b); });
     var g = $('stages'); g.innerHTML = '';
@@ -718,7 +832,7 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
     // slash arc in the slash direction
     if (p.slash > 0 && p.sdir) { var ang = { r: 0, l: Math.PI, up: -Math.PI / 2, down: Math.PI / 2 }[p.sdir], R = 66 * (has('nail') ? 1.4 : 1); cx.save(); cx.globalAlpha = p.slash / 0.14; cx.strokeStyle = '#fff'; cx.lineWidth = 9; cx.shadowColor = p.col; cx.shadowBlur = 20; cx.beginPath(); cx.arc(p.x, p.y - 36, R, ang - 1.1, ang + 1.1); cx.stroke(); cx.lineWidth = 3; cx.strokeStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y - 36, R - 8, ang - 0.9, ang + 0.9); cx.stroke(); cx.restore(); }
     if (p.dot) { cx.save(); var pr2 = 0.5 + 0.5 * Math.sin(time * 6); cx.globalAlpha = 0.35 + 0.25 * pr2; cx.fillStyle = '#93c5fd'; cx.beginPath(); cx.ellipse(p.x, p.y + 2, 46 + pr2 * 6, 11, 0, 0, 6.28); cx.fill(); cx.globalAlpha = 0.9; cx.fillStyle = '#fff'; cx.font = '900 13px system-ui'; cx.textAlign = 'center'; cx.fillText('◎ ' + T('Soul Dot', 'سول دوت'), p.x, p.y - 104); cx.textAlign = 'start'; cx.restore(); }
-    if (p.focus > 0) { cx.save(); cx.globalAlpha = 0.7; cx.strokeStyle = '#93c5fd'; cx.lineWidth = 4; cx.beginPath(); cx.arc(p.x, p.y - 34, 38, -Math.PI / 2, -Math.PI / 2 + 6.28 * p.focus / (has('focus') ? 0.45 : 0.9)); cx.stroke(); cx.restore(); }
+    if (p.focus > 0) { cx.save(); cx.globalAlpha = 0.7; cx.strokeStyle = '#93c5fd'; cx.lineWidth = 4; cx.beginPath(); cx.arc(p.x, p.y - 34, 38, -Math.PI / 2, -Math.PI / 2 + 6.28 * Math.min(1, p.focus / ((has('focus') ? 0.45 : 0.9) / ((1 + 0.08 * up('heal')) * cfx('heal'))))); cx.stroke(); cx.restore(); }
     if (has('orbit') && !p.dead) { var oa = time * 4 + p.i * 3; cx.save(); cx.shadowColor = '#fde68a'; cx.shadowBlur = 14; blob(p.x + Math.cos(oa) * 58, p.y - 36 + Math.sin(oa) * 58, 9, 9, '#fde68a', 2); cx.restore(); }
     if (p.slam) { cx.save(); cx.globalAlpha = 0.6; cx.fillStyle = '#fb923c'; cx.fillRect(p.x - 16, p.y - 140, 32, 120); cx.restore(); }
   }
@@ -805,7 +919,7 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
       rr(W / 2 - w / 2, H - 34, w, 16, 8, 'rgba(0,0,0,.5)', 2); var g = cx.createLinearGradient(W / 2 - w / 2, 0, W / 2 + w / 2, 0); g.addColorStop(0, '#f43f5e'); g.addColorStop(1, BOSSES[stage].eye); if (tot > 0) rr(W / 2 - w / 2 + 1, H - 33, (w - 2) * tot / mx, 14, 7, g, 0);
       cx.fillStyle = 'rgba(255,255,255,.9)'; cx.fillRect(W / 2, H - 36, 2, 20);
       cx.fillStyle = '#fff'; cx.font = '900 14px system-ui'; cx.textAlign = 'center'; cx.fillText(T(BOSSES[stage].n[0], BOSSES[stage].n[1]), W / 2, H - 42); cx.textAlign = 'start';
-    } else { var pr = Math.max(0, Math.min(1, (alive()[0] || P[0]).x / gateX)); rr(W / 2 - 150, 20, 300, 10, 5, 'rgba(0,0,0,.45)', 2); cx.fillStyle = '#a78bfa'; cx.fillRect(W / 2 - 149, 21, 298 * pr, 8); cx.fillStyle = '#fff'; cx.font = '800 12px system-ui'; cx.textAlign = 'center'; cx.fillText(T('Parkour → bench → boss', 'باركور ← دكة ← زعيم'), W / 2, 46); cx.textAlign = 'start'; }
+    } else if (phaseName === 'park') { var pr = Math.max(0, Math.min(1, (alive()[0] || P[0]).x / gateX)); rr(W / 2 - 150, 20, 300, 10, 5, 'rgba(0,0,0,.45)', 2); cx.fillStyle = '#a78bfa'; cx.fillRect(W / 2 - 149, 21, 298 * pr, 8); cx.fillStyle = '#fff'; cx.font = '800 12px system-ui'; cx.textAlign = 'center'; cx.fillText(T('Parkour → bench → boss', 'باركور ← دكة ← زعيم'), W / 2, 46); cx.textAlign = 'start'; }
     if (banner) { cx.globalAlpha = Math.min(1, banner.t * 2); cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(0, H / 2 - 70, W, 110); cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.font = '900 38px system-ui'; cx.fillText(banner.a, W / 2, H / 2 - 18); cx.font = '700 18px system-ui'; cx.fillStyle = '#fde047'; cx.fillText(banner.b, W / 2, H / 2 + 18); cx.textAlign = 'start'; cx.globalAlpha = 1; }
   }
   function draw() {
@@ -815,7 +929,7 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
     cx.save(); cx.beginPath(); cx.rect(0, 0, W, H); cx.clip();
     background();
     cx.save(); cx.translate(-camX, 0);
-    drawPlats(); drawMarks();
+    drawPlats(); drawMarks(); if (phaseName === 'hub') drawStalls();
     bosses.forEach(drawBoss);
     enemies.forEach(drawEnemy);
     shots.forEach(function (s) { cx.save(); cx.shadowColor = s.pink ? '#f472b6' : s.col; cx.shadowBlur = s.good ? 10 : 16; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28); cx.fillStyle = s.pink ? '#f472b6' : s.col; cx.fill(); cx.restore(); if (!s.good) { cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28); ink(2); } else { cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(s.x, s.y); cx.lineTo(s.x - s.vx * 0.025, s.y - s.vy * 0.025); cx.stroke(); } if (s.pink) { cx.strokeStyle = '#fff'; cx.lineWidth = 2; var a = time * 8; cx.beginPath(); cx.arc(s.x, s.y, s.r + 5, a, a + 1.5); cx.stroke(); } });

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>كل الألعاب · GAME LIBRARY — DINOSPEAR V01</title>
+<script src="indie/data.js?v=V01"></script>
+<style>
+/* GAME LIBRARY V01 — every DINOSPEAR game in one list: search, filter by 2D / 2.5D / 3D, pick the games you want (⭐ my games), one tap shows them all. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0b1020;color:#fff;font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 20% 0%,#312e81 0,transparent 45%),radial-gradient(circle at 90% 10%,#831843 0,transparent 40%),#0b1020}
+header{position:sticky;top:0;z-index:5;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:rgba(11,16,32,.88);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.1)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h1{margin:0;font-size:22px;flex:1;min-width:160px}
+a.back,button{font:inherit;border:0;cursor:pointer;color:#fff}
+a.back{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;text-decoration:none;font-weight:800}
+#q{flex:1;min-width:150px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;padding:10px 12px;font:inherit;font-size:16px}
+.big{border-radius:14px;padding:10px 14px;font-weight:900;font-size:15px}
+#bAll{background:linear-gradient(135deg,#7c3aed,#db2777)}#bMine{background:rgba(255,255,255,.12)}
+#bAll.on,#bMine.on{outline:3px solid #fde047}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-top:8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.1);font-weight:800;font-size:13px}
+.chips button.on{background:#fde047;color:#111}
+#info{opacity:.75;font-size:13px;padding:8px 12px 0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
+.g{position:relative;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);overflow:hidden;display:flex;flex-direction:column}
+.g .art{height:86px;display:grid;place-items:center;font-size:44px}
+.g .b{padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.g b{font-size:14px;line-height:1.3}
+.g .t{display:flex;gap:4px;flex-wrap:wrap}.g .t span{font-size:10px;font-weight:800;background:rgba(0,0,0,.35);border-radius:999px;padding:2px 7px}
+.g .p{margin-top:auto;display:flex;gap:6px}
+.g .p a{flex:1;text-align:center;border-radius:12px;padding:8px;background:linear-gradient(135deg,#16a34a,#0d9488);color:#fff;text-decoration:none;font-weight:900}
+.g .p button{width:40px;border-radius:12px;background:rgba(255,255,255,.12);font-size:18px}
+.g .p button.on{background:#fde047;color:#111}
+.g.pick{outline:2px solid #fde047}
+#empty{text-align:center;opacity:.8;padding:40px 16px;display:none}
+</style>
+</head>
+<body>
+<header>
+ <div class="row"><a class="back" href="../demo/index.html" id="aBack">→</a><h1 id="hT"></h1><button class="big on" id="bAll" type="button"></button><button class="big" id="bMine" type="button"></button></div>
+ <div class="row" style="margin-top:8px"><input id="q" type="search" autocomplete="off"></div>
+ <div class="chips" id="chips"></div>
+</header>
+<div id="info"></div>
+<div id="grid"></div>
+<div id="empty"></div>
+<script>
+(function () {
+  'use strict';
+  var lang = 'ar'; try { lang = localStorage.getItem('aser_lang') === 'en' ? 'en' : 'ar'; } catch (e) {}
+  var T = function (en, ar) { return lang === 'en' ? en : ar; }, $ = function (id) { return document.getElementById(id); };
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; if (lang === 'en') $('aBack').textContent = '←';
+  // [id, icon, en, ar, href (from /games), dims, kinds]
+  var BASE = [
+    ['moto3d', '🏍️', 'Moto World 3D (open world)', 'عالم الموتوسيكل 3D (عالم مفتوح)', 'moto3d.html', ['3d'], ['moto', 'new']],
+    ['moto', '🏍️', 'Hill Bike — 100 levels', 'موتوسيكل التلال — 100 مرحلة', 'moto.html', ['2d', '3d'], ['moto']],
+    ['dash', '⚔️', 'Shadow Dash — 104 bosses', 'داش الضل — 104 زعيم', 'dash.html', ['2d'], ['boss']],
+    ['dash3d', '⚔️', 'Shadow Dash 3D', 'داش الضل 3D', 'dash3d.html', ['3d'], ['boss']],
+    ['colors', '🎨', 'Hue Hero — colour ladder', 'بطل الألوان — سلّم الألوان', 'colors.html', ['3d', '2d'], ['boss']],
+    ['killer', '🩴', 'Silent Slipper', 'الشبشب الصامت', 'killer.html', ['3d'], ['action']],
+    ['mm', '🙈', 'Killer Wars', 'حرب القتلة', 'mm.html', ['3d'], ['action', 'online']],
+    ['text', '📝', 'Story Forge', 'صانع الحكايات', 'text.html', ['3d'], ['world']],
+    ['duo', '👥', 'Two Pages', 'صفحتين', 'duo.html', ['2d'], ['two']],
+    ['versus', '🆚', 'Versus 29', '29 تحدي', 'versus.html', ['2d'], ['two']],
+    ['versus2', '🆕', 'Versus 2', '26 تحدي جديد', 'versus2.html', ['2d'], ['two']],
+    ['versus3d', '🆚', 'Versus 3D', '29 تحدي 3D', 'versus3d.html', ['3d'], ['two']],
+    ['arcade', '🕹️', 'Dino Arcade', 'صالة الألعاب', 'arcade/index.html', ['2d'], ['arcade']],
+    ['arcade3d', '🕹️', 'Dino Arcade 3D', 'صالة الألعاب 3D', 'arcade3d.html', ['3d'], ['arcade']],
+    ['rush3d', '🦖', 'Dino Rush 3D', 'جري الديناصور 3D', 'rush3d.html', ['3d'], ['action']],
+    ['ayyubid', '🏰', 'Ayyubid Age', 'عصر الأيوبيين', 'ayyubid.html', ['3d'], ['world']],
+    ['could', '💡', 'Could-be Games', 'ألعاب ممكن تتعمل', 'could.html', ['2d'], ['arcade']],
+    ['duel3d', '👑', 'Boss Duel 3D', 'مبارزة الزعما 3D', 'duel3d.html', ['3d'], ['boss', 'two']],
+    ['boards', '🎲', 'Board Games', 'ألعاب الطاولة', 'boards/index.html', ['2d'], ['two']],
+    ['aserworld', '🏝️', 'Aser World Web', 'عالم آسر ويب', 'aserworld.html', ['3d'], ['world']],
+    ['pack', '🎁', 'Game Pack', 'باكدج الألعاب', 'pack/index.html', ['2d'], ['arcade']],
+    ['zombie', '🧟', 'Zombie', 'الزومبي', 'zombie.html', ['3d'], ['action']],
+    ['lightshadow', '🌗', 'Light & Shadow', 'النور والضل', 'lightshadow.html', ['3d'], ['action']],
+    ['forgotten', '🕸️', 'Forgotten Games', 'الألعاب المنسية', '../forgotten/index.html', ['3d'], ['arcade']],
+    ['town', '🏙️', 'Dino Town', 'مدينة دينو', '../town/index.html', ['3d'], ['world', 'online']],
+    ['cityhall', '👑', 'City Wars', 'حرب المدن', '../app/cityhall.html', ['2d'], ['online']]
+  ];
+  var VD = { '2d': '2d', '25d': '25d', '3d': '3d' };
+  var ALL = BASE.map(function (a) { return { id: a[0], icon: a[1], en: a[2], ar: a[3], href: a[4], dims: a[5], kinds: a[6] }; })
+    .concat(INDIE.GAMES.map(function (g) { return { id: 'indie_' + g.id, icon: g.icon, en: g.n[0], ar: g.n[1], href: 'indie/play.html?g=' + g.id, dims: [VD[g.view]], kinds: ['indie', 'boss'], mech: INDIE.MECH[g.mech], done: ((JSON.parse(localStorage.getItem('indie_' + g.id) || 'null') || {}).beat || []).length }; }));
+  var picks = []; try { picks = JSON.parse(localStorage.getItem('ds_lib_picks') || '[]'); } catch (e) {}
+  var mode = 'all', chip = 'all', q = '';
+  try { var st = JSON.parse(sessionStorage.getItem('ds_lib_state') || 'null'); if (st) { mode = st.mode; chip = st.chip; } } catch (e) {}
+  var fq = new URLSearchParams(location.search).get('f'); if (fq) { chip = fq; mode = 'all'; }
+  if (location.hash === '#mine') mode = 'mine'; if (location.hash === '#all') mode = 'all';
+  var CH = [['all', 'All', 'الكل'], ['2d', '2D', '2D'], ['25d', '2.5D', '2.5D'], ['3d', '3D', '3D'], ['indie', 'Indie 52', 'إندي 52'], ['boss', 'Bosses', 'زعما'], ['moto', 'Motorbikes', 'موتوسيكلات'], ['two', '2 players', 'لاتنين'], ['world', 'Open worlds', 'عوالم'], ['arcade', 'Arcade', 'أركيد'], ['online', 'Online', 'أونلاين']];
+  $('hT').textContent = T('🎮 Game library', '🎮 مكتبة الألعاب'); $('q').placeholder = T('Search a game…', 'دوّر على لعبة…');
+  function save() { try { localStorage.setItem('ds_lib_picks', JSON.stringify(picks)); sessionStorage.setItem('ds_lib_state', JSON.stringify({ mode: mode, chip: chip })); } catch (e) {} }
+  function render() {
+    $('bAll').textContent = T('🎮 All games (', '🎮 كل الألعاب (') + ALL.length + ')'; $('bMine').textContent = T('⭐ My games (', '⭐ ألعابي (') + picks.length + ')';
+    $('bAll').classList.toggle('on', mode === 'all'); $('bMine').classList.toggle('on', mode === 'mine');
+    $('chips').innerHTML = ''; CH.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.textContent = T(c[1], c[2]); if (chip === c[0]) b.className = 'on'; b.onclick = function () { chip = c[0]; save(); render(); }; $('chips').appendChild(b); });
+    var list = ALL.filter(function (g) { if (mode === 'mine' && picks.indexOf(g.id) < 0) return false; if (chip !== 'all' && g.dims.indexOf(chip) < 0 && g.kinds.indexOf(chip) < 0) return false; if (q && (g.en + ' ' + g.ar).toLowerCase().indexOf(q) < 0) return false; return true; });
+    $('info').textContent = mode === 'mine' ? T('Your picked games. Tap ☆ on any game to add or remove it.', 'دي الألعاب اللي اخترتها. دوس ☆ على أي لعبة تضيفها أو تشيلها.') : T('Tap ☆ to pick the games you want — they go to ⭐ My games.', 'دوس ☆ على الألعاب اللي عايزها — هتروح لـ ⭐ ألعابي.');
+    var g = $('grid'); g.innerHTML = '';
+    list.forEach(function (x, i) {
+      var d = document.createElement('div'), on = picks.indexOf(x.id) >= 0; d.className = 'g' + (on ? ' pick' : '');
+      var hue = (i * 47 + x.id.length * 31) % 360; d.innerHTML = '<div class="art" style="background:linear-gradient(135deg,hsl(' + hue + ',60%,32%),hsl(' + (hue + 50) + ',60%,18%))"></div><div class="b"><b></b><div class="t"></div><div class="p"><a></a><button type="button"></button></div></div>';
+      d.querySelector('.art').textContent = x.icon; d.querySelector('b').textContent = T(x.en, x.ar);
+      var t = d.querySelector('.t'); x.dims.forEach(function (v) { var s = document.createElement('span'); s.textContent = v === '25d' ? '2.5D' : v.toUpperCase(); t.appendChild(s); });
+      if (x.kinds.indexOf('indie') >= 0) { var s1 = document.createElement('span'); s1.textContent = '⭐ ' + x.done + '/50'; t.appendChild(s1); var s2 = document.createElement('span'); s2.textContent = T(x.mech[0], x.mech[1]).split(':')[0]; t.appendChild(s2); }
+      var a = d.querySelector('a'); a.href = x.href; a.textContent = '▶ ' + T('Play', 'العب');
+      var b = d.querySelector('button'); b.textContent = on ? '⭐' : '☆'; if (on) b.className = 'on'; b.title = T('Pick', 'اختار');
+      b.onclick = function () { var k = picks.indexOf(x.id); if (k >= 0) picks.splice(k, 1); else picks.push(x.id); save(); render(); };
+      g.appendChild(d);
+    });
+    var e = $('empty'); e.style.display = list.length ? 'none' : 'block'; e.textContent = mode === 'mine' && !picks.length ? T('You have not picked any games yet. Tap “All games” and press ☆.', 'لسه مااخترتش ألعاب. دوس «كل الألعاب» ودوس ☆.') : T('No game matches.', 'مفيش لعبة كده.');
+  }
+  $('bAll').onclick = function () { mode = 'all'; chip = 'all'; q = ''; $('q').value = ''; save(); render(); };
+  $('bMine').onclick = function () { mode = 'mine'; save(); render(); };
+  $('q').oninput = function () { q = $('q').value.trim().toLowerCase(); render(); };
+  render();
+})();
+</script>
+</body>
+</html>

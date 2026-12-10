@@ -156,6 +156,11 @@
       // password
       var sP = el('div', { class: 'sec' }, [el('b', { text: '🔑 ' + t('Password', 'الباسورد') })]), p1 = el('input', { type: 'password', autocomplete: 'new-password', placeholder: t('New password', 'الباسورد الجديد') }), p2 = el('input', { type: 'password', autocomplete: 'new-password', placeholder: t('Again', 'تاني') }), bP = el('button', { class: 'bt', type: 'button', text: t('Change the password', 'غيّر الباسورد') });
       sP.appendChild(p1); sP.appendChild(p2); sP.appendChild(bP); var sayP = msg(sP); box.appendChild(sP);
+      // safety (Dec 2026): sign the account out on every phone and computer
+      var sS = el('div', { class: 'sec' }, [el('b', { text: '🛡️ ' + t('Safety', 'الأمان') }), el('p', { class: 'sm', text: t('Think someone knows your password? Sign out everywhere, then change the password above.', 'حاسس إن حد عرف الباسورد؟ اخرج من كل الأجهزة، وبعدين غيّر الباسورد من فوق.') })]);
+      var bOut = el('button', { class: 'bt', type: 'button', text: '🚪 ' + t('Sign out on every device', 'اخرج من كل الأجهزة') }); bOut.style.background = '#dc2626';
+      bOut.onclick = function () { if (window.DSShield) DSShield.signOutEverywhere(sb); else sb.auth.signOut({ scope: 'global' }).then(function () { location.reload(); }); };
+      sS.appendChild(bOut); box.appendChild(sS);
       bP.onclick = function () {
         var a = DSA.p(p1.value); if (a.length < 8) return sayP(DSA.prule(), 'err'); if (a !== DSA.p(p2.value)) return sayP(t('The two passwords are not the same.', 'الباسوردين مش زي بعض.'), 'err');
         busy(bP, true); sb.auth.updateUser({ password: a }).then(function (x) { if (x.error) throw x.error; p1.value = p2.value = ''; sayP(t('Saved!', 'اتحفظ!'), 'ok'); }).catch(function (x) { sayP(err(x), 'err'); }).then(function () { busy(bP, false); });

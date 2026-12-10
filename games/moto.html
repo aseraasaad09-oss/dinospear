@@ -4,8 +4,8 @@
 <meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
-<title>MOTOR BIKE — DINOSPEAR V01</title>
-<meta property="og:title" content="MOTOR BIKE — DINOSPEAR V01"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
+<title>MOTOR BIKE — DINOSPEAR V04</title>
+<meta property="og:title" content="MOTOR BIKE — DINOSPEAR V04"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
 <script src="../assets/js/ds_howto.js?v=V68" defer></script>
 <link rel="stylesheet" href="ui.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
@@ -19,9 +19,11 @@
 .pb.gas{background:rgba(34,197,94,.9)}.pb.brk{background:rgba(239,68,68,.9)}.pb.ln{background:rgba(59,130,246,.85);width:70px;height:70px}
 .pb.on{transform:scale(.93);filter:brightness(1.2)}
 @media (pointer:fine){.pad{display:none}}
+@media (max-width:440px){.pad{gap:6px}.pb{width:68px;height:68px;border-radius:18px;font-size:11px}.pb.ln{width:54px;height:54px}.pb svg{width:24px;height:24px}}
 body.playing .lang{display:none}
 #hudM{position:fixed;top:max(10px,env(safe-area-inset-top));inset-inline:10px;display:flex;gap:8px;flex-wrap:wrap;z-index:6}
 #hudM[hidden],.pad[hidden]{display:none}
+#levels{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:7px;max-height:52vh;overflow:auto;padding:2px}#levels button{padding:9px 6px;font-size:12px}#levels button b{font-size:13px}
 .lv button small{display:block;opacity:.8;font-weight:600}
 </style>
 </head>
@@ -81,6 +83,15 @@ body.playing .lang{display:none}
     { en: 'Crazy jumps', ar: 'النطّات المجنونة', sky: ['#a7f3d0', '#0d9488'], ground: '#134e4a', top: '#2dd4bf', len: 520, hard: 6, seed: 51 },
     { en: 'Final mountain', ar: 'الجبل الأخير', sky: ['#fde047', '#dc2626'], ground: '#450a0a', top: '#fca5a5', len: 600, hard: 7, seed: 59 }
   ];
+  // V04: 100 levels — 8 hand-made + 92 more over 12 worlds, harder every 10, with logs, pits, barrels and rock walls
+  (function () {
+    var W = [['Palm beach', 'شط النخل', ['#fef3c7', '#38bdf8'], '#a16207', '#fde68a'], ['Jungle', 'الغابة', ['#bbf7d0', '#15803d'], '#14532d', '#22c55e'], ['Ice lake', 'بحيرة التلج', ['#f0f9ff', '#7dd3fc'], '#334155', '#e0f2fe'],
+      ['Volcano', 'البركان', ['#7f1d1d', '#0c0a09'], '#292524', '#f97316'], ['Pyramids', 'الأهرامات', ['#fde68a', '#f59e0b'], '#92400e', '#fcd34d'], ['Neon road', 'طريق النيون', ['#312e81', '#020617'], '#111827', '#22d3ee'],
+      ['Moon', 'القمر', ['#1e293b', '#000000'], '#475569', '#e2e8f0'], ['Candy land', 'أرض الحلويات', ['#fbcfe8', '#c084fc'], '#9d174d', '#f9a8d4'], ['Swamp', 'المستنقع', ['#d9f99d', '#3f6212'], '#1a2e05', '#84cc16'],
+      ['Sky islands', 'جزر السما', ['#e0f2fe', '#818cf8'], '#4338ca', '#c7d2fe'], ['Junkyard', 'الخردة', ['#d6d3d1', '#57534e'], '#292524', '#a8a29e'], ['Storm peak', 'قمة العاصفة', ['#94a3b8', '#1e293b'], '#0f172a', '#facc15']];
+    for (var i = 8; i < 100; i++) { var w = W[(i - 8) % W.length], k = Math.floor((i - 8) / W.length) + 1;
+      LEVELS.push({ en: w[0] + ' ' + k, ar: w[1] + ' ' + k, sky: w[2], ground: w[3], top: w[4], len: Math.min(950, 300 + i * 6.5), hard: Math.min(9, 1 + Math.floor(i / 11)), obs: Math.min(0.45, 0.08 + i * 0.0045), seed: 61 + i * 13 }); }
+  })();
   var seed = 1; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
   var H = [], STEP = 0.5, LV = null, lvI = 0;
   function build(i) {
@@ -90,6 +101,14 @@ body.playing .lang{display:none}
     add(function () { return 0; }, 18); // flat start
     while (H.length * STEP < LV.len - 20) {
       var t = rnd(), d = LV.hard;
+      if (LV.obs && rnd() < LV.obs) {   // V04 obstacles
+        var o = rnd(), bo = y;
+        if (o < 0.3) { var lh = 0.45 + rnd() * 0.35; add(function (u) { return bo + Math.sin(u * Math.PI) * lh; }, 1.2); add(function () { return bo; }, 3); }   // log
+        else if (o < 0.55) { var pd = 1.5 + rnd() * Math.min(3, d * 0.4); add(function (u) { return bo + u * 0.8; }, 3); add(function (u) { return bo + 0.8 - Math.sin(u * Math.PI) * pd; }, 3 + rnd() * 2); add(function (u) { return bo + 0.8 * (1 - u); }, 2); }   // pit after a kicker
+        else if (o < 0.78) { for (var q = 0; q < 2 + (d > 5 ? 1 : 0); q++) { add(function (u) { return bo + Math.sin(u * Math.PI) * 0.55; }, 1.1); add(function () { return bo; }, 1.4); } }   // barrels
+        else { var wh = 1 + rnd() * Math.min(2.2, 0.6 + d * 0.25); add(function (u) { return bo + u * wh; }, 2.2 + (9 - d) * 0.3); add(function () { return bo + wh; }, 3); add(function (u) { return bo + wh * (1 - u); }, 4); }   // rock wall
+        add(function () { return y; }, 3); continue;
+      }
       if (t < 0.25) { var a = 1 + rnd() * (1.5 + d * 0.5), w = 10 + rnd() * 12, base = y; add(function (u) { return base + Math.sin(u * Math.PI) * a; }, w); }
       else if (t < 0.45) { var hgt = 1.2 + rnd() * (1 + d * 0.45), b2 = y; add(function (u) { return b2 + u * hgt; }, 5 + rnd() * 4); add(function () { return b2 + hgt; }, 1.5); add(function (u) { return b2 + hgt * (1 - u) ; }, 2 + Math.max(0, 6 - d)); }
       else if (t < 0.6) { var b3 = y; add(function (u) { return b3 + Math.abs(Math.sin(u * Math.PI * 6)) * (0.25 + d * 0.06); }, 10); }

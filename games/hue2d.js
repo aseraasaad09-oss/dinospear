@@ -90,7 +90,7 @@ export function play2D(G) {
     else if (hero.x > 2200) {
       if (!boss.thief) { boss.vy = (boss.vy || 0) + 1800 * dt; boss.y = Math.min(GY, boss.y + boss.vy * dt); if (boss.y >= GY && Math.random() < dt * 0.8) boss.vy = -650; boss.x += Math.sign(hero.x - boss.x) * 60 * dt; boss.x = Math.max(2500, Math.min(LEN - 80, boss.x)); }
       else { boss.x = 2950 + Math.sin(boss.t * 0.7) * 220; boss.y = GY - 170 + Math.sin(boss.t * 2) * 50; }
-      boss.cd -= dt; if (boss.cd <= 0) { boss.cd = (boss.thief ? 0.7 : 1.5 + Math.random()) * (me.col === 'cyan' ? 1.8 : 1) * (boss.thief ? 1 : Math.max(0.55, 1 - boss.i / 120));
+      boss.cd -= dt; if (boss.cd <= 0) { boss.cd = (boss.thief ? 0.7 : 1.5 + Math.random()) * (me.col === 'cyan' ? 1.8 : 1) * (boss.thief ? 1 : boss.rate);
         const sx = boss.x, sy = boss.thief ? boss.y : boss.y - boss.r, t = 0.9, dx = hero.x - sx; goos.push({ x: sx, y: sy, vx: dx / t, vy: ((hero.y - 40) - sy - 0.5 * 900 * t * t) / t }); }
     }
     for (let i = goos.length - 1; i >= 0; i--) { const g = goos[i]; g.vy += 900 * dt; g.x += g.vx * dt; g.y += g.vy * dt; let gone = g.y > GY + 10;

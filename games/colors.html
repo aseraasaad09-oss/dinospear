@@ -4,11 +4,11 @@
 <meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
-<title>بطل الألوان · HUE HERO — DINOSPEAR V01</title>
+<title>بطل الألوان · HUE HERO — DINOSPEAR V02</title>
 <script src="../assets/js/rotate.js?v=V912g" defer></script><script src="../assets/js/ds_char2d.js?v=V03" defer></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 <style>
-/* HUE HERO · بطل الألوان V01 (9/12) — 3D and 2D, 47 bosses + the Colour Thief.
+/* HUE HERO · بطل الألوان V02 (9/12) — 3D and 2D, 48 bosses on a colour ladder (easy shades → medium → hard secondaries → 3 very strong primaries) + the Colour Thief.
    (was: STOLEN COLOURS) — the Colour Thief stole every colour. You have a brush. Paint the grey bosses to beat them;
    each one gives you a charm: a new colour + a new power. Alone, or with friends (online room, up to 4). */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;background:#111;color:#fff;font-family:Cairo,syst
 .hud{position:fixed;z-index:5;pointer-events:none}
 #top{top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
 .chip{pointer-events:auto;background:rgba(0,0,0,.45);border-radius:999px;padding:5px 10px;font-weight:900;font-size:14px;display:flex;gap:6px;align-items:center}
-#cols{display:flex;gap:6px}#cols i{pointer-events:auto;width:32px;height:32px;border-radius:50%;border:3px solid rgba(255,255,255,.25);cursor:pointer;display:grid;place-items:center;font-style:normal;font-size:12px}#cols i.on{border-color:#fff;transform:scale(1.15)}#cols i.lock{opacity:.25;filter:grayscale(1)}
+#cols{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}@media (max-width:520px){#cols i{width:26px!important;height:26px!important;font-size:10px!important}}#cols i{pointer-events:auto;width:32px;height:32px;border-radius:50%;border:3px solid rgba(255,255,255,.25);cursor:pointer;display:grid;place-items:center;font-style:normal;font-size:12px}#cols i.on{border-color:#fff;transform:scale(1.15)}#cols i.lock{opacity:.25;filter:grayscale(1)}
 #bossBar{top:58px;left:50%;transform:translateX(-50%);width:min(420px,80vw);display:none;text-align:center;font-weight:900;text-shadow:0 2px 4px #000}
 #bossBar .b{height:12px;background:rgba(0,0,0,.5);border-radius:8px;overflow:hidden;margin-top:4px;display:flex;gap:2px}#bossBar .b i{display:block;height:100%;flex:1;background:#333}#bossBar .b i u{display:block;height:100%;width:0}
 #cross{left:50%;top:45%;width:26px;height:26px;margin:-13px;border:3px solid rgba(255,255,255,.8);border-radius:50%}
@@ -70,10 +70,12 @@ const T = (a, e) => EN ? e : a;
 document.documentElement.dir = EN ? 'ltr' : 'rtl';
 
 // ---------- colours, charms, save ----------
+// V02: you start with a plain white brush. The 3 PRIMARY colours (red, blue, yellow) belong to the 3 strongest bosses.
 const COLS = [
-  { id: 'red', hex: 0xef4444, css: '#ef4444', name: T('أحمر', 'Red'), power: T('فرشة عادية', 'Normal brush') },
-  { id: 'blue', hex: 0x3b82f6, css: '#3b82f6', name: T('أزرق', 'Blue'), power: T('🌊 موجة: البقعة بتكبر', '🌊 Wave: bigger splash') },
-  { id: 'yellow', hex: 0xfacc15, css: '#facc15', name: T('أصفر', 'Yellow'), power: T('⚡ برق: بتجري أسرع', '⚡ Lightning: run faster') },
+  { id: 'white', hex: 0xf8fafc, css: '#f8fafc', name: T('أبيض', 'White'), power: T('فرشة عادية', 'Normal brush') },
+  { id: 'red', hex: 0xef4444, css: '#ef4444', name: T('أحمر 👑', 'Red 👑'), power: T('👑 رئيسي: الفرشة أقوى ×2.5', '👑 Primary: brush ×2.5') },
+  { id: 'blue', hex: 0x3b82f6, css: '#3b82f6', name: T('أزرق 👑', 'Blue 👑'), power: T('👑🌊 رئيسي: موجة — البقعة بتكبر + أقوى ×1.8', '👑🌊 Primary wave: big splash + ×1.8') },
+  { id: 'yellow', hex: 0xfacc15, css: '#facc15', name: T('أصفر 👑', 'Yellow 👑'), power: T('👑⚡ رئيسي: برق — بتجري أسرع + أقوى ×1.8', '👑⚡ Primary lightning: faster + ×1.8') },
   { id: 'green', hex: 0x22c55e, css: '#22c55e', name: T('أخضر', 'Green'), power: T('🌿 نطّة تانية في الهوا', '🌿 Double jump') },
   { id: 'purple', hex: 0xa855f7, css: '#a855f7', name: T('بنفسجي', 'Purple'), power: T('🔮 رشاش: بترسم أسرع', '🔮 Rapid paint') },
   { id: 'orange', hex: 0xf97316, css: '#f97316', name: T('برتقاني', 'Orange'), power: T('🔥 نار: الزعيم بيتلوّن الضعف', '🔥 Fire: bosses take double paint') },
@@ -84,15 +86,45 @@ const KINDS = ['creature', 'robot', 'ghost', 'dragon'];
 const NOUN = { creature: ['الوحش', 'Beast'], robot: ['الروبوت', 'Robot'], ghost: ['الشبح', 'Ghost'], dragon: ['التنين', 'Dragon'] };
 const ADJ = [['الرمادي', 'Grey'], ['الباهت', 'Faded'], ['الضبابي', 'Foggy'], ['الفحمي', 'Coal'], ['الرصاصي', 'Lead'], ['الحجري', 'Stone'], ['الدخاني', 'Smoky'], ['الترابي', 'Dusty'], ['الشاحب', 'Pale'], ['الصامت', 'Silent'], ['العملاق', 'Giant'], ['الحديدي', 'Iron']];
 const UPG = [['tank', T('🪣 جردل أكبر', '🪣 Bigger bucket')], ['heart', T('❤️ قلب زيادة', '❤️ One more heart')], ['refill', T('⏩ الألوان بترجع أسرع', '⏩ Faster refill')], ['splash', T('💥 بقعة أكبر', '💥 Bigger splash')], ['power', T('💪 فرشة أقوى', '💪 Stronger brush')]];
-const NB = 47;   // 47 bosses + the Colour Thief = 48
-const TRUE = [0xef4444, 0x3b82f6, 0xfacc15, 0x22c55e, 0xa855f7, 0xf97316, 0xec4899, 0x06b6d4];
+// V02 — THE COLOUR LADDER: every boss holds one colour and gives it to you. The more important the colour, the stronger the boss.
+//   18 light shades = EASY · 18 mixed shades = MEDIUM · 9 (3 secondary + 6 tertiary) = HARD · 3 PRIMARY (red, blue, yellow) = VERY STRONG
+const LADDER = [
+  // easy (18)
+  ['#fde2e4','بمبي فاتح','Blush'],['#fff1c1','كريمي','Cream'],['#e0f2fe','سما فاتحة','Ice blue'],['#dcfce7','نعناعي','Mint'],['#f3e8ff','لافندر','Lavender'],['#ffedd5','خوخي','Peach'],
+  ['#f5f5dc','بيج','Beige'],['#e7e5e4','رمادي فاتح','Silver'],['#fef9c3','ليموني فاتح','Lemon chiffon'],['#ccfbf1','فيروزي فاتح','Aqua mist'],['#fce7f3','وردي باهت','Rose mist'],['#ecfccb','أخضر فاتح','Pale lime'],
+  ['#e0e7ff','بنفسجي فاتح','Periwinkle'],['#fef3c7','عاجي','Ivory'],['#d6d3d1','حجري','Stone'],['#fbcfe8','قطن','Cotton candy'],['#bae6fd','سماوي','Sky'],['#d9f99d','فستقي','Pistachio'],
+  // medium (18)
+  ['#0d9488','تيل','Teal'],['#65a30d','زيتوني','Olive'],['#9f1239','نبيتي','Maroon'],['#1e3a8a','كحلي','Navy'],['#a16207','خردلي','Mustard'],['#7c2d12','بني','Brown'],
+  ['#be185d','فوشيا','Fuchsia'],['#4d7c0f','أخضر زرعي','Moss'],['#0369a1','بترولي','Petrol'],['#c2410c','طوبي','Brick'],['#6d28d9','بنفسجي غامق','Indigo'],['#b45309','كهرماني','Amber'],
+  ['#0f766e','أخضر بحري','Sea green'],['#9d174d','توتي','Berry'],['#78716c','رمادي دافي','Taupe'],['#854d0e','قهوة','Coffee'],['#155e75','أزرق بحري','Deep sea'],['#831843','برقوقي','Plum'],
+  // hard (9): 3 secondary + 6 tertiary
+  ['#22c55e','أخضر','Green',1],['#a855f7','بنفسجي','Purple',1],['#f97316','برتقاني','Orange',1],
+  ['#ec4899','بمبي','Magenta'],['#06b6d4','لبني','Cyan'],['#84cc16','أخضر مصفر','Chartreuse'],['#f43f5e','أحمر وردي','Rose'],['#6366f1','أزرق بنفسجي','Violet'],['#f59e0b','أصفر برتقاني','Gold'],
+  // very strong (3): the primaries
+  ['#facc15','أصفر','Yellow',2],['#3b82f6','أزرق','Blue',2],['#ef4444','أحمر','Red',2]
+];
+const TIERS = [
+  { n: T('سهل', 'Easy'), c: '#4ade80', hp: 40, k: 3, rate: 1.25, sc: 0.95 },
+  { n: T('متوسط', 'Medium'), c: '#facc15', hp: 130, k: 6, rate: 0.95, sc: 1.15 },
+  { n: T('صعب', 'Hard'), c: '#fb923c', hp: 320, k: 14, rate: 0.7, sc: 1.4 },
+  { n: T('قوي جدًا 👑', 'Very strong 👑'), c: '#ef4444', hp: 700, k: 90, rate: 0.48, sc: 1.85 }
+];
+const NB = LADDER.length;   // 48 bosses + the Colour Thief
+const tierOf = i => i < 18 ? 0 : i < 36 ? 1 : i < 45 ? 2 : 3;
+// brush colours (powers) given by the important bosses
+const GIVE = { 36: 'green', 37: 'purple', 38: 'orange', 39: 'pink', 40: 'cyan', 45: 'yellow', 46: 'blue', 47: 'red' };
 function BOSS(i) {
-  const kind = KINDS[i % 4], a = ADJ[Math.floor(i / 4) % ADJ.length];
-  return { i, kind, name: (EN ? a[1] + ' ' + NOUN[kind][1] : NOUN[kind][0] + ' ' + a[0]) + ' #' + (i + 1), hp: Math.round(50 + i * 9), gives: i < 7 ? COLS[i + 1].id : null, up: i >= 7 ? UPG[(i - 7) % UPG.length] : null, scale: 1 + i / NB * 0.6, tc: TRUE[i % TRUE.length] };
+  const kind = KINDS[i % 4], L = LADDER[i], ti = tierOf(i), TT = TIERS[ti], hex = parseInt(L[0].slice(1), 16);
+  const name = (EN ? L[2] + ' ' + NOUN[kind][1] : NOUN[kind][0] + ' ' + L[1]) + ' · ' + TT.n;
+  return { i, kind, name, tier: ti, tierName: TT.n, tierCol: TT.c, colName: EN ? L[2] : L[1], css: L[0], rate: TT.rate,
+    hp: Math.round(TT.hp + (i - [0, 18, 36, 45][ti]) * TT.k), gives: GIVE[i] || null, up: GIVE[i] ? null : UPG[i % UPG.length], scale: TT.sc, tc: hex };
 }
 const SAVE_K = 'hue_save';
-let save = (() => { try { return JSON.parse(localStorage.getItem(SAVE_K)) || null; } catch (e) { return null; } })() || { have: ['red'], beat: [], won: false, up: {} };
+let save = (() => { try { return JSON.parse(localStorage.getItem(SAVE_K)) || null; } catch (e) { return null; } })() || { have: ['white'], beat: [], won: false, up: {} };
 save.up = save.up || {}; save.beat = (save.beat || []).filter(x => typeof x === 'number');
+// V02 save: the ladder changed (48 bosses, white brush first) → old saves start the new ladder but keep their upgrades
+if (save.v !== 2) { save = { v: 2, have: ['white'], beat: [], won: false, up: save.up || {}, pal: [] }; try { localStorage.setItem('hue_save', JSON.stringify(save)); } catch (e) {} }
+save.pal = save.pal || []; if (!save.have.includes('white')) save.have.unshift('white');
 const keep = () => { try { localStorage.setItem(SAVE_K, JSON.stringify(save)); } catch (e) {} };
 const has = id => save.have.includes(id);
 const beaten = i => save.beat.includes(i);
@@ -101,10 +133,10 @@ const maxHp = () => Math.min(10, 5 + U('heart')), maxTank = () => 100 + 15 * U('
 const firstLeft = () => { for (let i = 0; i < NB; i++) if (!beaten(i)) return i; return -1; };
 // the shared part of beating a boss (3D and 2D): save, charm, message
 function reward(i) {
-  if (beaten(i)) return; const B = BOSS(i); save.beat.push(i);
-  let txt = '';
-  if (B.gives && !has(B.gives)) { save.have.push(B.gives); const C = COLS.find(c => c.id === B.gives); txt = T('تميمة: لون ', 'Charm: ') + C.name + ' — ' + C.power; }
-  else if (B.up) { save.up[B.up[0]] = U(B.up[0]) + 1; txt = T('تميمة: ', 'Charm: ') + B.up[1]; }
+  if (beaten(i)) return; const B = BOSS(i); save.beat.push(i); if (!save.pal.includes(i)) save.pal.push(i);
+  let txt = '<span style="color:' + B.css + '">●</span> ' + T('أخدت لونه: ', 'You took its colour: ') + B.colName + ' (' + B.tierName + ')<br>';
+  if (B.gives && !has(B.gives)) { save.have.push(B.gives); const C = COLS.find(c => c.id === B.gives); txt += T('تميمة: لون ', 'Charm: ') + C.name + ' — ' + C.power; }
+  else if (B.up) { save.up[B.up[0]] = U(B.up[0]) + 1; txt += T('تميمة: ', 'Charm: ') + B.up[1]; }
   keep(); chips(); hearts();
   say('✨ ' + T('هزمت ', 'You beat ') + B.name + '!<br>' + txt + '<br><small>' + save.beat.length + ' / ' + NB + '</small>', 4200); sfx(880, 0.3); sfx(1320, 0.4);
 }
@@ -176,7 +208,7 @@ function makeHero() {
   if (h) { const tip = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.5 })); tip.position.set(0.7, 1.2, 0.4); h.add(tip); h.userData.tip = tip; return h; }
   return figure(0x6366f1);
 }
-const me = { pos: new THREE.Vector3(0, 0, 6), vy: 0, yaw: Math.PI, pitch: 0.25, jumps: 0, hp: 5, tank: 100, col: 'red', cd: 0, mesh: null, ground: true };
+const me = { pos: new THREE.Vector3(0, 0, 6), vy: 0, yaw: Math.PI, pitch: 0.25, jumps: 0, hp: 5, tank: 100, col: 'white', cd: 0, mesh: null, ground: true };
 // your THE TEXT hero (front / side / back drawings): wait until the pictures are decoded
 let HERO_IMGS = null;
 (() => { let H = {}; try { H = JSON.parse(localStorage.getItem('tt_hero') || '{}') || {}; } catch (e) {}
@@ -215,7 +247,7 @@ function hitPaint(at, sh) {
   const r = (sh.big ? 4.5 : 2.4) * (sh.sp || 1); splat(at.x, 0, at.z, sh.col.hex, (sh.big ? 2.2 : 1.2) * (sh.sp || 1));
   paintables.forEach(p => { const d = Math.hypot(p.pos.x - at.x, p.pos.z - at.z); if (d < p.r + r && p.k < 1) { p.k = Math.min(1, p.k + (sh.big ? 0.5 : 0.34)); tint(p); } });
 }
-function bossDmg(colId) { return (colId === 'purple' ? 1.4 : 2) * (colId === 'orange' ? 2 : 1) * (1 + 0.15 * U('power')); }
+function bossDmg(colId) { return (colId === 'purple' ? 1.4 : 2) * (colId === 'orange' ? 2 : 1) * (colId === 'red' ? 2.5 : colId === 'blue' || colId === 'yellow' ? 1.8 : 1) * (1 + 0.15 * U('power')); }
 function pinkHeal(b, colId) { if (colId !== 'pink') return; b.hits = (b.hits || 0) + 1; if (b.hits % 10 === 0 && me.hp < maxHp()) { me.hp++; hearts(); } }
 function bossHit(b, sh) {
   if (b.done) return; b.paint = Math.min(b.hp, b.paint + bossDmg(sh.col.id)); b.p.k = b.paint / b.hp; tint(b.p); if (sh.mine) pinkHeal(b, sh.col.id);
@@ -337,13 +369,13 @@ function step(dt) {
     if (b.done) { b.m.rotation.y += dt * 0.6; return; }
     b.m.position.set(b.home.x + Math.sin(b.t * 0.5) * 5, b.kind === 'ghost' ? 1 + Math.sin(b.t * 2) * 0.4 : 0, b.home.z + Math.cos(b.t * 0.4) * 5);
     const d = b.m.position.distanceTo(me.pos); if (d < nd) { nd = d; near = b; }
-    if (d < 30) { b.m.rotation.y = Math.atan2(me.pos.x - b.m.position.x, me.pos.z - b.m.position.z); b.cd -= dt; if (b.cd <= 0) { b.cd = (1.4 + Math.random()) * (me.col === 'cyan' ? 1.8 : 1) * Math.max(0.55, 1 - b.i / 120); goo(b.m.position.clone().setY(3), me.pos); } } });
+    if (d < 30) { b.m.rotation.y = Math.atan2(me.pos.x - b.m.position.x, me.pos.z - b.m.position.z); b.cd -= dt; if (b.cd <= 0) { b.cd = (1.4 + Math.random()) * (me.col === 'cyan' ? 1.8 : 1) * b.rate; goo(b.m.position.clone().setY(3), me.pos); } } });
   if (thief) { thief.t += dt; thief.m.userData.anim(dt, 1); thief.m.position.set(Math.sin(thief.t * 0.6) * 8, 1.5 + Math.sin(thief.t * 2) * 0.5, Math.cos(thief.t * 0.5) * 8); thief.m.rotation.y = Math.atan2(me.pos.x - thief.m.position.x, me.pos.z - thief.m.position.z);
     thief.cd -= dt; if (thief.cd <= 0) { thief.cd = 0.8; goo(thief.m.position.clone().setY(5), me.pos); } }
   // boss bar
   const bb = $('bossBar');
   if (thief) { bb.style.display = 'block'; $('bossName').textContent = thief.name; $('bossB').innerHTML = COLS.map(c => '<i><u style="width:' + (thief.bars[c.id] / thief.need * 100) + '%;background:' + c.css + '"></u></i>').join(''); }
-  else if (near && nd < 34) { bb.style.display = 'block'; $('bossName').textContent = near.name + ' · ' + (save.beat.length + 1) + '/' + NB; $('bossB').innerHTML = '<i><u style="width:' + (near.paint / near.hp * 100) + '%;background:linear-gradient(90deg,#ef4444,#facc15,#22c55e,#3b82f6,#a855f7)"></u></i>'; }
+  else if (near && nd < 34) { bb.style.display = 'block'; $('bossName').textContent = near.name + ' · ' + (save.beat.length + 1) + '/' + NB; $('bossB').innerHTML = '<i><u style="width:' + (near.paint / near.hp * 100) + '%;background:' + near.css + ';box-shadow:inset 0 0 0 2px ' + near.tierCol + '"></u></i>'; }
   else bb.style.display = 'none';
   // goo hurts you (only on your own phone)
   for (let i = goos.length - 1; i >= 0; i--) { const g = goos[i]; g.v.y -= 18 * dt; g.m.position.addScaledVector(g.v, dt); g.life -= dt; let gone = g.life <= 0;
@@ -369,9 +401,11 @@ requestAnimationFrame(frame);
 
 // ---------- menu ----------
 function menuText() {
-  $('story').innerHTML = T('في يوم صحينا لقينا العالم كله رمادي… <b>سارق الألوان</b> سرق كل لون في الدنيا وادّاه لـ47 زعيم.<br>معاك فرشة واحدة باللون الأحمر. <b>لوّن الزعيم لحد ما يرجع بألوانه</b> — وهيديك تميمة: لون جديد وقدرة جديدة.',
-    'One morning the whole world was grey… <b>the Colour Thief</b> stole every colour and gave them to 47 bosses.<br>You have one brush, in red. <b>Paint a boss until its colours come back</b> — it gives you a charm: a new colour and a new power.');
-  $('mCharms').innerHTML = COLS.map(c => '<span style="' + (has(c.id) ? 'color:' + c.css : 'opacity:.35') + '">' + (has(c.id) ? '●' : '🔒') + ' ' + c.name + ' · ' + c.power + '</span>').join('');
+  $('story').innerHTML = T('في يوم صحينا لقينا العالم كله رمادي… <b>سارق الألوان</b> سرق كل لون في الدنيا وادّاه لـ48 زعيم — كل زعيم معاه لون.<br>معاك فرشة بيضا. <b>لوّن الزعيم لحد ما يرجع بألوانه وخد لونه.</b><br>كل ما اللون أهم كل ما الزعيم أقوى: 18 لون فاتح <b style="color:#4ade80">سهل</b> ← 18 لون <b style="color:#facc15">متوسط</b> ← 9 ألوان (التانوية والتلاتية) <b style="color:#fb923c">صعب</b> ← الـ3 الرئيسية (أحمر، أزرق، أصفر) <b style="color:#ef4444">قوي جدًا 👑</b>.',
+    'One morning the whole world was grey… <b>the Colour Thief</b> stole every colour and gave them to 48 bosses — each holds one colour.<br>You have a white brush. <b>Paint a boss until its colours come back and take its colour.</b><br>The more important the colour, the stronger the boss: 18 light shades <b style="color:#4ade80">easy</b> → 18 shades <b style="color:#facc15">medium</b> → 9 secondary + tertiary <b style="color:#fb923c">hard</b> → the 3 primaries (red, blue, yellow) <b style="color:#ef4444">very strong 👑</b>.');
+  $('mCharms').innerHTML = '<div style="width:100%;font-weight:900;margin:4px 0">' + T('🎨 سلّم الألوان — ', '🎨 Colour ladder — ') + save.pal.length + ' / ' + NB + '</div>'
+    + TIERS.map((tt, ti) => '<div style="width:100%;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-items:center"><b style="color:' + tt.c + ';font-size:12px;min-width:74px">' + tt.n + '</b>' + LADDER.map((L, i) => tierOf(i) === ti ? '<i title="' + (EN ? L[2] : L[1]) + '" style="width:16px;height:16px;border-radius:50%;display:inline-block;border:2px solid #000;background:' + (save.pal.includes(i) ? L[0] : '#3f3f46') + '"></i>' : '').join('') + '</div>').join('')
+    + COLS.map(c => '<span style="' + (has(c.id) ? 'color:' + c.css : 'opacity:.35') + '">' + (has(c.id) ? '●' : '🔒') + ' ' + c.name + ' · ' + c.power + '</span>').join('');
   $('bSolo').textContent = '🧊 3D — ' + (save.beat.length ? T('كمّل ▶', 'Continue ▶') : T('ابدأ ▶', 'Play ▶'));
   $('b2d').textContent = '🖼️ 2D — ' + T('مراحل من الجنب ▶', 'side-view levels ▶');
   $('prog').textContent = T('الزعما: ', 'Bosses: ') + save.beat.length + ' / ' + NB + (save.won ? ' · 🏆' : '') + ' · ' + T('تمائم زيادة: ', 'extra charms: ') + Object.values(save.up).reduce((a, b) => a + b, 0);
@@ -381,7 +415,7 @@ function menuText() {
     : T('WASD مشي · اسحب بالماوس تلف · اضغط كليك وسيبه للتلوين · Space نط · 1-8 الألوان', 'WASD walk · drag the mouse to look · hold click to paint · Space jump · 1-8 colours');
 }
 function start() { $('menu').hidden = true; state = 'play'; me.hp = maxHp(); me.tank = maxTank(); spawnAll(); chips(); hearts(); say(T('في كل ركن زعيم رمادي — لوّنه!', 'A grey boss waits in each corner — paint it!'), 3000); if (save.beat.length >= NB && !save.won) spawnThief(); }
-$('bSolo').onclick = start; $('b2d').onclick = () => import('./hue2d.js?v=V01').then(m => m.play2D({ THREE, $, T, EN, COLS, NB, BOSS, save, keep, has, beaten, U, maxHp, maxTank, firstLeft, reward, say, sfx, chips, hearts, me, keys, joy, isTouch, pick, inp: { paint: () => paintHeld, jump: () => { const j = jumpQ; jumpQ = false; return j; } }, heroImgs: () => HERO_IMGS, onExit: () => { state = 'menu'; $('menu').hidden = false; menuText(); } })).then(() => { $('menu').hidden = true; state = '2d'; }); $('bNet').onclick = online;
+$('bSolo').onclick = start; $('b2d').onclick = () => import('./hue2d.js?v=V02').then(m => m.play2D({ THREE, $, T, EN, COLS, NB, BOSS, save, keep, has, beaten, U, maxHp, maxTank, firstLeft, reward, say, sfx, chips, hearts, me, keys, joy, isTouch, pick, inp: { paint: () => paintHeld, jump: () => { const j = jumpQ; jumpQ = false; return j; } }, heroImgs: () => HERO_IMGS, onExit: () => { state = 'menu'; $('menu').hidden = false; menuText(); } })).then(() => { $('menu').hidden = true; state = '2d'; }); $('bNet').onclick = online;
 $('bReset').onclick = () => { if (!confirm(T('تمسح كل التمائم وتبدأ من الأول؟', 'Clear every charm and start over?'))) return; localStorage.removeItem(SAVE_K); location.reload(); };
 menuText(); chips(); hearts();
 // "play with someone near you": guard.js presses the [data-online] button by itself when the link has #near=CODE
