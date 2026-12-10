@@ -37,14 +37,20 @@ h2{font-size:18px;margin:22px 0 10px}
   <div id="list"></div>
 </div>
 <script src="core.js?v=V04"></script>
-<script src="g_arcade.js?v=V03"></script><script src="g_shoot.js?v=V03"></script><script src="g_ball.js?v=V03"></script><script src="g_puzzle.js?v=V03"></script><script src="g_puzzle2.js?v=V03"></script><script src="g_souls.js?v=V03"></script><script src="g_misc.js?v=V03"></script>
+<script src="g_arcade.js?v=V03"></script><script src="g_shoot.js?v=V03"></script><script src="g_ball.js?v=V03"></script><script src="g_puzzle.js?v=V03"></script><script src="g_puzzle2.js?v=V03"></script><script src="g_souls.js?v=V03"></script><script src="g_misc.js?v=V03"></script><script src="g_more.js?v=V01"></script><script src="g_online.js?v=V01"></script>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); }, T = PK.T, cat = 'all', q = '';
-  if (PK.en) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; document.title = 'ARCADE 50 — 50 games · DINOSPEAR'; }
+  if (PK.en) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr';  }
+  // offline (no internet / offline menu): the online race games are left out completely
+  var OFF = (function () { try { return !navigator.onLine || /[?&]offline=1/.test(location.search) || sessionStorage.getItem('ds_offline') === '1' || localStorage.getItem('ds_play_mode') === 'off'; } catch (e) { return !navigator.onLine; } })();
+  if (OFF) { PK.games = PK.games.filter(function (g) { return !g.o; }); delete PK.cats.online; }
   var n = PK.games.length;
+  document.title = T('أركيد ' + n + ' لعبة · DINOSPEAR', 'ARCADE ' + n + ' games · DINOSPEAR');
   $('h1').textContent = T('أركيد ' + n + ' — ' + n + ' لعبة', 'ARCADE ' + n + ' — ' + n + ' games');
-  $('sub').textContent = T('كل لعبة بتشتغل على الموبايل والكمبيوتر، من غير نت بعد أول زيارة. وفيه ألعاب صعبة على طريقة السولز ☠.', 'Every game works on phone and PC, offline after the first visit. Plus hard souls-like duels ☠.');
+  $('sub').textContent = T(OFF ? 'كل الألعاب دي بتشتغل من غير نت، على الموبايل والكمبيوتر. وفيه ألعاب صعبة على طريقة السولز ☠.' : 'كل لعبة بتشتغل على الموبايل والكمبيوتر. ألعاب 🌐 بتسابق فيها صحابك لايف، والباقي بيشتغل من غير نت كمان. وفيه ألعاب صعبة على طريقة السولز ☠.', OFF ? 'All these games work with no internet, on phone and PC. Plus hard souls-like duels ☠.' : 'Every game works on phone and PC. 🌐 games are live races with friends; the rest work offline too. Plus hard souls-like duels ☠.');
+  // ⭐ game of the day: the same game for everyone today, a new one tomorrow
+  (function () { var d = Math.floor((Date.now() + 2 * 36e5) / 864e5), g = PK.games[(d * 37) % PK.games.length]; if (!g) return; var a = document.createElement('a'); a.href = 'play.html?g=' + g.id; a.className = 'chip on'; a.style.cssText = 'display:inline-block;margin:0 0 10px;text-decoration:none'; a.textContent = '⭐ ' + T('لعبة النهارده: ', 'Game of the day: ') + g.i + ' ' + PK.name(g); $('sub').insertAdjacentElement('afterend', a); })();
   $('q').placeholder = '🔎 ' + T('دوّر على لعبة', 'Search a game');
   var chips = $('chips'); function chip(k, label) { var b = document.createElement('button'); b.className = 'chip' + (k === cat ? ' on' : ''); b.type = 'button'; b.textContent = label; b.onclick = function () { cat = k; [].forEach.call(chips.children, function (x) { x.classList.toggle('on', x === b); }); try { b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch (e) {} draw(); }; chips.appendChild(b); }
   chip('all', T('الكل', 'All') + ' ' + n); Object.keys(PK.cats).forEach(function (k) { chip(k, PK.cats[k][PK.en ? 1 : 0]); });

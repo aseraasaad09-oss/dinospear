@@ -33,7 +33,7 @@ body.touch #pad.on{display:flex}@media (orientation:portrait){body.touch.padon #
 <div id="rot"></div><div id="pad"><div class="g" id="dp"><i></i><button data-k="up">▲</button><i></i><button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button></div><div class="g" id="ab"><button data-k="c" id="cb" hidden>🧪</button><button data-k="b">B</button><button data-k="a">A</button></div></div>
 <div id="ov"><div class="card" id="card"></div></div>
 <script src="core.js?v=V04"></script>
-<script src="g_arcade.js?v=V03"></script><script src="g_shoot.js?v=V03"></script><script src="g_ball.js?v=V03"></script><script src="g_puzzle.js?v=V03"></script><script src="g_puzzle2.js?v=V03"></script><script src="g_souls.js?v=V03"></script><script src="g_misc.js?v=V03"></script>
+<script src="g_arcade.js?v=V03"></script><script src="g_shoot.js?v=V03"></script><script src="g_ball.js?v=V03"></script><script src="g_puzzle.js?v=V03"></script><script src="g_puzzle2.js?v=V03"></script><script src="g_souls.js?v=V03"></script><script src="g_misc.js?v=V03"></script><script src="g_more.js?v=V01"></script><script src="g_online.js?v=V01"></script>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); }, T = PK.T, id = (location.search.match(/[?&]g=([\w-]+)/) || [])[1], def = PK.get(id), cv = $('cv'), run = null, card = $('card'), ov = $('ov');
@@ -42,14 +42,14 @@ body.touch #pad.on{display:flex}@media (orientation:portrait){body.touch.padon #
   function fit() { var pd = $('pad'), on = document.body.classList.contains('touch') && pd.classList.contains('on'); document.body.classList.toggle('padon', on); document.documentElement.style.setProperty('--padh', on ? (pd.offsetHeight + 6) + 'px' : '0px'); var land = innerWidth > innerHeight; document.documentElement.style.setProperty('--padl', on && land ? ($('dp').offsetWidth + 18) + 'px' : '0px'); document.documentElement.style.setProperty('--padr', on && land ? ($('ab').offsetWidth + 18) + 'px' : '0px'); var st = $('stage'), w = st.clientWidth - 8, h = st.clientHeight - 8, s = Math.min(w / 800, h / 500); if (!(s > 0)) s = 1; cv.style.width = Math.floor(800 * s) + 'px'; cv.style.height = Math.floor(500 * s) + 'px'; }
   addEventListener('resize', fit); fit();
   if (!def) { card.innerHTML = '<div class="big">🤔</div><h2>' + T('اللعبة مش موجودة', 'Game not found') + '</h2><button onclick="location.href=\'index.html\'">' + T('رجوع للألعاب', 'Back to games') + '</button>'; return; }
-  document.title = PK.name(def) + ' — ARCADE 50';
+  document.title = PK.name(def) + ' — ARCADE';
   $('ttl').textContent = def.i + ' ' + PK.name(def);
   $('mt').textContent = PK.mute ? '🔇' : '🔊'; $('mt').onclick = function () { PK.mute = !PK.mute; try { localStorage.setItem('pk_mute', PK.mute ? '1' : '0'); } catch (e) {} $('mt').textContent = PK.mute ? '🔇' : '🔊'; };
   var pad = $('pad'); if (def.t === 'k') pad.classList.add('on'); if (def.c === 'souls') $('cb').hidden = false; fit(); $('rot').textContent = PK.en ? '📱↻ Turn your phone sideways for a bigger screen' : '📱↻ لف التليفون بالعرض عشان الشاشة تكبر';
   function stars(n) { return '★'.repeat(n) + '☆'.repeat(5 - n); }
   function start() {
     ov.classList.add('h'); if (run) run.stop(); $('sc').textContent = '0';
-    run = PK.run(def, { cv: cv, onScore: function (s) { $('sc').textContent = Math.floor(s); }, onEnd: function (win, msg, sc) { var best = PK.best(def.id); card.innerHTML = '<div class="big">' + (win ? '🏆' : '💥') + '</div><h2>' + (win ? T('كسبت!', 'You won!') : T('خسرت!', 'Game over')) + '</h2><p>' + T('نتيجتك: ', 'Score: ') + '<b>' + sc + '</b>' + (msg ? ' · ' + msg : '') + '<br><small>' + T('أحسن نتيجة: ', 'Best: ') + best + '</small></p><button id="again">' + T('العب تاني', 'Play again') + '</button><br><button id="list" style="background:#334155;font-size:15px">' + T('كل الألعاب', 'All games') + '</button>'; ov.classList.remove('h'); $('again').onclick = start; $('list').onclick = function () { location.href = 'index.html'; }; } });
+    run = PK.run(def, { cv: cv, onScore: function (s) { $('sc').textContent = Math.floor(s); if (PK.onScore) PK.onScore(s); }, onEnd: function (win, msg, sc) { if (PK.onEnd) PK.onEnd(win, sc); var best = PK.best(def.id); card.innerHTML = '<div class="big">' + (win ? '🏆' : '💥') + '</div><h2>' + (win ? T('كسبت!', 'You won!') : T('خسرت!', 'Game over')) + '</h2><p>' + T('نتيجتك: ', 'Score: ') + '<b>' + sc + '</b>' + (msg ? ' · ' + msg : '') + '<br><small>' + T('أحسن نتيجة: ', 'Best: ') + best + '</small></p><button id="again">' + T('العب تاني', 'Play again') + '</button><br><button id="list" style="background:#334155;font-size:15px">' + T('كل الألعاب', 'All games') + '</button>'; ov.classList.remove('h'); $('again').onclick = start; $('list').onclick = function () { location.href = 'index.html'; }; } });
     fit();
   }
   card.innerHTML = '<div class="big">' + def.i + '</div><h2>' + PK.name(def) + '</h2><p><small>' + stars(def.h) + ' ' + T('الصعوبة', 'difficulty') + '</small></p><p>' + def.d[PK.en ? 1 : 0] + '</p><button id="go">▶ ' + T('ابدأ', 'Start') + '</button>';
@@ -64,6 +64,19 @@ body.touch #pad.on{display:flex}@media (orientation:portrait){body.touch.padon #
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
   });
   if (/[?&]auto=1/.test(location.search)) start();
+  // 🌐 online race games: same level (seed) for everyone in the room + live score board (ds_net.js). Alone it just plays normally.
+  if (def.o) {
+    var OFF = (function () { try { return !navigator.onLine || /[?&]offline=1/.test(location.search) || sessionStorage.getItem('ds_offline') === '1' || localStorage.getItem('ds_play_mode') === 'off'; } catch (e) { return true; } })();
+    var mr = Math.random, raced = false;
+    if (!OFF) { var sn = document.createElement('script'); sn.src = '../../assets/js/ds_net.js?v=V06'; sn.onload = function () {
+      if (!window.DSNet) return;
+      DSNet.race({ game: 'pack_' + def.id, title: PK.name(def), fabStyle: 'top:auto!important;bottom:calc(env(safe-area-inset-bottom) + var(--padh,0px) + 14px)!important;left:auto!important;right:10px!important', onGo: function (seed) { var r = DSNet.rng ? DSNet.rng(seed) : null; Math.random = r || mr; raced = true; start(); DSNet.status('play'); } });
+    }; document.head.appendChild(sn); }
+    var _start = start; start = function () { if (!raced) Math.random = mr; raced = false; _start(); };
+    $('go').onclick = start; $('rs').onclick = start;
+    PK.onScore = function (s) { if (window.DSNet) DSNet.score(Math.floor(s)); };
+    PK.onEnd = function (win) { if (window.DSNet) DSNet.status(win ? 'win' : 'dead'); };
+  }
 })();
 </script>
 <script src="../../assets/js/game_admin.js?v=V02" defer></script></body>
