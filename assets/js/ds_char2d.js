@@ -157,7 +157,7 @@
       '#dsCharFab{position:fixed;z-index:2147483000;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(15,23,42,.8);font-size:20px;cursor:pointer}';
     document.head.appendChild(s);
   }
-  function needDraw(cb) { if (window.DSDraw) return cb(); var me = document.querySelector('script[src*="ds_char2d.js"]'), s = document.createElement('script'); s.src = (me ? me.src.replace(/ds_char2d\.js.*$/, '') : '../assets/js/') + 'ds_draw.js?v=V02'; s.onload = cb; document.head.appendChild(s); }
+  function needDraw(cb) { if (window.DSDraw) return cb(); var me = document.querySelector('script[src*="ds_char2d.js"]'), s = document.createElement('script'); s.src = (me ? me.src.replace(/ds_char2d\.js.*$/, '') : '../assets/js/') + 'ds_draw.js?v=V03'; s.onload = cb; document.head.appendChild(s); }
   function drawMine() {
     needDraw(function () {
       window.DSDraw.open({ w: 480, h: 480, bg: null, start: IMG && IMG.naturalWidth ? IMG : null, title: T('ارسم شخصيتك — باصّة يمين', 'Draw your hero — looking right'),

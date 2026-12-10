@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V03"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020">
+<title>🧊 معرض الموديلات 3D · 3D MODELS — DINOSPEAR</title><link rel="icon" href="../favicon.svg">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<style>
+/* 🧊 3D MODELS (stage 27): real 3D models from the internet (Khronos glTF Sample Assets, open licences: CC0 / CC-BY 4.0, credit shown on each one)
+   + your own .glb / .gltf file or a link to one. Turn it with a finger, zoom, play its animations. Nothing is uploaded: your file stays on your phone. */
+:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#0b1020;color:#fff;font-family:system-ui,'Segoe UI',Tahoma,sans-serif}
+.wrap{max-width:1000px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 40px;display:grid;gap:12px}
+.top{display:flex;justify-content:space-between;gap:8px}.top a,.top button{color:#fff;text-decoration:none;background:#ffffff14;border:1px solid #ffffff26;border-radius:999px;padding:8px 14px;font:800 14px system-ui,Tahoma;cursor:pointer}
+h1{margin:0;font-size:clamp(22px,6vw,34px)}.sub{margin:0;opacity:.8;line-height:1.6}
+#view{position:relative;width:100%;aspect-ratio:16/10;max-height:62vh;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#334155,#0f172a);border:3px solid #0b0b12}
+#view canvas{width:100%!important;height:100%!important;display:block;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;background:#0b102099}
+#info{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#nm{font-size:18px;font-weight:800}#cr{font-size:12px;opacity:.75}#cr a{color:#93c5fd}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:0;border-radius:999px;padding:9px 14px;font:800 14px system-ui,Tahoma;color:#fff;background:#334155;cursor:pointer}.btn.on{background:#7c3aed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.m{border:2px solid #ffffff1f;background:#ffffff0d;border-radius:16px;color:#fff;padding:10px 6px;font:700 13px system-ui,Tahoma;cursor:pointer;display:grid;gap:3px;justify-items:center;text-align:center}
+.m i{font-style:normal;font-size:28px}.m small{opacity:.6;font-size:11px;direction:ltr;unicode-bidi:isolate}.m.on{border-color:#facc15;background:#facc1522}
+.own{display:grid;gap:8px;background:#ffffff0a;border:1px dashed #ffffff33;border-radius:16px;padding:12px}
+.own input[type=url]{width:100%;padding:10px;border-radius:12px;border:1px solid #ffffff33;background:#0b1020;color:#fff;font:14px system-ui}
+h2{margin:4px 0 0;font-size:18px}
+</style></head><body>
+<div class="wrap">
+ <div class="top"><a href="chars.html" id="back"></a><button type="button" id="lang"></button></div>
+ <h1 id="h"></h1><p class="sub" id="sub"></p>
+ <div id="view"><div id="load"></div></div>
+ <div id="info"><div><div id="nm"></div><div id="cr"></div></div><div class="row" id="anims"></div></div>
+ <div class="row"><button class="btn on" id="spin"></button><button class="btn" id="reset"></button><button class="btn" id="bg"></button></div>
+ <h2 id="h2a"></h2><div class="grid" id="list"></div>
+ <h2 id="h2b"></h2>
+ <div class="own"><label class="btn" style="text-align:center"><span id="pickT"></span><input type="file" id="file" accept=".glb,.gltf" hidden></label>
+  <input type="url" id="url" placeholder="https://…/model.glb"><button class="btn" id="go"></button><small id="ownNote" style="opacity:.7"></small></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+let en = false; try { en = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+if (en) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+const T = (a, e) => en ? e : a, $ = i => document.getElementById(i);
+$('back').textContent = T('معمل الشخصيات →', '← Character Lab'); $('lang').textContent = en ? 'عربي' : 'English';
+$('lang').onclick = () => { try { localStorage.setItem('aser_lang', en ? 'ar' : 'en'); } catch (e) {} location.reload(); };
+$('h').textContent = '🧊 ' + T('معرض الموديلات 3D', '3D Models');
+$('sub').textContent = T('موديلات 3D حقيقية من النت برخص مفتوحة. لفّها بصباعك، قرّب وبعّد، وشغّل حركاتها. وتقدر تفتح موديل .glb عندك أو من لينك.', 'Real 3D models from the internet with open licences. Turn them with a finger, zoom, play their animations. You can also open your own .glb file or a link.');
+$('h2a').textContent = '🌐 ' + T('موديلات من النت', 'Models from the internet');
+$('h2b').textContent = '📁 ' + T('موديل من عندك', 'Your own model');
+$('pickT').textContent = '📁 ' + T('افتح ملف .glb من الموبايل', 'Open a .glb file');
+$('go').textContent = '🔗 ' + T('افتح من لينك', 'Open from a link');
+$('ownNote').textContent = T('الملف بيفضل على جهازك ومش بيترفع في أي حتة. ينفع موديلات من Sketchfab أو Poly Pizza أو Kenney (حمّلها .glb).', 'Your file stays on your device and is not uploaded anywhere. Models from Sketchfab, Poly Pizza or Kenney work (download as .glb).');
+$('spin').textContent = '🔄 ' + T('لفّ لوحده', 'Auto spin'); $('reset').textContent = '🎯 ' + T('رجّع الكاميرا', 'Reset camera'); $('bg').textContent = '🌗 ' + T('الخلفية', 'Background');
+const B = 'https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/';
+const M = [
+  ['Fox', '🦊', ['ثعلب', 'Fox'], 'CC0 / CC-BY 4.0', 0.08],
+  ['CesiumMan', '🚶', ['راجل ماشي', 'Walking man'], 'CC-BY 4.0', 0.3],
+  ['BrainStem', '🤖', ['روبوت راقص', 'Dancing robot'], 'CC-BY 4.0', 1],
+  ['RiggedFigure', '🧍', ['مجسّم متحرّك', 'Rigged figure'], 'CC-BY 4.0', 0.01],
+  ['CesiumMilkTruck', '🚚', ['عربية لبن', 'Milk truck'], 'CC-BY 4.0', 0.2],
+  ['ToyCar', '🏎️', ['عربية لعبة', 'Toy car'], 'CC0 / CC-BY 4.0', 4.3],
+  ['CarConcept', '🚗', ['عربية كونسبت', 'Concept car'], 'CC-BY 4.0', 9],
+  ['DragonAttenuation', '🐉', ['تنين كريستال', 'Glass dragon'], 'CC0 / CC-BY 4.0', 4],
+  ['BoomBox', '📻', ['كاسيت', 'Boombox'], 'CC0 / CC-BY 4.0', 10],
+  ['Lantern', '🏮', ['فانوس', 'Lantern'], 'CC0 / CC-BY 4.0', 9],
+  ['Avocado', '🥑', ['أفوكادو', 'Avocado'], 'CC0 / CC-BY 4.0', 8],
+  ['WaterBottle', '🧴', ['زمزمية', 'Water bottle'], 'CC0 / CC-BY 4.0', 8.5],
+  ['ChronographWatch', '⌚', ['ساعة', 'Watch'], 'CC-BY 4.0', 6],
+  ['SheenChair', '🪑', ['كرسي', 'Chair'], 'CC0 / CC-BY 4.0', 3.8],
+  ['IridescenceLamp', '💡', ['أباجورة قزحية', 'Rainbow lamp'], 'CC-BY 4.0', 3.7]
+];
+const view = $('view'), ren = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+ren.setPixelRatio(Math.min(2, devicePixelRatio)); ren.toneMapping = THREE.ACESFilmicToneMapping; ren.outputColorSpace = THREE.SRGBColorSpace; view.prepend(ren.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, 1.6, 0.01, 1000);
+const pm = new THREE.PMREMGenerator(ren); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1)); const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(3, 5, 4); scene.add(sun);
+const ctl = new OrbitControls(cam, ren.domElement); ctl.enableDamping = true; ctl.autoRotate = true; ctl.autoRotateSpeed = 1.5;
+const loader = new GLTFLoader(), clock = new THREE.Clock();
+let cur = null, mixer = null, home = null, dark = true, token = 0;
+function size() { const w = view.clientWidth, h = view.clientHeight; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', size); size();
+function frame() { const b = new THREE.Box3().setFromObject(cur), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), r = Math.max(s.x, s.y, s.z) || 1;
+  cur.position.sub(c); const d = r * 1.7; cam.near = r / 100; cam.far = r * 100; cam.updateProjectionMatrix(); cam.position.set(d * .7, d * .45, d); ctl.target.set(0, 0, 0); ctl.update(); home = cam.position.clone(); }
+function show(src, name, credit, isUrl) {
+  const my = ++token; $('load').hidden = false; $('load').textContent = '⏳ ' + T('بيحمّل…', 'Loading…'); $('anims').innerHTML = '';
+  loader.load(src, g => {
+    if (my !== token) return; if (cur) scene.remove(cur); mixer = null; cur = g.scene; scene.add(cur); frame(); $('load').hidden = true;
+    $('nm').textContent = name; $('cr').innerHTML = credit;
+    if (g.animations.length) { mixer = new THREE.AnimationMixer(cur); let act = null;
+      const play = (i, b) => { if (act) act.fadeOut(.3); act = mixer.clipAction(g.animations[i]).reset().fadeIn(.3).play(); [...$('anims').children].forEach(x => x.classList.toggle('on', x === b)); };
+      g.animations.slice(0, 8).forEach((a, i) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = '▶ ' + (a.name || T('حركة ', 'Move ') + (i + 1)); b.onclick = () => play(i, b); $('anims').appendChild(b); if (!i) play(0, b); }); }
+    if (isUrl) URL.revokeObjectURL(src);
+  }, x => { if (my === token && x.total) $('load').textContent = '⏳ ' + Math.min(99, Math.round(x.loaded / x.total * 100)) + '%'; },
+  () => { if (my === token) $('load').textContent = '⚠️ ' + T('الموديل ما اتفتحش. جرّب ملف .glb تاني.', 'Could not open this model. Try another .glb file.'); });
+}
+const list = $('list');
+M.forEach((m, i) => { const b = document.createElement('button'); b.className = 'm'; b.innerHTML = '<i></i><span></span><small></small>'; b.querySelector('i').textContent = m[1]; b.querySelector('span').textContent = T(m[2][0], m[2][1]); b.querySelector('small').textContent = m[4] + ' MB · ' + m[3];
+  b.onclick = () => { [...list.children].forEach(x => x.classList.toggle('on', x === b)); show(B + m[0] + '/glTF-Binary/' + m[0] + '.glb', m[1] + ' ' + T(m[2][0], m[2][1]), '© Khronos glTF Sample Assets · ' + m[3] + ' · <a target="_blank" rel="noopener" href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/' + m[0] + '">' + T('الحقوق والمؤلّف', 'credits & author') + '</a>'); };
+  list.appendChild(b); });
+list.children[0].click();
+$('file').onchange = e => { const f = e.target.files[0]; if (!f) return; [...list.children].forEach(x => x.classList.remove('on')); const u = URL.createObjectURL(f); const nm = f.name.replace(/[<>&"]/g, ''); show(u, '📁 ' + nm, T('موديل من جهازك', 'A model from your device'), true); };
+$('go').onclick = () => { const u = $('url').value.trim(); if (!/^https:\/\/\S+\.(glb|gltf)(\?\S*)?$/i.test(u)) { $('ownNote').textContent = '⚠️ ' + T('حط لينك https بيخلص بـ .glb أو .gltf', 'Paste an https link that ends in .glb or .gltf'); return; } [...list.children].forEach(x => x.classList.remove('on')); show(u, '🔗 ' + T('موديل من لينك', 'Model from a link'), T('من لينك انت حطّيته. اتأكد إن رخصته تسمح.', 'From a link you added. Check its licence.')); };
+$('spin').onclick = () => { ctl.autoRotate = !ctl.autoRotate; $('spin').classList.toggle('on', ctl.autoRotate); };
+$('reset').onclick = () => { if (home) { cam.position.copy(home); ctl.target.set(0, 0, 0); ctl.update(); } };
+$('bg').onclick = () => { dark = !dark; view.style.background = dark ? '' : 'radial-gradient(circle at 50% 30%,#f8fafc,#cbd5e1)'; };
+ren.setAnimationLoop(() => { const dt = clock.getDelta(); if (mixer) mixer.update(dt); ctl.update(); ren.render(scene, cam); });
+</script>
+</body></html>

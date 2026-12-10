@@ -1,4 +1,5 @@
-/* DINOSPEAR DRAW V02 (9/12): + mirror (symmetry), spray, rainbow, glow brushes, opacity, redo, guide layer (o.guide image + o.lines heights).
+/* DINOSPEAR DRAW V03 (stage 27): 〰️ smooth lines (steady hand, saved in ds_draw_smooth), pen pressure, every in-between point on fast strokes.
+   DINOSPEAR DRAW V02 (9/12): + mirror (symmetry), spray, rainbow, glow brushes, opacity, redo, guide layer (o.guide image + o.lines heights).
    DINOSPEAR DRAW V01 (9/12) — one drawing tool for the whole app.
    DSDraw.open({ w, h, bg, under, title, onDone(canvas) })
      w,h   : size of the drawing (default 720x720)
@@ -22,9 +23,9 @@
   function open(o) {
     o = o || {};
     if (!document.getElementById('dsDrawCss')) { var s = document.createElement('style'); s.id = 'dsDrawCss'; s.textContent = css; document.head.appendChild(s); }
-    var W = o.w || 720, H = o.h || 720, tool = 'pen', col = o.col || '#ef4444', size = 8, hist = [], redo = [], mirror = !!o.mirror, alpha = 1, hue = 0;
+    var W = o.w || 720, H = o.h || 720, tool = 'pen', col = o.col || '#ef4444', size = 8, hist = [], redo = [], mirror = !!o.mirror, alpha = 1, hue = 0, smooth = (function () { try { return localStorage.getItem('ds_draw_smooth') !== '0'; } catch (e) { return true; } })(), pr = 1;
     var box = document.createElement('div'); box.id = 'dsDraw'; box.dir = EN() ? 'ltr' : 'rtl';
-    box.innerHTML = '<div class="top"><button data-x>✕</button><b>🎨 ' + (o.title || T('ارسم', 'Draw')) + '</b><button data-m title="mirror"' + (mirror ? ' class="on"' : '') + '>🪞</button><button data-u>↩️</button><button data-r>↪️</button><button data-c>🗑</button><button class="ok" data-ok>✓ ' + T('تمام', 'Done') + '</button></div>' +
+    box.innerHTML = '<div class="top"><button data-x>✕</button><b>🎨 ' + (o.title || T('ارسم', 'Draw')) + '</b><button data-sm title="smooth"' + (smooth ? ' class="on"' : '') + '>〰️</button><button data-m title="mirror"' + (mirror ? ' class="on"' : '') + '>🪞</button><button data-u>↩️</button><button data-r>↪️</button><button data-c>🗑</button><button class="ok" data-ok>✓ ' + T('تمام', 'Done') + '</button></div>' +
       '<div class="stage"><div class="wrap"><canvas width="' + W + '" height="' + H + '"></canvas><canvas width="' + W + '" height="' + H + '"></canvas><canvas class="gd" width="' + W + '" height="' + H + '" style="pointer-events:none;opacity:.32"></canvas></div></div>' +
       '<div class="bar tools">' + TOOLS.map(function (t) { return '<button data-t="' + t[0] + '"' + (t[0] === tool ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>' +
       '<div class="bar cols">' + COLS.map(function (c) { return '<i data-col="' + c + '" style="background:' + c + '"' + (c === col ? ' class="on"' : '') + '></i>'; }).join('') + '<input type="color" value="#ef4444" data-pick style="width:34px;height:30px;border:0;background:none"></div>' +
@@ -74,6 +75,7 @@
       style(g); g.globalCompositeOperation = tool === 'erase' ? 'destination-out' : 'source-over';
       if (tool === 'spray') { var n = Math.round(size * 1.6); for (var k = 0; k < n; k++) { var an = Math.random() * 6.283, r = Math.random() * size * 1.4, f = Math.random(); g.fillRect(a.x + (b.x - a.x) * f + Math.cos(an) * r, a.y + (b.y - a.y) * f + Math.sin(an) * r, 1.6, 1.6); } }
       else { if (tool === 'rainbow') { hue = (hue + 6) % 360; g.strokeStyle = 'hsl(' + hue + ',95%,55%)'; } if (tool === 'glow') { g.shadowColor = col; g.shadowBlur = size * 1.6; g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, size * 0.45); }
+        if (tool !== 'glow' && pr !== 1) g.lineWidth = Math.max(1, g.lineWidth * pr);
         g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.shadowBlur = 0; }
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     }
@@ -86,10 +88,15 @@
     });
     prev.addEventListener('pointermove', function (e) {
       if (!down) return; var p = pos(e);
-      if (tool === 'pen' || tool === 'erase' || tool === 'spray' || tool === 'rainbow' || tool === 'glow') { stroke(last, p); if (mirror) stroke({ x: W - last.x, y: last.y }, { x: W - p.x, y: p.y }); last = p; }
+      if (tool === 'pen' || tool === 'erase' || tool === 'spray' || tool === 'rainbow' || tool === 'glow') {
+        // V03: every in-between point (fast strokes on phones stay round), pen pressure, and 〰️ smoothing (a steady hand)
+        var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; if (!evs.length) evs = [e];
+        evs.forEach(function (ev) { var q = pos(ev); pr = ev.pointerType === 'pen' && ev.pressure > 0 ? 0.35 + ev.pressure * 1.3 : 1;
+          if (smooth) q = { x: last.x + (q.x - last.x) * 0.4, y: last.y + (q.y - last.y) * 0.4 };
+          stroke(last, q); if (mirror) stroke({ x: W - last.x, y: last.y }, { x: W - q.x, y: q.y }); last = q; }); }
       else { pg.clearRect(0, 0, W, H); shape(pg, down, p); }
     });
-    function up(e) { if (!down) return; var p = pos(e); pg.clearRect(0, 0, W, H); if (!/^(pen|erase|spray|rainbow|glow)$/.test(tool)) { shape(g, down, p); if (mirror) shape(g, { x: W - down.x, y: down.y }, { x: W - p.x, y: p.y }); } g.globalAlpha = 1; down = null; }
+    function up(e) { if (!down) return; var p = pos(e); pg.clearRect(0, 0, W, H); if (smooth && last && /^(pen|erase|rainbow)$/.test(tool)) { stroke(last, p); if (mirror) stroke({ x: W - last.x, y: last.y }, { x: W - p.x, y: p.y }); } pr = 1; if (!/^(pen|erase|spray|rainbow|glow)$/.test(tool)) { shape(g, down, p); if (mirror) shape(g, { x: W - down.x, y: down.y }, { x: W - p.x, y: p.y }); } g.globalAlpha = 1; down = null; }
     prev.addEventListener('pointerup', up); prev.addEventListener('pointercancel', up);
     box.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { tool = b.getAttribute('data-t'); box.querySelectorAll('[data-t]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
     box.querySelectorAll('[data-col]').forEach(function (b) { b.onclick = function () { col = b.getAttribute('data-col'); box.querySelectorAll('[data-col]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
@@ -97,6 +104,7 @@
     box.querySelector('[data-sz]').oninput = function () { size = +this.value; box.querySelector('[data-szv]').textContent = size; };
     box.querySelector('[data-u]').onclick = function () { var h = hist.pop(); if (h) { redo.push(g.getImageData(0, 0, W, H)); g.putImageData(h, 0, 0); } };
     box.querySelector('[data-r]').onclick = function () { var h = redo.pop(); if (h) { hist.push(g.getImageData(0, 0, W, H)); g.putImageData(h, 0, 0); } };
+    box.querySelector('[data-sm]').onclick = function () { smooth = !smooth; this.classList.toggle('on', smooth); try { localStorage.setItem('ds_draw_smooth', smooth ? '1' : '0'); } catch (e) {} };
     box.querySelector('[data-m]').onclick = function () { mirror = !mirror; this.classList.toggle('on', mirror); };
     box.querySelector('[data-al]').oninput = function () { alpha = +this.value / 100; };
     box.querySelector('[data-c]').onclick = function () { snap(); g.clearRect(0, 0, W, H); if (o.bg) { g.fillStyle = o.bg; g.fillRect(0, 0, W, H); } };
