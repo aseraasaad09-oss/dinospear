@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DINOSPEAR — العب جوه ديسكورد</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:radial-gradient(circle at 50% -10%,#2f6fe4 0,#101a3a 55%,#070b1c 100%);color:#fff;min-height:100vh}
+  header{display:flex;align-items:center;gap:12px;padding:16px 20px}
+  header img{width:56px;height:56px;border-radius:50%;box-shadow:0 0 0 3px #ffc83c55}
+  h1{margin:0;font-size:22px}
+  header p{margin:2px 0 0;color:#b8c8ff;font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:8px 20px 28px}
+  button.g{all:unset;cursor:pointer;background:#ffffff12;border:1px solid #ffffff22;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;transition:transform .15s,background .15s}
+  button.g:hover,button.g:focus-visible{transform:translateY(-3px);background:#ffffff22;outline:2px solid #ffc83c}
+  .e{font-size:34px}
+  .n{font-weight:700;font-size:15px}
+  .d{font-size:12px;color:#c9d6ff;line-height:1.4}
+  .tag{align-self:flex-start;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:#ffc83c;color:#1a1300}
+  #msg{padding:0 20px;color:#ffc83c;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="">
+  <div><h1>🦖 ألعاب DINOSPEAR</h1><p>اختار لعبة وابدأ — من غير ما تخرج من ديسكورد</p></div>
+</header>
+<div id="msg"></div>
+<div class="grid" id="grid"></div>
+<script type="module">
+const GAMES = [
+  ["SHADOW DASH 3D","🌌","games/dash3d.html","اجري واهرب من الضل","3D"],
+  ["SHADOW DASH","⚡","games/dash.html","نط واجري واجمع",""],
+  ["DINO RUSH 3D","🦖","games/rush3d.html","سرعة مفيش زيها","3D"],
+  ["BOSS DUEL 3D","⚔️","games/duel3d.html","مبارزة مع البوس","3D"],
+  ["ZOMBIE MARS","🧟","games/zombie.html","اصمد قدام الزومبي","3D"],
+  ["MOTOR BIKE","🏍️","games/moto.html","حركات بالموتوسيكل","3D"],
+  ["VERSUS 29 3D","🎲","games/versus3d.html","العب ضد صاحبك","3D"],
+  ["SKY HOP 3D","🏝️","games/arcade/hop3d.html","نط بين الجزر","3D"],
+  ["ARCADE 3D","🕹️","games/arcade3d.html","أركيد بالـ 3D","3D"],
+  ["FALAFEL TOWER","🧆","games/arcade/falafel.html","ابني برج فلافل",""],
+  ["KOSHARY CATCH","🍝","games/arcade/koshary.html","التقط الكشري",""],
+  ["TUK-TUK RUSH","🛺","games/arcade/tuktuk.html","سوق التوك توك",""],
+  ["CAMEL RACE","🐪","games/arcade/camel.html","سباق الجمال",""],
+  ["SPEAR THROW","🔱","games/arcade/spear.html","ارمي الرمح",""],
+  ["BALLOON DINO","🎈","games/arcade/balloon.html","فرقع البلالين",""],
+  ["TEMPLE BRICKS","🧱","games/arcade/bricks.html","كسّر الطوب",""],
+];
+const inDiscord = new URLSearchParams(location.search).has("frame_id") || location.hostname.endsWith("discordsays.com");
+// in Discord this page is the Activity root; the rest of the site is the /site URL mapping
+const SITE = inDiscord ? new URL("/.proxy/site/", location.origin) : new URL("../", location.href);
+// Discord only lets an Activity load its own mapped URLs: send outside hosts through the mappings
+const MAP = [
+  ["https://cdn.jsdelivr.net/", "/.proxy/jsd/"],
+  ["https://fonts.googleapis.com/", "/.proxy/gfonts/"],
+  ["https://fonts.gstatic.com/", "/.proxy/gstatic/"],
+  ["https://djpgranztcqxyfehynux.supabase.co", "/.proxy/supa"],
+];
+const rewrite = (t) => inDiscord ? MAP.reduce((s, [a, b]) => s.split(a).join(b), t) : t;
+
+if (inDiscord) {
+  try {
+    const { DiscordSDK, patchUrlMappings } = await import("./sdk.mjs");
+    patchUrlMappings([
+      { prefix: "/jsd", target: "cdn.jsdelivr.net" },
+      { prefix: "/gfonts", target: "fonts.googleapis.com" },
+      { prefix: "/gstatic", target: "fonts.gstatic.com" },
+      { prefix: "/supa", target: "djpgranztcqxyfehynux.supabase.co" },
+      { prefix: "/site", target: "aseraasaad09-oss.github.io/dinospear" },
+    ]);
+    const sdk = new DiscordSDK(location.hostname.split(".")[0]);
+    await sdk.ready();
+  } catch (e) { console.warn("discord sdk", e); }
+}
+
+const grid = document.getElementById("grid");
+for (const [name, emo, path, pitch, tag] of GAMES) {
+  const b = document.createElement("button");
+  b.className = "g";
+  b.innerHTML = `<span class="e"></span><span class="n"></span><span class="d"></span>`;
+  b.querySelector(".e").textContent = emo;
+  b.querySelector(".n").textContent = name;
+  b.querySelector(".d").textContent = pitch;
+  if (tag) { const t = document.createElement("span"); t.className = "tag"; t.textContent = tag; b.prepend(t); }
+  b.onclick = () => play(path);
+  grid.appendChild(b);
+}
+
+async function play(path) {
+  const url = new URL(path, SITE);
+  document.getElementById("msg").textContent = "⏳ بيحمّل...";
+  try {
+    const html = rewrite(await (await fetch(url)).text());
+    const back = `<button onclick="location.reload()" style="position:fixed;z-index:2147483647;top:8px;left:8px;padding:6px 12px;border:0;border-radius:99px;background:#000a;color:#fff;font:600 13px system-ui;cursor:pointer">⬅ الألعاب</button>`;
+    const out = html.replace(/<head([^>]*)>/i, `<head$1><base href="${url.href}">`).replace(/<\/body>/i, back + "</body>");
+    document.open(); document.write(out); document.close();
+  } catch (e) {
+    document.getElementById("msg").textContent = "ماحملتش — جرّب تاني";
+  }
+}
+</script>
+</body>
+</html>
