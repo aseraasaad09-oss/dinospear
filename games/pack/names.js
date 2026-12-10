@@ -22,5 +22,16 @@ window.PK_NAMES = {
   pattern1: ['ذاكرة البلاط', 'Tile Memory'], pattern2: ['مربعات الـ16', 'Grid of 16'], pattern3: ['مربعات الـ25', 'Grid of 25'], pattern4: ['واحدة ورا واحدة', 'One by One'], pattern5: ['لمحة عين', 'Blink'],
   orbit1: ['قفز الكواكب', 'Planet Leap'], orbit2: ['لفة سريعة', 'Quick Spin'], orbit3: ['عوالم بعيدة', 'Far Worlds'], orbit4: ['كواكب تايهة', 'Lost Planets'], orbit5: ['أقمار الجيب', 'Mini Moons'],
   fish1: ['صنارة النيل', 'Nile Rod'], fish2: ['مية القرش', 'Shark Bay'], fish3: ['زعنفة الدهب', 'Gold Fin'], fish4: ['قاع البحر', 'Sea Floor'], fish5: ['صيد تحت القمر', 'Moonlit Catch'],
-  hoops1: ['تصويبة السلة', 'Swish Shot'], hoops2: ['السلة الرحّالة', 'Wandering Hoop'], hoops3: ['سلة في الهوا', 'Breezy Court'], hoops4: ['رمية من بعيد', 'Downtown Shot'], hoops5: ['سلة الخاتم', 'Ring Hoop']
+  hoops1: ['تصويبة السلة', 'Swish Shot'], hoops2: ['السلة الرحّالة', 'Wandering Hoop'], hoops3: ['سلة في الهوا', 'Breezy Court'], hoops4: ['رمية من بعيد', 'Downtown Shot'], hoops5: ['سلة الخاتم', 'Ring Hoop'],
+  // 🌐 online races (stage 25)
+  tapr1: ['صباع الصاروخ', 'Rocket Finger'], tapr2: ['يمين يمين شمال', 'Ping-Pong Thumbs'], tapr3: ['الزرار الزئبق', 'Slippery Button'], tapr4: ['إشارة المرور', 'Red Light Tap'], tapr5: ['ماراثون الصوابع', 'Finger Marathon'],
+  react1: ['أسرع من البرق', 'Faster than Flash'], react2: ['الإشارة الفشنك', 'Fake Flash'], react3: ['الدواير وبس', 'Circle Hunter'], react4: ['صيّاد الزوجي', 'Even Hunter'], react5: ['عشر طلقات', 'Ten Shots'],
+  sort1: ['سوق الخضار', 'Veggie Market'], sort2: ['فردي وزوجي', 'Odd Squad'], sort3: ['البر والبحر', 'Shore Sorter'], sort4: ['فوق الخمسين', 'Over Fifty'], sort5: ['حبر ولا كلام', 'Ink Trap'],
+  coins1: ['طريق الفلوس', 'Money Road'], coins2: ['خمس حارات', 'Five-Lane Cash'], coins3: ['دوّس بنزين', 'Full Throttle'], coins4: ['شفّاط العملات', 'Coin Vacuum'], coins5: ['العملة الملعونة', 'Cursed Coin'],
+  odd1: ['مين الغريب؟', 'Spot the Stranger'], odd2: ['اللون الدخيل', 'Colour Intruder'], odd3: ['ستة ولا تسعة', 'Six or Nine'], odd4: ['الحرف التايه', 'Lost Letter'], odd5: ['الحيوان الدخيل', 'Animal Intruder'],
+  count1: ['عدّاد البرق', 'Flash Counter'], count2: ['عدّ التفاح', 'Apple Count'], count3: ['عدّ وهما ماشيين', 'Moving Count'], count4: ['كاميرا العين', 'Eye Camera'], count5: ['الأرقام الكبيرة', 'Big Count'],
+  gap1: ['عدّي من الشق', 'Through the Crack'], gap2: ['خرم الإبرة', 'Needle Eye'], gap3: ['بابين', 'Two Doors'], gap4: ['الشق الماشي', 'Moving Crack'], gap5: ['شبورة الصبح', 'Morning Fog'],
+  arrow1: ['أسهم البرق', 'Arrow Storm Race'], arrow2: ['عكس العكس', 'Flip Arrows'], arrow3: ['إشارة خضرا', 'Green Light'], arrow4: ['تلات أسهم', 'Triple Arrows'], arrow5: ['ثانية وحدة', 'One-Second Arrow'],
+  pump1: ['منفاخ البلالين', 'Balloon Blower'], pump2: ['بلونة على الحافة', 'Edge Balloon'], pump3: ['نفخ الصاروخ', 'Turbo Blow'], pump4: ['بلونة الكنز', 'Treasure Balloon'], pump5: ['البلونة المخرومة', 'Leaky Balloon'],
+  plane1: ['طيارة الكراسة', 'Notebook Plane'], plane2: ['كهف الطيارة', 'Cave Glider'], plane3: ['سرب العصافير', 'Bird Swarm Glide'], plane4: ['طيارة الصاروخ', 'Rocket Glider'], plane5: ['طيارة في العاصفة', 'Storm Glider']
 };
