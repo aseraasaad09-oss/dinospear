@@ -16,7 +16,10 @@
     aw: 'worlds', aserworld: 'worlds', town: 'worlds', hide: 'worlds',
     boards: 'table', clips: 'studio', stick: 'studio', forgotten: 'rm' };
   // [id, icon, colour, online name EN, AR, offline name EN, AR, online line EN, AR, offline line EN, AR]
+  // Stage 11: 🌐 one zone with EVERY game you can play online (a game can sit here and in its own group). Same-device / list cards stay out.
+  var LOCAL = ['twopages', 'allgames', 'forgotten', 'could'];
   var GROUPS = [
+    ['online', '🌐', '#38bdf8', 'All online games', 'كل ألعاب الأونلاين', '', '', 'Every game you can play with people', 'كل لعبة تقدر تلعبها مع ناس', '', ''],
     ['events', '🎉', '#facc15', 'Event games', 'ألعاب الإيفنتات', 'Event games', 'ألعاب الإيفنتات', 'Games with an event now — they change every week', 'ألعاب فيها إيفنت دلوقتي — بتتغيّر كل أسبوع', 'Games with an event now — they change every week', 'ألعاب فيها إيفنت دلوقتي — بتتغيّر كل أسبوع'],
     ['story', '📖', '#a855f7', 'Stories with friends', 'حكايات مع الشلة', 'Solo stories', 'حكايات لوحدك', 'Live a story together', 'عيشوا القصة سوا', 'A story just for you', 'قصة ليك انت بس'],
     ['fight', '⚔️', '#ef4444', 'Battle Arena', 'ساحة النزال', 'Training Dojo', 'دوجو التمرين', 'Beat real players', 'اغلب لاعيبة حقيقيين', 'Train against the computer', 'اتمرّن ضد الكمبيوتر'],
@@ -91,6 +94,7 @@
       (window.DSEvGames ? DSEvGames() : []).forEach(function (k) { EV[EVMAP[k] || k] = 1; });
       if (window.DSBoss) { var now = Date.now(), b = DSBoss.live(now) || (DSBoss.isReplayDay(now) && DSBoss.past(now).pop()) || DSBoss.next && DSBoss.next(now); var bc = document.getElementById('boss'); if (b && bc && !bc.dataset.bn) { bc.dataset.bn = 1; var tg = bc.querySelector('.tag'); if (tg) tg.textContent = (DSBoss.live(now) ? '🔴 LIVE · ' : '') + b.ic; } }
     }
+    function inSec(c, k) { if (k === 'online') return !offMode() && LOCAL.indexOf(c.id) < 0 && !/grm/.test(c.className); return secOf(c) === k; }
     function secOf(c) { return EV[c.id] ? 'events' : (CAT[c.id] || 'arcade'); }
     // the two names at the top: tap one → Online / Offline for the whole site, every group renames itself
     var modeBar = document.createElement('div'); modeBar.className = 'hmode';
@@ -106,7 +110,7 @@
       });
     }
     function count(k) {
-      var n = cards().filter(function (c) { return secOf(c) === k && !(document.documentElement.classList.contains('ds-off') && /\b(aw|tc)\b/.test(c.className)); }).length;
+      var n = cards().filter(function (c) { return inSec(c, k) && !(document.documentElement.classList.contains('ds-off') && /\b(aw|tc)\b/.test(c.className)); }).length;
       return k === 'rm' ? n + REMOVED.length : n;
     }
 
@@ -142,7 +146,7 @@
       document.documentElement.dataset.hsec = cur;
       cards().forEach(function (c) {
         var s = secOf(c);
-        c.classList.toggle('hs-out', s !== cur);
+        c.classList.toggle('hs-out', !inSec(c, cur));
         c.classList.toggle('hs-bug', s === 'bug');
         if (s === 'bug' && !c.querySelector('.hbugtag')) c.querySelector('.art') && c.querySelector('.art').insertAdjacentHTML('beforeend', '<span class="hbugtag">⚠️</span>');
       });

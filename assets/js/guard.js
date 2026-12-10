@@ -41,6 +41,19 @@
       ['ds_shield.js?v=V01', 'ds_zone.js?v=V01', 'ds_guest.js?v=V01', 'ds_sync.js?v=V01', 'ds_wallet.js?v=V03', 'ds_perks.js?v=V01'].forEach(function (f) { var s = document.createElement('script'); s.src = base + f; s.defer = true; s.async = true; document.head.appendChild(s); });
     }
   } catch (e) {}
+  // Stage 11: every game is online — a game page with no 🌐 yet (no rotate.js / ds_net.js) gets the online race button
+  try {
+    var gb = document.currentScript && document.currentScript.src;
+    if (gb && !/[?&]embed/.test(location.search) && /\/(games|town|demo3d|forgotten)\//.test(location.pathname) && !/\/index\.html?$|\/$/.test(location.pathname)) {
+      addEventListener('load', function () { setTimeout(function () {
+        if (window.DSNet || document.querySelector('script[src*="ds_net.js"]') || window.DS_NO_RACE) return;   // games with their own online (hide, mm, killer, duel, the 3D town) skip it
+        var pg = (location.pathname.split('/').pop() || '').replace(/\.html$/, ''); if (/^(hide|mm|killer|duel)$/.test(pg) || /\/town\//.test(location.pathname)) return;
+        var dn = document.createElement('script'); dn.src = gb.replace(/guard\.js.*$/, 'ds_net.js?v=V06');
+        dn.onload = function () { if (window.DSNet && !window.DS_NO_RACE) DSNet.race({ game: 'g-' + pg, title: document.title, autoTime: true }); };
+        document.head.appendChild(dn);
+      }, 1500); });
+    }
+  } catch (e) {}
   // 9/12: the update sits on the main site from 8 Dec 00:00 Cairo, locked behind a countdown on EVERY page until 9 Dec 00:00
   if (/\/dinospear\//.test(location.pathname) && Date.now() < Date.parse('2026-12-09T00:00:00+02:00')) {
     try { var me = document.currentScript, s = document.createElement('script'); s.src = me.src.replace(/guard\.js.*$/, 'lock912.js?v=V02'); document.head.appendChild(s); } catch (e) {}
