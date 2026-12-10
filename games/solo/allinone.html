@@ -22,9 +22,9 @@ a{color:#cbd5e1}.res{display:grid;gap:6px}.res div{display:flex;justify-content:
   var en = false; try { en = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
   if (en) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
   var T = function (a, e) { return en ? e : a; }, $ = function (i) { return document.getElementById(i); };
-  var L = [['colors', '🌈'], ['time', '⏳'], ['shift', '🐾'], ['wizard', '🧙'], ['plague', '🦠'], ['cure', '💉'], ['sneak', '🥷'], ['mirror', '🪞'], ['lantern', '🏮'], ['magnet', '🧲'], ['lava', '🌋'], ['orbit', '🪐'], ['swarm', '🐝']];
+  var L = [['colors', '🌈'], ['time', '⏳'], ['shift', '🐾'], ['wizard', '🧙'], ['plague', '🦠'], ['cure', '💉'], ['sneak', '🥷'], ['mirror', '🪞'], ['lantern', '🏮'], ['magnet', '🧲'], ['lava', '🌋'], ['orbit', '🪐'], ['swarm', '🐝'], ['chute', '🪂'], ['snake', '🐍'], ['archer', '🏹'], ['zombies', '🧟'], ['surf', '🤿'], ['balance', '🍵']];
   $('h').textContent = T('كله على بعضه', 'All in One');
-  $('p').textContent = T('ماراثون: الـ13 لعبة ورا بعض، محاولة واحدة في كل لعبة، والنقط بتتجمع. ألوان، وزمن، وتحوّل، وسحر، وطاعون، ودوا، وتخفّي.', 'A marathon: all 13 games back to back, one try each, the points add up. Colours, time, shapeshifting, magic, plague, cure and stealth.');
+  $('p').textContent = T('ماراثون: الـ19 لعبة ورا بعض، محاولة واحدة في كل لعبة، والنقط بتتجمع. ألوان، وزمن، وتحوّل، وسحر، وطاعون، ودوا، وتخفّي.', 'A marathon: all 19 games back to back, one try each, the points add up. Colours, time, shapeshifting, magic, plague, cure and stealth.');
   L.forEach(function (g) { var s = document.createElement('span'); s.textContent = g[1]; $('row').appendChild(s); });
   $('back').textContent = T('← كل ألعاب الإندي', '← All indie games');
   var C = null; try { C = JSON.parse(sessionStorage.getItem('ds_chain') || 'null'); } catch (e) {}
