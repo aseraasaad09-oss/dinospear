@@ -4,6 +4,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--card:#111a33;--line:rgba(255,255,255,.12);--gold:#fbbf24}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:radial-gradient(circle at 80% -10%,#3b2a6b 0,transparent 45%),radial-gradient(circle at 0% 30%,#0c4a6e 0,transparent 40%),var(--bg);color:#fff;font-family:system-ui,Tahoma,sans-serif;min-height:100vh;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 40px)}
 .wrap{max-width:900px;margin:0 auto;display:grid;gap:16px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -31,6 +32,8 @@ html[data-ds-less] .c{animation:none}
 <div class="wrap">
  <div class="top"><h1 id="h1"></h1><a href="../demo/index.html" id="back"></a></div>
  <div class="hero"><div style="font-size:44px">🪙</div><div><div class="bal" id="bal">0</div><div id="balL" style="font-weight:800"></div></div><small id="heroT"></small></div>
+ <div id="perkBox" hidden><h2 id="hPerk"></h2><div class="grid" id="perks"></div></div>
+ <div id="admBox" hidden style="background:rgba(124,58,237,.14);border:1px solid #7c3aed;border-radius:20px;padding:14px;display:grid;gap:10px"><h2 id="hAdm" style="margin:0"></h2><small id="admT" style="opacity:.8;line-height:1.6"></small><input id="admCode" inputmode="numeric" maxlength="6" dir="ltr" style="border-radius:12px;border:1px solid var(--line);background:#0b1020;color:#fff;padding:12px;font:800 18px system-ui;letter-spacing:4px;text-align:center"><div id="admPk" style="display:flex;flex-wrap:wrap;gap:8px"></div><button type="button" class="buy" id="admSave"></button><div class="msg" id="admMsg" role="status"></div><div id="admList" style="display:grid;gap:6px"></div></div>
  <h2 id="hShop"></h2><div class="grid shop" id="shop"></div><div class="msg" id="msg" role="status" aria-live="polite"></div>
  <h2 id="hMed"></h2><div class="grid" id="med"></div>
  <h2 id="hArc"></h2><div class="grid" id="arc"></div>
@@ -109,7 +112,37 @@ html[data-ds-less] .c{animation:none}
     var n = 0; R.forEach(function (r) { var raw = localStorage.getItem(r[0]); if (raw == null) return; var v = r[3] ? r[3](raw) : (parseFloat(raw) || 0); if (!v) return; n++; var c = document.createElement('div'); c.className = 'c'; c.innerHTML = '<div class="ic"></div><b></b><div class="v"></div>'; c.querySelector('.ic').textContent = r[1]; c.querySelector('b').textContent = T(r[2][0], r[2][1]); c.querySelector('.v').textContent = fmt(Math.floor(v)); rec.appendChild(c); });
     if (!n) { var e = document.createElement('div'); e.className = 'c no'; e.innerHTML = '<small></small>'; e.firstChild.textContent = T('العب أي لعبة وأرقامك هتظهر هنا.', 'Play any game and your records show here.'); rec.appendChild(e); }
   }
-  function all() { bal(); shop(); medals(); records(); titleBadge(); }
+  // ⭐ perks the admin gave you + 👑 admin panel to give them
+  var PK = { vip: ['💎', ['VIP', 'VIP'], ['شارة VIP على محفظتك والإندكس.', 'VIP badge on your wallet and Index.']], x2: ['⚡', ['دبل سبير دايماً', 'Always double SPEAR'], ['كل اللي تكسبه بيتضاعف.', 'Everything you earn is doubled.']], skins5: ['👕', ['5 أماكن سكنات', '5 skin slots'], ['في المدينة 3D.', 'In the 3D city.']], cap: ['📅', ['حد يومي 1000', 'Daily cap 1000'], ['بدل 400 🪙 في اليوم.', 'Instead of 400 🪙 a day.']], frame: ['🖼️', ['إطار دهبي', 'Golden frame'], ['حوالين الإندكس بتاعك.', 'Around your Index.']] };
+  $('hPerk').textContent = '⭐ ' + T('ميزاتك الخاصة', 'Your special perks');
+  function perks() {
+    var P = window.DS_PERKS || [], box = $('perks'); box.innerHTML = ''; $('perkBox').hidden = !P.length;
+    document.querySelector('.wrap').style.cssText = P.indexOf('frame') >= 0 ? 'border:3px solid #fbbf24;border-radius:28px;padding:14px;box-shadow:0 0 40px rgba(251,191,36,.35)' : '';
+    P.forEach(function (k) { var x = PK[k]; if (!x) return; var c = document.createElement('div'); c.className = 'c'; c.style.borderColor = '#a78bfa'; c.innerHTML = '<div class="ic"></div><b></b><small></small>'; c.querySelector('.ic').textContent = x[0]; c.querySelector('b').textContent = T(x[1][0], x[1][1]); c.querySelector('small').textContent = T(x[2][0], x[2][1]); box.appendChild(c); });
+  }
+  var ERR = { NOT_ADMIN: ['انت مش أدمن.', 'You are not admin.'], BAD_CODE: ['الكود 6 أرقام.', 'The code is 6 digits.'], NO_PLAYER: ['مفيش لاعب بالكود ده.', 'No player with that code.'], BAD_PERK: ['ميزة مش معروفة.', 'Unknown perk.'] };
+  function admin() {
+    if (!window.DSPerks || !DSPerks.signedIn()) return;
+    DSPerks.rpc('is_admin').then(function (ok) {
+      if (ok !== true) return; $('admBox').hidden = false;
+      $('hAdm').textContent = '👑 ' + T('ادّي ميزات لناس تختارهم', 'Give perks to people you pick');
+      $('admT').textContent = T('اكتب كود اللاعب (6 أرقام، بيلاقيه في «الأصحاب»)، علّم الميزات، واحفظ. لو شلت كل العلامات بتتشال منه.', 'Type the player code (6 digits, from «Friends»), tick perks, save. Untick all to remove.');
+      $('admCode').placeholder = '123456'; $('admSave').textContent = T('احفظ الميزات', 'Save perks');
+      var pk = $('admPk'); pk.innerHTML = '';
+      Object.keys(PK).forEach(function (k) { var l = document.createElement('label'); l.style.cssText = 'display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:700'; l.innerHTML = '<input type="checkbox">'; l.firstChild.value = k; l.appendChild(document.createTextNode(PK[k][0] + ' ' + T(PK[k][1][0], PK[k][1][1]))); pk.appendChild(l); });
+      function list() { DSPerks.rpc('admin_list_perks').then(function (rows) { var L = $('admList'); L.innerHTML = ''; (rows || []).forEach(function (r) { var d = document.createElement('button'); d.type = 'button'; d.style.cssText = 'text-align:start;border:0;border-radius:12px;padding:8px 12px;background:rgba(255,255,255,.06);color:#fff;font:600 14px system-ui;cursor:pointer'; d.textContent = (r.name || '—') + ' · ' + r.code + ' · ' + (r.perks || []).map(function (p) { return (PK[p] || ['?'])[0]; }).join(' '); d.onclick = function () { $('admCode').value = r.code; [].forEach.call(pk.querySelectorAll('input'), function (i) { i.checked = (r.perks || []).indexOf(i.value) >= 0; }); }; L.appendChild(d); }); }).catch(function () {}); }
+      list();
+      $('admSave').onclick = function () {
+        var code = $('admCode').value.replace(/\D/g, ''), m = $('admMsg'), sel = [].filter.call(pk.querySelectorAll('input'), function (i) { return i.checked; }).map(function (i) { return i.value; });
+        if (!/^\d{6}$/.test(code)) { m.style.color = '#fca5a5'; m.textContent = T(ERR.BAD_CODE[0], ERR.BAD_CODE[1]); return; }
+        m.style.color = '#fff'; m.textContent = '…';
+        DSPerks.rpc('admin_set_perks', { p_code: code, p_perks: sel }).then(function (name) { m.style.color = '#4ade80'; m.textContent = '✅ ' + (sel.length ? T('اتحفظت ميزات ', 'Perks saved for ') : T('اتشالت الميزات من ', 'Perks removed from ')) + name; list(); })
+          .catch(function (e) { var k = Object.keys(ERR).filter(function (x) { return String(e).indexOf(x) >= 0; })[0]; m.style.color = '#fca5a5'; m.textContent = k ? T(ERR[k][0], ERR[k][1]) : T('السيرفر لسه مش جاهز: شغّل sql/player_perks_v01.sql.', 'Server not ready: run sql/player_perks_v01.sql.'); });
+      };
+    }).catch(function () {});
+  }
+  function all() { bal(); shop(); medals(); records(); titleBadge(); perks(); }
+  addEventListener('ds-perks', perks); addEventListener('ds-spear', bal); setTimeout(admin, 800);
   all();
   addEventListener('ds-sync', all); addEventListener('storage', function (e) { if (/^(ds_spear|ds_owned|ds_medals|arc_best_)/.test(e.key || '')) all(); });
   (function w(n) { if (W()) return bal(); if (n < 40) setTimeout(function () { w(n + 1); }, 150); })(0);

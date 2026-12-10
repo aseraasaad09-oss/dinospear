@@ -17,8 +17,9 @@
   function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function dayUsed() { var d = J('ds_spear_day', {}); return d.d === today() ? d.n || 0 : 0; }
   function log(n, why) { var L = J('ds_spear_log', []); L.unshift({ n: n, w: String(why || '').slice(0, 40), at: Date.now() }); put('ds_spear_log', L.slice(0, 40)); }
+  function capNow() { var P = window.DS_PERKS || []; return P.indexOf('cap') >= 0 ? 1000 : ((+localStorage.getItem('ds_boost') || 0) > Date.now() || P.indexOf('x2') >= 0 ? DAY_MAX * 2 : DAY_MAX); }
   function get() { return num('ds_spear'); }
-  function set(v) { put('ds_spear', String(Math.max(0, Math.floor(v)))); return get(); }
+  function set(v) { put('ds_spear', String(Math.max(0, Math.floor(v)))); try { dispatchEvent(new CustomEvent('ds-spear')); } catch (e) {} return get(); }
   function chip(n) {
     if (!document.body) return;
     var t = document.createElement('div'); t.setAttribute('role', 'status');
@@ -33,8 +34,9 @@
   function add(n, why, noCap) {
     n = Math.floor(n || 0); if (n <= 0) return 0;
     if (window.DS_GUEST) { return 0; }
-    var boost = (+localStorage.getItem('ds_boost') || 0) > Date.now(); if (boost && !noCap) n *= 2;   // ⚡ bought in the 📇 Index shop
-    if (!noCap) { var left = DAY_MAX * (boost ? 2 : 1) - dayUsed(); if (left <= 0) return 0; n = Math.min(n, left); put('ds_spear_day', { d: today(), n: dayUsed() + n }); }
+    var P = window.DS_PERKS || [], boost = (+localStorage.getItem('ds_boost') || 0) > Date.now() || P.indexOf('x2') >= 0; if (boost && !noCap) n *= 2;   // ⚡ shop boost or ⭐ x2 perk
+    var cap = capNow();
+    if (!noCap) { var left = cap - dayUsed(); if (left <= 0) return 0; n = Math.min(n, left); put('ds_spear_day', { d: today(), n: dayUsed() + n }); }
     var before = get(); set(before + n); if (get() === before) return 0;   // storage blocked (visitor)
     log(n, why); chip(n); return n;
   }
@@ -42,7 +44,7 @@
   function fromPoints(points, why, won) { var n = Math.floor(Math.max(0, points || 0) / RATE); if (points > 0 && n < 1) n = 1; n = Math.min(n, 60); if (won) n += WIN; return add(n, why); }
   // 🪙 chip for headers + the wallet sheet
   var chips = [];
-  function paintAll() { chips.forEach(function (c) { c.querySelector('b').textContent = get().toLocaleString(en() ? 'en' : 'ar-EG'); }); }
+  function paintAll() { var vip = (window.DS_PERKS || []).indexOf('vip') >= 0; chips.forEach(function (c) { c.querySelector('b').textContent = get().toLocaleString(en() ? 'en' : 'ar-EG'); c.querySelector('span').textContent = vip ? '💎' : '🪙'; c.style.outline = vip ? '2px solid #a78bfa' : ''; }); }
   function makeChip() {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-spear-chip'; b.title = T('محفظة سبير', 'SPEAR wallet');
     b.style.cssText = 'display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:7px 12px;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#3b2300;font:900 14px system-ui,Tahoma,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(245,158,11,.35)';
@@ -62,7 +64,7 @@
     c.querySelector('#wHow').innerHTML = '';
     [T('💱 1 🪙 سبير = 50 نقطة في أي لعبة (زي الدولار قصاد الجنيه).', '💱 1 🪙 SPEAR = 50 points in any game (like a dollar next to the local money).'),
      T('🏆 كسبت؟ +20 🪙 زيادة. قتلت بوس؟ +100 🪙.', '🏆 Won? +20 🪙 extra. Beat a boss? +100 🪙.'),
-     T('📅 لحد 400 🪙 في اليوم من اللعب. النهارده خدت: ', '📅 Up to 400 🪙 a day from playing. Today: ') + dayUsed() + ' / 400',
+     T('📅 لحد 400 🪙 في اليوم من اللعب. النهارده خدت: ', '📅 Up to 400 🪙 a day from playing. Today: ') + dayUsed() + ' / ' + capNow(),
      T('🛒 قريب: تشتري بيها سكنات وقدرات من محل الإندكس.', '🛒 Soon: buy skins and powers in the Index shop.'),
      T('🔄 بتتنقل مع حسابك لكل أجهزتك.', '🔄 Follows your account to all your devices.')].forEach(function (t) { var d = document.createElement('div'); d.textContent = t; c.querySelector('#wHow').appendChild(d); });
     if (window.DS_GUEST) { var g = document.createElement('div'); g.textContent = T('👤 انت زائر: مش بتجمع سبير. اعمل حساب.', '👤 Visitor: you don\'t collect SPEAR. Make an account.'); g.style.color = '#7dd3fc'; c.querySelector('#wHow').appendChild(g); }
@@ -76,6 +78,6 @@
     bg.appendChild(c); document.body.appendChild(bg);
   }
   addEventListener('storage', function (e) { if (e.key === 'ds_spear') paintAll(); });
-  addEventListener('ds-sync', paintAll);
+  addEventListener('ds-sync', paintAll); addEventListener('ds-perks', paintAll);
   window.DSWallet = { get: get, add: add, spend: spend, fromPoints: fromPoints, chip: makeChip, panel: panel, RATE: RATE };
 })();
