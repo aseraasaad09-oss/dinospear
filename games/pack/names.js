@@ -1,0 +1,26 @@
+/* ARCADE 150 · new names (stage 25). id: [Arabic, English]. Edit any line to rename a game; the old name stays searchable. */
+window.PK_NAMES = {
+  dinorun: ['هروب الديناصور', 'Dino Dash'], flap: ['جناح الصقر', 'Falcon Flight'], stack: ['عمارة الطوب', 'Brick Skyline'], catch: ['سوق الفاكهة', 'Fruit Market'],
+  whack: ['خبطة الخُلد', 'Mole Bonk'], slash: ['سيف البطيخ', 'Melon Blade'], aim: ['عين الصقر', 'Hawk Eye'], jumper: ['سلم السحاب', 'Cloud Ladder'],
+  lanes: ['زحمة الدائري', 'Ring Road Rush'], gravity: ['الدنيا مقلوبة', 'Upside World'], tapspeed: ['إيد البرق', 'Lightning Hands'], reflex: ['خدعة الألوان', 'Colour Trick'],
+  invaders: ['غزو النجوم', 'Star Siege'], shmup: ['نسر النار', 'Fire Eagle'], arena: ['حلبة الزومبي', 'Zombie Ring'], asteroids: ['حزام الصخور', 'Rock Belt'],
+  turret: ['آخر برج', 'Last Tower'], tank: ['دبابة الرمال', 'Sand Tank'], breakout: ['حيطة النيون', 'Neon Wall'], airhockey: ['هوكي الليزر', 'Laser Hockey'],
+  snake: ['ثعبان الأرقام', 'Pixel Serpent'], muncher: ['آكل المتاهة', 'Maze Gobbler'], g2048: ['دمج الأرقام', 'Number Merge'], memory: ['كروت الذاكرة', 'Card Recall'],
+  lights: ['اطفي النور', 'Lights Off'], slide15: ['زحلقة الأرقام', 'Number Slide'], simon: ['الأستاذ قال', 'Teacher Says'], mines: ['حقل الألغام', 'Mine Field'],
+  ttt: ['إكس أو ضد الروبوت', 'X-O vs Robot'], connect4: ['أربعة على الخط', 'Four in a Line'], flood: ['فيضان الألوان', 'Colour Flood'], hanoi: ['أبراج الفراعنة', 'Pharaoh Towers'],
+  numlock: ['الخزنة', 'The Vault'], sokoban: ['شيّال الصناديق', 'Crate Porter'], tetris: ['مطر الطوب', 'Brick Rain'], maze: ['متاهة المعبد', 'Temple Maze'],
+  s_knight: ['فارس الرماد ☠', 'Ash Knight ☠'], s_king: ['الملك الفاضي ☠', 'Empty King ☠'], s_watcher: ['عين الهاوية ☠', 'Abyss Eye ☠'], s_dragon: ['تنين الجمر ☠', 'Ember Dragon ☠'],
+  s_witch: ['ساحرة الهلال ☠', 'Crescent Witch ☠'], s_titan: ['أبو الهول الغاضب ☠', 'Angry Sphinx ☠'], s_rush: ['ماراثون الزعما ☠☠', 'Boss Marathon ☠☠'],
+  tower: ['حرّاس البوابة', 'Gate Guardians'], dungeon: ['سرداب الكنز', 'Treasure Crypt'], lander: ['نزول القمر', 'Moon Drop'], racer: ['طريق الساحل', 'Coast Road Racer'],
+  cannon: ['مدفع الإفطار', 'Iftar Cannon'], plinko: ['مطر الحظ', 'Luck Drop'], golf: ['جولف السطوح', 'Rooftop Golf'],
+  rain1: ['مطر الشهب', 'Shooting Stars'], rain2: ['برد ودهب', 'Hail & Gold'], rain3: ['سهام القلعة', 'Castle Arrows'], rain4: ['نقط السم', 'Poison Drops'], rain5: ['جاذبية سكرانة', 'Dizzy Gravity'],
+  math1: ['جمع البرق', 'Flash Sums'], math2: ['جدول الضرب السريع', 'Speed Times'], math3: ['سلطة أرقام', 'Number Salad'], math4: ['مين أكبر؟', 'Who\'s Bigger?'], math5: ['صح ولا لأ؟', 'Yes or No?'],
+  pong1: ['تنس الطاولة', 'Table Tennis'], pong2: ['بونج الصاروخ', 'Rocket Pong'], pong3: ['مضرب الكبريتة', 'Matchstick Paddle'], pong4: ['كورتين في الملعب', 'Double Trouble'], pong5: ['الكورة اللولبية', 'Spin Ball'],
+  bubble1: ['فقاقيع الصبح', 'Morning Bubbles'], bubble2: ['قوس قزح فقاقيع', 'Rainbow Pop'], bubble3: ['فقاقيع النمل', 'Ant Bubbles'], bubble4: ['الفقاعة السودا', 'Black Bubble'], bubble5: ['الهدف الهربان', 'Runaway Target'],
+  gates1: ['بوابات قوس قزح', 'Rainbow Gates'], gates2: ['تلات بوابات', 'Triple Gates'], gates3: ['أربع بوابات', 'Quad Gates'], gates4: ['طابور البوابات', 'Gate Train'], gates5: ['ورا ورا', 'Back Pedal'],
+  penalty1: ['ركلة الجزا', 'Spot Kick'], penalty2: ['الحارس الأخطبوط', 'Octopus Keeper'], penalty3: ['هوا الإسكندرية', 'Alex Breeze'], penalty4: ['المرمى الرفيع', 'Slim Goal'], penalty5: ['زوايا الدهب', 'Golden Corners'],
+  pattern1: ['ذاكرة البلاط', 'Tile Memory'], pattern2: ['شبكة 4×4', 'Grid of 16'], pattern3: ['شبكة 5×5', 'Grid of 25'], pattern4: ['واحدة ورا واحدة', 'One by One'], pattern5: ['لمحة عين', 'Blink'],
+  orbit1: ['قفز الكواكب', 'Planet Leap'], orbit2: ['لفة سريعة', 'Quick Spin'], orbit3: ['كواكب بعيدة', 'Far Worlds'], orbit4: ['كواكب تايهة', 'Lost Planets'], orbit5: ['أقمار صغيرة', 'Mini Moons'],
+  fish1: ['صنارة النيل', 'Nile Rod'], fish2: ['مية القرش', 'Shark Bay'], fish3: ['السمكة الدهب', 'Gold Fin'], fish4: ['قاع البحر', 'Sea Floor'], fish5: ['صيد تحت القمر', 'Moonlit Catch'],
+  hoops1: ['رمية السلة', 'Hoop Shot'], hoops2: ['السلة الرحّالة', 'Wandering Hoop'], hoops3: ['سلة في الهوا', 'Breezy Court'], hoops4: ['رمية من بعيد', 'Downtown Shot'], hoops5: ['سلة الخاتم', 'Ring Hoop']
+};

@@ -5,7 +5,7 @@
   var PK = window.PK = { games: [], ver: 'V01', cats: { run: ['🏃 جري وتحدي', 'Run & dodge'], shoot: ['🚀 تصويب', 'Shooters'], ball: ['🎾 كور وشبكات', 'Balls & grids'], puzzle: ['🧩 ألغاز', 'Puzzles'], souls: ['⚔️ بوسات صعبة (سولز)', 'Hard boss duels (souls-like)'], misc: ['🎲 متنوعة', 'Mixed'] } };
   var en = false; try { en = (localStorage.getItem('aser_lang') || 'ar') === 'en'; } catch (e) {}
   PK.en = en; var T = PK.T = function (a, e) { return en ? e : a; };
-  PK.add = function (g) { PK.games.push(g); };
+  PK.add = function (g) { var r = window.PK_NAMES && window.PK_NAMES[g.id]; if (r) { g.old = g.n; g.n = r; } PK.games.push(g); };
   PK.get = function (id) { for (var i = 0; i < PK.games.length; i++) if (PK.games[i].id === id) return PK.games[i]; };
   PK.name = function (g) { return en ? g.n[1] : g.n[0]; };
   var rnd = PK.rnd = function (a, b) { return a + Math.random() * (b - a); };

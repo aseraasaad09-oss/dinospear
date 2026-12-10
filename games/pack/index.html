@@ -36,7 +36,7 @@ h2{font-size:18px;margin:22px 0 10px}
   <div class="bar"><input id="q" type="search" placeholder="🔎"><button class="chip" id="rnd" type="button">🎲</button><span id="chips"></span></div>
   <div id="list"></div>
 </div>
-<script src="core.js?v=V04"></script>
+<script src="names.js?v=V01"></script><script src="core.js?v=V05"></script>
 <script src="g_arcade.js?v=V03"></script><script src="g_shoot.js?v=V03"></script><script src="g_ball.js?v=V03"></script><script src="g_puzzle.js?v=V03"></script><script src="g_puzzle2.js?v=V03"></script><script src="g_souls.js?v=V03"></script><script src="g_misc.js?v=V03"></script><script src="g_more.js?v=V01"></script><script src="g_online.js?v=V01"></script>
 <script>
 (function () {
@@ -60,7 +60,7 @@ h2{font-size:18px;margin:22px 0 10px}
     var out = '', any = 0;
     Object.keys(PK.cats).forEach(function (k) {
       if (cat !== 'all' && cat !== k) return;
-      var gs = PK.games.filter(function (g) { return g.c === k && (!q || (g.n[0] + ' ' + g.n[1] + ' ' + g.id).toLowerCase().indexOf(q) >= 0); }); if (!gs.length) return; any = 1;
+      var gs = PK.games.filter(function (g) { return g.c === k && (!q || (g.n[0] + ' ' + g.n[1] + ' ' + g.id + ' ' + (g.old ? g.old.join(' ') : '')).toLowerCase().indexOf(q) >= 0); }); if (!gs.length) return; any = 1;
       out += '<h2>' + PK.cats[k][PK.en ? 1 : 0] + ' · ' + gs.length + '</h2><div class="grid">' + gs.map(function (g) { var b = PK.best(g.id); return '<a class="g' + (g.c === 'souls' ? ' hard' : '') + '" href="play.html?g=' + g.id + '"><span class="e">' + g.i + '</span><b>' + PK.name(g) + '</b><small>' + (g.s || g.d)[PK.en ? 1 : 0].slice(0, 80) + '</small><span class="m"><span>' + '★'.repeat(g.h) + '☆'.repeat(5 - g.h) + '</span><span>' + (b ? '🏅 ' + b : '') + '</span></span></a>'; }).join('') + '</div>';
     });
     $('list').innerHTML = any ? out : '<div class="empty">' + T('مفيش لعبة بالاسم ده', 'No game matches') + '</div>';
