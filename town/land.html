@@ -136,6 +136,7 @@ function local(fn, a) {
 // ---------- which city ----------
 const qs = new URLSearchParams(location.search);
 let CITY = null, CITIES = [], PLOTS = [], RINGS = 2, COINS = 0;
+const isTown = c => LOCAL && c.is_main;   // server: the world's cities all get expansion lands
 async function loadCities() { CITIES = (await rpc('city_land_cities')) || []; return CITIES; }
 async function loadCoins() { try { COINS = await rpc('city_land_coins'); } catch (e) { COINS = 0; } $('coins').textContent = '🪙 ' + COINS; }
 
@@ -335,9 +336,9 @@ async function openCities(found) {
   const cl = $('cl');
   CITIES.forEach(c => {
     const th = THEMES[c.theme] || THEMES.land, d = document.createElement('div'); d.className = 'crow';
-    d.innerHTML = '<span style="font-size:28px">' + th.ic + '</span><span class="tx"><b>' + esc(c.name) + '</b><br><small>' + (c.is_main ? T('المدينة الأساسية', 'The main town') : (EN ? th.en : th.ar) + ' · ' + (c.plots || 0) + ' ' + T('أرض متباعة', 'plots sold') + ' · ' + (c.built || 0) + ' ' + T('مبنى', 'built')) + '</small></span>';
+    d.innerHTML = '<span style="font-size:28px">' + th.ic + '</span><span class="tx"><b>' + esc(c.name) + '</b><br><small>' + (isTown(c) ? T('المدينة الأساسية', 'The main town') : (EN ? th.en : th.ar) + ' · ' + (c.plots || 0) + ' ' + T('أرض متباعة', 'plots sold') + ' · ' + (c.built || 0) + ' ' + T('مبنى', 'built')) + '</small></span>';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'bt go'; b.textContent = CITY && c.id === CITY.id ? T('انت هنا', 'You are here') : T('روح', 'Go'); b.disabled = !!(CITY && c.id === CITY.id);
-    b.onclick = () => { if (c.is_main) { location.href = 'index.html'; return; } closePn(); enterCity(c); }; d.appendChild(b); cl.appendChild(d);
+    b.onclick = () => { if (isTown(c)) { location.href = 'index.html'; return; } closePn(); enterCity(c); }; d.appendChild(b); cl.appendChild(d);
   });
   $('fnd').onclick = foundForm; $('cx').onclick = closePn;
 }
@@ -397,7 +398,7 @@ addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); ca
   await loadCoins();
   let id = +qs.get('city') || 0;
   if (!id) try { const ls = JSON.parse(localStorage.getItem('ds_life_local_V01') || 'null'); if (ls && ls.at_city > 1) id = ls.at_city; } catch (e) {}
-  const c = CITIES.find(x => x.id === id && !x.is_main) || CITIES.find(x => !x.is_main);
+  const c = CITIES.find(x => x.id === id && !isTown(x)) || CITIES.find(x => !isTown(x));
   if (qs.get('found') === '1') { if (c) await enterCity(c); openCities(true); return; }
   if (c) await enterCity(c); else openCities();
 })();
