@@ -1,5 +1,26 @@
 [
  {
+  "v": "V92",
+  "ver": "V2.16.0",
+  "date": "2026-12-13",
+  "ar": [
+   "💬 لعبة جديدة: DINO Chat. شكلها زي برنامج شات: تكتب اللعبة اللي عايزها، وDINO يعملها وتظهر جنب الشات، وتلعبها 2D أو 2.5D أو 3D",
+   "✏️ بتغيّر اللعبة بالكلام: «زود مرحلة»، «خليها أصعب»، «خليها مضحكة»، «البطل اسمه …»، «الشرير …»، «2D»",
+   "📚 كل لعبة عملتها بتتحفظ في القايمة على الجنب، وتقدر ترجعلها وتكمّل",
+   "📖 لو كتبت قصتك كاملة، بتتحول لعبة على طول، وزرار يفتحها في ستوري فورج",
+   "♟️ قوله «عايز ألعب شطرنج» أو «زومبي» أو «أركيد» ويفتحلك اللعبة الجاهزة من الموقع",
+   "🔢 أرقام التحديثات بقت على حسب حجم التحديث: الأولى = تغيير البرنامج كله، التانية = تحديث كبير، التالتة = حاجة صغيرة أو جليتشات"
+  ],
+  "en": [
+   "💬 New game: DINO Chat. It looks like a chat app: type the game you want, DINO makes it next to the chat, and you play it in 2D, 2.5D or 3D",
+   "✏️ Change the game by talking: «add a level», «harder», «funnier», «the hero is …», «the villain is …», «2D»",
+   "📚 Every game you make is saved in the side list, so you can come back to it",
+   "📖 Paste your whole story and it becomes a game; one button opens it in Story Forge",
+   "♟️ Say «I want chess», «zombie» or «arcade» and it opens the ready game on the site",
+   "🔢 Version numbers now follow update size: 1st = the whole program changed, 2nd = a big update, 3rd = something small or glitch fixes"
+  ]
+ },
+ {
   "v": "V91",
   "ver": "V2.15.0",
   "date": "2026-12-13",

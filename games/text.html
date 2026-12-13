@@ -913,7 +913,11 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
       o.appendChild(box); document.body.appendChild(o);
     };
     play(sg);
-  } else home();
+  } else {
+    home();
+    // V2.16: a game made in DINO Chat → "Open in Story Forge" lands on the write page with it filled in
+    try { var fd = JSON.parse(localStorage.getItem('ds_forge_draft') || 'null'); if (fd && fd.story) { localStorage.removeItem('ds_forge_draft'); draft = newDraft(); draft.title = String(fd.title || '').slice(0, 40); draft.story = String(fd.story); openWrite(); } } catch (e) {}
+  }
   window.DS_GAME = { name: 'THE TEXT', cmds: [['skip', 'Finish this chapter', 'خلّص الفصل ده'], ['clear', 'Remove all enemies', 'شيل كل الأعداء']], run: function (c) { if (!G || !G.L) return; if (c === 'skip') chapterDone(); if (c === 'clear') G.L.enemies.forEach(function (e) { e.alive = false; }); } };
 })();
 </script>
@@ -994,6 +998,6 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
 })();
 </script>
 
-<script src="forge_chat.js?v=V02"></script>
+<script src="forge_chat.js?v=V03"></script>
 </body>
 </html>

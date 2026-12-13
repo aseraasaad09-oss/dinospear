@@ -1,12 +1,13 @@
 // DINOSPEAR ds_ver V01 — the public version number + copyright line.
-// Version scheme (from 2026-12-10): VMAJOR.MINOR.PATCH, never V100-style.
-//   PATCH +1 = glitch fixes / small polish   (V2.1.3 → V2.1.4)
-//   MINOR +1 = new feature or game, PATCH→0  (V2.1.9 → V2.2.0)
-//   MAJOR +1 = a whole new era of the app    (V2.9.4 → V3.0.0)
+// Version scheme (the owner's rule, 13/12/2026): VMAJOR.MINOR.PATCH, picked by HOW BIG the update is, never by counting.
+//   1st number MAJOR +1 = the update changes the whole program            (V2.16.3 → V3.0.0)
+//   2nd number MINOR +1 = a big update that changes many things, not all (V2.15.2 → V2.16.0, the 3rd number goes back to 0)
+//   3rd number PATCH +1 = a small update: glitch fixes, a small change in the chat, a small new feature (V2.16.0 → V2.16.1)
+//   A number can pass 9 (V2.10.0, V2.16.12): it never rolls over into the next one.
 // The old internal tag (APP_V = 'V72' in home.js) still drives the updater; this is what players see.
 (function () {
   'use strict';
-  var VER = 'V2.15.0', YEAR = 2026;
+  var VER = 'V2.16.0', YEAR = 2026;
   window.DS_VER = VER;
   function ar() {
     return (document.documentElement.lang || 'ar').indexOf('ar') === 0;

@@ -1,4 +1,4 @@
-/* DINOSPEAR hub V01 (V2.15): one list of every place in the site, shared by the phone version (/m/) and the iPad + laptop version (/t/).
+/* DINOSPEAR hub V02 (V2.16: DINO Chat) · V01 (V2.15): one list of every place in the site, shared by the phone version (/m/) and the iPad + laptop version (/t/).
    Each item: id, section, icon (Blender 3D icon in assets/img/ui3d), Arabic + English name and one-line text, path from the site root. */
 (function () {
   var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
@@ -20,7 +20,8 @@
     ['zombie', 'play', 'skull', 'زومبي', 'Zombie', 'اهرب من الزومبي واجمع سلاحك', 'Run from zombies and gear up', 'games/zombie.html'],
     ['moto', 'play', 'bolt', 'موتوسيكلات 3D', 'Moto 3D', 'سباق موتوسيكلات وحركات', 'Bike racing and stunts', 'games/moto3d.html'],
     ['library', 'play', 'movie', 'المكتبة', 'Library', 'كل ألعابك ونسخها القديمة', 'All your games and old versions', 'games/library.html'],
-    ['forge', 'make', 'scroll', 'ستوري فورج', 'Story Forge', 'اكتب قصة تتحول لعبة، والراوي بيساعدك', 'Write a story that turns into a game, with the Storyteller', 'games/text.html', 'new'],
+    ['dchat', 'make', 'chat', 'DINO Chat', 'DINO Chat', 'اكتب اللعبة اللي عايزها في شات، تتعمل وتلعبها على طول', 'Type the game you want in a chat, it is made and you play it', 'games/chat.html', 'new'],
+    ['forge', 'make', 'scroll', 'ستوري فورج', 'Story Forge', 'اكتب قصة تتحول لعبة، والراوي بيساعدك', 'Write a story that turns into a game, with the Storyteller', 'games/text.html'],
     ['models', 'make', 'palette', 'الموديلات 3D', '3D models', 'شوف كل الموديلات اللي اتعملت في بلندر', 'Browse every Blender model', 'games/models3d.html'],
     ['kit', 'make', 'box', 'صندوق الأشكال', 'Shape kit', '310 شكل جاهز تستخدمهم', '310 ready shapes to use', 'games/kit.html'],
     ['studio', 'make', 'clapper', 'الاستوديو', 'Studio', 'اعمل لعبتك أو فيديو', 'Make your own game or video', 'studio/index.html'],

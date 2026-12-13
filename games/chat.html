@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V08"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>DINO Chat — اعمل لعبتك بالكلام</title>
+<meta name="theme-color" content="#1f1e1b">
+<link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<style>
+/* DINO CHAT V01 (V2.16): a game like THE TEXT, but the whole screen is a chat app.
+   Side list of your chats (each chat = one game), a chat in the middle, and the game opens in a panel next to it (full screen on phones).
+   You write what you want → the game is made → you change it by talking → ▶ play (2D / 2.5D / 3D, forge_play.js). Works offline. */
+:root{--bg:#1f1e1b;--side:#171614;--panel:#262521;--card:#2d2b27;--ink:#ece9e1;--mute:#a19d93;--line:#3a3833;--acc:#e08a4f;--acc2:#facc15;--f:"Cairo",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--f)}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.app{display:grid;grid-template-columns:268px 1fr;height:100dvh}
+.app.art{grid-template-columns:268px 1fr min(46vw,620px)}
+.app.noside{grid-template-columns:0 1fr}.app.noside.art{grid-template-columns:0 1fr min(46vw,620px)}
+aside.side{background:var(--side);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.sTop{display:flex;align-items:center;gap:8px;padding:14px 12px 8px}
+.sTop img{width:30px;height:30px;border-radius:9px}
+.sTop b{font-weight:900;font-size:16px;flex:1}
+.ib{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--mute);font-size:17px;flex:none}
+.ib:hover{background:#ffffff10;color:var(--ink)}
+.newB{margin:4px 10px 10px;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;font-weight:800;color:var(--ink);background:#ffffff08;border:1px solid var(--line)}
+.newB:hover{background:#ffffff12}
+.newB i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#1f1e1b;display:grid;place-items:center;font-weight:900}
+.sLbl{padding:8px 16px 4px;color:var(--mute);font-size:12px;font-weight:700}
+#list{flex:1;overflow:auto;padding:0 8px}
+.ci{display:flex;align-items:center;width:100%;padding:8px 10px;border-radius:10px;font-size:14px;color:#d6d2c8;gap:6px;cursor:pointer}
+.ci span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci:hover,.ci.on{background:#ffffff0d}.ci.on{color:#fff}
+.ci .x{opacity:0;font-size:13px;color:var(--mute);padding:0 4px}.ci:hover .x,.ci.on .x{opacity:1}
+.sFoot{border-top:1px solid var(--line);padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:14px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#1f1e1b;display:grid;place-items:center;font-weight:900;flex:none}
+.sFoot a{color:var(--mute);text-decoration:none;margin-inline-start:auto;font-size:18px}
+main{display:flex;flex-direction:column;min-width:0;height:100dvh;position:relative}
+.mTop{display:flex;align-items:center;gap:8px;padding:10px 14px;min-height:52px}
+.mTop .t{font-weight:800;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d6d2c8}
+#feed{flex:1;overflow:auto}
+.col{max-width:760px;margin:0 auto;padding:8px 20px 24px}
+.msg{margin:18px 0;line-height:1.85;font-size:16px;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.msg.u{display:flex;justify-content:flex-end}
+.msg.u div{background:#393731;padding:10px 16px;border-radius:18px;max-width:82%;white-space:pre-wrap;word-break:break-word}
+.msg.b{display:flex;gap:12px;align-items:flex-start}
+.msg.b>img{width:30px;height:30px;border-radius:50%;flex:none;margin-top:4px}
+.msg.b .tx{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word}
+.msg.b .tx b{color:#fff}
+.dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mute);margin:12px 2px 0;animation:dt 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{50%{transform:translateY(-4px);opacity:.4}}
+.gcard{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);width:100%;max-width:420px;text-align:start;white-space:normal;transition:border-color .15s,transform .15s}
+.gcard:hover{border-color:var(--acc);transform:translateY(-1px)}
+.gcard img{width:46px;height:46px;flex:none}
+.gcard b{display:block;font-size:15px}.gcard small{color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;white-space:normal}
+.chips button{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#ffffff06;font-size:14px;color:#d6d2c8}
+.chips button:hover{background:#ffffff12;border-color:#5a564e}
+.comp{padding:0 16px calc(14px + env(safe-area-inset-bottom))}
+.box{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:12px 12px 10px 14px;box-shadow:0 10px 30px #0004;transition:border-color .15s}
+.box:focus-within{border-color:#5a564e}
+textarea{width:100%;resize:none;border:0;outline:0;background:transparent;font-size:16px;line-height:1.6;max-height:220px;min-height:26px}
+.bRow{display:flex;align-items:center;gap:6px;margin-top:6px}
+.bRow .sp{flex:1}
+.pillS{padding:5px 11px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mute)}
+.pillS.on{color:var(--ink);border-color:var(--acc);background:#e08a4f1a}
+.send{width:36px;height:36px;border-radius:12px;background:var(--acc);color:#1f1e1b;font-weight:900;font-size:18px;display:grid;place-items:center;transition:opacity .15s}
+.send:disabled{opacity:.35;cursor:default}
+.note{text-align:center;color:#7d796f;font-size:11.5px;margin-top:6px}
+.hello{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;text-align:center}
+.hello img{width:74px;height:74px;margin-bottom:6px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.hello h1{font-size:clamp(24px,4vw,34px);font-weight:800;margin:0 0 18px}
+.hello .box{width:min(700px,100%);text-align:start}
+.hello .chips{justify-content:center;margin-top:14px}
+main.empty #feed,main.empty .comp{display:none}
+main:not(.empty) .hello{display:none}
+#art{background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.app:not(.art) #art{display:none}
+.aTop{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.aTop b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aBody{flex:1;overflow:auto;padding:16px}
+.prev{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;margin-bottom:14px}
+.prev i{position:absolute;inset:0;font-style:normal;display:grid;place-items:end center;font-size:90px;padding-bottom:6px;opacity:.9}
+.prev .play{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;background:var(--acc2);color:#1e1b4b;font-weight:900;font-size:18px;box-shadow:0 10px 30px #0008;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.seg{display:flex;background:#00000033;border-radius:12px;padding:3px;margin-bottom:14px}
+.seg button{flex:1;padding:8px;border-radius:10px;font-weight:800;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink)}
+.lv{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.lv em{font-style:normal;flex:none;width:28px;height:28px;border-radius:9px;background:var(--card);display:grid;place-items:center;font-weight:900;font-size:13px;color:var(--acc2)}
+.lv p{margin:0;font-size:14px;line-height:1.7;color:#d6d2c8}
+.aAct{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.aAct button{padding:8px 13px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13.5px}
+.scrim{display:none}
+@media (max-width:860px){
+  .app,.app.art,.app.noside,.app.noside.art{grid-template-columns:1fr}
+  aside.side{position:fixed;top:0;bottom:0;inset-inline-start:0;width:84vw;max-width:320px;z-index:20;transform:translateX(105%);transition:transform .28s}
+  [dir=ltr] aside.side{transform:translateX(-105%)}
+  .app.sideOn aside.side{transform:none}
+  .scrim{position:fixed;inset:0;background:#0008;z-index:19}.app.sideOn .scrim{display:block}
+  #art{position:fixed;inset:0;z-index:30}
+  #hideSide{display:none}
+  .msg{font-size:15.5px}
+}
+@media (min-width:861px){.mMenu{display:none}}
+/* the site's "online" button (#dsnFab) sits at the top right of every page: keep our buttons out from under it */
+textarea:focus,textarea:focus-visible{outline:none!important;box-shadow:none!important}
+@media (min-width:861px){[dir=rtl] .sTop{padding-top:54px}[dir=ltr] .mTop,[dir=ltr] .aTop{padding-inline-end:130px}[dir=ltr] .app.art .mTop{padding-inline-end:14px}}
+@media (max-width:860px){.mTop,.aTop{padding-top:calc(52px + env(safe-area-inset-top))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side">
+    <div class="sTop"><img src="../assets/img/mascot/logo_256.png" alt=""><b>DINO Chat</b><button class="ib" id="hideSide">⇤</button></div>
+    <button class="newB" id="newB"><i>+</i><span></span></button>
+    <div class="sLbl" id="lbl"></div>
+    <div id="list"></div>
+    <div class="sFoot"><span class="av" id="av">؟</span><span id="who"></span><a href="../" id="home">🏠</a></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main id="main" class="empty">
+    <div class="mTop"><button class="ib mMenu" id="menu">☰</button><button class="ib" id="showSide" hidden>⇥</button><span class="t" id="title"></span><button class="ib" id="openArt" hidden>🎮</button></div>
+    <section class="hello">
+      <img src="../assets/img/mascot/logo_256.png" alt="">
+      <h1 id="hi"></h1>
+      <div class="box"><textarea id="q0" rows="2"></textarea><div class="bRow"><span class="sp"></span><button class="send" id="send0" disabled>↑</button></div></div>
+      <div class="chips" id="sugg"></div>
+    </section>
+    <div id="feed"><div class="col" id="col"></div></div>
+    <div class="comp"><div class="box"><textarea id="q" rows="1"></textarea><div class="bRow"><button class="pillS" data-mode="2d">2D</button><button class="pillS" data-mode="25d">2.5D</button><button class="pillS" data-mode="3d">3D</button><span class="sp"></span><button class="send" id="send" disabled>↑</button></div></div><div class="note" id="note"></div></div>
+  </main>
+  <section id="art">
+    <div class="aTop"><b id="aTitle"></b><button class="ib" id="aX">✕</button></div>
+    <div class="aBody" id="aBody"></div>
+  </section>
+</div>
+<script>window.__forgeChatHeadless = 1;</script>
+<script src="forge_chat.js?v=V03"></script>
+<script src="dino_chat.js?v=V01"></script>
+</body>
+</html>

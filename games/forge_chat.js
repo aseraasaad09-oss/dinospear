@@ -1,4 +1,4 @@
-// STORY FORGE CHAT V01 (13/12, V2.14) — «الراوي», a story helper chatbot inside THE TEXT / Story Forge.
+// STORY FORGE CHAT V03 (13/12, V2.16: also exposes window.ForgeStory for DINO Chat; set window.__forgeChatHeadless to skip the floating box) · V01 (V2.14) — «الراوي», a story helper chatbot inside THE TEXT / Story Forge.
 // It works with no internet and no AI key: a small rule-based helper made for this game.
 //   * "اكتبلي قصة عن قطة في الفضا" → writes a full story (5 chapters) with the right game words
 //     (jump, coins, enemy, boss, treasure…) so every chapter becomes a good level, and puts it in the story box
@@ -14,6 +14,7 @@
   const $ = id => document.getElementById(id);
   const pick = (a, r) => a[Math.floor((r || Math.random)() * a.length) % a.length];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let open = false, flow = null, last = null;   // V03: declared first so the story maker also works with no chat box (DINO Chat)
 
   // ---------- the story maker ----------
   const PLACES = {
@@ -65,6 +66,9 @@
     return { paras: paras.length, words, tips, q };
   }
 
+  // V03: DINO Chat (chat.html) uses only the story maker, with its own chat page
+  window.ForgeStory = { makeStory, review, PLACES, HEROES, ENEMIES, GOALS, FRIENDS, placeFrom: t => { for (const k in PLACES) if (PLACES[k].k.test(t)) return k; return null; } };
+  if (window.__forgeChatHeadless) return;
   // ---------- the chat UI ----------
   const css = document.createElement('style');
   css.textContent = `
@@ -96,7 +100,6 @@
   box.innerHTML = `<header><img src="../assets/img/mascot/logo_256.png" alt=""><div><b>${T('الراوي', 'The Storyteller')}</b><small>● ${T('شغال من غير نت', 'works offline')}</small></div><button id="fcX">✕</button></header><div id="fcLog"></div><form id="fcIn"><input id="fcT" autocomplete="off" placeholder="${T('اكتب: اكتبلي قصة عن قطة في الفضا', 'Type: write me a story about a cat in space')}"><button>➤</button></form>`;
   document.body.append(btn, box);
   const log = box.querySelector('#fcLog');
-  let open = false, flow = null, last = null;
   btn.onclick = () => { open = !open; box.classList.toggle('on', open); btn.style.display = open ? 'none' : ''; if (open && !log.children.length) hello(); if (open) setTimeout(() => box.querySelector('#fcT').focus(), 250); };
   box.querySelector('#fcX').onclick = () => { open = false; box.classList.remove('on'); btn.style.display = ''; };
   function add(cls, html) { const d = document.createElement('div'); d.className = 'fcM ' + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
