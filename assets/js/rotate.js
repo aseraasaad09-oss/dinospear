@@ -29,7 +29,7 @@
   window.DS_KEYS_NOBTN = true;   // V09: the side dock has the ⚙ now — ds_keys.js does not add its own button
   var BASE = (me && me.src) ? me.src.split('assets/js/')[0] : '../';
   // V2.12.0: the fun layer (motion, gift chests, levels, badges, weekly top players) on every game page
-  (function () { if (window.DSFun || document.getElementById('dsFunJs')) return; var f = document.createElement('script'); f.id = 'dsFunJs'; f.src = BASE + 'assets/js/ds_fun.js?v=V03'; f.defer = true; (document.head || document.documentElement).appendChild(f); })();
+  (function () { if (window.DSFun || document.getElementById('dsFunJs')) return; var f = document.createElement('script'); f.id = 'dsFunJs'; f.src = BASE + 'assets/js/ds_fun.js?v=V04'; f.defer = true; (document.head || document.documentElement).appendChild(f); })();
   var g0 = function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, s0 = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
   var en0 = g0('aser_lang', 'ar') === 'en', t0 = function (a, e) { return en0 ? e : a; };
 

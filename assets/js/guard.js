@@ -65,6 +65,13 @@
   addEventListener('hashchange', function () { if (/[#&]near=[A-Z]{4}/.test(location.hash || '')) location.reload(); });
   // 9/12 nearby: if you chose "visible to people near me", every page quietly keeps you on the nearby radar
   try { if (localStorage.getItem('ds_near_vis') === '1' && !/[?&]embed/.test(location.search)) addEventListener('load', function () { setTimeout(function () { if (window.DSNear) return DSNear.listen(); var me = document.currentScript || document.querySelector('script[src*="guard.js"]'), s = document.createElement('script'); s.src = me.src.replace(/guard\.js.*$/, 'ds_nearby.js?v=V04'); s.onload = function () { if (window.DSNear) DSNear.listen(); }; document.head.appendChild(s); }, 3000); }); } catch (e) {}
+  // V2.12.0: the fun layer (motion, gift chests, levels, badges, weekly top players) on every page that has this guard
+  try {
+    if (!/\/versions\//.test(location.pathname) && !document.getElementById('dsFunJs')) {
+      var fs = document.currentScript, fsrc = fs && fs.src ? fs.src.replace(/guard\.js(\?.*)?$/, 'ds_fun.js?v=V04') : null;
+      if (fsrc) { var f = document.createElement('script'); f.id = 'dsFunJs'; f.src = fsrc; f.async = true; (document.head || document.documentElement).appendChild(f); }
+    }
+  } catch (e) {}
   if (location.protocol === 'file:' || OK.test(h)) return;
   if (/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)) return; // a phone testing on the home Wi-Fi
   var REAL = 'https://aseraasaad09-oss.github.io/dinospear/';
@@ -88,12 +95,5 @@
     if (!(v === 'on' || q || (v !== 'off' && /SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[A-Z]|Android TV|GoogleTV|CrKey|Roku|VIDAA|Viera|AQUOS|PhilipsTV|DTV/i.test(navigator.userAgent)))) return;
     var me = document.currentScript, src = me && me.src ? me.src.replace(/guard\.js(\?.*)?$/, 'ds_tv.js?v=V01') : null; if (!src) return;
     var s = document.createElement('script'); s.src = src; s.async = true; (document.head || document.documentElement).appendChild(s);
-  } catch (e) {}
-  // V2.12.0: the fun layer (motion, gift chests, levels, badges, weekly top players) on every page that has this guard
-  try {
-    if (!/\/versions\//.test(location.pathname) && !document.getElementById('dsFunJs')) {
-      var fs = document.currentScript, fsrc = fs && fs.src ? fs.src.replace(/guard\.js(\?.*)?$/, 'ds_fun.js?v=V03') : null;
-      if (fsrc) { var f = document.createElement('script'); f.id = 'dsFunJs'; f.src = fsrc; f.async = true; (document.head || document.documentElement).appendChild(f); }
-    }
   } catch (e) {}
 })();
