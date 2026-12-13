@@ -147,7 +147,7 @@
       SB = window.supabase.createClient('https://djpgranztcqxyfehynux.supabase.co', window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } }); return SB; });
     return sbTry;
   }
-  function rpc(fn, a) { return sb(fn === 'play_top').then(function (c) { if (!c) throw new Error('LOGIN'); return c.rpc(fn, a || {}).then(function (r) { if (r.error) throw r.error; return r.data; }); }); }
+  function rpc(fn, a) { return sb(fn === 'play_top' || fn === 'play_pool').then(function (c) { if (!c) throw new Error('LOGIN'); return c.rpc(fn, a || {}).then(function (r) { if (r.error) throw r.error; return r.data; }); }); }
   setInterval(function () { if (unsent < 30 || !hasSession()) return; var s = Math.min(75, unsent); rpc('play_ping', { p_sec: s }).then(function () { unsent = Math.max(0, unsent - s); }, function () { unsent = Math.min(unsent, 600); }); }, 60000);
 
   // ---------- side button ----------
@@ -188,7 +188,9 @@
     } else if (tab === 'ach') {
       body.innerHTML = '<div class="dsf-ach">' + ACH.map(function (a) { return '<div class="' + (P.ach[a[0]] ? 'on' : '') + '"><span>' + a[1] + '</span>' + T(a[2][0], a[2][1]) + '</div>'; }).join('') + '</div><div class="mu" style="margin-top:8px">' + T('كل إنجاز بيزوّد مستواك.', 'Every badge raises your level.') + '</div>';
     } else if (tab === 'top') {
-      body.innerHTML = '<div class="mu">' + T('أكتر ناس لعبوا الأسبوع ده. الجوايز يوم الاتنين: الأول 5000 🪙، التاني 3000، التالت 1500، ومن الرابع للعاشر 500.', 'Who played the most this week. Prizes every Monday: 1st 5000 🪙, 2nd 3000, 3rd 1500, 4th–10th 500.') + '</div><div id="dsfTop"><div class="mu" style="padding:10px">…</div></div>';
+      body.innerHTML = '<div class="mu">' + T('أكتر ناس لعبوا الأسبوع ده. الجايزة بتكبر لوحدها مع كل لاعب جديد، وبتتوزع يوم الاتنين: الأول 40%، التاني 25%، التالت 15%، ومن الرابع للعاشر الباقي.', 'Who played the most this week. The prize grows by itself with every new player and is shared every Monday: 1st 40%, 2nd 25%, 3rd 15%, 4th–10th the rest.') + '</div><div class="dsf-kv" id="dsfPool" style="margin:8px 0"></div><div id="dsfTop"><div class="mu" style="padding:10px">…</div></div>';
+      rpc('play_pool').then(function (p) { var el = body.querySelector('#dsfPool'); if (!el || !p) return; var P0 = +p.pool;
+        el.innerHTML = '<div><b>' + fmt(P0) + ' 🪙</b><small>' + T('الجايزة دلوقتي', 'Prize now') + '</small></div><div><b>' + fmt(p.players) + '</b><small>' + T('لاعب الأسبوع ده', 'players this week') + '</small></div><div><b>🥇 ' + fmt(Math.floor(P0 * .4)) + '</b><small>' + T('للأول', 'for 1st') + '</small></div>'; }, function () {});
       var medal = ['🥇', '🥈', '🥉'];
       rpc('play_top', { p_week: 0 }).then(function (l) {
         var el = body.querySelector('#dsfTop'); if (!el) return;
@@ -197,7 +199,8 @@
     } else {
       var rows = [['ds_motion', '🎞️', T('الحركة والمؤثرات', 'Motion & effects'), g('ds_motion', '') !== 'less', function (on) { st('ds_motion', on ? 'less' : ''); }],
         ['ds_fun_snd', '🔊', T('أصوات الهدايا', 'Reward sounds'), SND, function (on) { st('ds_fun_snd', on ? 'off' : 'on'); }],
-        ['ds_fun_chip', '🎁', T('زرار الهدايا على الجنب', 'Side rewards button'), CHIP, function (on) { st('ds_fun_chip', on ? 'off' : 'on'); }]];
+        ['ds_fun_chip', '🎁', T('زرار الهدايا على الجنب', 'Side rewards button'), CHIP, function (on) { st('ds_fun_chip', on ? 'off' : 'on'); }],
+        ['ds_fps', '📊', T('عداد الفريمات (اسحبه لأي مكان)', 'Frames counter (drag it anywhere)'), g('ds_fps', 'off') === 'on', function (on) { fps(!on); }]];
       body.innerHTML = rows.map(function (r, i) { return '<div class="dsf-set"><span>' + r[1] + ' ' + r[2] + '</span><button data-i="' + i + '" class="' + (r[3] ? 'on' : '') + '">' + (r[3] ? T('شغّال', 'On') : T('مقفول', 'Off')) + '</button></div>'; }).join('') +
         '<div class="mu">' + T('التغيير بيشتغل لما الصفحة تفتح تاني.', 'Changes apply when the page opens again.') + '</div>';
       body.querySelectorAll('[data-i]').forEach(function (b) { b.onclick = function () { var r = rows[+b.getAttribute('data-i')]; r[4](r[3]); r[3] = !r[3]; b.classList.toggle('on', r[3]); b.textContent = r[3] ? T('شغّال', 'On') : T('مقفول', 'Off'); }; });
@@ -215,9 +218,31 @@
         toast('+' + fmt(n) + (real ? ' 🪙' : ' ⭐') + (big ? T(' — جايزة كبيرة!', ' — jackpot!') : ''), 3000);
         setTimeout(function () { if (document.querySelector('.dsf-bg')) open('me'); }, 1400); }, LESS ? 0 : 750);
     }
-    if (hasSession()) rpc('play_chest').then(function (d) { win(d.coins, true, d.big); }, function () { win(5 + Math.floor(Math.random() * 16), false, false); });
-    else { var r = Math.random(); win(r < .05 ? 100 : 5 + Math.floor(Math.random() * 21), false, r < .05); }
+    if (hasSession()) rpc('play_chest').then(function (d) { win(d.coins, true, d.big); }, function () { win(3 + Math.floor(Math.random() * 10), false, false); });
+    else { var r = Math.random(); win(r < .05 ? 40 : 3 + Math.floor(Math.random() * 10), false, r < .05); }
   }
 
-  window.DSFun = { open: open, burst: burst, toast: toast, state: function () { return P; }, level: function () { return level(P.total / 60); } };
+  // ---------- frames counter (FPS) you can drag anywhere — ⚙ → 📊 ----------
+  var fpsEl = null, fpsOn = false;
+  function fps(on) {
+    fpsOn = on == null ? !fpsOn : !!on; st('ds_fps', fpsOn ? 'on' : 'off');
+    if (!fpsOn) { if (fpsEl) fpsEl.remove(); fpsEl = null; return; }
+    if (fpsEl) return;
+    var pos = gj('ds_fps_pos', { x: 8, y: 70 });
+    fpsEl = document.createElement('div'); fpsEl.id = 'dsFps'; fpsEl.title = T('اسحبه لأي مكان', 'Drag it anywhere');
+    fpsEl.style.cssText = 'position:fixed;z-index:2147483400;left:' + pos.x + 'px;top:' + pos.y + 'px;padding:6px 10px;border-radius:12px;background:rgba(2,6,23,.78);color:#4ade80;font:800 13px ui-monospace,Consolas,monospace;cursor:grab;touch-action:none;user-select:none;box-shadow:0 4px 14px rgba(0,0,0,.4);min-width:88px;text-align:center;direction:ltr';
+    document.body.appendChild(fpsEl);
+    var n = 0, t0 = performance.now(), worst = 0, last = t0;
+    (function fr(now) { if (!fpsEl) return; n++; worst = Math.max(worst, now - last); last = now;
+      if (now - t0 >= 500) { var f = Math.round(n * 1000 / (now - t0)); fpsEl.textContent = f + ' FPS · ' + Math.round(worst) + 'ms';
+        fpsEl.style.color = f >= 50 ? '#4ade80' : f >= 30 ? '#facc15' : '#f87171'; n = 0; t0 = now; worst = 0; }
+      requestAnimationFrame(fr); })(t0);
+    var dr = null;
+    fpsEl.addEventListener('pointerdown', function (e) { dr = { dx: e.clientX - fpsEl.offsetLeft, dy: e.clientY - fpsEl.offsetTop }; fpsEl.setPointerCapture(e.pointerId); fpsEl.style.cursor = 'grabbing'; e.stopPropagation(); });
+    fpsEl.addEventListener('pointermove', function (e) { if (!dr) return; var x = Math.max(0, Math.min(innerWidth - fpsEl.offsetWidth, e.clientX - dr.dx)), y = Math.max(0, Math.min(innerHeight - fpsEl.offsetHeight, e.clientY - dr.dy)); fpsEl.style.left = x + 'px'; fpsEl.style.top = y + 'px'; });
+    fpsEl.addEventListener('pointerup', function () { if (!dr) return; dr = null; fpsEl.style.cursor = 'grab'; st('ds_fps_pos', JSON.stringify({ x: fpsEl.offsetLeft, y: fpsEl.offsetTop })); });
+  }
+  ready(function () { if (g('ds_fps', 'off') === 'on') fps(true); });
+
+  window.DSFun = { fps: fps, open: open, burst: burst, toast: toast, state: function () { return P; }, level: function () { return level(P.total / 60); } };
 })();

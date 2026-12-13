@@ -321,11 +321,15 @@ function openSettings() {
     '<div class="row"><div class="mid"><b>🌐 ' + T('اللغة', 'Language') + '</b></div><select id="sl"><option value="ar">العربي</option><option value="en">English</option></select></div>' +
     '<div class="row"><div class="mid"><b>✨ ' + T('الجودة', 'Quality') + '</b><small>' + T('قلّلها لو الموبايل بيسخن', 'Lower it if the phone gets hot') + '</small></div><select id="sq"><option value="high">' + T('عالية', 'High') + '</option><option value="low">' + T('خفيفة', 'Light') + '</option></select></div>' +
     '<div class="row"><div class="mid"><b>📡 ' + T('طريقة اللعب مع الناس', 'Play with others') + '</b></div><select id="sm"><option value="on">' + T('أونلاين', 'Online') + '</option><option value="near">' + T('جنب بعض', 'Nearby') + '</option><option value="off">' + T('لوحدي', 'Offline') + '</option></select></div>' +
+    '<div class="row"><div class="mid"><b>📊 ' + T('عداد الفريمات', 'Frames counter') + '</b><small>' + T('اسحبه لأي مكان على الشاشة', 'Drag it anywhere on the screen') + '</small></div><button class="btn" id="fps">' + (get('ds_fps', 'off') === 'on' ? T('شغّال', 'On') : T('مقفول', 'Off')) + '</button></div>' +
+    '<div class="row"><div class="mid"><b>🎁 ' + T('جوايزي ومستوايا', 'My rewards & level') + '</b></div><button class="btn gold" id="fun">▶</button></div>' +
     '<div class="row"><div class="mid"><b>❓ ' + T('الشرح من الأول', 'Show the tour again') + '</b></div><button class="btn" id="tour">▶</button></div>' +
     '<div class="row"><div class="mid"><b>🏠 ' + T('الموقع القديم', 'Classic site') + '</b><small>' + T('الصفحة الرئيسية القديمة', 'The old home page') + '</small></div><a class="btn" href="../index.html?home=1">↗</a></div>' +
     '<button class="btn go wide" id="ok">' + T('تمام', 'Done') + '</button>');
   m.querySelector('#sl').value = get('aser_lang', 'ar'); m.querySelector('#sq').value = get('ds_q', 'high'); m.querySelector('#sm').value = get('ds_play_mode', 'on');
   m.querySelector('#tour').onclick = () => { closeModal(); tour(true); };
+  m.querySelector('#fps').onclick = e => { if (window.DSFun) { DSFun.fps(); e.target.textContent = get('ds_fps', 'off') === 'on' ? T('شغّال', 'On') : T('مقفول', 'Off'); } };
+  m.querySelector('#fun').onclick = () => { closeModal(); window.DSFun && DSFun.open('me'); };
   m.querySelector('#ok').onclick = () => { const l = m.querySelector('#sl').value, ch = l !== get('aser_lang', 'ar'); set('aser_lang', l); set('ds_q', m.querySelector('#sq').value); set('ds_play_mode', m.querySelector('#sm').value); closeModal(); if (ch) location.reload(); else toast('✔'); };
 }
 

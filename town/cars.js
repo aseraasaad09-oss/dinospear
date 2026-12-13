@@ -38,7 +38,7 @@ function makeCar(i) {
   const kind = i % 6 === 5 ? 'car_bus' : i % 4 === 0 ? 'car_taxi' : 'car_sedan', src = GLB[kind];
   if (src) {
     const g = src.clone(true), wheels = [];
-    g.traverse(o => { if (!o.isMesh) return; o.castShadow = true;
+    g.traverse(o => { if (!o.isMesh) return; o.castShadow = !PHONE;
       if (kind === 'car_sedan' && o.material && o.material.name === 'Paint') { o.material = o.material.clone(); o.material.color.setHex(COLS[i % COLS.length]); }
       let p = o; while (p && p !== g) { if (/^wheel/.test(p.name)) { if (wheels.indexOf(p) < 0) wheels.push(p); break; } p = p.parent; } });
     const w = new THREE.Group(); w.add(g); w.userData.noMerge = true; w.userData.wheels = wheels; w.userData.len = kind === 'car_bus' ? 8.4 : 4.3;

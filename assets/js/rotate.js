@@ -29,7 +29,7 @@
   window.DS_KEYS_NOBTN = true;   // V09: the side dock has the ⚙ now — ds_keys.js does not add its own button
   var BASE = (me && me.src) ? me.src.split('assets/js/')[0] : '../';
   // V2.12.0: the fun layer (motion, gift chests, levels, badges, weekly top players) on every game page
-  (function () { if (window.DSFun || document.getElementById('dsFunJs')) return; var f = document.createElement('script'); f.id = 'dsFunJs'; f.src = BASE + 'assets/js/ds_fun.js?v=V04'; f.defer = true; (document.head || document.documentElement).appendChild(f); })();
+  (function () { if (window.DSFun || document.getElementById('dsFunJs')) return; var f = document.createElement('script'); f.id = 'dsFunJs'; f.src = BASE + 'assets/js/ds_fun.js?v=V06'; f.defer = true; (document.head || document.documentElement).appendChild(f); })();
   var g0 = function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, s0 = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
   var en0 = g0('aser_lang', 'ar') === 'en', t0 = function (a, e) { return en0 ? e : a; };
 
@@ -84,6 +84,7 @@
     tiles.push({ id: 'cal', ic: '📅', l: t('مواعيد الإيفنتات', 'Event dates'), v: t('إمتى الإيفنت الجاي', 'when is the next one'), c: '#f472b6', run: function () { window.DS_calendar(); } });
     tiles.push({ id: 'rg', ic: '↺', l: t('ريستارت اللعبة', 'Restart game'), v: t('من الأول', 'from the start'), run: function () { location.reload(); } });
     tiles.push({ id: 'rs', ic: '🔄', l: t('ريستارت الموقع', 'Restart site'), v: t('يمسح النسخة القديمة', 'clears the old copy'), run: restartSite });
+    tiles.push({ id: 'fps', ic: '📊', l: t('عداد الفريمات', 'Frames counter'), v: g('ds_fps', 'off') === 'on' ? t('شغّال · اسحبه لأي مكان', 'on · drag it anywhere') : t('مقفول', 'off'), on: g('ds_fps', 'off') === 'on', run: function () { if (window.DSFun) window.DSFun.fps(); } });
     tiles.push({ id: 'fun', ic: '🎁', l: t('جوايزي ومستوايا', 'My rewards & level'), v: t('صناديق + إنجازات + الأوائل', 'chests + badges + top'), c: '#facc15', run: function () { if (window.DSFun) window.DSFun.open('me'); } });
     tiles.push({ id: 'prof', ic: '👤', l: t('البروفايل', 'Profile'), v: t('صفحتك', 'your page'), run: function () { goTop(BASE + 'app/profile.html'); } });
     tiles.push({ id: 'notif', ic: '🔔', l: t('الإشعارات', 'Notifications'),

@@ -1,4 +1,4 @@
-// TOWN DINOSPEAR — arsenal + online fights (V11 13/12: 📶 Nearby — the same chat + 3 servers over a direct phone-to-phone link, no internet; V09 10/12: the others walk/jump/dance, looks sent on change, rejoin after a drop, builds redraw for everyone; V01; V08 10/12: pooled blast lights, no freeze with many molotovs; aim with the camera, mouse fire, fire button keeps firing)
+// TOWN DINOSPEAR — arsenal + online fights (V12 13/12: the others always animate — packet-based speed, real jump detection, jointed stand-in body; V11 13/12: 📶 Nearby — the same chat + 3 servers over a direct phone-to-phone link, no internet; V09 10/12: the others walk/jump/dance, looks sent on change, rejoin after a drop, builds redraw for everyone; V01; V08 10/12: pooled blast lights, no freeze with many molotovs; aim with the camera, mouse fire, fire button keeps firing)
 // Weapons: fists, blades, pistols, rifles, RPG, grenades, molotov, mines, flamethrower, nuke.
 // Online: every player in the town sees the others, their shots, explosions and hits (Supabase realtime broadcast).
 // The shooter decides who was hit; the victim owns their own HP.
@@ -156,7 +156,14 @@ function label(r) {
   x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(48, 40, 160, 14); x.fillStyle = r.hp > 50 ? '#4ade80' : r.hp > 25 ? '#facc15' : '#ef4444'; x.fillRect(50, 42, 156 * Math.max(0, r.hp) / 100, 10);
   r.tex.needsUpdate = true;
 }
-function simpleBody() { const g = new THREE.Group(); g.add(box(.9, 1.1, .5, '#3b82f6', 0, 1.35, 0)); g.add(box(.6, .6, .6, '#ffd7b0', 0, 2.25, 0)); g.add(box(.35, .8, .4, '#1e293b', -.22, .4, 0)); g.add(box(.35, .8, .4, '#1e293b', .22, .4, 0)); return g; }
+// V12: the stand-in body (before the player's look arrives) has real joints too, so it walks instead of sliding stiff
+function simpleBody() {
+  const g = new THREE.Group(), hip = new THREE.Group(); hip.position.y = .95; g.add(hip);
+  hip.add(box(.9, 1.1, .5, '#3b82f6', 0, .4, 0)); hip.add(box(.6, .6, .6, '#ffd7b0', 0, 1.3, 0));
+  const limb = (x, y, w, h, c) => { const p = new THREE.Group(); p.position.set(x, y, 0); const m = box(w, h, w, c, 0, -h / 2, 0); p.add(m); const k = new THREE.Group(); k.position.y = -h; p.add(k); p.userData.knee = k; return p; };
+  const P = { legL: limb(-.22, 0, .34, .9, '#1e293b'), legR: limb(.22, 0, .34, .9, '#1e293b'), armL: limb(-.6, .9, .26, .8, '#3b82f6'), armR: limb(.6, .9, .26, .8, '#3b82f6') };
+  hip.add(P.legL, P.legR, P.armL, P.armR); g.userData.P = P; g.userData.hip = hip; return g;
+}
 function buildRemote(r, av) {
   if (r.body) killObj(r.body);
   let b = null; try { if (av && T3().mk) b = T3().mk(av); } catch (e) { b = null; }
@@ -404,7 +411,8 @@ function animRemote(r, sp, dt) {
   const b = r.body, P = b && b.userData && b.userData.P; if (!P || r.dead) return;
   r.at = (r.at || 0) + dt; const t = r.at, s = Math.min(1, sp / 4), w = t * (6 + 1.2 * sp), sw = .9 * Math.sin(w) * s;
   const K = x => (x && x.userData && x.userData.knee) || { rotation: {} };
-  const air = r.root.position.y > .55;
+  // V12 (13/12): 'in the air' = really moving up/down, or well above the last floor it stood on (not just standing on a step / the plaza)
+  const fy = r.floorY == null ? r.root.position.y : r.floorY, air = Math.abs(r.vy || 0) > 1.2 || r.root.position.y - fy > .6;
   let q;
   if (r.dance > 0) { r.dance -= dt; const d = Math.sin(t * 9); q = [.25 * d, .3, -.25 * d, .3, -2.6 + .5 * d, -2.6 - .5 * d, -.3, -.3, .95 + .07 * Math.abs(d)]; }
   else if (air) q = [-1, 1.5, -.55, 1.1, -2.3, -2.1, -.5, -.5, .95];
@@ -532,7 +540,9 @@ function recv(m) {
   if (!m || typeof m.i !== 'string' || m.i === myId || m.i.length > 12 || !scene()) return;
   if (m.bye) return dropRemote(m.i);
   const r = getRemote(m.i, m.n); r.seen = performance.now();
-  if (Array.isArray(m.p)) { r.tp.set(num(m.p[0]), num(m.p[1], .25), num(m.p[2])); r.ty = num(m.p[3]); if (r.first) { r.root.position.copy(r.tp); r.g.rotation.y = r.ty; r.first = false; } }
+  if (Array.isArray(m.p)) { const nx = num(m.p[0]), ny = num(m.p[1], .25), nz = num(m.p[2]), pn2 = performance.now(), dtp = Math.max(.06, Math.min(1, (pn2 - (r.tpAt || pn2 - 120)) / 1000));   // V12: speed + up/down speed come from the packets, not from the frame-to-frame lerp
+    if (!r.first) { r.hs = Math.hypot(nx - r.tp.x, nz - r.tp.z) / dtp; r.vy = (ny - r.tp.y) / dtp; if (Math.abs(r.vy) < .3) r.floorY = ny; } r.tpAt = pn2;
+    r.tp.set(nx, ny, nz); r.ty = num(m.p[3]); if (r.first) { r.root.position.copy(r.tp); r.g.rotation.y = r.ty; r.first = false; } }
   const nh = Math.max(0, Math.min(100, num(m.h, 100))), nn = String(m.n || '?').slice(0, 18);
   if (nh !== r.hp || nn !== r.name) { r.hp = nh; r.name = nn; label(r); }
   r.dead = nh <= 0;
@@ -735,7 +745,9 @@ function frame(now) {
     if (r.root.parent !== sc) sc.add(r.root);
     const ox = r.root.position.x, oz = r.root.position.z;
     r.root.position.lerp(r.tp, Math.min(1, dt * 10));
-    animRemote(r, dt > 0 ? Math.hypot(r.root.position.x - ox, r.root.position.z - oz) / dt : 0, dt);
+    if (pn - (r.tpAt || 0) > 400) r.hs = 0;   // no packet for a while = standing still
+    r.spd = (r.spd || 0) + ((r.hs || 0) - (r.spd || 0)) * Math.min(1, dt * 6);   // smooth: no stutter between packets
+    animRemote(r, Math.min(9, r.spd), dt);
     let dy = r.ty - r.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); r.g.rotation.y += dy * Math.min(1, dt * 10);
     r.hurt = Math.max(0, r.hurt - dt); r.red.material.opacity = r.hurt > 0 ? .55 * r.hurt / .3 : 0;
     const tx = r.dead ? -1.45 : -(r.hurt / .3) * .45; r.g.rotation.x += (tx - r.g.rotation.x) * Math.min(1, dt * 14);

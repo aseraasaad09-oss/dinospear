@@ -1,5 +1,23 @@
 [
  {
+  "v": "V88",
+  "date": "2026-12-13",
+  "ar": [
+   "🏃 الأونلاين: اللاعبين التانيين بقوا يمشوا ويتحركوا صح، ومفيش حد نص جسمه بيفضل في الهوا",
+   "📊 عداد فريمات في الإعدادات، تقدر تسحبه لأي مكان على الشاشة",
+   "⚡ المدينة 3D بتظبط جودتها لوحدها لما الفريمات تقع، وترجع تاني لما الجهاز يرتاح",
+   "🎨 42 مجسم في الألعاب اتظبطوا في بلندر: حواف ناعمة وظلال جوه المجسم",
+   "🏆 الجوايز بقت أصغر، وجايزة الأسبوع بتكبر لوحدها مع كل لاعب جديد"
+  ],
+  "en": [
+   "🏃 Online: other players now walk and move properly — nobody floats half in the air",
+   "📊 A frames counter in settings that you can drag anywhere on the screen",
+   "⚡ The 3D town lowers its quality by itself when frames drop, and climbs back when it's smooth",
+   "🎨 42 game models polished in Blender: soft edges and shading inside the model",
+   "🏆 Smaller rewards, and the weekly prize grows by itself with every new player"
+  ]
+ },
+ {
   "v": "V87",
   "date": "2026-12-13",
   "ar": [

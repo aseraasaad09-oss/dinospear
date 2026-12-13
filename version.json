@@ -1,8 +1,13 @@
 {
- "v": "V87",
- "ver": "V2.12.0",
+ "v": "V88",
+ "ver": "V2.12.1",
  "date": "2026-12-13",
  "ar": [
+  "🏃 الأونلاين: اللاعبين التانيين بقوا يمشوا ويتحركوا صح، ومفيش حد نص جسمه بيفضل في الهوا",
+  "📊 عداد فريمات في الإعدادات، تقدر تسحبه لأي مكان على الشاشة",
+  "⚡ المدينة 3D بتظبط جودتها لوحدها لما الفريمات تقع، وترجع تاني لما الجهاز يرتاح",
+  "🎨 42 مجسم في الألعاب اتظبطوا في بلندر: حواف ناعمة وظلال جوه المجسم",
+  "🏆 الجوايز بقت أصغر، وجايزة الأسبوع بتكبر لوحدها مع كل لاعب جديد",
   "🎁 صناديق هدايا: كل 10 دقايق لعب صندوق فيه فلوس (أو نجوم لو مش مسجّل)، ومستويات و12 إنجاز",
   "🏆 ترتيب أكتر الناس لعبًا كل أسبوع، وجوايز يوم الاتنين: الأول 5000 والتاني 3000 والتالت 1500",
   "🚗 عربيات وتاكسيات وأتوبيسات معمولة في بلندر بتمشي في المدينة 3D، وكل دولة على الكرة الأرضية بقت مدينة صغيرة",
@@ -18,6 +23,11 @@
   "⛏️ لعبة جديدة في الأركيد: «احفر وطلّع الألماظ» — احفر لتحت، لمّ فحم وحديد ودهب وياقوت وألماظ، اطلع بيع وطوّر الفاس والشنطة، واحذر الحمم"
  ],
  "en": [
+  "🏃 Online: other players now walk and move properly — nobody floats half in the air",
+  "📊 A frames counter in settings that you can drag anywhere on the screen",
+  "⚡ The 3D town lowers its quality by itself when frames drop, and climbs back when it's smooth",
+  "🎨 42 game models polished in Blender: soft edges and shading inside the model",
+  "🏆 Smaller rewards, and the weekly prize grows by itself with every new player",
   "🎁 Gift chests: every 10 minutes of play opens a chest with coins (or stars when signed out), plus levels and 12 badges",
   "🏆 Weekly top players by time played, with prizes every Monday: 1st 5000, 2nd 3000, 3rd 1500",
   "🚗 Blender-made cars, taxis and buses drive the 3D town, and every country on the globe is a little town",
@@ -32,5 +42,5 @@
   "📶 Spear Town nearby: the «📶 Nearby» button links you to the phone next to you with no internet — chat, bubbles and the 3 servers work just like online",
   "⛏️ New arcade game: «Dig for Diamonds» — dig down, collect coal, iron, gold, ruby and diamonds, go up to sell and upgrade your pickaxe and bag, watch out for lava"
  ],
- "features": 13
+ "features": 18
 }

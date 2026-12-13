@@ -104,3 +104,25 @@ function boot() {
 }
 if (!OFF) boot();
 window.DS_TOWN_PERF = { run, unmerge, stats: () => stats, merged: () => merged.length };
+
+// V03 (13/12, V2.12.1): automatic smoothness — when the frames drop (under ~40 FPS for 4 s) the town lowers its render
+// resolution a step and uses cheaper shadows; when it runs smooth again (58+ FPS for 15 s) it climbs back up.
+// Off switch: localStorage ds_autofps = 'off'. Watch it with ⚙ → 📊 frames counter.
+(function autoFps() {
+  try { if (localStorage.getItem('ds_autofps') === 'off') return; } catch (e) {}
+  // three.js puts render() on each renderer (not the prototype), so the renderer is picked up from the first object it draws
+  let R = null; const O = THREE.Object3D.prototype, ob = O.onBeforeRender;
+  O.onBeforeRender = function (r) { if (!R && r && r.domElement && r.domElement.id === 'cv') { R = r; O.onBeforeRender = ob; window.DS_AUTOFPS = r.getPixelRatio(); } return ob.apply(this, arguments); };
+  const top = Math.min(devicePixelRatio || 1, 2); let n = 0, t0 = performance.now(), low = 0, high = 0;
+  (function fr(now) {
+    requestAnimationFrame(fr); n++;
+    if (now - t0 < 1000) return;
+    const f = n * 1000 / (now - t0); n = 0; t0 = now;
+    if (!R || document.hidden) return;
+    const capped30 = Math.abs(f - 30) < 1.5;   // a screen locked at 30 Hz (battery saver) is steady, not lagging
+    low = f < 40 && !capped30 ? low + 1 : 0; high = f > 58 ? high + 1 : 0;
+    const pr = R.getPixelRatio();
+    if (low >= 4 && pr > .75) { R.setPixelRatio(Math.max(.75, pr - .25)); if (R.shadowMap.type !== THREE.PCFShadowMap) { R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.needsUpdate = true; } low = 0; window.DS_AUTOFPS = R.getPixelRatio(); }
+    else if (high >= 15 && pr < top) { R.setPixelRatio(Math.min(top, pr + .25)); high = 0; window.DS_AUTOFPS = R.getPixelRatio(); }
+  })(t0);
+})();
