@@ -1,5 +1,32 @@
 [
  {
+  "v": "V89",
+  "ver": "V2.13.0",
+  "date": "2026-12-13",
+  "ar": [
+   "🧪 معرض بلندر: 110 كائن بيتحركوا و163 مجسم معمولين في بلندر، تلفّهم 3D (في الاستوديو)",
+   "🦖 لوجو جديد: شخصية واحدة ماسكة رمح، راسها ديناصور، وعليها بقع الفهد، وديلها مخطط زي السحلية",
+   "🎨 أيقونات معمولة في بلندر بدل الإيموجي في كل الصفحات (46 أيقونة واجهة + صور المجسمات)",
+   "🏡 تطوير البيت: كل مرحلة بتضيف حاجة ورا بيتك (جنينة، سور شجر بنور، نافورة، ألواح شمسية، حمام سباحة، تمثال دهب)",
+   "📖 صانع الحكايات اتعمل من جديد: 2D و2.5D و3D، منصات بتتحرك، أعداء، وأسئلة على القصة بعد كل فصل",
+   "🌍 الكرة بقت الأرض الحقيقية، ودوسة على المدينة بتدخلك على طول، والمدينة الجديدة بتختار حجمها بدايرة",
+   "🏙️ المدينة: النافورة اتصلحت، ومفيش حيطان مخفية، والاسم بقى DINOSPEAR CITY",
+   "🪙 العملة من غير حد، والأدمن بيشوف فيديو 3 ثواني لو حد جمع بسرعة، وبيقدر يبعت هدايا",
+   "🩴 أيقونة سايلنت سليبر بقت شبشب حقيقي، والتحديثات بقت بتتسمى بالرقم"
+  ],
+  "en": [
+   "🧪 Blender gallery: 110 animated creatures + 163 objects made in Blender, turn them in 3D (Studio)",
+   "🦖 New logo: one character, dinosaur head, cheetah spots and lizard striped tail, holding a spear",
+   "🎨 Blender-made icons instead of emoji on every page (46 UI icons + model pictures)",
+   "🏡 House upgrades: every stage adds a Blender piece behind your house (garden, hedge with lamps, fountain, solar, pool, golden statue)",
+   "📖 Story Forge rebuilt: 2D, 2.5D and 3D, moving platforms, enemies and questions about the story after every chapter",
+   "🌍 The globe is the real Earth; tap a city to enter, pick a new city's size with a circle",
+   "🏙️ Town: fountain fixed, no hidden walls, named DINOSPEAR CITY",
+   "🪙 Coins have no limit; admin sees a 3 s clip when someone earns too fast and can send gifts",
+   "🩴 Silent Slipper has a real slipper icon; updates are named by number"
+  ]
+ },
+ {
   "v": "V88",
   "date": "2026-12-13",
   "ar": [
