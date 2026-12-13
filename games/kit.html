@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V08"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>معرض بلندر · BLENDER KIT — DINOSPEAR</title>
+<script src="../assets/js/rotate.js?v=V912g" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<style>
+/* BLENDER KIT V01 (13/12, V2.13): every creature and object made in Blender (blender_src/make_kit.py), in one gallery.
+   Tap a card → a 3D view you can turn with your finger; tap the model to make it jump. */
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,system-ui,sans-serif;background:radial-gradient(1200px 600px at 70% -10%,#1e3a8a55,transparent),#0b1020;color:#e2e8f0;min-height:100vh}
+header{position:sticky;top:0;z-index:5;padding:14px 16px 10px;background:rgba(11,16,32,.86);backdrop-filter:blur(10px);border-bottom:1px solid #1e293b}
+h1{margin:0 0 4px;font-size:22px}header p{margin:0;opacity:.75;font-size:13px}
+.bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.bar button,.bar input{border:1px solid #334155;background:#111a33;color:#e2e8f0;border-radius:999px;padding:7px 14px;font:700 14px inherit;cursor:pointer}
+.bar button.on{background:linear-gradient(90deg,#facc15,#fb923c);color:#1e1b4b;border-color:transparent}.bar input{flex:1;min-width:140px;cursor:text}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding:16px}
+.card{background:linear-gradient(160deg,#162044,#0f172a);border:1px solid #1e293b;border-radius:18px;padding:8px;text-align:center;cursor:pointer;transition:transform .2s,border-color .2s;animation:pop .4s ease both}
+.card:hover{transform:translateY(-4px) scale(1.03);border-color:#facc15}.card img{width:100%;aspect-ratio:1;object-fit:contain}.card b{display:block;font-size:13px;margin-top:4px}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+#view{position:fixed;inset:0;z-index:20;background:rgba(2,6,23,.92);display:grid;grid-template-rows:auto 1fr auto}#view[hidden]{display:none}
+#view .top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}#view h2{margin:0;font-size:20px}
+#view button{border:0;border-radius:12px;padding:9px 16px;font:800 15px inherit;cursor:pointer;background:#1e293b;color:#fff}
+#cv{width:100%;height:100%;display:block;touch-action:none}#view .bot{display:flex;gap:8px;justify-content:center;padding:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 معرض بلندر</h1>
+  <p id="sub">كل الكائنات والمجسمات اتعملت في بلندر. دوس على أي واحد تشوفه 3D وتلفه.</p>
+  <div class="bar"><button class="on" data-f="all">الكل</button><button data-f="creatures">الكائنات</button><button data-f="objects">المجسمات</button><input id="q" placeholder="دوّر… (تنين، سيف، أكل)"></div>
+</header>
+<div id="grid"></div>
+<div id="view" hidden>
+  <div class="top"><h2 id="vt"></h2><button id="vx">✕</button></div>
+  <canvas id="cv"></canvas>
+  <div class="bot"><button id="vj">⤴ نط</button><button id="vs">🔄 لف</button><button id="vp">◀</button><button id="vn">▶</button></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const EN = (() => { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })();
+const $ = id => document.getElementById(id), BASE = '../assets/models/kit/';
+const idx = await fetch(BASE + 'index.json?v=2').then(r => r.json());
+const all = [...idx.creatures.map(x => ({ ...x, g: 'creatures' })), ...idx.objects.map(x => ({ ...x, g: 'objects' }))];
+let filt = 'all', list = all, cur = 0;
+$('sub').textContent = EN ? 'Every creature and object was made in Blender. Tap one to see it in 3D.' : 'كل الكائنات (' + idx.creatures.length + ') والمجسمات (' + idx.objects.length + ') اتعملت في بلندر. دوس على أي واحد تشوفه 3D وتلفه.';
+function draw() {
+  const q = $('q').value.trim().toLowerCase();
+  list = all.filter(x => (filt === 'all' || x.g === filt) && (!q || (x.ar + ' ' + x.en).toLowerCase().includes(q)));
+  $('grid').innerHTML = list.map((x, i) => '<div class="card" data-i="' + i + '" style="animation-delay:' + Math.min(i, 30) * 15 + 'ms"><img loading="lazy" alt="" src="' + BASE + 'icons/' + x.id + '.png"><b>' + (EN ? x.en : x.ar) + '</b></div>').join('');
+  $('grid').querySelectorAll('.card').forEach(c => c.onclick = () => open(+c.dataset.i));
+}
+document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+$('q').oninput = draw; draw();
+// ---------- 3D view ----------
+const R = new THREE.WebGLRenderer({ canvas: $('cv'), antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true;
+const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .01, 100); cam.position.set(2.4, 1.9, 3.2);
+S.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.4)); const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(3, 5, 2); sun.castShadow = true; S.add(sun);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(2, 48), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: .9 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; S.add(floor);
+const ctl = new OrbitControls(cam, R.domElement); ctl.enableDamping = true; ctl.target.set(0, .7, 0); ctl.autoRotateSpeed = 3;
+let model = null, mixer = null, jump = 0; const clock = new THREE.Clock(), loader = new GLTFLoader();
+function size() { const c = $('cv'); R.setSize(c.clientWidth, c.clientHeight, false); cam.aspect = c.clientWidth / c.clientHeight; cam.updateProjectionMatrix(); }
+function open(i) {
+  cur = (i + list.length) % list.length; const x = list[cur]; $('view').hidden = false; $('vt').textContent = EN ? x.en : x.ar; size();
+  loader.load(BASE + x.g + '/' + x.id + '.glb', g => {
+    if (model) S.remove(model); model = g.scene;
+    const box = new THREE.Box3().setFromObject(model), s = 1.4 / Math.max(...box.getSize(new THREE.Vector3()).toArray());
+    model.scale.setScalar(s); box.setFromObject(model); model.position.y -= box.min.y; model.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    S.add(model); mixer = new THREE.AnimationMixer(model); g.animations.forEach(a => mixer.clipAction(a).play());
+  });
+}
+$('vx').onclick = () => { $('view').hidden = true; }; $('vn').onclick = () => open(cur + 1); $('vp').onclick = () => open(cur - 1);
+$('vj').onclick = () => { jump = 1; }; $('vs').onclick = () => { ctl.autoRotate = !ctl.autoRotate; };
+R.domElement.addEventListener('click', () => { jump = 1; });
+addEventListener('resize', size);
+R.setAnimationLoop(() => {
+  if ($('view').hidden) return; const dt = clock.getDelta(); if (mixer) mixer.update(dt);
+  if (model && jump > 0) { jump = Math.max(0, jump - dt * 1.8); const h = Math.sin((1 - jump) * Math.PI) * .6; model.position.y = (model.userData.y0 ??= model.position.y) + h; model.rotation.y += dt * 8 * (jump > 0 ? 1 : 0); }
+  ctl.update(); R.render(S, cam);
+});
+</script>
+</body>
+</html>
