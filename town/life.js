@@ -11,6 +11,8 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var sb = null;
   try { if (window.supabase && window.ASER_KEY) sb = window.supabase.createClient('https://djpgranztcqxyfehynux.supabase.co', window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } }); } catch (e) {}
+  // V2.13: entering a city you own makes it your home city (an owner of two cities used to count in only one, so the other looked empty)
+  try { var cq = +(new URLSearchParams(location.search).get('city') || 0); if (sb && cq > 0) sb.auth.getSession().then(function (r) { if (r && r.data && r.data.session) sb.rpc('city_home', { p_city: cq }).then(function () {}, function () {}); }); } catch (e) {}
   var LOCAL = false, S = null;
   var JOBS = {
     doctor: ['🩺', 'دكتور في المستشفى', 'Hospital doctor', '🤒', 'عالج العيانين (كورس 200 أول مرة)', 'Treat patients (200 course the first time)'],
