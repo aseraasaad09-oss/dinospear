@@ -1,28 +1,26 @@
 {
- "v": "V89",
- "ver": "V2.13.0",
+ "v": "V90",
+ "ver": "V2.14.0",
  "date": "2026-12-13",
  "ar": [
-  "🧪 معرض بلندر: 110 كائن بيتحركوا و163 مجسم معمولين في بلندر، تلفّهم 3D (في الاستوديو)",
-  "🦖 لوجو جديد: شخصية واحدة ماسكة رمح، راسها ديناصور، وعليها بقع الفهد، وديلها مخطط زي السحلية",
-  "🎨 أيقونات معمولة في بلندر بدل الإيموجي في كل الصفحات (46 أيقونة واجهة + صور المجسمات)",
-  "🏡 تطوير البيت: كل مرحلة بتضيف حاجة ورا بيتك (جنينة، سور شجر بنور، نافورة، ألواح شمسية، حمام سباحة، تمثال دهب)",
-  "📖 صانع الحكايات اتعمل من جديد: 2D و2.5D و3D، منصات بتتحرك، أعداء، وأسئلة على القصة بعد كل فصل",
-  "🌍 الكرة بقت الأرض الحقيقية، ودوسة على المدينة بتدخلك على طول، والمدينة الجديدة بتختار حجمها بدايرة",
-  "🏙️ المدينة: النافورة اتصلحت، ومفيش حيطان مخفية، والاسم بقى DINOSPEAR CITY",
-  "🪙 العملة من غير حد، والأدمن بيشوف فيديو 3 ثواني لو حد جمع بسرعة، وبيقدر يبعت هدايا",
-  "🩴 أيقونة سايلنت سليبر بقت شبشب حقيقي، والتحديثات بقت بتتسمى بالرقم"
+  "🏛️ إدارة الدولة: الحاكم (أو الأدمن) بيصرف من خزينة الدولة. بيبني حديقة ومدرسة وقسم شرطة ومستشفى واستاد ونُصب دهب، والمباني بتطلع من الأرض في المدينة 3D",
+  "⚖️ قوانين المدينة بتمشي فعلًا: منع السلاح، حد السرعة للعربيات، حظر تجول بالليل، أكل ببلاش، وإجازة من الإيجار",
+  "📊 ميزانية يومية للجيش والشرطة والصحة والتعليم، وفلوس لكل المواطنين مرة واحدة",
+  "🎆 حركات للكل: ألعاب نارية، ومطر عملات، واستعراض كائنات، وخبر عاجل بيظهر لكل اللي في المدينة",
+  "📖 ستوري فورج: خلفيات من بلندر لـ6 عوالم، وزينة على المنصات، ومنصات بحواف ناعمة",
+  "🦖 «الراوي»: شات بوت جوه ستوري فورج بيكتبلك قصة كاملة، أو بيساعدك خطوة خطوة، وبيراجع قصتك ويصلّحها",
+  "🌍 صفحة العالم: على الكمبيوتر اللوحة بقت على الجنب، وحوالين الأرض غلاف جوي، وعلى الموبايل الأرض كلها باينة",
+  "🎨 أيقونات جديدة من بلندر لطبق الإرسال، والتحديث، والسماعة"
  ],
  "en": [
-  "🧪 Blender gallery: 110 animated creatures + 163 objects made in Blender, turn them in 3D (Studio)",
-  "🦖 New logo: one character, dinosaur head, cheetah spots and lizard striped tail, holding a spear",
-  "🎨 Blender-made icons instead of emoji on every page (46 UI icons + model pictures)",
-  "🏡 House upgrades: every stage adds a Blender piece behind your house (garden, hedge with lamps, fountain, solar, pool, golden statue)",
-  "📖 Story Forge rebuilt: 2D, 2.5D and 3D, moving platforms, enemies and questions about the story after every chapter",
-  "🌍 The globe is the real Earth; tap a city to enter, pick a new city's size with a circle",
-  "🏙️ Town: fountain fixed, no hidden walls, named DINOSPEAR CITY",
-  "🪙 Coins have no limit; admin sees a 3 s clip when someone earns too fast and can send gifts",
-  "🩴 Silent Slipper has a real slipper icon; updates are named by number"
+  "🏛️ Run the state: the ruler (or admin) spends the state treasury on a park, school, police station, hospital, stadium and golden monument that rise in the 3D city",
+  "⚖️ City laws work: weapons ban, car speed limit, night curfew, free food, rent holiday",
+  "📊 A daily budget for army, police, health and schools, plus money for every citizen at once",
+  "🎆 Shows for everyone: fireworks, coin rain, a creature parade and breaking news",
+  "📖 Story Forge: Blender backdrops for 6 worlds, decorations on platforms, rounded platforms",
+  "🦖 «The Storyteller»: a chatbot in Story Forge that writes a whole story, helps step by step, checks and fixes yours",
+  "🌍 World page: side panel on computers, an atmosphere around the Earth, the whole Earth fits on phones",
+  "🎨 New Blender icons for the satellite dish, refresh and speaker"
  ],
  "features": 18
 }
