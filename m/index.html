@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>DINOSPEAR — موبايل</title>
+<meta name="theme-color" content="#0b0f24">
+<meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Lalezar&display=swap">
+<style>
+/* DINOSPEAR phone version V01 (V2.15): an app-like look made only for phones: bottom tabs, big thumbs-first buttons, one column */
+:root{--bg:#0b0f24;--card:#151b3a;--card2:#1c2450;--ink:#f1f5ff;--mute:#9aa6d6;--gold:#facc15;--hot:#f97316;--line:rgba(255,255,255,.08);--f:"Cairo",system-ui,sans-serif;--d:"Lalezar","Cairo",sans-serif;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--f);overscroll-behavior:none}
+body{background:radial-gradient(120% 60% at 80% -10%,#3b1d7a 0,transparent 60%),radial-gradient(90% 50% at 0% 10%,#0e4d6e 0,transparent 55%),var(--bg)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--st)) 16px 10px;background:linear-gradient(var(--bg) 70%,transparent)}
+#top img{width:38px;height:38px;border-radius:12px}
+#top .nm{flex:1;min-width:0}
+#top b{font:400 22px var(--d);letter-spacing:1px;display:block;line-height:1}
+#top small{color:var(--mute);font-size:12px}
+.chip{font:800 11px var(--f);padding:4px 9px;border-radius:99px;background:var(--card2);color:var(--mute);direction:ltr}
+main{padding:0 14px calc(96px + var(--sb))}
+.view{display:none;animation:in .28s cubic-bezier(.2,1,.3,1)}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+h2{font:900 19px var(--f);margin:18px 2px 10px}
+.hero{position:relative;display:block;width:100%;text-align:start;border-radius:26px;padding:20px 18px;min-height:168px;overflow:hidden;background:linear-gradient(135deg,#2563eb,#7c3aed 60%,#db2777);box-shadow:0 18px 40px rgba(124,58,237,.35)}
+.hero img{position:absolute;inset-inline-end:-14px;bottom:-14px;width:150px;filter:drop-shadow(0 12px 20px rgba(0,0,0,.35));animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.hero b{font:400 30px var(--d);display:block;line-height:1.15}
+.hero p{margin:6px 0 14px;max-width:62%;font-size:14px;opacity:.92;line-height:1.5}
+.hero .go{display:inline-block;background:#fff;color:#3b0764;font-weight:900;padding:9px 18px;border-radius:99px}
+.row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;margin:0 -14px;padding-inline:14px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.tile{flex:none;width:132px;scroll-snap-align:start;border-radius:22px;padding:12px;background:var(--card);border:1px solid var(--line);text-align:start}
+.tile img{width:64px;height:64px;display:block;margin:0 auto 6px}
+.tile b{display:block;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{color:var(--mute);font-size:11.5px}
+.list{display:flex;flex-direction:column;gap:9px}
+.it{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:start;min-height:72px;transition:transform .12s}
+.it:active,.tile:active,.hero:active,.big:active{transform:scale(.97)}
+.it img{width:52px;height:52px;flex:none}
+.it span{flex:1;min-width:0}
+.it b{display:block;font-size:15.5px;font-weight:900}
+.it small{display:block;color:var(--mute);font-size:12.5px;line-height:1.45}
+.it i{font-style:normal;color:var(--mute);font-size:20px}
+.tag{font:900 10px var(--f);padding:2px 7px;border-radius:99px;background:var(--hot);color:#fff;margin-inline-start:6px;vertical-align:2px}
+.tag.new{background:#22c55e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{border-radius:24px;padding:14px 12px;background:var(--card);border:1px solid var(--line);text-align:center}
+.big img{width:76px;height:76px;display:block;margin:0 auto 4px}
+.big b{font-weight:900;font-size:14.5px}
+.news{border-radius:22px;padding:14px 16px;background:var(--card);border:1px solid var(--line)}
+.news li{margin:4px 0;font-size:13.5px;line-height:1.6;color:#dbe2ff}
+.news ul{margin:0;padding:0 18px 0 0}
+.me{display:flex;align-items:center;gap:14px;padding:16px;border-radius:24px;background:linear-gradient(135deg,#0f766e,#1d4ed8)}
+.me img{width:64px;height:64px}
+.me b{font-size:20px;font-weight:900;display:block}
+.sw{display:flex;gap:8px;margin-top:10px}
+.sw button{flex:1;padding:12px;border-radius:16px;background:var(--card2);font-weight:900;font-size:14px}
+#tabs{position:fixed;z-index:9;left:10px;right:10px;bottom:calc(10px + var(--sb));display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:26px;background:rgba(21,27,58,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 4px;border-radius:20px;font-size:11px;font-weight:800;color:var(--mute);min-height:56px}
+#tabs img{width:30px;height:30px;transition:transform .2s}
+#tabs button.on{background:rgba(250,204,21,.14);color:var(--gold)}
+#tabs button.on img{transform:translateY(-3px) scale(1.12)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top"><img src="../assets/img/ssy_128.png" alt=""><div class="nm"><b>DINOSPEAR</b><small id="hi"></small></div><span class="chip" id="ver"></span></header>
+<main>
+  <section class="view on" id="v-home"></section>
+  <section class="view" id="v-play"></section>
+  <section class="view" id="v-make"></section>
+  <section class="view" id="v-people"></section>
+  <section class="view" id="v-me"></section>
+</main>
+<nav id="tabs"></nav>
+<script src="../assets/js/ds_hub.js?v=V01"></script>
+<script>
+(function () {
+  var H = DSHub, T = H.T, $ = function (i) { return document.getElementById(i); }, R = '../';
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  if (H.EN) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+  var name = H.me();
+  $('hi').textContent = name ? T('أهلًا يا ', 'Hi ') + name + ' 👋' : T('نسخة الموبايل', 'Phone version');
+  function tag(it) { return it.tag ? '<em class="tag ' + it.tag + '">' + (it.tag === 'new' ? T('جديد', 'NEW') : T('مميز', 'TOP')) + '</em>' : ''; }
+  function row(it) { return '<button class="it" data-id="' + it.id + '"><img src="' + R + it.icon + '" alt="" loading="lazy"><span><b>' + esc(it.name) + tag(it) + '</b><small>' + esc(it.text) + '</small></span><i>' + (H.EN ? '›' : '‹') + '</i></button>'; }
+  function tile(it) { return '<button class="tile" data-id="' + it.id + '"><img src="' + R + it.icon + '" alt="" loading="lazy"><b>' + esc(it.name) + '</b><small>' + esc(it.text.split('،')[0]) + '</small></button>'; }
+  function big(it) { return '<button class="big" data-id="' + it.id + '"><img src="' + R + it.icon + '" alt="" loading="lazy"><b>' + esc(it.name) + '</b></button>'; }
+  function sec(s) { return H.items.filter(function (x) { return x.sec === s; }); }
+  // home
+  var w = H.byId('world'), rec = H.recent().map(H.byId).filter(Boolean);
+  var hot = H.items.filter(function (x) { return x.tag; });
+  $('v-home').innerHTML =
+    '<button class="hero" data-id="world"><b>' + T('ادخل العالم', 'Enter the world') + '</b><p>' + esc(w.text) + '</p><span class="go">' + T('يلا 🚀', 'Go 🚀') + '</span><img src="' + R + w.icon + '" alt=""></button>' +
+    (rec.length ? '<h2>' + T('كمّل من حيث وقفت', 'Continue') + '</h2><div class="row">' + rec.map(tile).join('') + '</div>' : '') +
+    '<h2>' + T('الأهم دلوقتي', 'Top picks') + '</h2><div class="grid">' + hot.map(big).join('') + '</div>' +
+    '<h2>' + T('الجديد في التحديث', 'What is new') + '</h2><div class="news" id="news">…</div>';
+  $('v-play').innerHTML = '<h2>' + T('العالم والمدينة', 'World & city') + '</h2><div class="list">' + sec('world').map(row).join('') + '</div><h2>' + T('ألعاب', 'Games') + '</h2><div class="list">' + sec('play').map(row).join('') + '</div>';
+  $('v-make').innerHTML = '<h2>' + T('اصنع حاجتك', 'Make your own') + '</h2><div class="grid">' + sec('make').map(big).join('') + '</div>';
+  $('v-people').innerHTML = '<h2>' + T('الناس', 'People') + '</h2><div class="list">' + sec('people').map(row).join('') + '</div>';
+  $('v-me').innerHTML = '<div class="me"><img src="' + R + 'assets/img/ui3d/person.png" alt=""><div><b>' + esc(name || T('ضيف', 'Guest')) + '</b><small>' + T('حسابك وكل حاجتك', 'Your account and stuff') + '</small></div></div>' +
+    '<h2>' + T('اللغة', 'Language') + '</h2><div class="sw"><button data-lang="ar">العربي</button><button data-lang="en">English</button></div>' +
+    '<h2>' + T('حسابي', 'Account') + '</h2><div class="list">' + sec('me').map(row).join('') + '</div>' +
+    '<h2>' + T('شكل الموقع', 'Site look') + '</h2><div class="sw"><button data-ui="m">📱 ' + T('موبايل', 'Phone') + '</button><button data-ui="t">💻 ' + T('آيباد ولابتوب', 'iPad & laptop') + '</button><button data-ui="classic">🌍 ' + T('الأصلي', 'Classic') + '</button></div>';
+  // tabs
+  var TABS = [['home', 'house', T('الرئيسية', 'Home')], ['play', 'gamepad', T('العب', 'Play')], ['make', 'palette', T('اصنع', 'Create')], ['people', 'people', T('الناس', 'People')], ['me', 'person', T('أنا', 'Me')]];
+  $('tabs').innerHTML = TABS.map(function (t) { return '<button data-tab="' + t[0] + '"' + (t[0] === 'home' ? ' class="on"' : '') + '><img src="' + R + 'assets/img/ui3d/' + t[1] + '.png" alt="">' + t[2] + '</button>'; }).join('');
+  function show(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + id); });
+    document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === id); });
+    scrollTo(0, 0); try { sessionStorage.setItem('ds_m_tab', id); } catch (e) {}
+  }
+  try { var st = sessionStorage.getItem('ds_m_tab'); if (st && $('v-' + st)) show(st); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tab) return show(b.dataset.tab);
+    if (b.dataset.id) { if (navigator.vibrate) navigator.vibrate(8); return H.go(H.byId(b.dataset.id), R); }
+    if (b.dataset.lang) { try { localStorage.setItem('aser_lang', b.dataset.lang); } catch (x) {} return location.reload(); }
+    if (b.dataset.ui) { try { localStorage.setItem('ds_ui', b.dataset.ui); } catch (x) {} location.href = R + (b.dataset.ui === 'classic' ? 'world/' : b.dataset.ui + '/'); }
+  });
+  try { localStorage.setItem('ds_ui_seen', 'm'); } catch (e) {}
+  fetch(R + 'version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+    $('ver').textContent = v.ver || '';
+    var L = (H.EN ? v.en : v.ar) || [];
+    $('news').innerHTML = '<ul>' + L.slice(0, 5).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  }).catch(function () { $('news').textContent = T('مش قادر أجيب التحديث دلوقتي', 'Could not load the update'); });
+})();
+</script>
+</body>
+</html>

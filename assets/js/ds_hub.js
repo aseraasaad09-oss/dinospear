@@ -1,0 +1,49 @@
+/* DINOSPEAR hub V01 (V2.15): one list of every place in the site, shared by the phone version (/m/) and the iPad + laptop version (/t/).
+   Each item: id, section, icon (Blender 3D icon in assets/img/ui3d), Arabic + English name and one-line text, path from the site root. */
+(function () {
+  var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  var I = function (n) { return 'assets/img/ui3d/' + n + '.png'; };
+  var SEC = {
+    play: ['العب', 'Play'], world: ['العالم والمدينة', 'World & city'], make: ['اصنع', 'Create'],
+    people: ['الناس', 'People'], me: ['أنا', 'Me']
+  };
+  var L = [
+    ['world', 'world', 'globe', 'العالم 3D', 'World 3D', 'لف الكرة، ادخل قارة واشتري دولتك', 'Spin the Earth, pick a continent, buy your country', 'world/', 'hot'],
+    ['town', 'world', 'city', 'المدينة 3D', 'City 3D', 'امشي، اسوق، ابني بيتك، واحكم المدينة', 'Walk, drive, build your home and run the city', 'town/index.html', 'hot'],
+    ['hall', 'world', 'bank', 'مجلس المدينة', 'City hall', 'الخزينة والضرايب والانتخابات', 'Treasury, taxes and elections', 'app/cityhall.html'],
+    ['aser', 'world', 'castle', 'ASER WORLD', 'ASER WORLD', 'العالم الكبير: بنك وشغل وزنازين', 'The big world: bank, jobs and dungeons', 'games/aserworld.html'],
+    ['portal', 'play', 'gamepad', 'بوابة الألعاب', 'Games portal', 'كل الألعاب في مكان واحد', 'Every game in one place', 'portal/index.html', 'hot'],
+    ['arcade', 'play', 'joystick', 'أركيد 150', 'Arcade 150', '150 لعبة صغيرة، ادخل والعب على طول', '150 quick games, jump right in', 'games/pack/index.html'],
+    ['versus', 'play', 'target', 'تحدّي 1 ضد 1', '1 v 1', 'العب ضد صاحبك على نفس الجهاز أو أونلاين', 'Play a friend on one device or online', 'games/versus.html'],
+    ['boards', 'play', 'dice', 'ألعاب الطاولة', 'Board games', 'دومينو وكوتشينة وطاولة ولودو', 'Dominoes, cards, backgammon and ludo', 'games/boards/index.html'],
+    ['chess', 'play', 'chess', 'الشطرنج', 'Chess', 'شطرنج 3D ضد الكمبيوتر أو صاحبك', '3D chess against the computer or a friend', 'games/chess/index.html'],
+    ['zombie', 'play', 'skull', 'زومبي', 'Zombie', 'اهرب من الزومبي واجمع سلاحك', 'Run from zombies and gear up', 'games/zombie.html'],
+    ['moto', 'play', 'bolt', 'موتوسيكلات 3D', 'Moto 3D', 'سباق موتوسيكلات وحركات', 'Bike racing and stunts', 'games/moto3d.html'],
+    ['library', 'play', 'movie', 'المكتبة', 'Library', 'كل ألعابك ونسخها القديمة', 'All your games and old versions', 'games/library.html'],
+    ['forge', 'make', 'scroll', 'ستوري فورج', 'Story Forge', 'اكتب قصة تتحول لعبة، والراوي بيساعدك', 'Write a story that turns into a game, with the Storyteller', 'games/text.html', 'new'],
+    ['models', 'make', 'palette', 'الموديلات 3D', '3D models', 'شوف كل الموديلات اللي اتعملت في بلندر', 'Browse every Blender model', 'games/models3d.html'],
+    ['kit', 'make', 'box', 'صندوق الأشكال', 'Shape kit', '310 شكل جاهز تستخدمهم', '310 ready shapes to use', 'games/kit.html'],
+    ['studio', 'make', 'clapper', 'الاستوديو', 'Studio', 'اعمل لعبتك أو فيديو', 'Make your own game or video', 'studio/index.html'],
+    ['live', 'people', 'chat', 'الشات اللايف', 'Live chat', 'اتكلم مع كل اللي أونلاين', 'Talk with everyone online', 'app/live.html'],
+    ['peoplep', 'people', 'people', 'الناس', 'People', 'دوّر على لاعبين وضيفهم', 'Find players and add them', 'app/people.html'],
+    ['friend', 'people', 'heart', 'صحابي', 'Friends', 'صحابك واللي بعتولك', 'Your friends and requests', 'app/friend.html'],
+    ['ideas', 'people', 'sparkles', 'لوحة الأفكار', 'Ideas board', 'اقترح فكرة أو بلّغ عن مشكلة', 'Suggest an idea or report a bug', 'app/ideas.html'],
+    ['discord', 'people', 'signal', 'ديسكورد', 'Discord', 'سيرفر DINOSPEAR', 'The DINOSPEAR server', 'https://discord.gg/zyqsh6mMw'],
+    ['profile', 'me', 'person', 'بروفايلي', 'My profile', 'اسمك وشكلك وفلوسك', 'Your name, look and money', 'app/profile.html'],
+    ['coll', 'me', 'star', 'مجموعتي', 'My collection', 'الكروت والكائنات اللي جمعتها', 'Cards and creatures you collected', 'app/collection.html'],
+    ['guide', 'me', 'key2', 'الشرح', 'Guide', 'إزاي تلعب كل حاجة', 'How everything works', 'app/guide.html'],
+    ['versions', 'me', 'hourglass', 'كل التحديثات', 'All updates', 'إيه الجديد، وارجع لأي نسخة قديمة', 'What is new, and open any old version', 'versions.html'],
+    ['classic', 'me', 'refresh', 'الموقع الأصلي', 'Classic site', 'ارجع للشكل القديم للموقع', 'Back to the classic look', '#classic']
+  ];
+  var items = L.map(function (r) { return { id: r[0], sec: r[1], icon: I(r[2]), name: EN ? r[4] : r[3], text: EN ? r[6] : r[5], href: r[7], tag: r[8] || '' }; });
+  function T(a, b) { return EN ? b : a; }
+  function me() { var n = ''; try { n = localStorage.getItem('ds_name') || ''; } catch (e) {} return n; }
+  function recent() { try { return JSON.parse(localStorage.getItem('ds_hub_recent') || '[]'); } catch (e) { return []; } }
+  function visit(id) { var r = recent().filter(function (x) { return x !== id; }); r.unshift(id); try { localStorage.setItem('ds_hub_recent', JSON.stringify(r.slice(0, 6))); } catch (e) {} }
+  function go(it, root) {
+    if (it.href === '#classic') { try { localStorage.setItem('ds_ui', 'classic'); sessionStorage.setItem('ds_home', ''); } catch (e) {} location.href = root + 'world/'; return; }
+    visit(it.id); if (/^https?:/.test(it.href)) { window.open(it.href, '_blank', 'noopener'); return; } location.href = root + it.href;
+  }
+  window.DSHub = { EN: EN, T: T, SEC: SEC, items: items, me: me, recent: recent, go: go,
+    byId: function (id) { for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i]; return null; } };
+})();

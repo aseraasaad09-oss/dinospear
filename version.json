@@ -1,26 +1,18 @@
 {
- "v": "V90",
- "ver": "V2.14.0",
+ "v": "V91",
+ "ver": "V2.15.0",
  "date": "2026-12-13",
  "ar": [
-  "🏛️ إدارة الدولة: الحاكم (أو الأدمن) بيصرف من خزينة الدولة. بيبني حديقة ومدرسة وقسم شرطة ومستشفى واستاد ونُصب دهب، والمباني بتطلع من الأرض في المدينة 3D",
-  "⚖️ قوانين المدينة بتمشي فعلًا: منع السلاح، حد السرعة للعربيات، حظر تجول بالليل، أكل ببلاش، وإجازة من الإيجار",
-  "📊 ميزانية يومية للجيش والشرطة والصحة والتعليم، وفلوس لكل المواطنين مرة واحدة",
-  "🎆 حركات للكل: ألعاب نارية، ومطر عملات، واستعراض كائنات، وخبر عاجل بيظهر لكل اللي في المدينة",
-  "📖 ستوري فورج: خلفيات من بلندر لـ6 عوالم، وزينة على المنصات، ومنصات بحواف ناعمة",
-  "🦖 «الراوي»: شات بوت جوه ستوري فورج بيكتبلك قصة كاملة، أو بيساعدك خطوة خطوة، وبيراجع قصتك ويصلّحها",
-  "🌍 صفحة العالم: على الكمبيوتر اللوحة بقت على الجنب، وحوالين الأرض غلاف جوي، وعلى الموبايل الأرض كلها باينة",
-  "🎨 أيقونات جديدة من بلندر لطبق الإرسال، والتحديث، والسماعة"
+  "📱 نسخة جديدة للموبايل بس: شكل تطبيق، وفيها تابات تحت (الرئيسية، العب، اصنع، الناس، أنا)، وأزرار كبيرة للصباع، وكل أماكن الموقع",
+  "💻 نسخة جديدة للآيباد واللابتوب: قايمة على الجنب، وبانر كبير للعالم والمدينة، وكروت لكل حاجة، وعمود للجديد",
+  "🔀 الموقع بيفتح لوحده على النسخة المناسبة لجهازك، وتقدر تغيّر من «أنا» ← شكل الموقع، أو ترجع للموقع الأصلي",
+  "⏱️ «كمّل من حيث وقفت»: آخر الأماكن اللي فتحتها بتظهرلك أول ما تدخل"
  ],
  "en": [
-  "🏛️ Run the state: the ruler (or admin) spends the state treasury on a park, school, police station, hospital, stadium and golden monument that rise in the 3D city",
-  "⚖️ City laws work: weapons ban, car speed limit, night curfew, free food, rent holiday",
-  "📊 A daily budget for army, police, health and schools, plus money for every citizen at once",
-  "🎆 Shows for everyone: fireworks, coin rain, a creature parade and breaking news",
-  "📖 Story Forge: Blender backdrops for 6 worlds, decorations on platforms, rounded platforms",
-  "🦖 «The Storyteller»: a chatbot in Story Forge that writes a whole story, helps step by step, checks and fixes yours",
-  "🌍 World page: side panel on computers, an atmosphere around the Earth, the whole Earth fits on phones",
-  "🎨 New Blender icons for the satellite dish, refresh and speaker"
+  "📱 A new phone-only version: app look with bottom tabs (Home, Play, Create, People, Me), big thumb buttons, every place in the site",
+  "💻 A new iPad & laptop version: side menu, a big banner for the world and city, cards for everything and a what's-new column",
+  "🔀 The site opens the right version for your device by itself; switch from Me → Site look, or go back to the classic site",
+  "⏱️ «Continue»: the places you opened last show up first"
  ],
  "features": 18
 }

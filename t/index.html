@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DINOSPEAR — آيباد ولابتوب</title>
+<meta name="theme-color" content="#eef2ff">
+<meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Lalezar&display=swap">
+<style>
+/* DINOSPEAR iPad + laptop version V01 (V2.15): a bright dashboard: side menu, big banner, card grid and a news column */
+:root{--bg:#eef2ff;--card:#fff;--ink:#141a3a;--mute:#5d6790;--line:#dfe4f7;--acc:#4f46e5;--gold:#f59e0b;--f:"Cairo",system-ui,sans-serif;--d:"Lalezar","Cairo",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--f)}
+body{background:radial-gradient(60% 40% at 100% 0,#ddd6fe 0,transparent 70%),radial-gradient(50% 40% at 0 100%,#cffafe 0,transparent 70%),var(--bg);background-attachment:fixed}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.app{display:grid;grid-template-columns:250px 1fr 300px;gap:22px;max-width:1500px;margin:0 auto;padding:22px;min-height:100vh}
+aside.nav{position:sticky;top:22px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px 12px;box-shadow:0 20px 50px rgba(79,70,229,.08)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.brand img{width:44px;height:44px;border-radius:14px}
+.brand b{font:400 24px var(--d);letter-spacing:1px;display:block;line-height:1;color:var(--acc)}
+.brand small{color:var(--mute);font-size:12px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:16px;font-weight:800;font-size:15px;color:var(--mute);text-align:start;transition:background .15s,color .15s}
+.nav button img{width:34px;height:34px}
+.nav button:hover{background:#f3f4ff;color:var(--ink)}
+.nav button.on{background:linear-gradient(135deg,#eef2ff,#e0e7ff);color:var(--acc)}
+.nav .foot{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.seg{display:flex;background:#f1f3fd;border-radius:14px;padding:3px;margin:6px 4px}
+.seg button{flex:1;padding:7px 4px;border-radius:11px;font-size:12.5px;font-weight:900;justify-content:center;color:var(--mute)}
+.seg button.on{background:#fff;color:var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+main{min-width:0}
+.hello{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:4px 4px 16px}
+.hello h1{margin:0;font-size:30px;font-weight:900}
+.hello p{margin:2px 0 0;color:var(--mute)}
+.chip{font:900 12px var(--f);padding:6px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--mute);direction:ltr;white-space:nowrap}
+.banners{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:22px}
+.ban{position:relative;overflow:hidden;border-radius:28px;padding:24px;min-height:210px;text-align:start;color:#fff;box-shadow:0 24px 50px rgba(79,70,229,.25);transition:transform .2s cubic-bezier(.2,1.4,.3,1)}
+.ban:hover{transform:translateY(-4px)}
+.ban.a{background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#db2777)}
+.ban.b{background:linear-gradient(135deg,#0891b2,#0d9488 60%,#65a30d)}
+.ban b{font:400 34px var(--d);display:block;line-height:1.15}
+.ban p{margin:8px 0 16px;max-width:58%;opacity:.93;line-height:1.55}
+.ban .go{display:inline-block;background:#fff;color:#312e81;font-weight:900;padding:10px 20px;border-radius:99px}
+.ban img{position:absolute;inset-inline-end:10px;bottom:-10px;width:44%;max-width:190px;filter:drop-shadow(0 16px 24px rgba(0,0,0,.3));animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+h2{font-size:20px;font-weight:900;margin:6px 4px 12px;display:flex;align-items:center;gap:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:26px}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;border-radius:24px;background:var(--card);border:1px solid var(--line);text-align:start;transition:transform .18s cubic-bezier(.2,1.4,.3,1),box-shadow .18s,border-color .18s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(79,70,229,.14);border-color:#c7d2fe}
+.card img{width:72px;height:72px;margin-bottom:4px}
+.card b{font-size:16px;font-weight:900}
+.card small{color:var(--mute);font-size:13px;line-height:1.5}
+.tag{font:900 10px var(--f);padding:2px 8px;border-radius:99px;background:#f97316;color:#fff;margin-inline-start:6px;vertical-align:2px}
+.tag.new{background:#16a34a}
+aside.side{position:sticky;top:22px;align-self:start;display:flex;flex-direction:column;gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px}
+.box h3{margin:0 0 8px;font-size:16px;font-weight:900}
+.box ul{margin:0;padding:0 18px 0 0}
+.box li{font-size:13.5px;line-height:1.65;margin:3px 0;color:#2d3561}
+.mini{display:flex;align-items:center;gap:10px;width:100%;padding:7px;border-radius:14px;text-align:start;font-weight:800}
+.mini:hover{background:#f3f4ff}
+.mini img{width:36px;height:36px}
+.who{display:flex;align-items:center;gap:12px}
+.who img{width:56px;height:56px}
+.who b{font-size:18px;font-weight:900;display:block}
+.who small{color:var(--mute)}
+section.v{display:none}section.v.on{display:block;animation:in .3s cubic-bezier(.2,1,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+/* iPad portrait and small laptops: the news column goes under the content */
+@media (max-width:1180px){.app{grid-template-columns:220px 1fr}aside.side{grid-column:2;position:static}.ban p{max-width:70%}}
+@media (max-width:820px){.app{grid-template-columns:1fr;padding:14px}aside.nav{position:static}aside.nav .list{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}aside.side{grid-column:1}.banners{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="nav">
+    <div class="brand"><img src="../assets/img/ssy_128.png" alt=""><div><b>DINOSPEAR</b><small id="sub"></small></div></div>
+    <div class="list" id="nav"></div>
+    <div class="foot">
+      <div class="seg" id="lang"><button data-lang="ar">العربي</button><button data-lang="en">English</button></div>
+      <div class="seg" id="ui"><button data-ui="t">💻</button><button data-ui="m">📱</button><button data-ui="classic">🌍</button></div>
+    </div>
+  </aside>
+  <main id="main"></main>
+  <aside class="side">
+    <div class="box"><div class="who"><img src="../assets/img/ui3d/person.png" alt=""><div><b id="nm"></b><small id="nmS"></small></div></div></div>
+    <div class="box"><h3 id="newsH"></h3><div id="news">…</div></div>
+    <div class="box"><h3 id="recH"></h3><div id="rec"></div></div>
+  </aside>
+</div>
+<script src="../assets/js/ds_hub.js?v=V01"></script>
+<script>
+(function () {
+  var H = DSHub, T = H.T, $ = function (i) { return document.getElementById(i); }, R = '../';
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  if (H.EN) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+  var name = H.me();
+  $('sub').textContent = T('نسخة الآيباد واللابتوب', 'iPad & laptop');
+  $('nm').textContent = name || T('ضيف', 'Guest'); $('nmS').textContent = name ? T('أهلًا بيك تاني 👋', 'Welcome back 👋') : T('سجّل من بروفايلي', 'Sign in from My profile');
+  $('newsH').textContent = T('الجديد في التحديث', 'What is new'); $('recH').textContent = T('آخر أماكن فتحتها', 'Recently opened');
+  function tag(it) { return it.tag ? '<em class="tag ' + it.tag + '">' + (it.tag === 'new' ? T('جديد', 'NEW') : T('مميز', 'TOP')) + '</em>' : ''; }
+  function card(it) { return '<button class="card" data-id="' + it.id + '"><img src="' + R + it.icon + '" alt="" loading="lazy"><b>' + esc(it.name) + tag(it) + '</b><small>' + esc(it.text) + '</small></button>'; }
+  function sec(s) { return H.items.filter(function (x) { return x.sec === s; }); }
+  var NAV = [['home', 'house', T('الرئيسية', 'Home')], ['world', 'globe', H.SEC.world[H.EN ? 1 : 0]], ['play', 'gamepad', H.SEC.play[H.EN ? 1 : 0]], ['make', 'palette', H.SEC.make[H.EN ? 1 : 0]], ['people', 'people', H.SEC.people[H.EN ? 1 : 0]], ['me', 'person', H.SEC.me[H.EN ? 1 : 0]]];
+  $('nav').innerHTML = NAV.map(function (n) { return '<button data-v="' + n[0] + '"><img src="' + R + 'assets/img/ui3d/' + n[1] + '.png" alt="">' + n[2] + '</button>'; }).join('');
+  var w = H.byId('world'), tn = H.byId('town');
+  var html = '<section class="v" id="v-home"><div class="hello"><div><h1>' + (name ? T('أهلًا يا ', 'Hi ') + esc(name) : T('أهلًا بيك في DINOSPEAR', 'Welcome to DINOSPEAR')) + '</h1><p>' + T('اختار هتعمل إيه النهارده', 'Pick what to do today') + '</p></div><span class="chip" id="ver"></span></div>' +
+    '<div class="banners"><button class="ban a" data-id="world"><b>' + esc(w.name) + '</b><p>' + esc(w.text) + '</p><span class="go">' + T('ادخل 🚀', 'Enter 🚀') + '</span><img src="' + R + w.icon + '" alt=""></button>' +
+    '<button class="ban b" data-id="town"><b>' + esc(tn.name) + '</b><p>' + esc(tn.text) + '</p><span class="go">' + T('العب 🏙️', 'Play 🏙️') + '</span><img src="' + R + tn.icon + '" alt=""></button></div>' +
+    '<h2>🔥 ' + T('الأهم دلوقتي', 'Top picks') + '</h2><div class="cards">' + H.items.filter(function (x) { return x.tag && x.id !== 'world' && x.id !== 'town'; }).concat([H.byId('arcade'), H.byId('versus'), H.byId('live')]).map(card).join('') + '</div></section>';
+  ['world', 'play', 'make', 'people', 'me'].forEach(function (s) { html += '<section class="v" id="v-' + s + '"><h2>' + H.SEC[s][H.EN ? 1 : 0] + '</h2><div class="cards">' + sec(s).map(card).join('') + '</div></section>'; });
+  $('main').innerHTML = html;
+  function show(id) {
+    document.querySelectorAll('section.v').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + id); });
+    document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === id); });
+    try { sessionStorage.setItem('ds_t_view', id); } catch (e) {}
+  }
+  var st = 'home'; try { st = sessionStorage.getItem('ds_t_view') || 'home'; } catch (e) {} show($('v-' + st) ? st : 'home');
+  var rec = H.recent().map(H.byId).filter(Boolean);
+  $('rec').innerHTML = rec.length ? rec.map(function (it) { return '<button class="mini" data-id="' + it.id + '"><img src="' + R + it.icon + '" alt="">' + esc(it.name) + '</button>'; }).join('') : '<small style="color:var(--mute)">' + T('لسه ما فتحتش حاجة', 'Nothing yet') + '</small>';
+  document.querySelectorAll('#lang button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === (H.EN ? 'en' : 'ar')); });
+  document.querySelector('#ui [data-ui="t"]').classList.add('on');
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.v) return show(b.dataset.v);
+    if (b.dataset.id) return H.go(H.byId(b.dataset.id), R);
+    if (b.dataset.lang) { try { localStorage.setItem('aser_lang', b.dataset.lang); } catch (x) {} return location.reload(); }
+    if (b.dataset.ui) { try { localStorage.setItem('ds_ui', b.dataset.ui); } catch (x) {} location.href = R + (b.dataset.ui === 'classic' ? 'world/' : b.dataset.ui + '/'); }
+  });
+  fetch(R + 'version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+    var c = $('ver'); if (c) c.textContent = v.ver || '';
+    var L = (H.EN ? v.en : v.ar) || [];
+    $('news').innerHTML = '<ul>' + L.slice(0, 6).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  }).catch(function () { $('news').textContent = T('مش قادر أجيب التحديث دلوقتي', 'Could not load the update'); });
+})();
+</script>
+</body>
+</html>

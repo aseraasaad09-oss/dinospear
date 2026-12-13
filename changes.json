@@ -1,5 +1,22 @@
 [
  {
+  "v": "V91",
+  "ver": "V2.15.0",
+  "date": "2026-12-13",
+  "ar": [
+   "📱 نسخة جديدة للموبايل بس: شكل تطبيق، وفيها تابات تحت (الرئيسية، العب، اصنع، الناس، أنا)، وأزرار كبيرة للصباع، وكل أماكن الموقع",
+   "💻 نسخة جديدة للآيباد واللابتوب: قايمة على الجنب، وبانر كبير للعالم والمدينة، وكروت لكل حاجة، وعمود للجديد",
+   "🔀 الموقع بيفتح لوحده على النسخة المناسبة لجهازك، وتقدر تغيّر من «أنا» ← شكل الموقع، أو ترجع للموقع الأصلي",
+   "⏱️ «كمّل من حيث وقفت»: آخر الأماكن اللي فتحتها بتظهرلك أول ما تدخل"
+  ],
+  "en": [
+   "📱 A new phone-only version: app look with bottom tabs (Home, Play, Create, People, Me), big thumb buttons, every place in the site",
+   "💻 A new iPad & laptop version: side menu, a big banner for the world and city, cards for everything and a what's-new column",
+   "🔀 The site opens the right version for your device by itself; switch from Me → Site look, or go back to the classic site",
+   "⏱️ «Continue»: the places you opened last show up first"
+  ]
+ },
+ {
   "v": "V90",
   "ver": "V2.14.0",
   "date": "2026-12-13",
