@@ -70,3 +70,10 @@ input,select{font:800 15px var(--f);color:var(--ink);background:rgba(255,255,255
 .lbl.big{font-size:16px;color:var(--gold)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:520px){#brand b,#brand small{display:none}.pill{padding:0 11px;font-size:13px}.icon{width:36px;height:36px}.pill{height:36px}#sheet{max-height:50vh}#crumb{top:calc(56px + env(safe-area-inset-top))}}
+/* V2.13: build mode bar + city size slider */
+.buildbar{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:30;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:16px;background:rgba(15,23,42,.92);border:1px solid rgba(250,204,21,.5);color:#fef9c3;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:dsBb .35s ease}
+@keyframes dsBb{from{opacity:0;transform:translate(-50%,-10px)}}
+label.sz{display:block;margin:10px 0;font-size:13px;opacity:.9}
+label.sz input{width:100%;accent-color:#facc15;margin-top:6px}
+#modal.low{align-items:flex-end;background:rgba(2,6,23,.15);backdrop-filter:none;-webkit-backdrop-filter:none}
+#modal.low #mbox{margin-bottom:16px}

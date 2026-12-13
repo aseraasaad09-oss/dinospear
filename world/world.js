@@ -4,6 +4,7 @@
 // Your country's panel: the coin and how strong it is (demand), work, food, exchange, rent, the ruler's staff, the treasury, coups.
 // Server: sql/world_economy_v01.sql (+ city_wars_v01.sql). Without it the page still works with example countries.
 import * as THREE from 'three';
+import { buildEarth, isLand, snapLand } from './earth.js?v=V03';   // V2.13: the real Earth
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 // V2.12.0: every country on the globe is a tiny Blender-made town (assets/models/town_pin.glb, from blender_src/make_models.py)
 let TOWN = null;
@@ -19,12 +20,12 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- continents ----------
 const CONT = [
-  { t: 'land', em: '🌾', n: ['قارة السهول', 'Plains'], d: ['أرض خضرا وزراعة كتير — أسهل مكان تبدأ فيه.', 'Green farmland — the easiest place to start.'], col: 0x4ade80, lat: 18, lon: 10 },
-  { t: 'desert', em: '🏜️', n: ['قارة الصحرا', 'Desert'], d: ['رملة ودهب وقوافل. الأكل غالي بس التجارة مكسب.', 'Sand, gold and caravans. Food costs more, trade pays.'], col: 0xfbbf24, lat: 8, lon: 70 },
-  { t: 'mountain', em: '⛰️', n: ['قارة الجبال', 'Mountains'], d: ['صخر ومناجم. صعب حد يهجم عليك هنا.', 'Rock and mines. Hard to attack.'], col: 0xa8a29e, lat: 42, lon: 120 },
-  { t: 'snow', em: '❄️', n: ['قارة التلج', 'Snow'], d: ['برد وتلج. الناس قليلة بس متماسكة.', 'Cold and quiet. Few people, strong together.'], col: 0xe0f2fe, lat: 62, lon: -60 },
-  { t: 'forest', em: '🌲', n: ['قارة الغابات', 'Forests'], d: ['شجر وخشب وصيد. خير كتير للي بيتعب.', 'Trees, wood and hunting. Rich for hard workers.'], col: 0x15803d, lat: -18, lon: -40 },
-  { t: 'sea', em: '🌊', n: ['جزر البحر', 'Sea islands'], d: ['جزر وموانئ. السمك والسفن هما الاقتصاد.', 'Islands and harbours. Fish and ships are the economy.'], col: 0x22d3ee, lat: -40, lon: 60 }
+  { t: 'land', em: '🌾', n: ['قارة السهول', 'Plains'], d: ['أرض خضرا وزراعة كتير — أسهل مكان تبدأ فيه.', 'Green farmland — the easiest place to start.'], col: 0x4ade80, lat: 50, lon: 15 },
+  { t: 'desert', em: '🏜️', n: ['قارة الصحرا', 'Desert'], d: ['رملة ودهب وقوافل. الأكل غالي بس التجارة مكسب.', 'Sand, gold and caravans. Food costs more, trade pays.'], col: 0xfbbf24, lat: 14, lon: 18 },
+  { t: 'mountain', em: '⛰️', n: ['قارة الجبال', 'Mountains'], d: ['صخر ومناجم. صعب حد يهجم عليك هنا.', 'Rock and mines. Hard to attack.'], col: 0xa8a29e, lat: 45, lon: 90 },
+  { t: 'snow', em: '❄️', n: ['قارة التلج', 'Snow'], d: ['برد وتلج. الناس قليلة بس متماسكة.', 'Cold and quiet. Few people, strong together.'], col: 0xe0f2fe, lat: 52, lon: -102 },
+  { t: 'forest', em: '🌲', n: ['قارة الغابات', 'Forests'], d: ['شجر وخشب وصيد. خير كتير للي بيتعب.', 'Trees, wood and hunting. Rich for hard workers.'], col: 0x15803d, lat: -12, lon: -60 },
+  { t: 'sea', em: '🌊', n: ['جزر البحر', 'Sea islands'], d: ['جزر وموانئ. السمك والسفن هما الاقتصاد.', 'Islands and harbours. Fish and ships are the economy.'], col: 0x22d3ee, lat: -25, lon: 135 }
 ];
 const CBY = Object.fromEntries(CONT.map(c => [c.t, c]));
 const COIN = { 1: ['نيلي', '💧'], 2: ['رملة', '🏜️'], 3: ['صدفة', '🐚'], 4: ['صخرة', '🪨'], 5: ['نور', '✨'], 6: ['ورقة', '🍃'], 7: ['ريحة', '🌀'], 8: ['جمرة', '🔥'], 9: ['تلجة', '❄️'], 10: ['نجمة', '⭐'], 11: ['آسر', '👑'], 12: ['ليجا', '🏛️'] };
@@ -73,43 +74,55 @@ const rim = new THREE.DirectionalLight(0x60a5fa, 1.2); rim.position.set(-10, 2, 
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.35, sizeAttenuation: true, transparent: true, opacity: .8 }))); }
 const globe = new THREE.Group(); scene.add(globe);
 const RAD = 5;
-const ocean = new THREE.Mesh(new THREE.IcosahedronGeometry(RAD, 24), new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: .35, metalness: .1, flatShading: false }));
+const ocean = new THREE.Mesh(new THREE.SphereGeometry(RAD, 128, 64), new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: .55, metalness: .05 }));
 globe.add(ocean);
 const glow = new THREE.Mesh(new THREE.SphereGeometry(RAD * 1.06, 48, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: .08, side: THREE.BackSide }));
 scene.add(glow);
 const ll = (lat, lon, r) => { const a = THREE.MathUtils.degToRad(90 - lat), b = THREE.MathUtils.degToRad(lon + 180); return new THREE.Vector3(-r * Math.sin(a) * Math.cos(b), r * Math.cos(a), r * Math.sin(a) * Math.sin(b)); };
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const landGroups = {};
-CONT.forEach(c => {
-  const g = new THREE.Group(); g.userData.t = c.t; globe.add(g); landGroups[c.t] = g;
-  const mat = new THREE.MeshStandardMaterial({ color: c.col, roughness: .9, flatShading: true });
-  const n = c.t === 'sea' ? 9 : 16;
-  for (let i = 0; i < n; i++) {
-    const spread = c.t === 'sea' ? 22 : 13, la = c.lat + (rnd() - .5) * spread, lo = c.lon + (rnd() - .5) * spread * 1.4;
-    const s = c.t === 'sea' ? .25 + rnd() * .3 : .55 + rnd() * .65;
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 1), mat); m.position.copy(ll(la, lo, RAD + s * .04));
-    m.lookAt(0, 0, 0); m.scale.set(1.25, 1.25, .45); m.userData.t = c.t; g.add(m);
-  }
-  // a few props so every continent looks different
-  for (let i = 0; i < 9; i++) {
-    const la = c.lat + (rnd() - .5) * 11, lo = c.lon + (rnd() - .5) * 15, p = ll(la, lo, RAD + .12);
-    let geo, col;
-    if (c.t === 'mountain' || c.t === 'snow') { geo = new THREE.ConeGeometry(.22 + rnd() * .2, .5 + rnd() * .5, 5); col = c.t === 'snow' ? 0xf8fafc : 0x78716c; }
-    else if (c.t === 'forest' || c.t === 'land') { geo = new THREE.ConeGeometry(.12, .4, 6); col = c.t === 'forest' ? 0x166534 : 0x65a30d; }
-    else if (c.t === 'desert') { geo = new THREE.ConeGeometry(.2, .28, 4); col = 0xd97706; }
-    else { geo = new THREE.CylinderGeometry(.03, .03, .35, 5); col = 0xf1f5f9; }
-    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, flatShading: true }));
-    m.position.copy(p); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize()); m.userData.t = c.t; g.add(m);
-  }
-});
+function blobs() {   // offline fallback: the old blob continents
+  CONT.forEach(c => {
+    const g = new THREE.Group(); g.userData.t = c.t; globe.add(g); landGroups[c.t] = g;
+    const mat = new THREE.MeshStandardMaterial({ color: c.col, roughness: .9, flatShading: true });
+    const n = c.t === 'sea' ? 9 : 16;
+    for (let i = 0; i < n; i++) {
+      const spread = c.t === 'sea' ? 22 : 13, la = c.lat + (rnd() - .5) * spread, lo = c.lon + (rnd() - .5) * spread * 1.4;
+      const s = c.t === 'sea' ? .25 + rnd() * .3 : .55 + rnd() * .65;
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 1), mat); m.position.copy(ll(la, lo, RAD + s * .04));
+      m.lookAt(0, 0, 0); m.scale.set(1.25, 1.25, .45); m.userData.t = c.t; g.add(m);
+    }
+    // a few props so every continent looks different
+    for (let i = 0; i < 9; i++) {
+      const la = c.lat + (rnd() - .5) * 11, lo = c.lon + (rnd() - .5) * 15, p = ll(la, lo, RAD + .12);
+      let geo, col;
+      if (c.t === 'mountain' || c.t === 'snow') { geo = new THREE.ConeGeometry(.22 + rnd() * .2, .5 + rnd() * .5, 5); col = c.t === 'snow' ? 0xf8fafc : 0x78716c; }
+      else if (c.t === 'forest' || c.t === 'land') { geo = new THREE.ConeGeometry(.12, .4, 6); col = c.t === 'forest' ? 0x166534 : 0x65a30d; }
+      else if (c.t === 'desert') { geo = new THREE.ConeGeometry(.2, .28, 4); col = 0xd97706; }
+      else { geo = new THREE.CylinderGeometry(.03, .03, .35, 5); col = 0xf1f5f9; }
+      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, flatShading: true }));
+      m.position.copy(p); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize()); m.userData.t = c.t; g.add(m);
+    }
+  });
+}
+let EARTH = false;
+buildEarth(THREE).then(e => {
+  ocean.material.map = e.map; ocean.material.bumpMap = e.bumpMap; ocean.material.bumpScale = 2.2; ocean.material.color.set(0xffffff); ocean.material.needsUpdate = true;
+  EARTH = true; placePins();
+}).catch(() => blobs());
 // country pins
 const pins = new THREE.Group(); globe.add(pins);
+// where each player put their city (chosen with the circle when buying), kept on this device
+const SPOTS = (() => { try { return JSON.parse(localStorage.getItem('ds_city_spots') || '{}'); } catch (e) { return {}; } })();
 function placePins() {
   pins.clear();
   const per = {};
   S.list.forEach(c => {
     const k = per[c.terrain] = (per[c.terrain] || 0) + 1, cn = CBY[c.terrain], ang = k * 2.4, rr = 3 + k * 1.6;
-    const p = ll(cn.lat + Math.sin(ang) * rr, cn.lon + Math.cos(ang) * rr * 1.3, RAD + .3);
+    const spot = SPOTS[c.id];
+    let [la, lo] = spot ? [spot.lat, spot.lon] : [cn.lat + Math.sin(ang) * rr, cn.lon + Math.cos(ang) * rr * 1.3];
+    if (EARTH && !spot) [la, lo] = snapLand(la, lo);
+    const p = ll(la, lo, RAD + .02);
     const mine = S.gov && S.gov.city === c.id;
     const g = new THREE.Group(); g.position.copy(p); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize());
     const stick = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .55, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); stick.position.y = .27; g.add(stick);
@@ -148,11 +161,51 @@ cv.addEventListener('wheel', e => { tDist = THREE.MathUtils.clamp(tDist + e.delt
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(x, y) {
   ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam);
-  const hit = ray.intersectObjects([pins, ...Object.values(landGroups)], true)[0];
+  const hit = ray.intersectObjects([pins, ...Object.values(landGroups), ocean], true)[0];
   if (!hit) return; let o = hit.object;
-  while (o && !o.userData.city && !o.userData.t) o = o.parent;
-  if (o && o.userData.city) return openCountry(o.userData.city);
-  if (o && o.userData.t) openContinent(o.userData.t);
+  while (o && !o.userData.city && !o.userData.t && o !== ocean) o = o.parent;
+  if (o && o.userData.city && !BUILD) return enterCity(o.userData.city);
+  if (o && o.userData.t && !BUILD) return openContinent(o.userData.t);
+  if (o === ocean || BUILD) {
+    const [lat, lon] = toLatLon(hit.point);
+    if (EARTH && !isLand(lat, lon)) return toast(T('ده بحر — دوس على أرض', 'That is sea — tap on land'));
+    if (BUILD) return BUILD.place(lat, lon);
+    openContinent(nearestCont(lat, lon));
+  }
+}
+function toLatLon(pt) {
+  const v = globe.worldToLocal(pt.clone()).normalize();
+  const lat = 90 - THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(v.y, -1, 1)));
+  let lon = THREE.MathUtils.radToDeg(Math.atan2(v.z, -v.x)) - 180; if (lon < -180) lon += 360;
+  return [lat, lon];
+}
+function nearestCont(lat, lon) {
+  let best = CONT[0], bd = 1e9;
+  for (const c of CONT) { let dl = Math.abs(lon - c.lon); if (dl > 180) dl = 360 - dl; const d = (lat - c.lat) ** 2 + (dl * Math.cos(lat * Math.PI / 180)) ** 2; if (d < bd) { bd = d; best = c; } }
+  return best.t;
+}
+// a city dot goes straight into the 3D city (a short zoom first)
+function enterCity(c) {
+  if (c._pin) { const [la, lo] = toLatLon(c._pin.getWorldPosition(new THREE.Vector3())); tYaw = -THREE.MathUtils.degToRad(lo + 90); tPitch = THREE.MathUtils.degToRad(la) * .9; tDist = 9; const d = tYaw - yaw; tYaw = yaw + Math.atan2(Math.sin(d), Math.cos(d)); }
+  toast(c.icon + ' ' + c.name + ' …');
+  setTimeout(() => { location.href = '../town/index.html?city=' + c.id; }, REDUCED ? 0 : 650);
+}
+// ---------- build mode: tap the land, a circle shows your city's size; it can only get smaller ----------
+const MAX_R = 4;   // degrees — the biggest a new city can be
+let BUILD = null;
+function startBuild(t) {
+  if (!S.login) return askLogin();
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 64), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: .95, side: THREE.DoubleSide, depthTest: false }));
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: .22, side: THREE.DoubleSide, depthWrite: false }));
+  const g = new THREE.Group(); g.add(disc, ring); g.renderOrder = 5; g.visible = false; globe.add(g);
+  BUILD = { t, g, size: 1, lat: null, lon: null,
+    place(lat, lon) { this.lat = lat; this.lon = lon; const p = ll(lat, lon, RAD + .03); g.position.copy(p); g.lookAt(p.clone().multiplyScalar(2)); this.scale(); g.visible = true; this.t = nearestCont(lat, lon); buyCountry(this.t); },
+    scale() { const r = RAD * THREE.MathUtils.degToRad(MAX_R) * this.size; g.scale.set(r, r, 1); },
+    end() { globe.remove(g); BUILD = null; const b = $('buildBar'); if (b) b.remove(); } };
+  focus(t); sheet.classList.add('min');
+  const bar = document.createElement('div'); bar.id = 'buildBar'; bar.className = 'buildbar';
+  bar.innerHTML = '<b>📍 ' + T('دوس على الأرض مكان مدينتك', 'Tap the land where your city goes') + '</b><button class="btn" id="bxNo">' + T('إلغاء', 'Cancel') + '</button>';
+  document.body.appendChild(bar); $('bxNo').onclick = () => { BUILD.end(); sheet.classList.remove('min'); };
 }
 function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
@@ -174,7 +227,7 @@ requestAnimationFrame(frame);
 const sheet = $('sheet'), body = $('sheetIn');
 $('grab').onclick = () => sheet.classList.toggle('min');
 function toast(m, ms) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, ms || 2600); }
-function modal(html) { const m = $('modal'); $('mbox').innerHTML = html; m.hidden = false; m.onclick = e => { if (e.target === m) m.hidden = true; }; return $('mbox'); }
+function modal(html) { const m = $('modal'); m.classList.remove('low'); $('mbox').innerHTML = html; m.hidden = false; m.onclick = e => { if (e.target === m) m.hidden = true; }; return $('mbox'); }
 const closeModal = () => { $('modal').hidden = true; };
 function crumb() {
   const c = $('crumb'), parts = [['🌍 ' + T('العالم', 'World'), () => openHome()]];
@@ -210,15 +263,20 @@ function openContinent(t) {
     '<button class="btn gold wide" id="buy">🏗️ ' + T('اشتري دولتك هنا — ', 'Buy your country here — ') + fmt(S.price) + ' 🪙</button>' +
     '<p class="note">' + T('سعر الدولة بيغلى مع كل دولة بتتباع، ولما يوصل مليون بيرجع للنص.', 'The price rises with every country sold; at a million it drops to half.') + '</p>';
   body.querySelectorAll('[data-id]').forEach(r => { const go = () => openCountry(S.list.find(x => x.id === +r.dataset.id)); r.onclick = go; r.onkeydown = e => { if (e.key === 'Enter') go(); }; });
-  $('buy').onclick = () => buyCountry(t);
+  $('buy').onclick = () => startBuild(t);
 }
 function buyCountry(t) {
   if (!S.login) return askLogin();
   const m = modal('<h2>🏗️ ' + T('دولتك الجديدة', 'Your new country') + '</h2><p class="sub">' + CBY[t].em + ' ' + T(CBY[t].n[0], CBY[t].n[1]) + ' · ' + T('السعر: ', 'Price: ') + fmt(S.price) + ' 🪙</p>' +
-    '<div class="line"><input id="cn" maxlength="24" placeholder="' + T('اسم الدولة', 'Country name') + '"></div><div class="line"><button class="btn gold" id="ok">' + T('اشتري', 'Buy') + '</button><button class="btn" id="no">' + T('رجوع', 'Back') + '</button></div>');
+    '<div class="line"><input id="cn" maxlength="24" placeholder="' + T('اسم الدولة', 'Country name') + '"></div>' +
+    (BUILD ? '<label class="sz">' + T('حجم المدينة (الدايرة الصفرا) — أقصى حجم هو اللي قدامك، تقدر تصغّره بس', 'City size (the yellow circle) — this is the biggest; you can only make it smaller') + '<input type="range" id="csz" min="25" max="100" value="' + Math.round(BUILD.size * 100) + '"></label>' : '') +
+    '<div class="line"><button class="btn gold" id="ok">' + T('اشتري', 'Buy') + '</button><button class="btn" id="no">' + T('رجوع', 'Back') + '</button></div>');
+  $('modal').classList.toggle('low', !!BUILD);   // keep the yellow circle on the globe visible above the form
   m.querySelector('#no').onclick = closeModal;
+  const sz = m.querySelector('#csz'); if (sz) sz.oninput = () => { BUILD.size = Math.min(1, +sz.value / 100); BUILD.scale(); };
   m.querySelector('#ok').onclick = async () => { const n = m.querySelector('#cn').value.trim(); if (n.length < 2) return toast(T('اكتب اسم من حرفين على الأقل', 'At least 2 letters'));
-    try { const id = await act('country_buy', { p_name: n, p_terrain: t }, T('مبروك! دي دولتك 🎉', 'Congrats! Your country 🎉')); closeModal(); window.DSFun && DSFun.burst(null, null, 160, '🏳️'); const c = S.list.find(x => x.id === id); if (c) openCountry(c); } catch (e) {} };
+    try { const id = await act('country_buy', { p_name: n, p_terrain: t }, T('مبروك! دي دولتك 🎉', 'Congrats! Your country 🎉')); closeModal();
+      if (BUILD && BUILD.lat != null && id) { SPOTS[id] = { lat: BUILD.lat, lon: BUILD.lon, size: BUILD.size }; try { localStorage.setItem('ds_city_spots', JSON.stringify(SPOTS)); } catch (e) {} BUILD.end(); placePins(); } window.DSFun && DSFun.burst(null, null, 160, '🏳️'); const c = S.list.find(x => x.id === id); if (c) openCountry(c); } catch (e) {} };
 }
 function askLogin() {
   const m = modal('<h2>👤 ' + T('محتاج حساب', 'You need an account') + '</h2><p class="sub">' + T('عشان تشتري دولة أو تشتغل أو تمضي على انقلاب لازم تسجّل دخول. لو أول مرة، شوف الفيديو بيشرح إزاي.', 'Buying a country, working or signing a coup needs an account. First time? The video shows how.') + '</p>' +
