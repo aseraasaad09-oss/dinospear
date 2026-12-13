@@ -3,7 +3,7 @@
   'use strict';
   var X = window.CHX, $ = X.$, T = X.T, esc = X.esc, store = X.store, P = X.PIECES;
   var S = { pl: store.get('chx_pl', 2), vs: store.get('chx_vs', 'ai'), order: store.get('chx_next', 0), done: store.get('chx_done', {}) };
-  var G = null, CFG = null, seats = null, sel = -1, busy = false, NET = null, inOrder = false;
+  var HINT = null, G = null, CFG = null, seats = null, sel = -1, busy = false, NET = null, inOrder = false;
 
   // ---------------- text ----------------
   function txt(id, en, ar) { var e = $(id); if (e) e.textContent = T(en, ar); }
@@ -89,7 +89,7 @@
 
   function begin(cfg, st) {
     CFG = cfg; seats = st; G = X.newGame(cfg); sel = -1; busy = false; tally = {}; $('end').hidden = true;
-    show('game'); $('gname').textContent = G.name; draw(); loop();
+    HINT = null; show('game'); $('gname').textContent = G.name; draw(); loop(); learn(false);
   }
   function mySeat() { if (NET) return seats.indexOf(NET.room.me); return -1; }
   function isMine(p) { if (NET) return seats[p] === NET.room.me; return seats[p] === 'me'; }
@@ -117,7 +117,7 @@
       var x = i % W, y = Math.floor(i / W), c = G.c[i], cls = 'sq ' + ((x + y) % 2 ? 'd' : 'l') + (S.shape === 'tri' && (x + y) % 2 ? ' dn' : '');
       if (G.h[i]) { h += '<div class="sq hole" data-i="' + i + '"></div>'; continue; }
       if (fog && !fog[i]) cls += ' fog';
-      if (i === sel) cls += ' sel'; if (G.last && (G.last[0] === i || G.last[1] === i)) cls += ' last';
+      if (i === sel) cls += ' sel'; if (HINT && i === HINT[1] && sel === HINT[0]) cls += ' hint'; if (G.last && (G.last[0] === i || G.last[1] === i)) cls += ' last';
       if (sw[i]) cls += ' sw'; else if (mv[i]) cls += c ? ' cap' : ' mv';
       if (fx && fx[i]) cls += ' boom';
       h += '<div class="' + cls + '" data-i="' + i + '">' + (c ? '<div style="transform:rotate(' + (-ang) + 'deg);width:100%;height:100%;display:grid;place-items:center">' + pieceHTML(c, px) + '</div>' : '') + '</div>';
@@ -251,9 +251,39 @@
     var types = {}; G.c.forEach(function (c) { if (c) types[c.t] = 1; });
     rules += '<h3>' + esc(T('Pieces here', 'القطع اللي هنا')) + '</h3>' + Object.keys(types).map(function (t) { return '<p>' + (P[t].img ? '🖼️' : esc(P[t].g)) + ' <b>' + esc(X.pname(t)) + '</b>' + esc(abText(t)) + '</p>'; }).join('');
     rules += '<p>' + esc(T('Tap a piece to see where it can go. Green dot = move, red ring = eat, 😋 = swallow without moving.', 'دوس على قطعة تشوف تروح فين. نقطة خضرا = تتحرك، دايرة حمرا = تاكل، 😋 = تبلع من غير ما تتحرك.')) + '</p>';
+    rules += '<p><button class="b s" onclick="document.getElementById(\'help\').hidden=true;CHX_LEARN(true)">♟️ ' + esc(T('Learn chess in 1 minute', 'اتعلم الشطرنج في دقيقة')) + '</button></p>';
     $('hB').innerHTML = rules; $('help').hidden = false;
   };
   $('hX').onclick = function () { $('help').hidden = true; };
+  // V2.11.0: chess made easy — 💡 shows a good move (the piece + the square, glowing green), and a 1-minute lesson the first time
+  $('gHint').onclick = function () {
+    if (!G || G.over || busy || !isMine(G.turn)) return info(T('Wait for your turn', 'استنى دورك'));
+    var m = X.aiMove(G, G.turn); if (!m) return;
+    HINT = m; sel = m[0]; draw();
+    var c = G.c[m[0]], eat = G.c[m[1]];
+    info('💡 ' + T('Move your ' + X.pname(c.t) + ' to the glowing green square' + (eat ? ' and eat the ' + X.pname(eat.t) : ''), 'حرّك ' + X.pname(c.t) + ' للمربع الأخضر اللي بينوّر' + (eat ? ' وكُل ' + X.pname(eat.t) : '')));
+  };
+  var LEARN = [
+    ['♚', ['The goal', 'الهدف'], ['Catch the other king so he can\'t run. That\'s it — that\'s the whole game.', 'امسك ملك التاني بحيث ميعرفش يهرب. بس كده — دي اللعبة كلها.']],
+    ['♙', ['Pawn (soldier)', 'العسكري'], ['Walks 1 step forward. Eats 1 step diagonally. Reach the end and he becomes a queen!', 'بيمشي خطوة لقدّام. بياكل خطوة بالورب. لو وصل للآخر بيبقى وزير!']],
+    ['♜', ['Rook (castle)', 'الطابية'], ['Straight lines: forward, back, left, right — as far as it wants.', 'بتمشي على خط مستقيم: قدّام وورا ويمين وشمال — لأي مسافة.']],
+    ['♝', ['Bishop', 'الفيل'], ['Only diagonal lines, as far as it wants.', 'بالورب بس، لأي مسافة.']],
+    ['♞', ['Knight (horse)', 'الحصان'], ['Jumps in an L: 2 squares then 1 to the side. It can jump over anything.', 'بينط على شكل حرف L: خطوتين وبعدين واحدة على الجنب. وبينط فوق أي حاجة.']],
+    ['♛', ['Queen', 'الوزير'], ['The strongest: rook + bishop together, any direction, any distance.', 'أقوى قطعة: طابية + فيل مع بعض، أي اتجاه، أي مسافة.']],
+    ['💡', ['Stuck? Press 💡', 'مش عارف تلعب إيه؟ دوس 💡'], ['Tap any piece to see green dots where it can go. Or press 💡 and the game shows you a good move.', 'دوس على أي قطعة تشوف النقط الخضرا فين تقدر تروح. أو دوس 💡 واللعبة توريك حركة حلوة.']]
+  ];
+  function learn(force) {
+    if (!force && store.get('chx_learn', 0)) return;
+    var i = 0;
+    function paint() { var l = LEARN[i];
+      $('lP').textContent = l[0]; $('lT').textContent = T(l[1][0], l[1][1]); $('lB').textContent = T(l[2][0], l[2][1]);
+      $('lD').innerHTML = LEARN.map(function (_, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join('');
+      $('lN').textContent = i < LEARN.length - 1 ? T('Next', 'التالي') : T('Let\'s play', 'يلا نلعب'); $('lS').textContent = T('Skip', 'تخطّي'); }
+    function end() { $('learn').hidden = true; store.set('chx_learn', 1); }
+    $('lN').onclick = function () { if (++i >= LEARN.length) end(); else paint(); };
+    $('lS').onclick = end; paint(); $('learn').hidden = false;
+  }
+  window.CHX_LEARN = learn;
   addEventListener('resize', function () { if (G && !$('game').hidden) draw(); if (!$('build').hidden) bdraw(); });
 
   // ---------------- my chess (builder) ----------------
