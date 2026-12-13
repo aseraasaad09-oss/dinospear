@@ -252,6 +252,7 @@ function faceCamera(m) {
 }
 function fire(t) {
   const m = me(); if (!cur || !m || dead > 0) return;
+  if (window.DSLaws && DSLaws.no_guns && cur.k !== 'melee') { if (cd <= 0) { TA.toast('🚫🔫 ' + (document.documentElement.lang === 'en' ? 'Guns are banned in this city' : 'السلاح ممنوع في المدينة دي (قانون)')); cd = 1.2; } return; }
   if (cur.k !== 'nuke' && cd <= 0) faceCamera(m);
   if (cur.k === 'nuke') { if (nukeCd > 0) { if (cd <= 0) { TA.toast('☢️ ' + Math.ceil(nukeCd) + 's'); cd = .8; } return; } } else if (cd > 0) return;
   cd = cur.k === 'nuke' ? 1 : cur.cd; const w = cur;

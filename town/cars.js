@@ -98,7 +98,7 @@ function step(dt) {
       const d = along * c.dir; return d > 0 && side < 2.4 ? d : 99; };
     if (p) { const d = ahead(me.x, me.z); if (d < block) { block = d; if (d < 10 && (c.honk -= dt) <= 0) { honk(); c.honk = 3; } } }
     for (const o of cars) if (o !== c && o.axis === c.axis && o.line === c.line && o.dir === c.dir) { const d = (o.at - c.at) * c.dir - ((o.mesh.userData.len || 4.3) - 4.3) / 2 - ((c.mesh.userData.len || 4.3) - 4.3) / 2; if ((o.at - c.at) * c.dir > 0 && d < block) block = Math.max(.01, d); }
-    const want = block < 6.5 ? 0 : block < 14 ? c.v * (block - 6.5) / 7.5 : c.v;
+    const cv = window.DSLaws && DSLaws.speed ? Math.min(c.v, DSLaws.speed / 10) : c.v, want = block < 6.5 ? 0 : block < 14 ? cv * (block - 6.5) / 7.5 : cv;
     c.speed += (want - c.speed) * Math.min(1, dt * (want < c.speed ? 6 : 1.5));
     const before = c.at; c.at += c.dir * c.speed * dt;
     // crossing passed? maybe turn (or turn back at the edge of town)
