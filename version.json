@@ -1,16 +1,16 @@
 {
- "v": "V84",
- "ver": "V2.9.0",
- "date": "2026-12-10",
+ "v": "V85",
+ "ver": "V2.10.0",
+ "date": "2026-12-13",
  "ar": [
-  "💬 شات أونلاين جوّا سبير تاون: اتكلم مع أي حد موجود، والكلام بيظهر فقاعة فوق راس اللاعب",
-  "🖥 3 سيرفرات أونلاين: أي حد يدخل يتحط تلقائي في أنسب سيرفر ليه (فيه ناس ولسه فاضي)، وتقدر تبدّل بينهم من الأزرار فوق",
-  "🪙️ كل مدينة بقى ليها عملتها الخاصة (👑 آسر، ⭐ نجمة، 🔥 جمرة، ❄️ تلجة…) في قصر الحكم وعلى خريطة القارات"
+  "🚕 شاشة الأونلاين الجديدة: اختار «العب» (أونلاين / جنب بعض / من غير نت) و«الأوضة» (مع الناس / اختار أوضة / أوضة خاصة) ودوس زرار واحد كبير «يلا بينا»، وكمان بتشوف كام واحد بيلعب دلوقتي",
+  "📶 سبير تاون جنب بعض: زرار «📶 جنب بعض» فوق بيوصّلك بالموبايل اللي جنبك من غير نت، والشات والفقاعات والـ3 سيرفرات بيشتغلوا زي الأونلاين بالظبط",
+  "⛏️ لعبة جديدة في الأركيد: «احفر وطلّع الألماظ» — احفر لتحت، لمّ فحم وحديد ودهب وياقوت وألماظ، اطلع بيع وطوّر الفاس والشنطة، واحذر الحمم"
  ],
  "en": [
-  "💬 Live chat inside Spear Town: talk to anyone online, with a speech bubble over each player's head",
-  "🖥 3 online servers: everyone auto-joins the best-fit server (people around, still room), switch between them from the top buttons",
-  "🪙️ Every city now has its own currency (👑 Aser, ⭐ Star, 🔥 Ember, ❄️ Snow…) in City Hall and on the continents map"
+  "🚕 New online screen: pick PLAY (online / nearby / no internet) and ROOM (with people / pick a room / private), then one big START button — and see how many are playing now",
+  "📶 Spear Town nearby: the «📶 Nearby» button links you to the phone next to you with no internet — chat, bubbles and the 3 servers work just like online",
+  "⛏️ New arcade game: «Dig for Diamonds» — dig down, collect coal, iron, gold, ruby and diamonds, go up to sell and upgrade your pickaxe and bag, watch out for lava"
  ],
  "features": 3
 }

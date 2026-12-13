@@ -165,4 +165,52 @@
       }
     };
   } });
+  // ------------------------------------------------------------------ dig for diamonds (idea from the "cloud" TikTok collection: a mining video, made as our own game)
+  PK.add({ id: 'digdiamond', n: ['احفر وطلّع الألماظ', 'Dig for Diamonds'], i: '⛏️', c: 'misc', h: 2, t: 'k', d: ['الأسهم = احفر وامشي (أو دوس جنب الراجل). كل حفرة بتاكل طاقة ⚡. اطلع فوق عشان تبيع الشنطة وتشحن. B = طوّر الفاس، C = كبّر الشنطة (فوق بس). بيع 10 ألماظات تكسب. تحت خالص فيه حمم 🔥!', 'Arrows dig and move (or tap beside the miner). Every dig costs energy ⚡. Go back up to sell your bag and recharge. B = better pickaxe, C = bigger bag (on the surface only). Sell 10 diamonds to win. Deep down there is lava 🔥!'], make: function (G) {
+    var CW = 16, RW = 140, S = 50, g = [], px = 7, py = 0, ry = 0, dig = null, fall = 0, mv = 0;
+    var ORE = { 1: ['#8b5a2b', 1, 0, ''], 2: ['#6b7280', 2, 0, ''], 3: ['#374151', 3, 2, '⚫'], 4: ['#6b7280', 3, 5, '🔩'], 5: ['#6b7280', 4, 12, '🟡'], 6: ['#4b5563', 5, 25, '🔴'], 7: ['#334155', 6, 60, '💎'], 8: ['#b91c1c', 0, 0, '🔥'], 9: ['#111827', 99, 0, ''] };
+    for (var r = 0; r < RW; r++) { g.push([]); for (var c0 = 0; c0 < CW; c0++) { var t = 0; if (r > 0) { var d = r / RW, x = Math.random(); t = r < 12 ? 1 : 2; if (x < .10) t = 3; else if (x < .16 && r > 8) t = 4; else if (x < .2 && r > 25) t = 5; else if (x < .225 && r > 45) t = 6; else if (x < .24 + d * .03 && r > 40) t = 7; else if (x < .3 && r > 60 && Math.random() < d) t = 8; if (r === RW - 1) t = 9; } g[r].push(t); } }
+    var en = 30, enMax = 30, pick = 1, bag = [], bagMax = 8, money = 0, dia = 0, msg = '', msgT = 0, pickCost = 40, bagCost = 30;
+    function say(s) { msg = s; msgT = 1.8; }
+    function solid(r, c) { return r >= 0 && r < RW && c >= 0 && c < CW && g[r][c] > 0 && g[r][c] !== 8; }
+    function surface() { if (bag.length) { var v = 0, nd = 0; bag.forEach(function (t) { v += ORE[t][2]; if (t === 7) nd++; }); money += v; dia += nd; G.add(v); say(T('بعت بـ ', 'Sold for ') + v + '$' + (nd ? '  💎×' + nd : '')); G.beep(880, .12, 'triangle'); bag = []; if (dia >= 10) { G.end(true, T('طلّعت 10 ألماظات!', '10 diamonds sold!')); return; } } en = enMax; }
+    function tryMove(dx, dy) {
+      if (dig || fall > 0 || mv > 0) return; var nx = px + dx, ny = py + dy; if (nx < 0 || nx >= CW || ny < 0 || ny >= RW) return;
+      if (dy < 0 && solid(ny, nx)) { say(T('مش قادر تحفر لفوق', "Can't dig up")); return; }
+      var t = g[ny][nx];
+      if (t === 9) { say(T('صخر ما يتكسرش', 'Bedrock')); return; }
+      if (t === 8) { g[ny][nx] = 0; en -= 8; G.shake(.25); G.beep(90, .3, 'sawtooth'); say(T('حمم! -8 ⚡', 'Lava! -8 ⚡')); px = nx; py = ny; mv = .12; return; }
+      if (t > 0) { if (en <= 0) { say(T('الطاقة خلصت! اطلع فوق', 'Out of energy! Go up')); return; } dig = { x: nx, y: ny, t: Math.max(.08, ORE[t][1] * .28 / pick), max: Math.max(.08, ORE[t][1] * .28 / pick) }; return; }
+      px = nx; py = ny; mv = .1; if (py === 0) surface();
+    }
+    function upgrade(which) { if (py !== 0) { say(T('طوّر فوق بس', 'Upgrade on the surface')); return; }
+      if (which === 'b') { if (money < pickCost) { say(T('محتاج ', 'Need ') + pickCost + '$'); return; } money -= pickCost; pick += .6; pickCost = Math.round(pickCost * 1.9); enMax += 10; en = enMax; say(T('فاس أحسن! ⛏️', 'Better pickaxe! ⛏️')); }
+      else { if (money < bagCost) { say(T('محتاج ', 'Need ') + bagCost + '$'); return; } money -= bagCost; bagMax += 4; bagCost = Math.round(bagCost * 1.8); say(T('شنطة أكبر! 🎒', 'Bigger bag! 🎒')); }
+      G.beep(660, .1, 'triangle'); }
+    return {
+      key: function (k, d) { if (!d) return; if (k === 'b' || k === 'c') upgrade(k); else if (k === 'left') tryMove(-1, 0); else if (k === 'right') tryMove(1, 0); else if (k === 'down') tryMove(0, 1); else if (k === 'up') tryMove(0, -1); },
+      ptr: function (t, x, y) { if (t !== 'down') return; if (y > 450 && py === 0) { upgrade(x < 400 ? 'b' : 'c'); return; } var sx = px * S + S / 2, sy = (py - ry) * S + S / 2 + 60, dx = x - sx, dy = y - sy; if (Math.abs(dx) > Math.abs(dy)) tryMove(dx > 0 ? 1 : -1, 0); else tryMove(0, dy > 0 ? 1 : -1); },
+      update: function (dt) {
+        msgT -= dt; mv -= dt;
+        if (dig) { dig.t -= dt; if (dig.t <= 0) { var t = g[dig.y][dig.x]; g[dig.y][dig.x] = 0; en--; G.beep(200 + t * 60, .04, 'square', .03); if (ORE[t][2]) { if (bag.length < bagMax) { bag.push(t); if (t === 7) { say('💎!'); G.beep(1200, .15, 'triangle'); } } else say(T('الشنطة مليانة! اطلع بيع', 'Bag full! Go sell')); } px = dig.x; py = dig.y; dig = null; mv = .05; } }
+        else if (mv <= 0) { if (py < RW - 1 && !solid(py + 1, px) && !G.k.up && py > 0) { fall += dt; if (fall > .09) { fall = 0; if (g[py + 1][px] === 8) { g[py + 1][px] = 0; en -= 8; G.shake(.25); } py++; } } else fall = 0;
+          if (G.k.left) tryMove(-1, 0); else if (G.k.right) tryMove(1, 0); else if (G.k.down) tryMove(0, 1); else if (G.k.up) tryMove(0, -1); }
+        if (en < -5 && py > 0) { bag = bag.slice(0, Math.floor(bag.length / 2)); py = 0; px = 7; en = enMax; say(T('أُغمى عليك! رجعت فوق ووقع نص الشنطة', 'You fainted! Back up, lost half the bag')); }
+        ry += (Math.max(0, py - 4) - ry) * Math.min(1, dt * 8);
+      },
+      draw: function (c) {
+        var oy = 60 - ry * S; bg(c, '#7dd3fc', '#1e1b4b');
+        var r0 = Math.max(0, Math.floor(ry) - 2), r1 = Math.min(RW, r0 + 14);
+        for (var r = r0; r < r1; r++) for (var cc = 0; cc < CW; cc++) { var t = g[r][cc], X = cc * S, Y = r * S + oy; if (!t) { if (r > 0) { c.fillStyle = 'rgba(15,10,5,' + Math.min(.85, .35 + r / RW) + ')'; c.fillRect(X, Y, S, S); } continue; } c.fillStyle = ORE[t][0]; c.fillRect(X, Y, S, S); c.fillStyle = 'rgba(0,0,0,' + Math.min(.6, r / RW * .7) + ')'; c.fillRect(X, Y, S, S); c.strokeStyle = 'rgba(0,0,0,.25)'; c.strokeRect(X + .5, Y + .5, S - 1, S - 1); var gem = { 3: '#0a0a0a', 4: '#e7e5e4', 5: '#facc15', 6: '#ef4444', 7: '#67e8f9', 8: '#fb923c' }[t]; if (gem) { [[14, 16, 6], [32, 22, 7], [22, 34, 5]].forEach(function (q) { circ(c, X + q[0], Y + q[1], q[2] + (t === 7 ? 1 + Math.sin(G.time * 5 + cc) : 0), gem); }); if (t === 7) circ(c, X + 30, Y + 20, 2, '#fff'); } if (r === 1) { c.fillStyle = '#16a34a'; c.fillRect(X, Y, S, 8); } }
+        if (dig) { var k = 1 - dig.t / dig.max; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(dig.x * S + 10, dig.y * S + oy + 10); c.lineTo(dig.x * S + 10 + k * 30, dig.y * S + oy + 10 + k * 30); c.stroke(); }
+        var mx = px * S + S / 2, my = py * S + oy + S / 2, sw = dig ? Math.sin(G.time * 30) * .6 : 0; box(c, mx - 10, my - 2, 20, 20, '#2563eb', 5); circ(c, mx, my - 10, 10, '#fcd34d'); box(c, mx - 12, my - 22, 24, 8, '#f59e0b', 4); circ(c, mx, my - 22, 3, '#fff'); c.save(); c.translate(mx + 10, my + 2); c.rotate(-.6 + sw); box(c, 0, -2, 18, 4, '#78350f'); box(c, 14, -8, 4, 16, '#cbd5e1', 2); c.restore();
+        if (oy > -60) { box(c, 6, oy + S - 46, 60, 40, '#b45309', 6); box(c, 2, oy + S - 52, 68, 12, '#ef4444', 4); txt(c, '$', 36, oy + S - 22, 20, '#fde047'); }
+        box(c, 0, 0, 800, 40, 'rgba(2,6,23,.75)');
+        txt(c, '⚡' + Math.max(0, en) + '/' + enMax + '   🎒' + bag.length + '/' + bagMax + '   💰' + money + '   💎' + dia + '/10   ⬇️' + py + 'm', 14, 20, 18, '#fff', 'left');
+        if (py === 0) { box(c, 0, 452, 800, 48, 'rgba(2,6,23,.8)'); txt(c, 'B ⛏️ ' + T('فاس أحسن ', 'Pickaxe ') + pickCost + '$', 200, 476, 18, money >= pickCost ? '#86efac' : '#94a3b8'); txt(c, 'C 🎒 ' + T('شنطة أكبر ', 'Bigger bag ') + bagCost + '$', 600, 476, 18, money >= bagCost ? '#86efac' : '#94a3b8'); }
+        if (msgT > 0) txt(c, msg, 400, 240, 26, '#fde047');
+      }
+    };
+  } });
+
 })();

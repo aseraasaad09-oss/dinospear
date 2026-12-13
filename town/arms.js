@@ -1,4 +1,4 @@
-// TOWN DINOSPEAR — arsenal + online fights (V09 10/12: the others walk/jump/dance, looks sent on change, rejoin after a drop, builds redraw for everyone; V01; V08 10/12: pooled blast lights, no freeze with many molotovs; aim with the camera, mouse fire, fire button keeps firing)
+// TOWN DINOSPEAR — arsenal + online fights (V11 13/12: 📶 Nearby — the same chat + 3 servers over a direct phone-to-phone link, no internet; V09 10/12: the others walk/jump/dance, looks sent on change, rejoin after a drop, builds redraw for everyone; V01; V08 10/12: pooled blast lights, no freeze with many molotovs; aim with the camera, mouse fire, fire button keeps firing)
 // Weapons: fists, blades, pistols, rifles, RPG, grenades, molotov, mines, flamethrower, nuke.
 // Online: every player in the town sees the others, their shots, explosions and hits (Supabase realtime broadcast).
 // The shooter decides who was hit; the victim owns their own HP.
@@ -424,7 +424,7 @@ function worldSoon() { clearTimeout(worldT); worldT = setTimeout(() => { try { T
 })();
 document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#bDance')) out.push({ t: 'o', k: 'dance' }); }, true);
 function connect() {
-  const db = TA && TA.db; if (!db || !db.channel) return;
+  const db = DB(); if (!db || !db.channel) { if (nearWanted()) setTimeout(goNear, 900); return; }
   lobby(db, srv => wire(db, srv));
 }
 // a small presence lobby just to count the 3 servers and pick the best one for a new player
@@ -461,8 +461,64 @@ function wire(db, srv) {
     });
   } catch (e) { ch = null; }
 }
+// ---------- V11 (13/12): 📶 Nearby — chat + the 3 servers with NO internet ----------
+// A DSLocal room (direct WebRTC link, the host phone relays) is wrapped to look like the Supabase client,
+// so lobby(), wire(), switchSrv(), chat and bubbles all work the same. Servers 1-3 are separate lanes on the same link.
+let LDB = null, nearRoom = null;
+const DB = () => LDB || (TA && TA.db);
+function nearWanted() { try { return localStorage.getItem('ds_play_mode') === 'near' || !navigator.onLine; } catch (e) { return !navigator.onLine; } }
+function localDB(room) {
+  const seen = {}; let mySrv = 0, syncFns = [];
+  const fireSync = () => syncFns.forEach(f => { try { f(); } catch (e) {} });
+  room.on('lob', (d, f) => { if (!d || typeof d.i !== 'string' || d.i === myId) return; const isNew = !seen[d.i]; seen[d.i] = { srv: +d.srv || 0, at: Date.now() }; if (isNew && mySrv) room.send('lob', { i: myId, srv: mySrv }); fireSync(); });
+  setInterval(() => { if (mySrv) room.send('lob', { i: myId, srv: mySrv }); const now = Date.now(); let ch2 = false; Object.keys(seen).forEach(k => { if (now - seen[k].at > 9000) { delete seen[k]; ch2 = true; } }); if (ch2) fireSync(); }, 3000);
+  return {
+    local: true,
+    channel(name) {
+      if (name === 'town-lobby') return {
+        on(kind, o, fn) { if (kind === 'presence') syncFns.push(fn); return this; },
+        subscribe(cb) { setTimeout(() => cb('SUBSCRIBED'), 50); return this; },
+        track(o) { mySrv = +(o && o.srv) || 0; room.send('lob', { i: myId, srv: mySrv }); fireSync(); return Promise.resolve(); },
+        untrack() { room.send('lob', { i: myId, srv: 0 }); mySrv = 0; return Promise.resolve(); },
+        presenceState() { const st = {}; Object.keys(seen).forEach(k => { if (seen[k].srv) st[k] = [{ srv: seen[k].srv }]; }); if (mySrv) st[myId] = [{ srv: mySrv }]; return st; }
+      };
+      const lane = name.split('-').pop(), hs = {}, c = {
+        dead: false,
+        on(kind, o, fn) { const ev = o.event + '@' + lane; room.on(ev, d => { if (!c.dead && ch === c) fn({ payload: d }); }); return c; },
+        subscribe(cb) { setTimeout(() => { if (!c.dead) cb('SUBSCRIBED'); }, 50); return c; },
+        send(x) { if (!c.dead && x) room.send(x.event + '@' + lane, x.payload); return Promise.resolve('ok'); }
+      };
+      return c;
+    },
+    removeChannel(c) { if (c) c.dead = true; }
+  };
+}
+function loadLocalJs() { return window.DSLocal ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '../assets/js/ds_local.js?v=V03'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
+function goNear() {
+  if (nearRoom && !nearRoom.left) return TA.toast('📶 ' + L('انت متوصّل جنب بعض', 'You are linked nearby'));
+  loadLocalJs().then(() => DSLocal.open({ game: 'town', title: L('سبير تاون', 'Spear Town'), max: 4, onJoin: useNear, onClose() {} }))
+    .catch(() => TA.toast(L('معرفتش أفتح جنب بعض', 'Could not open nearby')));
+}
+function useNear(room) {
+  const old = ch, oldDb = TA && TA.db; ch = null; joined = false;
+  for (const id of [...remotes.keys()]) dropRemote(id);
+  try { if (old) old.send({ type: 'broadcast', event: 'm', payload: { i: myId, bye: 1 } }); } catch (e) {}
+  try { if (lob && lob.untrack) lob.untrack(); } catch (e) {}
+  setTimeout(() => { try { if (old && oldDb && !old.dead) oldDb.removeChannel(old); } catch (e) {} }, 250);
+  nearRoom = room; LDB = localDB(room); lob = null;
+  room.on('lost', () => { TA.toast('📶 ' + L('الاتصال جنب بعض اتقطع — رجعنا للأونلاين', 'Nearby link lost — back online')); leaveNear(); });
+  TA.toast('📶 ' + L('اتوصلت جنب بعض — الشات والسيرفرات شغالين من غير نت', 'Linked nearby — chat and servers work with no internet'));
+  chatAdd('📶', L('اتوصلت جنب بعض. اختار سيرفر 1 أو 2 أو 3 من فوق.', 'Linked nearby. Pick server 1, 2 or 3 at the top.'), true);
+  lobby(LDB, srv => wire(LDB, srv));
+}
+function leaveNear() {
+  if (!LDB) return; const old = ch; ch = null; joined = false; try { if (old) LDB.removeChannel(old); } catch (e) {}
+  for (const id of [...remotes.keys()]) dropRemote(id);
+  try { nearRoom && !nearRoom.left && nearRoom.leave(); } catch (e) {}
+  LDB = null; nearRoom = null; lob = null; srvBtns(); connect();
+}
 function switchSrv(n) {
-  const db = TA && TA.db; if (!db || n === SRV) return;
+  const db = DB(); if (!db || n === SRV) return;
   for (const id of [...remotes.keys()]) dropRemote(id);
   SRV = n; localStorage.setItem('town_srv', n);
   try { if (lob) lob.track({ srv: n }); } catch (e) {}
@@ -549,6 +605,7 @@ function bubble(id, text) {
 function srvBtns() {
   const wrap = $('srvBar'); if (!wrap) return; wrap.innerHTML = '';
   for (const n of [1, 2, 3]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '🖥️' + n + (srvCnt[n] ? '·' + srvCnt[n] : ''); b.className = n === SRV ? 'on' : ''; b.onclick = () => switchSrv(n); wrap.appendChild(b); }
+  const nb = document.createElement('button'); nb.type = 'button'; nb.textContent = LDB ? '📶 ' + L('جنب بعض ✓', 'Nearby ✓') : '📶 ' + L('جنب بعض', 'Nearby'); nb.className = LDB ? 'on near' : 'near'; nb.title = L('العب مع اللي جنبك من غير نت', 'Play with people next to you, no internet'); nb.onclick = () => LDB ? leaveNear() : goNear(); wrap.appendChild(nb);
 }
 function toggleChat(on) {
   const p = $('chatBox'); if (!p) return; chatOpen = on == null ? p.hidden : on; p.hidden = !chatOpen;
@@ -559,7 +616,7 @@ function chatUI() {
   const st = document.createElement('style');
   st.textContent = '#srvBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 92px);z-index:6;display:flex;gap:6px}' +
     '#srvBar button{padding:4px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(10,16,40,.7);color:#cbd5e1;font:700 12px system-ui;cursor:pointer}' +
-    '#srvBar button.on{background:#2563eb;color:#fff;border-color:#fff}' +
+    '#srvBar button.on{background:#2563eb;color:#fff;border-color:#fff}#srvBar button.near.on{background:#16a34a}' +
     '#chatBtn{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px);width:50px;height:50px;border-radius:50%;border:2px solid #fff;background:#0ea5a5;color:#fff;font-size:23px;z-index:7;cursor:pointer}' +
     '#chatBtn[data-n]:not([data-n=""]):after{content:attr(data-n);position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#ef4444;color:#fff;font:700 11px system-ui;line-height:18px;padding:0 3px}' +
     '#chatBtn.ping{animation:chatp 1s infinite}@keyframes chatp{50%{box-shadow:0 0 0 7px rgba(14,165,165,.35)}}' +
@@ -574,7 +631,7 @@ function chatUI() {
   const bar = document.createElement('div'); bar.id = 'srvBar'; document.body.appendChild(bar);
   const cb = document.createElement('button'); cb.id = 'chatBtn'; cb.type = 'button'; cb.textContent = '💬'; cb.setAttribute('aria-label', 'Chat'); cb.dataset.n = ''; cb.onclick = () => toggleChat(); document.body.appendChild(cb);
   const box = document.createElement('div'); box.id = 'chatBox'; box.hidden = true;
-  box.innerHTML = '<div class="hd"><span>💬 ' + L('شات المدينة', 'Town chat') + '</span><button type="button" aria-label="close">✕</button></div><div id="chatLog"></div><div id="chatRow"><input id="chatIn" maxlength="160" placeholder="' + L('اكتب رسالة…', 'Type a message…') + '"><button type="button" aria-label="send">➤</button></div>';
+  box.innerHTML = '<div class="hd"><span id="chatHd">💬 ' + L('شات المدينة', 'Town chat') + '</span><button type="button" aria-label="close">✕</button></div><div id="chatLog"></div><div id="chatRow"><input id="chatIn" maxlength="160" placeholder="' + L('اكتب رسالة…', 'Type a message…') + '"><button type="button" aria-label="send">➤</button></div>';
   document.body.appendChild(box);
   chatLog = $('chatLog'); chatIn = $('chatIn');
   box.querySelector('.hd button').onclick = () => toggleChat(false);
@@ -697,6 +754,6 @@ function boot() {
   ui(); chatUI(); connect(); requestAnimationFrame(frame);
   // a tab in the background gets no frames: keep the player alive for the others
   setInterval(() => { if (performance.now() - last > 900) { T += 1; send(T); } }, 1000);
-  window.DS_ARMS = { W, equip: id => equip(WB[id]), fire: () => fire(T), arm: ARM, order, state: () => ({ hp, armor, crates: crates.length, dead, cur: cur && cur.id, shots: shots.length, fx: fx.length, remotes: [...remotes.values()].map(r => ({ vest: !!r.vest, id: r.id, n: r.name, hp: r.hp, x: +r.root.position.x.toFixed(1), z: +r.root.position.z.toFixed(1), w: r.w })), joined, srv: SRV, servers: srvCnt }), hurt: takeDamage, id: myId, say: t => { if (chatIn) { chatIn.value = t; sendSay(); } }, toSrv: switchSrv };
+  window.DS_ARMS = { W, equip: id => equip(WB[id]), fire: () => fire(T), arm: ARM, order, state: () => ({ hp, armor, crates: crates.length, dead, cur: cur && cur.id, shots: shots.length, fx: fx.length, remotes: [...remotes.values()].map(r => ({ vest: !!r.vest, id: r.id, n: r.name, hp: r.hp, x: +r.root.position.x.toFixed(1), z: +r.root.position.z.toFixed(1), w: r.w })), joined, srv: SRV, servers: srvCnt }), hurt: takeDamage, id: myId, say: t => { if (chatIn) { chatIn.value = t; sendSay(); } }, toSrv: switchSrv, near: useNear, nearOn: () => !!LDB };
 }
 boot();

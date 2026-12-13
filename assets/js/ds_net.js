@@ -1,4 +1,4 @@
-/* DINOSPEAR ONLINE V01 — one shared online layer for every game. (V09 10/12: ⚡ Play now = join the best public room or make one, #quick=1; V08 10/12: server directory for the portal + #host links; V07: clear steps, Arabic-keyboard codes, auto-join at 4 letters, find a room by a friend's name)
+/* DINOSPEAR ONLINE V01 — one shared online layer for every game. (V11 13/12: car-game style setup screen — PLAY online/nearby/no-net · ROOM auto/pick/private · one START button + live «playing now»; V09 10/12: ⚡ Play now = join the best public room or make one, #quick=1; V08 10/12: server directory for the portal + #host links; V07: clear steps, Arabic-keyboard codes, auto-join at 4 letters, find a room by a friend's name)
    Rooms with a 4-letter code + a list of public rooms, over Supabase Realtime (anon key only, never service_role).
    API:
      DSNet.lobby({ game, title, max, onJoin(room) })   -> shows the "Play online" panel
@@ -58,7 +58,7 @@
       '.dsn-fab:active{transform:scale(.92)}' +
       '.dsn-board{position:absolute;z-index:2147482000;top:calc(52px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));max-width:46vw;background:rgba(255,255,255,.93);color:#0f172a;border:3px solid #0b0b12;border-radius:14px;padding:6px 10px;font:700 13px system-ui,sans-serif;min-width:170px;box-shadow:0 6px 16px rgba(0,0,0,.25);pointer-events:auto}' +
       '.dsn-board .row{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:2px 0}.dsn-board .row b{font-variant-numeric:tabular-nums}' +
-      '.dsn-toast{position:fixed;z-index:2147483001;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border-radius:999px;padding:10px 18px;font:800 15px system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3)}';
+      '.dsn-bg.tx{background:radial-gradient(120% 90% at 50% 0%,rgba(30,27,75,.88),rgba(2,6,23,.92))}.tx .dsn-box{background:rgba(15,23,42,.78);color:#f8fafc;border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 24px 70px rgba(0,0,0,.55);width:min(560px,100%);padding:20px}'+'.tx .dsn-box small,.tx .dsn-steps{color:#cbd5e1}.tx .dsn-i{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.22)}.tx .dsn-pr{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}.tx .dsn-pr.on{outline:2px solid #facc15}'+'.tx-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.tx-top h3{margin:0;font-size:22px;font-weight:900}.tx-live{display:inline-flex;align-items:center;gap:6px;font:800 12px system-ui,sans-serif;background:rgba(34,197,94,.15);color:#86efac;border:1px solid rgba(34,197,94,.35);border-radius:999px;padding:4px 10px}.tx-live i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:txp 1.6s infinite}@keyframes txp{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}}'+'.tx-lab{display:block;margin:14px 0 6px;font:900 13px system-ui,sans-serif;color:#facc15;letter-spacing:.3px}.tx-me{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px 10px}.tx-me input{background:transparent;border:0;color:#fff;font:800 16px system-ui,sans-serif;flex:1;min-width:0;outline:none}'+'.tx-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media (max-width:440px){.tx-opt{padding:8px}.tx-opt span{font-size:14px}.tx-opt em{font-size:10.5px}.tx-opt b{font-size:10px}}.tx-opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);transition:transform .15s,border-color .15s,background .15s}.tx-opt:hover{transform:translateY(-2px);border-color:rgba(250,204,21,.6)}.tx-opt b{font:900 12px system-ui,sans-serif;letter-spacing:1px;color:#94a3b8}.tx-opt span{font:900 16px system-ui,sans-serif;color:#fff}.tx-opt em{font:600 12px system-ui,sans-serif;font-style:normal;color:#94a3b8}'+'.tx-opt.on{background:linear-gradient(180deg,rgba(250,204,21,.22),rgba(250,204,21,.08));border-color:#facc15}.tx-opt.on b{color:#facc15}.tx-pane{margin-top:8px}.tx-pane[hidden]{display:none}'+'.tx-go{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;cursor:pointer;margin-top:16px;padding:15px;border-radius:16px;font:900 20px system-ui,sans-serif;color:#1c1917;background:repeating-linear-gradient(135deg,#facc15 0 18px,#fbbf24 18px 36px);box-shadow:0 6px 0 #a16207,0 12px 26px rgba(250,204,21,.3);letter-spacing:.5px}.tx-go:active{transform:translateY(4px);box-shadow:0 2px 0 #a16207}.tx-go[disabled]{opacity:.5}.tx-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.tx-x{all:unset;cursor:pointer;color:#94a3b8;font:800 14px system-ui,sans-serif;padding:6px 8px}'+'@media (prefers-reduced-motion:reduce){.tx-live i{animation:none}.tx-opt{transition:none}}'+'.dsn-toast{position:fixed;z-index:2147483001;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border-radius:999px;padding:10px 18px;font:800 15px system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3)}';
     document.head.appendChild(s);
   }
   // V04: 📶 play next to a friend with no internet (assets/js/ds_local.js, direct phone-to-phone)
@@ -172,18 +172,26 @@
       bo.querySelector('#dsnLocal').onclick = function () { bo.remove(); loadLocal(function () { DSLocal.open({ game: o.game, title: o.title, max: o.max || 2, onJoin: o.onJoin, onClose: o.onClose }); }); };
       return;
     }
-    var game = o.game, max = o.max || 8, bg = modal(
-      '<h3>🌐 ' + esc(T('Play online', 'العب أونلاين')) + (o.title ? ' · ' + esc(o.title) : '') + '</h3>' +
-      '<ol class="dsn-steps"><li>' + esc(T('One friend taps «Make a room».', 'واحد بس فيكم يدوس «اعمل أوضة».')) + '</li><li>' + esc(T('A 4-letter code shows at the top of their room (like KQRT).', 'هيظهر له كود من 4 حروف فوق في الأوضة (زي KQRT).')) + '</li><li>' + esc(T('The others write that code here — or find the room below by their friend\'s name.', 'الباقيين يكتبوا الكود هنا — أو يلاقوا الأوضة تحت باسم صاحبهم.')) + '</li></ol>' +
-      '<div class="dsn-r"><button class="dsn-b" id="dsnQuick" type="button" style="flex:1;font-size:18px;padding:14px;background:linear-gradient(135deg,#f59e0b,#ef4444)">⚡ ' + esc(T('Play now — with friends & everyone', 'العب دلوقتي — مع صحابك والكل')) + '</button></div>' +
-      '<div class="dsn-r"><button class="dsn-b" id="dsnNear" type="button" style="flex:1;background:linear-gradient(135deg,#22c55e,#0ea5e9)">📡 ' + esc(T('Nearest device to me', 'أقرب جهاز ليا')) + '</button></div>' +
-      '<div class="dsn-r"><input class="dsn-i" id="dsnName" maxlength="14" placeholder="' + esc(T('Your name', 'اسمك')) + '"></div>' +
-      '<div class="dsn-r"><label style="font-weight:700"><input type="checkbox" id="dsnPub" checked> ' + esc(T('Public room', 'أوضة عامة')) + '</label></div>' +
-      '<div class="dsn-r"><button class="dsn-b" id="dsnMake" type="button">' + esc(T('Make a room', 'اعمل أوضة')) + '</button>' +
-      '<input class="dsn-i" id="dsnCode" maxlength="4" placeholder="' + esc(T('CODE', 'الكود')) + '" autocomplete="off" autocapitalize="characters" spellcheck="false" style="max-width:110px;text-transform:uppercase;letter-spacing:3px;text-align:center;font-weight:900">' +
-      '<button class="dsn-b sec" id="dsnJoin" type="button">' + esc(T('Join', 'ادخل')) + '</button></div>' +
-      '<b>' + esc(T('Public rooms now', 'الأوض العامة دلوقتي')) + '</b><div class="dsn-r"><input class="dsn-i" id="dsnFind" placeholder="🔎 ' + esc(T('Friend\'s name or code', 'اسم صاحبك أو الكود')) + '" autocomplete="off"></div><div class="dsn-pub" id="dsnPubL"><small>' + esc(T('Looking…', 'بدوّر…')) + '</small></div>' +
-      localBtn() + '<div class="dsn-r"><small id="dsnMsg"></small></div><div class="dsn-r"><button class="dsn-b gray" id="dsnX" type="button">' + esc(T('Close', 'اقفل')) + '</button></div>');
+    // V11 13/12: one setup screen like a car-game menu: PLAY (online / nearby) · ROOM (auto / pick / private) · one big START button.
+    var game = o.game, max = o.max || 8, mode = 'auto', pick = '', bg = modal(
+      '<div class="tx-top"><h3>🌐 ' + esc(o.title || T('Play online', 'العب أونلاين')) + '</h3><span class="tx-live"><i></i><span id="dsnLive">' + esc(T('Checking…', 'بنعدّ…')) + '</span></span></div>' +
+      '<label class="tx-me">👤 <input id="dsnName" maxlength="14" placeholder="' + esc(T('Your name', 'اسمك')) + '"><small>' + esc(T('tap to change', 'دوس وغيّر')) + '</small></label>' +
+      '<span class="tx-lab">' + esc(T('PLAY', 'العب')) + '</span><div class="tx-seg">' +
+        '<button class="tx-opt on" type="button" id="dsnOn"><b>ONLINE</b><span>' + esc(T('Online', 'أونلاين')) + '</span><em>' + esc(T('with everyone, anywhere', 'مع الناس من أي مكان')) + '</em></button>' +
+        '<button class="tx-opt" type="button" id="dsnNear"><b>NEARBY</b><span>📡 ' + esc(T('Next to me', 'جنب بعض')) + '</span><em>' + esc(T('the nearest phone', 'أقرب موبايل ليك')) + '</em></button>' +
+        '<button class="tx-opt" type="button" id="dsnLocal"><b>NO NET</b><span>📶 ' + esc(T('No internet', 'من غير نت')) + '</span><em>' + esc(T('QR on the same Wi-Fi', 'QR على نفس الواي فاي')) + '</em></button></div>' +
+      '<span class="tx-lab">' + esc(T('ROOM', 'الأوضة')) + '</span><div class="tx-seg">' +
+        '<button class="tx-opt on" type="button" data-m="auto"><b>AUTO</b><span>' + esc(T('With people', 'مع الناس')) + '</span><em>' + esc(T('we put you with who is here', 'هنحطك مع اللي موجودين')) + '</em></button>' +
+        '<button class="tx-opt" type="button" data-m="list"><b>ROOMS</b><span>' + esc(T('Pick a room', 'اختار أوضة')) + '</span><em>' + esc(T('see the open rooms', 'شوف الأوض المفتوحة')) + '</em></button>' +
+        '<button class="tx-opt" type="button" data-m="priv"><b>PRIVATE</b><span>' + esc(T('Private room', 'أوضة خاصة')) + '</span><em>' + esc(T('a code for your friends', 'بكود لصحابك')) + '</em></button></div>' +
+      '<div class="tx-pane" id="dsnPaneList" hidden><div class="dsn-r"><input class="dsn-i" id="dsnFind" placeholder="🔎 ' + esc(T('Friend\'s name or code', 'اسم صاحبك أو الكود')) + '" autocomplete="off"></div><div class="dsn-pub" id="dsnPubL"><small>' + esc(T('Looking…', 'بدوّر…')) + '</small></div></div>' +
+      '<div class="tx-pane" id="dsnPanePriv" hidden><small>' + esc(T('Have a code? Write it. No code? Press START and send yours to your friends.', 'معاك كود؟ اكتبه. مفيش؟ دوس يلا بينا وابعت الكود بتاعك لصحابك.')) + '</small><div class="dsn-r">' +
+        '<input class="dsn-i" id="dsnCode" maxlength="4" placeholder="' + esc(T('CODE', 'الكود')) + '" autocomplete="off" autocapitalize="characters" spellcheck="false" style="max-width:130px;text-transform:uppercase;letter-spacing:3px;text-align:center;font-weight:900">' +
+        '<button class="dsn-b sec" id="dsnJoin" type="button">' + esc(T('Join', 'ادخل')) + '</button></div></div>' +
+      '<input type="checkbox" id="dsnPub" checked hidden><button id="dsnMake" type="button" hidden></button><button id="dsnQuick" type="button" hidden></button>' +
+      '<button class="tx-go" id="dsnGo" type="button">START · ' + esc(T('Let\'s go', 'يلا بينا')) + '</button>' +
+      '<div class="tx-foot"><small id="dsnMsg"></small><button class="tx-x" id="dsnX" type="button">✕ ' + esc(T('Close', 'اقفل')) + '</button></div>');
+    bg.classList.add('tx');
     var $ = function (id) { return bg.querySelector('#' + id); };
     $('dsnName').value = myName();
     $('dsnName').oninput = $('dsnName').onchange = function () { try { localStorage.setItem('ds_name', $('dsnName').value.trim().slice(0, 14)); } catch (e) {} };
@@ -204,7 +212,7 @@
         if (f) rooms = rooms.filter(function (x) { return String(x.host || '').toLowerCase().indexOf(f) >= 0 || String(x.code || '').toLowerCase().indexOf(f) >= 0; });
         if (f && !rooms.length) L.innerHTML = '<small>' + esc(T('No public room with that name — ask your friend for the code.', 'مفيش أوضة عامة بالاسم ده — اطلب الكود من صاحبك.')) + '</small>';
         rooms.forEach(function (x) {
-          var d = document.createElement('div'); d.className = 'dsn-pr';
+          var d = document.createElement('div'); d.className = 'dsn-pr' + (x.code === pick ? ' on' : ''); d.setAttribute('data-c', x.code);
           d.innerHTML = '<span>🏠 <b>' + esc(T('Room of ', 'أوضة ')) + esc(x.host) + '</b> · ' + esc(x.code) + (x.title ? ' · ' + esc(x.title) : '') + ' · ' + (x.n || 1) + (x.max ? '/' + x.max : '') + ' 👤</span>';
           var b = document.createElement('button'); b.type = 'button'; b.className = 'dsn-b'; b.textContent = T('Join', 'ادخل'); b.onclick = function () { go(x.code, false); };
           d.appendChild(b); L.appendChild(d);
@@ -213,16 +221,16 @@
     }).catch(function () { var L = $('dsnPubL'); if (L) L.innerHTML = '<small>' + esc(T('Online is not available here (no key).', 'الأونلاين مش متاح هنا (مفيش مفتاح).')) + '</small>'; });
     function go(code, make) {
       code = fixCode(code); if (code.length !== 4) { $('dsnMsg').textContent = T('The code is 4 English letters — your friend sees it at the top of their room', 'الكود 4 حروف إنجليزي — صاحبك بيلاقيه فوق في الأوضة بتاعته'); return; }
-      $('dsnMsg').textContent = T('Connecting…', 'بوصل…'); $('dsnMake').disabled = $('dsnJoin').disabled = true;
+      $('dsnMsg').textContent = T('Connecting…', 'بوصل…'); $('dsnMake').disabled = $('dsnJoin').disabled = $('dsnGo').disabled = true;
       makeRoom(game, code, make ? { pub: $('dsnPub').checked, max: max, title: o.title || '', name: sname } : null).then(function (room) {
         if (make && room.cfg.pub && lob) { room.lob = lob; lob.untrack().then(function () { room.track({}); }); }
         setTimeout(function () {
-          if (!make && room.people.length > max) { room.leave(); $('dsnMsg').textContent = T('The room is full', 'الأوضة مليانة'); $('dsnMake').disabled = $('dsnJoin').disabled = false; return; }
-          if (!make && room.people.length < 2) { room.leave(); $('dsnMsg').textContent = T('No room with this code', 'مفيش أوضة بالكود ده'); $('dsnMake').disabled = $('dsnJoin').disabled = false; return; }
+          if (!make && room.people.length > max) { room.leave(); $('dsnMsg').textContent = T('The room is full', 'الأوضة مليانة'); $('dsnMake').disabled = $('dsnJoin').disabled = $('dsnGo').disabled = false; return; }
+          if (!make && room.people.length < 2) { room.leave(); $('dsnMsg').textContent = T('No room with this code', 'مفيش أوضة بالكود ده'); $('dsnMake').disabled = $('dsnJoin').disabled = $('dsnGo').disabled = false; return; }
           bg.remove(); if (lob && room.lob !== lob) try { lob.unsubscribe(); } catch (e) {}
           room.fr = friendShare(game, room.code, o.title); o.onJoin(room);
         }, make ? 50 : 1300);
-      }).catch(function () { $('dsnMsg').textContent = T('Could not connect — try again', 'ما عرفتش أوصل — جرّب تاني'); $('dsnMake').disabled = $('dsnJoin').disabled = false; });
+      }).catch(function () { $('dsnMsg').textContent = T('Could not connect — try again', 'ما عرفتش أوصل — جرّب تاني'); $('dsnMake').disabled = $('dsnJoin').disabled = $('dsnGo').disabled = false; });
     }
     $('dsnMake').onclick = function () { go(code4(), true); };
     // V09 10/12: ⚡ one tap = you're playing. Joins the fullest open public room of this game (a friend's room first),
@@ -242,6 +250,16 @@
       }, lastRooms.length ? 0 : 1500);   // the public list needs a moment the first time
     }
     $('dsnQuick').onclick = quick;
+    function setMode(m) { mode = m; [].forEach.call(bg.querySelectorAll('[data-m]'), function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); }); $('dsnPaneList').hidden = m !== 'list'; $('dsnPanePriv').hidden = m !== 'priv'; $('dsnMsg').textContent = ''; }
+    [].forEach.call(bg.querySelectorAll('[data-m]'), function (b) { b.onclick = function () { setMode(b.getAttribute('data-m')); }; });
+    $('dsnOn').onclick = function () {};
+    $('dsnGo').onclick = function () {
+      if (mode === 'auto') return quick();
+      if (mode === 'list') { if (pick) return go(pick, false); return quick(); }
+      var v = fixCode($('dsnCode').value); if (v.length === 4) return go(v, false); $('dsnPub').checked = false; go(code4(), true);
+    };
+    $('dsnPubL').addEventListener('click', function (e) { var r = e.target.closest && e.target.closest('.dsn-pr'); if (!r || e.target.tagName === 'BUTTON') return; pick = r.getAttribute('data-c') || ''; [].forEach.call($('dsnPubL').children, function (x) { x.classList.toggle('on', x === r); }); });
+    var liveT = setInterval(function () { if (!document.body.contains(bg)) return clearInterval(liveT); var n = 0, v = 0; lastRooms.forEach(function (x) { n += x.n || 1; }); try { v = lob ? Object.keys(lob.presenceState()).length : 0; } catch (e) {} n = Math.max(1, n + v - lastRooms.length); var el = $('dsnLive'); if (el) el.textContent = n + ' ' + T('playing now', 'بيلعبوا دلوقتي'); }, 1000);
     if (/[#&]quick=1/.test(location.hash || '') && !window.__dsQuickUsed) { window.__dsQuickUsed = 1; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} quick(); }
     $('dsnJoin').onclick = function () { go($('dsnCode').value, false); };
     $('dsnCode').onkeydown = function (e) { if (e.key === 'Enter') go($('dsnCode').value, false); };
