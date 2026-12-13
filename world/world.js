@@ -386,6 +386,10 @@ function openSettings() {
     '<button class="btn go wide" id="ok">' + T('تمام', 'Done') + '</button>');
   m.querySelector('#sl').value = get('aser_lang', 'ar'); m.querySelector('#sq').value = get('ds_q', 'high'); m.querySelector('#sm').value = get('ds_play_mode', 'on');
   m.querySelector('#tour').onclick = () => { closeModal(); tour(true); };
+  // V2.13: the admin panel (only for admins — the server checks every command again)
+  if (sb && S.login) rpc('is_admin').then(ok => { if (!ok) return; const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<div class="mid"><b>🛡️ ' + T('لوحة الأدمن', 'Admin panel') + '</b><small>' + T('غش الفلوس بالفيديو، البان، الهدايا', 'Coin cheats with clips, bans, gifts') + '</small></div><a class="btn gold" href="../index.html?home=1#admin">↗</a>';
+    m.insertBefore(r, m.querySelector('#ok')); }).catch(() => {});
   m.querySelector('#fps').onclick = e => { if (window.DSFun) { DSFun.fps(); e.target.textContent = get('ds_fps', 'off') === 'on' ? T('شغّال', 'On') : T('مقفول', 'Off'); } };
   m.querySelector('#fun').onclick = () => { closeModal(); window.DSFun && DSFun.open('me'); };
   m.querySelector('#ok').onclick = () => { const l = m.querySelector('#sl').value, ch = l !== get('aser_lang', 'ar'); set('aser_lang', l); set('ds_q', m.querySelector('#sq').value); set('ds_play_mode', m.querySelector('#sm').value); closeModal(); if (ch) location.reload(); else toast('✔'); };

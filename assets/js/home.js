@@ -386,10 +386,41 @@
     ['ban', 'Ban (hours)', 'بان (ساعات)'], ['unban', 'Unban', 'فك البان'], ['bans', 'Banned list', 'المتبندين'],
     ['clear_user', 'Delete player posts', 'امسح منشورات لاعب'], ['clear_public', 'Clear public chat', 'امسح الشات العام'], ['announce', 'Announce', 'إعلان للكل'],
     ['word_add', 'Add bad word', 'ضيف شتيمة للفلتر'], ['word_del', 'Remove bad word', 'شيل كلمة من الفلتر'], ['words', 'Filter size', 'عدد كلمات الفلتر'],
-    ['t:coins', 'Give coins 🪙', 'إدي فلوس 🪙'], ['t:gems', 'Give gems', 'إدي جواهر'], ['t:unlock_all', 'Unlock all houses', 'افتح كل البيوت'], ['t:reset_heists', 'Reset heists', 'رجّع السرقات'], ['t:stats', 'Town stats', 'إحصائيات المدينة']
+    ['t:coins', 'Give coins 🪙', 'إدي فلوس 🪙'], ['t:gems', 'Give gems', 'إدي جواهر'], ['t:unlock_all', 'Unlock all houses', 'افتح كل البيوت'], ['t:reset_heists', 'Reset heists', 'رجّع السرقات'], ['t:stats', 'Town stats', 'إحصائيات المدينة'],
+    ['x:flags', '🚨 Fast coins (clips)', '🚨 فلوس بسرعة (فيديوهات)'], ['x:gift', '🎁 Gift a player (coins + note)', '🎁 هدية للاعب (فلوس + رسالة)'], ['x:watch', '⚙ Watch limit (coins secs)', '⚙ حد المراقبة (فلوس ثواني)']
   ];
+  // V2.13 (sql/coin_watch_v01.sql): players who gained too many coins too fast, each with a 3-second clip of their screen
+  function adFlags(out, all) {
+    out.textContent = '…';
+    sb.rpc('coin_flags_list', { p_all: !!all }).then(function (r) {
+      if (r.error) { out.textContent = '✗ ' + (/coin_flags_list/.test(r.error.message || '') ? DSA.t('Run sql/coin_watch_v01.sql first', 'شغّل sql/coin_watch_v01.sql الأول') : r.error.message); return; }
+      out.innerHTML = '';
+      if (!r.data.length) { out.textContent = DSA.t('Nobody — all clean ✓', 'مفيش حد — كله نضيف ✓'); return; }
+      r.data.forEach(function (f) {
+        var row = document.createElement('div'); row.className = 'adm-flag';
+        row.style.cssText = 'border:1px solid rgba(148,163,184,.35);border-radius:12px;padding:8px;margin:6px 0;display:grid;gap:6px';
+        var h = document.createElement('b'); h.textContent = (f.name || '?') + ' · +' + (+f.gained).toLocaleString() + ' 🪙 / ' + f.secs + 's · ' + new Date(f.at).toLocaleString() + ' · ' + f.status; row.appendChild(h);
+        if (f.clip) { var v = document.createElement('video'); v.src = f.clip; v.controls = true; v.loop = true; v.muted = true; v.autoplay = true; v.playsInline = true; v.style.cssText = 'width:100%;max-width:360px;border-radius:8px;background:#000'; row.appendChild(v); }
+        else { var p = document.createElement('small'); p.textContent = DSA.t('No clip yet (the player has to be in a game).', 'لسه مفيش فيديو (لازم اللاعب يكون جوه لعبة).'); row.appendChild(p); }
+        if (f.status === 'new') {
+          var bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+          var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn ghost'; ok.textContent = DSA.t('✓ Leave it', '✓ سيبه');
+          var ban = document.createElement('button'); ban.type = 'button'; ban.className = 'btn'; ban.textContent = DSA.t('⛔ Cheat — ban + take coins back', '⛔ غش — بان وارجع الفلوس');
+          ok.onclick = function () { sb.rpc('coin_flag_decide', { p_id: f.id, p_status: 'ok' }).then(function () { adFlags(out, all); }); };
+          ban.onclick = function () { sb.rpc('coin_flag_decide', { p_id: f.id, p_status: 'banned' }).then(function (d) { if (d.error) { out.textContent = '✗ ' + d.error.message; return; } sb.rpc('admin_cmd', { p_cmd: 'ban', p_user: d.data || f.name, p_arg: '720' }).then(function () { adFlags(out, all); }); }); };
+          bar.appendChild(ok); bar.appendChild(ban); row.appendChild(bar);
+        }
+        out.appendChild(row);
+      });
+      var more = document.createElement('button'); more.type = 'button'; more.className = 'btn ghost'; more.textContent = all ? DSA.t('Only open ones', 'المفتوحة بس') : DSA.t('Show old ones too', 'اعرض القديمة كمان'); more.onclick = function () { adFlags(out, !all); }; out.appendChild(more);
+    });
+  }
   function adRun(cmd) {
     var u = $('adUser').value.trim(), a = $('adArg').value.trim(), out = $('adOut'); out.textContent = '…';
+    if (cmd === 'x:flags') return adFlags(out, false);
+    if (cmd === 'x:gift') { var m = a.match(/^(\d+)\s*(.*)$/); if (!u || !m) { out.textContent = DSA.t('Player name + "500 a note"', 'اسم اللاعب + "500 رسالة"'); return; }
+      sb.rpc('coin_gift', { p_name: u, p_coins: +m[1], p_note: m[2] || null }).then(function (r) { out.textContent = r.error ? '✗ ' + (/NO_USER/.test(r.error.message) ? DSA.t('No such player', 'مفيش لاعب بالاسم ده') : r.error.message) : '🎁 ✓ ' + r.data; }); return; }
+    if (cmd === 'x:watch') { var w = a.split(/\s+/); sb.rpc('coin_watch_set', { p_gain: +w[0] || 3000, p_secs: +w[1] || 120 }).then(function (r) { out.textContent = r.error ? '✗ ' + r.error.message : '✓'; }); return; }
     var job = cmd.indexOf('t:') === 0
       ? sb.rpc('town_admin', { p_cmd: cmd.slice(2), p_user: u, p_amount: parseInt(a, 10) || 0 })
       : sb.rpc('admin_cmd', { p_cmd: cmd, p_user: u || null, p_arg: a || null });

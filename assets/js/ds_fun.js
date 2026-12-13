@@ -244,5 +244,60 @@
   }
   ready(function () { if (g('ds_fps', 'off') === 'on') fps(true); });
 
+  // ---------- V2.13: admin gifts + the cheat watch (sql/coin_watch_v01.sql) ----------
+  // gifts the admin sent me: a popup with confetti, once
+  ready(function () {
+    if (!hasSession()) return;
+    setTimeout(function () {
+      rpc('gift_inbox').then(function (list) {
+        (list || []).forEach(function (gf, i) {
+          setTimeout(function () {
+            var bg = document.createElement('div'); bg.className = 'dsf-bg';
+            bg.innerHTML = '<div class="dsf-box" style="text-align:center"><div style="font-size:54px">🎁</div><h3 style="margin:6px 0">' + T('هدية من الأدمن!', 'A gift from the admin!') + '</h3>' +
+              '<p style="font-size:26px;font-weight:900;margin:6px 0">+' + (+gf.coins).toLocaleString() + ' 🪙</p>' + (gf.note ? '<p style="opacity:.85">' + String(gf.note).replace(/[<>&]/g, '') + '</p>' : '') +
+              '<button class="dsf-go" type="button">' + T('تمام 💛', 'Thanks 💛') + '</button></div>';
+            document.body.appendChild(bg); burst(null, null, 120, '🪙');
+            bg.querySelector('button').onclick = function () { bg.remove(); };
+          }, i * 1500);
+        });
+      }, function () {});
+    }, 4000);
+  });
+  // the last ~30 seconds of the game screen, in 3-second clips, small (320 px, 10 fps), only for signed-in players in games.
+  // When the server opened a "too many coins too fast" flag for me, the clip from that moment goes to the admin.
+  (function clipWatch() {
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return;
+    var clips = [], rec = null, small = null, sctx = null, src = null, drawT = 0;
+    function bigCanvas() { var best = null, a = 0; [].forEach.call(document.querySelectorAll('canvas'), function (c) { var s = c.clientWidth * c.clientHeight; if (s > a && s > 200 * 150) { a = s; best = c; } }); return best; }
+    function start() {
+      src = bigCanvas(); if (!src) return false;
+      small = document.createElement('canvas'); small.width = 320; small.height = Math.round(320 * (src.height / src.width || .56)); sctx = small.getContext('2d');
+      drawT = setInterval(function () { if (!document.hidden) try { sctx.drawImage(src, 0, 0, small.width, small.height); } catch (e) {} }, 100);
+      var stream = small.captureStream(10), type = ['video/webm;codecs=vp8', 'video/webm', 'video/mp4'].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
+      if (!type) return false;
+      (function one() {
+        if (document.hidden) { setTimeout(one, 1000); return; }
+        var parts = [], t0 = Date.now(), r; try { r = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 250000 }); } catch (e) { return; }
+        r.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+        r.onstop = function () { if (parts.length) { clips.push({ at: t0, blob: new Blob(parts, { type: type.split(';')[0] }) }); if (clips.length > 10) clips.shift(); } one(); };
+        r.start(); setTimeout(function () { try { r.stop(); } catch (e) {} }, 3000);
+      })();
+      return true;
+    }
+    function send() {
+      rpc('coin_clip_wanted').then(function (want) {
+        if (!want || !clips.length) return;
+        // the clip a few seconds before now (when the coins jumped), not the newest
+        var c = clips[Math.max(0, clips.length - 3)], fr = new FileReader();
+        fr.onload = function () { if (String(fr.result).length < 690000) rpc('coin_clip_send', { p_clip: fr.result }).catch(function () {}); };
+        fr.readAsDataURL(c.blob);
+      }, function () {});
+    }
+    ready(function () {
+      if (!hasSession()) return;
+      setTimeout(function () { if (start()) setInterval(function () { if (!document.hidden) send(); }, 20000); }, 6000);
+    });
+  })();
+
   window.DSFun = { fps: fps, open: open, burst: burst, toast: toast, state: function () { return P; }, level: function () { return level(P.total / 60); } };
 })();
