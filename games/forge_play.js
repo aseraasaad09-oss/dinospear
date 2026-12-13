@@ -1,4 +1,4 @@
-// STORY FORGE PLAYER V01 (13/12, V2.13) — one engine for 2D, 2.5D and 3D, built on Three.js.
+// STORY FORGE PLAYER V02 (13/12, V2.14: Blender backdrops + decorations per theme, rounded platforms with a top layer) — one engine for 2D, 2.5D and 3D, built on Three.js.
 // Your story becomes chapters; every chapter is a platform level, then questions about what happened in it.
 //   2D   = flat side view (orthographic camera, no depth)        — move left/right, jump
 //   2.5D = side view with real perspective and depth on the 3D models
@@ -7,6 +7,7 @@
 // Used by text.html: import('./forge_play.js').then(m => m.playForge(game, spec, { mode, onExit }))
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const EN = (() => { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })();
 const T = (en, ar) => EN ? en : ar;
@@ -21,12 +22,13 @@ function hash(t) { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.ch
 
 // ---------- theme from the story words ----------
 const THEMES = [
-  { k: /غاب|شجر|forest|tree|jungle/i, sky: '#7dd3fc', ground: '#16a34a', plat: '#a16207', props: ['objects/o000.glb', 'objects/o001.glb', 'objects/o115.glb'], enemy: ['creatures/c002.glb', 'creatures/c046.glb'] },
-  { k: /صحر|رمل|desert|sand/i, sky: '#fde68a', ground: '#d97706', plat: '#92400e', props: ['objects/o113.glb', 'objects/o010.glb'], enemy: ['creatures/c072.glb', 'creatures/c006.glb'] },
-  { k: /تلج|ثلج|snow|ice|cold/i, sky: '#e0f2fe', ground: '#f1f5f9', plat: '#7dd3fc', props: ['objects/o000.glb', 'objects/o015.glb'], enemy: ['creatures/c001.glb', 'creatures/c089.glb'] },
-  { k: /فضا|نجم|كوكب|space|star|planet/i, sky: '#0f172a', ground: '#334155', plat: '#6366f1', props: ['objects/o158.glb', 'objects/o161.glb'], enemy: ['creatures/c099.glb', 'creatures/c009.glb'] },
-  { k: /بحر|مية|سمك|sea|ocean|water/i, sky: '#38bdf8', ground: '#fcd34d', plat: '#0ea5e9', props: ['objects/o002.glb', 'objects/o134.glb'], enemy: ['creatures/c038.glb', 'creatures/c060.glb'] },
-  { k: /.*/, sky: '#93c5fd', ground: '#4ade80', plat: '#94a3b8', props: ['objects/o148.glb', 'objects/o146.glb', 'objects/o001.glb'], enemy: ['creatures/c011.glb', 'creatures/c088.glb'] },
+  { k: /غاب|شجر|forest|tree|jungle/i, kit: 'forest', cap: '#4ade80', sky: '#7dd3fc', ground: '#16a34a', plat: '#a16207', props: ['objects/o000.glb', 'objects/o001.glb', 'objects/o115.glb'], enemy: ['creatures/c002.glb', 'creatures/c046.glb'] },
+  { k: /صحر|رمل|desert|sand/i, kit: 'desert', cap: '#fcd34d', sky: '#fde68a', ground: '#d97706', plat: '#92400e', props: ['objects/o113.glb', 'objects/o010.glb'], enemy: ['creatures/c072.glb', 'creatures/c006.glb'] },
+  { k: /تلج|ثلج|snow|ice|cold/i, kit: 'snow', cap: '#ffffff', sky: '#e0f2fe', ground: '#f1f5f9', plat: '#7dd3fc', props: ['objects/o000.glb', 'objects/o015.glb'], enemy: ['creatures/c001.glb', 'creatures/c089.glb'] },
+  { k: /فضا|نجم|كوكب|space|star|planet/i, kit: 'space', cap: '#a5b4fc', sky: '#0f172a', ground: '#334155', plat: '#6366f1', props: ['objects/o158.glb', 'objects/o161.glb'], enemy: ['creatures/c099.glb', 'creatures/c009.glb'] },
+  { k: /بحر|مية|سمك|sea|ocean|water/i, kit: 'sea', cap: '#fde68a', sky: '#38bdf8', ground: '#fcd34d', plat: '#0ea5e9', props: ['objects/o002.glb', 'objects/o134.glb'], enemy: ['creatures/c038.glb', 'creatures/c060.glb'] },
+  { k: /مدين|شارع|city|street|town/i, kit: 'city', cap: '#cbd5e1', sky: '#a5b4fc', ground: '#475569', plat: '#64748b', props: ['objects/o143.glb', 'objects/o146.glb', 'objects/o133.glb'], enemy: ['creatures/c099.glb', 'creatures/c066.glb'] },
+  { k: /.*/, kit: 'forest', cap: '#86efac', sky: '#93c5fd', ground: '#4ade80', plat: '#94a3b8', props: ['objects/o148.glb', 'objects/o146.glb', 'objects/o001.glb'], enemy: ['creatures/c011.glb', 'creatures/c088.glb'] },
 ];
 
 // ---------- questions from the story ----------
@@ -52,6 +54,8 @@ export function makeQuiz(chText, storyText, hero, rr) {
 
 // ---------- the player ----------
 export function playForge(game, spec, opts = {}) {
+  if (!spec || !spec.chapters || !spec.chapters.length) spec = { chapters: String(game.story || '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map(t => ({ text: t })), hero: '' };
+  if (!spec.chapters.length) spec.chapters = [{ text: game.title || 'DINOSPEAR' }];
   const storyText = game.story || spec.chapters.map(c => c.text).join('\n');
   let mode = opts.mode || (game.ans && game.ans.view === '2d' ? '2d' : game.ans && game.ans.view === '25d' ? '25d' : '3d');
   const theme = THEMES.find(t => t.k.test(storyText));
@@ -101,10 +105,13 @@ export function playForge(game, spec, opts = {}) {
   function buildLevel(i) {
     if (st.level) { S.remove(st.level.g); }
     const ch = spec.chapters[i], rr = rnd(hash(ch.text + i)), g = new THREE.Group(), plats = [], coins = [], foes = [], movers = [];
-    const pm = new THREE.MeshStandardMaterial({ color: theme.plat, roughness: .7 }), gm = new THREE.MeshStandardMaterial({ color: theme.ground, roughness: .95 });
+    const pm = new THREE.MeshStandardMaterial({ color: theme.plat, roughness: .7 }), gm = new THREE.MeshStandardMaterial({ color: new THREE.Color(theme.ground).multiplyScalar(.62), roughness: .95 }), capM = new THREE.MeshStandardMaterial({ color: theme.cap, roughness: .85 });
     const deep = mode === '3d' ? 6 : 3;
     function plat(x, y, w, h = 1, d = deep, mat = pm, move = 0) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y - h / 2, 0); m.castShadow = m.receiveShadow = true; g.add(m);
+      const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(.18, h * .3)), mat); m.position.set(x, y - h / 2, 0); m.castShadow = m.receiveShadow = true; g.add(m);
+      const cap = new THREE.Mesh(new RoundedBoxGeometry(w + .12, .26, d + .12, 2, .1), capM); cap.position.y = h / 2 - .1; cap.receiveShadow = true; m.add(cap);   // grass / sand / snow layer on top
+      if (w > 2.4 && rr() < .75) { const n = w > 6 ? 2 : 1; for (let q = 0; q < n; q++) { const dx = (rr() - .5) * (w - 1.2), dz = -d / 2 + .45 + rr() * .3, sc = .8 + rr() * .6;   // Blender decorations at the back edge
+        glb('../forge/deco_' + theme.kit + '_' + (rr() < .5 ? 0 : 1) + '.glb').then(gl => { if (!gl) return; const o = gl.scene.clone(true); o.position.set(dx, h / 2 + .03, dz); o.scale.setScalar(sc); o.rotation.y = rr() * 6.3; m.add(o); }); } }
       const p = { m, w, h, d, move, x0: x, t: rr() * 6 }; plats.push(p); if (move) movers.push(p); return p;
     }
     const len = 60 + i * 12 + Math.floor(rr() * 20); let x = -4;
@@ -129,6 +136,7 @@ export function playForge(game, spec, opts = {}) {
       glb(theme.enemy[k % theme.enemy.length]).then(m => { if (!m) return; const o = m.scene.clone(true), b = new THREE.Box3().setFromObject(o), s = 1.2 / Math.max(.01, b.max.y - b.min.y); o.scale.setScalar(s); o.position.y = -b.min.y * s; o.rotation.y = -Math.PI / 2; f.g.add(o);
         if (m.animations.length) { f.mix = new THREE.AnimationMixer(o); m.animations.forEach(a => f.mix.clipAction(a).play()); } }); });
     glb('objects/o151.glb').then(m => { if (!m) return; const o = m.scene.clone(true); o.scale.setScalar(1.8); o.position.copy(goal); g.add(o); });
+    glb('../forge/backdrop_' + theme.kit + '.glb').then(gl => { if (!gl || st.level.g !== g) return; const b = gl.scene.clone(true); b.traverse(o => { if (o.isMesh) o.castShadow = false; }); b.position.set(len / 2, -2, mode === '2d' ? -12 : 0); if (mode === '2d') b.scale.setScalar(.5); g.add(b); st.level.back = b; });
     S.add(g);
     st.level = { g, plats, coins, foes, movers, goal, len, deep };
     hero.pos.set(0, 1, 0); hero.vel.set(0, 0, 0); hero.inv = 1;
@@ -245,6 +253,7 @@ export function playForge(game, spec, opts = {}) {
     if (mode === '3d') { persp.position.lerp(new THREE.Vector3(p.x - 7, p.y + 5, p.z + 9), 1 - Math.exp(-4 * dt)); persp.lookAt(p.x + 2, p.y + 1, p.z); }
     else if (mode === '25d') { persp.position.lerp(new THREE.Vector3(p.x + 2, p.y + 3, 16), 1 - Math.exp(-5 * dt)); persp.lookAt(p.x + 2, p.y + 1.5, 0); }
     else { const cy = THREE.MathUtils.damp(ortho.position.y || 3, Math.max(3, p.y + 1), 5, dt); ortho.position.set(p.x + 3, cy, 30); ortho.lookAt(p.x + 3, cy, 0); }
+    if (st.level && st.level.back) st.level.back.position.x = st.level.len / 2 + (p.x - st.level.len / 2) * (mode === '2d' ? .8 : .45);   // far layer moves slower = depth
     sun.position.set(p.x + 10, 25, 12); sun.target.position.set(p.x, 0, 0);
     R.render(S, cam);
   }
