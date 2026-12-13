@@ -1,9 +1,14 @@
-// TOWN CARS V01 (V2.11.0, 13/12) — traffic in the 3D town.
+// TOWN CARS V02 (Blender models) · V01 (V2.11.0, 13/12) — traffic in the 3D town.
 // Low-poly cars drive on the town's road grid (roads every 52 units, 14 wide, keep to the right lane),
 // turn at crossings, stop for the player and for the car in front, and honk when you stand in the road.
 // Cars are built once from a few shared geometries; the group is marked noMerge so perf.js leaves it alone.
 // Off switch: localStorage ds_cars = 'off'.  Count: phones 8, computers 16.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+// V02 (V2.12.0): the cars are Blender models (assets/models/car_sedan|car_taxi|car_bus.glb, made by
+// D:/Aser-Work/blender_src/make_models.py). Sedans get a random paint; the box cars stay as the fallback.
+const GLB = {};
+const loadGLB = () => Promise.all(['car_sedan', 'car_taxi', 'car_bus'].map(n => new GLTFLoader().loadAsync('../assets/models/' + n + '.glb?v=V01').then(g => { GLB[n] = g.scene; }).catch(() => {})));
 
 const OFF = (() => { try { return localStorage.getItem('ds_cars') === 'off'; } catch (e) { return false; } })();
 const PHONE = matchMedia('(pointer:coarse)').matches || innerWidth < 700;
@@ -30,6 +35,15 @@ const M = {
 };
 const paint = {};
 function makeCar(i) {
+  const kind = i % 6 === 5 ? 'car_bus' : i % 4 === 0 ? 'car_taxi' : 'car_sedan', src = GLB[kind];
+  if (src) {
+    const g = src.clone(true), wheels = [];
+    g.traverse(o => { if (!o.isMesh) return; o.castShadow = true;
+      if (kind === 'car_sedan' && o.material && o.material.name === 'Paint') { o.material = o.material.clone(); o.material.color.setHex(COLS[i % COLS.length]); }
+      let p = o; while (p && p !== g) { if (/^wheel/.test(p.name)) { if (wheels.indexOf(p) < 0) wheels.push(p); break; } p = p.parent; } });
+    const w = new THREE.Group(); w.add(g); w.userData.noMerge = true; w.userData.wheels = wheels; w.userData.len = kind === 'car_bus' ? 8.4 : 4.3;
+    return w;
+  }
   const col = COLS[i % COLS.length], taxi = i % 4 === 0;
   const m = paint[col] || (paint[col] = new THREE.MeshStandardMaterial({ color: col, roughness: .45, metalness: .3 }));
   const g = new THREE.Group();
@@ -72,6 +86,7 @@ function build() {
   for (let i = 0; i < N; i++) { const c = { mesh: makeCar(i) }; spawn(c, R); place(c); group.add(c.mesh); cars.push(c); }
   return true;
 }
+function inScene(o) { while (o.parent) o = o.parent; return o === S; }
 function step(dt) {
   const T = window.Town3D, p = T && T.me && T.me();
   if (p) { p.getWorldPosition(me); K.worldToLocal(me); }
@@ -82,7 +97,7 @@ function step(dt) {
     const ahead = (x, z) => { const along = (c.axis === 'x' ? x : z) - c.at, side = Math.abs((c.axis === 'x' ? z : x) - c.mesh.position[c.axis === 'x' ? 'z' : 'x']);
       const d = along * c.dir; return d > 0 && side < 2.4 ? d : 99; };
     if (p) { const d = ahead(me.x, me.z); if (d < block) { block = d; if (d < 10 && (c.honk -= dt) <= 0) { honk(); c.honk = 3; } } }
-    for (const o of cars) if (o !== c && o.axis === c.axis && o.line === c.line && o.dir === c.dir) { const d = (o.at - c.at) * c.dir; if (d > 0 && d < block) block = d; }
+    for (const o of cars) if (o !== c && o.axis === c.axis && o.line === c.line && o.dir === c.dir) { const d = (o.at - c.at) * c.dir - ((o.mesh.userData.len || 4.3) - 4.3) / 2 - ((c.mesh.userData.len || 4.3) - 4.3) / 2; if ((o.at - c.at) * c.dir > 0 && d < block) block = Math.max(.01, d); }
     const want = block < 6.5 ? 0 : block < 14 ? c.v * (block - 6.5) / 7.5 : c.v;
     c.speed += (want - c.speed) * Math.min(1, dt * (want < c.speed ? 6 : 1.5));
     const before = c.at; c.at += c.dir * c.speed * dt;
@@ -100,19 +115,20 @@ function step(dt) {
     if (c.at < lo - 2 || c.at > hi + 2) { c.dir *= -1; c.at = THREE.MathUtils.clamp(c.at, lo, hi); }
     place(c);
     // wheels spin
-    const spin = c.speed * dt / .45; for (let i = 2; i < 6; i++) c.mesh.children[i].rotation.z -= spin;
+    const spin = c.speed * dt / .45; if (c.mesh.userData.wheels) c.mesh.userData.wheels.forEach(w => { w.rotation.y -= spin; }); else for (let i = 2; i < 6; i++) c.mesh.children[i].rotation.z -= spin;
   }
 }
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (document.hidden) return;
-  if (!S || scene() !== S || !K || !K.parent) { if (!build()) return; }   // town rebuilt or not ready yet
+  if (!S || scene() !== S || !K || !inScene(K)) { if (!build()) return; }   // town rebuilt or not ready yet (K may be the scene itself)
   if (!group.parent) K.add(group);
   step(dt);
 }
 function boot() {
   if (OFF) return;
+  if (!boot.loaded) { boot.loaded = 1; return loadGLB().then(boot); }
   if (!build()) return setTimeout(boot, 600);
   addEventListener('pointerdown', () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {} }, { once: true });
   last = performance.now(); requestAnimationFrame(loop);

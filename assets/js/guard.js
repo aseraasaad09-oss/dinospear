@@ -89,4 +89,11 @@
     var me = document.currentScript, src = me && me.src ? me.src.replace(/guard\.js(\?.*)?$/, 'ds_tv.js?v=V01') : null; if (!src) return;
     var s = document.createElement('script'); s.src = src; s.async = true; (document.head || document.documentElement).appendChild(s);
   } catch (e) {}
+  // V2.12.0: the fun layer (motion, gift chests, levels, badges, weekly top players) on every page that has this guard
+  try {
+    if (!/\/versions\//.test(location.pathname) && !document.getElementById('dsFunJs')) {
+      var fs = document.currentScript, fsrc = fs && fs.src ? fs.src.replace(/guard\.js(\?.*)?$/, 'ds_fun.js?v=V03') : null;
+      if (fsrc) { var f = document.createElement('script'); f.id = 'dsFunJs'; f.src = fsrc; f.async = true; (document.head || document.documentElement).appendChild(f); }
+    }
+  } catch (e) {}
 })();

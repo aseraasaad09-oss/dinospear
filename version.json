@@ -1,8 +1,13 @@
 {
- "v": "V86",
- "ver": "V2.11.0",
+ "v": "V87",
+ "ver": "V2.12.0",
  "date": "2026-12-13",
  "ar": [
+  "🎁 صناديق هدايا: كل 10 دقايق لعب صندوق فيه فلوس (أو نجوم لو مش مسجّل)، ومستويات و12 إنجاز",
+  "🏆 ترتيب أكتر الناس لعبًا كل أسبوع، وجوايز يوم الاتنين: الأول 5000 والتاني 3000 والتالت 1500",
+  "🚗 عربيات وتاكسيات وأتوبيسات معمولة في بلندر بتمشي في المدينة 3D، وكل دولة على الكرة الأرضية بقت مدينة صغيرة",
+  "✨ حركة وموشن جرافيك في كل الصفحات، واحتفالات لما تكسب، وإعدادات للحركة والصوت",
+  "♟️ الشطرنج بقى أسهل: درس في دقيقة وزرار 💡 بيوريك حركة حلوة",
   "🌍 البرنامج بقى يبدأ في عالم 3D: لف الكرة، اختار قارة، بعدين دولة، وادخلها أو اشتري دولتك (السعر بيغلى مع كل بيعة، ولما يوصل مليون بيرخص للنص)",
   "💱 اقتصاد زي الدنيا: العملة المطلوبة بتقوى (أكل أرخص وشغل بيدّي أكتر)، واللي محدش عايزها بتقع. فيه شغل كل 8 ساعات، وإيجار، وصرف عملات",
   "🏛️ حكومة دولتك: الحاكم بيحدد الإيجار ويعيّن محاسب ووزير وقائد جيش وقاضي وشرطة بمرتبات، والشعب يقدر يمضي على انقلاب",
@@ -13,6 +18,11 @@
   "⛏️ لعبة جديدة في الأركيد: «احفر وطلّع الألماظ» — احفر لتحت، لمّ فحم وحديد ودهب وياقوت وألماظ، اطلع بيع وطوّر الفاس والشنطة، واحذر الحمم"
  ],
  "en": [
+  "🎁 Gift chests: every 10 minutes of play opens a chest with coins (or stars when signed out), plus levels and 12 badges",
+  "🏆 Weekly top players by time played, with prizes every Monday: 1st 5000, 2nd 3000, 3rd 1500",
+  "🚗 Blender-made cars, taxis and buses drive the 3D town, and every country on the globe is a little town",
+  "✨ Motion and celebrations on every page, with motion and sound settings",
+  "♟️ Easier chess: a 1-minute lesson and a 💡 hint button",
   "🌍 The program now starts in a 3D world: spin the globe, pick a continent, then a country — visit it or buy your own (the price rises with each sale and halves at a million)",
   "💱 A real-world economy: coins in demand get stronger (cheaper food, better pay), unwanted coins fall. Work every 8 hours, rent, coin exchange",
   "🏛️ Your government: the ruler sets rent and appoints an accountant, minister, general, judge and police on salaries; the people can sign a coup",
@@ -22,5 +32,5 @@
   "📶 Spear Town nearby: the «📶 Nearby» button links you to the phone next to you with no internet — chat, bubbles and the 3 servers work just like online",
   "⛏️ New arcade game: «Dig for Diamonds» — dig down, collect coal, iron, gold, ruby and diamonds, go up to sell and upgrade your pickaxe and bag, watch out for lava"
  ],
- "features": 8
+ "features": 13
 }

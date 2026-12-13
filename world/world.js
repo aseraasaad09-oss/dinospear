@@ -4,6 +4,10 @@
 // Your country's panel: the coin and how strong it is (demand), work, food, exchange, rent, the ruler's staff, the treasury, coups.
 // Server: sql/world_economy_v01.sql (+ city_wars_v01.sql). Without it the page still works with example countries.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+// V2.12.0: every country on the globe is a tiny Blender-made town (assets/models/town_pin.glb, from blender_src/make_models.py)
+let TOWN = null;
+const townReady = new GLTFLoader().loadAsync('../assets/models/town_pin.glb?v=V01').then(g => { TOWN = g.scene; }).catch(() => {});
 
 const $ = id => document.getElementById(id);
 const EN = (() => { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })();
@@ -105,11 +109,13 @@ function placePins() {
   const per = {};
   S.list.forEach(c => {
     const k = per[c.terrain] = (per[c.terrain] || 0) + 1, cn = CBY[c.terrain], ang = k * 2.4, rr = 3 + k * 1.6;
-    const p = ll(cn.lat + Math.sin(ang) * rr, cn.lon + Math.cos(ang) * rr * 1.3, RAD + .1);
+    const p = ll(cn.lat + Math.sin(ang) * rr, cn.lon + Math.cos(ang) * rr * 1.3, RAD + .3);
     const mine = S.gov && S.gov.city === c.id;
     const g = new THREE.Group(); g.position.copy(p); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize());
     const stick = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .55, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); stick.position.y = .27; g.add(stick);
     const head = new THREE.Mesh(new THREE.SphereGeometry(mine ? .16 : .11, 14, 10), new THREE.MeshBasicMaterial({ color: mine ? 0xfacc15 : 0xf43f5e })); head.position.y = .58; g.add(head);
+    if (TOWN) { const t = TOWN.clone(true), sc = mine ? .9 : .6; t.scale.setScalar(sc); stick.position.y = .27 + sc * .9; head.position.y = .58 + sc * .9;
+      t.traverse(o => { if (o.isMesh) { o.userData.city = c; if (mine && o.material && o.material.name === 'Paint') { o.material = o.material.clone(); o.material.color.setHex(0xfacc15); } } }); g.add(t); g.userData.h = head.position.y; }
     g.userData.city = c; head.userData.city = c; stick.userData.city = c; pins.add(g); c._pin = g;
   });
 }
@@ -158,7 +164,7 @@ function frame(now) {
   dist += (tDist - dist) * Math.min(1, dt * 3);
   globe.rotation.set(pitch, yaw, 0, 'XYZ');
   cam.position.set(0, 0, dist); cam.lookAt(0, -dist * (innerWidth < 700 ? .17 : .15), 0);
-  pins.children.forEach((g, i) => { g.children[1].position.y = .58 + Math.sin(now / 400 + i) * .05; });
+  pins.children.forEach((g, i) => { g.children[1].position.y = (g.userData.h || .58) + Math.sin(now / 400 + i) * .05; });
   R.render(scene, cam); paintLabels();
   requestAnimationFrame(frame);
 }
@@ -212,7 +218,7 @@ function buyCountry(t) {
     '<div class="line"><input id="cn" maxlength="24" placeholder="' + T('اسم الدولة', 'Country name') + '"></div><div class="line"><button class="btn gold" id="ok">' + T('اشتري', 'Buy') + '</button><button class="btn" id="no">' + T('رجوع', 'Back') + '</button></div>');
   m.querySelector('#no').onclick = closeModal;
   m.querySelector('#ok').onclick = async () => { const n = m.querySelector('#cn').value.trim(); if (n.length < 2) return toast(T('اكتب اسم من حرفين على الأقل', 'At least 2 letters'));
-    try { const id = await act('country_buy', { p_name: n, p_terrain: t }, T('مبروك! دي دولتك 🎉', 'Congrats! Your country 🎉')); closeModal(); const c = S.list.find(x => x.id === id); if (c) openCountry(c); } catch (e) {} };
+    try { const id = await act('country_buy', { p_name: n, p_terrain: t }, T('مبروك! دي دولتك 🎉', 'Congrats! Your country 🎉')); closeModal(); window.DSFun && DSFun.burst(null, null, 160, '🏳️'); const c = S.list.find(x => x.id === id); if (c) openCountry(c); } catch (e) {} };
 }
 function askLogin() {
   const m = modal('<h2>👤 ' + T('محتاج حساب', 'You need an account') + '</h2><p class="sub">' + T('عشان تشتري دولة أو تشتغل أو تمضي على انقلاب لازم تسجّل دخول. لو أول مرة، شوف الفيديو بيشرح إزاي.', 'Buying a country, working or signing a coup needs an account. First time? The video shows how.') + '</p>' +
@@ -263,7 +269,7 @@ async function openGov(tab) {
   body.innerHTML = html; sheet.classList.remove('min');
   body.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => openGov(b.dataset.tab));
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
-  on('work', () => act('work_shift', {}, d => T('اشتغلت وخدت ', 'You earned ') + fmt(d) + ' 🪙').then(() => openGov()).catch(() => {}));
+  on('work', () => act('work_shift', {}, d => (window.DSFun && DSFun.burst(null, null, 70, '🪙'), T('اشتغلت وخدت ', 'You earned ') + fmt(d) + ' 🪙')).then(() => openGov()).catch(() => {}));
   on('food', () => act('food_buy_city', { p_coins: 20 }, d => T('أكلك بقى ', 'Your food: ') + fmt(d) + ' 🍞').then(() => openGov()).catch(() => {}));
   on('fx2', () => exchange(c));
   on('oset', () => act('office_set', { p_name: $('on').value, p_role: $('or').value, p_salary: Math.floor(+$('os').value) }, T('اتعيّن ✔', 'Appointed ✔')).then(() => openGov()).catch(() => {}));
@@ -283,7 +289,7 @@ async function coupBox() {
       '<div class="bar"><i style="width:' + Math.min(100, k.votes / k.need * 100) + '%;background:#ef4444"></i></div>' +
       (names.length ? '<p class="note">✍️ ' + names.map(esc).join('، ') + '</p>' : '') +
       (k.i_voted ? '<p class="note">' + T('انت مضيت خلاص ✔', 'You signed ✔') + '</p>' : '<button class="btn red wide" id="sign">✍️ ' + T('امضي على الانقلاب', 'Sign the coup') + '</button>');
-    const s = $('sign'); if (s) s.onclick = () => act('coup_vote', { p_coup: k.id }, d => d === 'won' ? T('الانقلاب نجح! 🎉', 'The coup won! 🎉') : T('مضيت: ', 'Signed: ') + d).then(() => openGov('coup')).catch(() => {});
+    const s = $('sign'); if (s) s.onclick = () => act('coup_vote', { p_coup: k.id }, d => d === 'won' ? (window.DSFun && DSFun.burst(null, null, 160, '✊'), T('الانقلاب نجح! 🎉', 'The coup won! 🎉')) : T('مضيت: ', 'Signed: ') + d).then(() => openGov('coup')).catch(() => {});
   } else if (S.gov && !S.gov.i_run) {
     box.innerHTML = '<button class="btn red wide" id="start">✊ ' + T('ابدأ انقلاب', 'Start a coup') + '</button><p class="note">' + T('عندكم يوم واحد تجمعوا فيه نص الشعب.', 'You have one day to get half the people.') + '</p>';
     $('start').onclick = () => act('coup_start', {}, T('بدأت الانقلاب — خلّي الناس تمضي', 'Coup started — get people to sign')).then(() => openGov('coup')).catch(() => {});
@@ -385,7 +391,7 @@ function accountHelp() {
 // ---------- boot ----------
 document.querySelector('[data-t="games"]').textContent = T('الألعاب', 'Games');
 $('ver').textContent = window.DS_VER || '';
-$('bGames').onclick = openGames; $('bSet').onclick = openSettings; $('bHelp').onclick = openHelp;
+$('bGames').onclick = openGames; $('bFun').onclick = () => window.DSFun ? DSFun.open('top') : toast('…'); $('bSet').onclick = openSettings; $('bHelp').onclick = openHelp;
 body.innerHTML = '<p class="note">' + T('بحمّل العالم…', 'Loading the world…') + '</p>';
-load().then(() => { placePins(); openHome(); tour(false); });
+Promise.all([load(), townReady]).then(() => { placePins(); openHome(); tour(false); });
 window.DS_WORLD = { state: () => S, openCountry: id => openCountry(S.list.find(c => c.id === id)), openContinent, openGov, accountHelp, openHelp };
