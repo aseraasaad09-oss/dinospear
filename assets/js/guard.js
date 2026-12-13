@@ -41,6 +41,11 @@
       ['ds_shield.js?v=V01', 'ds_zone.js?v=V01', 'ds_guest.js?v=V01', 'ds_sync.js?v=V01', 'ds_wallet.js?v=V03', 'ds_perks.js?v=V01'].forEach(function (f) { var s = document.createElement('script'); s.src = base + f; s.defer = true; s.async = true; document.head.appendChild(s); });
     }
   } catch (e) {}
+  // V2.17 (14/12): button feel + game-controller support on every page (ds_feel.js)
+  try {
+    var gf = document.currentScript && document.currentScript.src;
+    if (gf && !/[?&]embed/.test(location.search)) { var sf = document.createElement('script'); sf.src = gf.replace(/guard\.js(\?.*)?$/, 'ds_feel.js?v=V01'); sf.async = true; (document.head || document.documentElement).appendChild(sf); }
+  } catch (e) {}
   // Stage 11: every game is online — a game page with no 🌐 yet (no rotate.js / ds_net.js) gets the online race button
   try {
     var gb = document.currentScript && document.currentScript.src;

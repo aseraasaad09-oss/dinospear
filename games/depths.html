@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V08"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>DINO DEPTHS — أعماق البير</title>
+<meta name="theme-color" content="#05060d">
+<link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=Lalezar&display=swap">
+<style>
+/* DINO DEPTHS V01 (V2.17): a dark 2D cave adventure. You fell down an old well: find the light orbs, the hidden rooms and the way back up.
+   Glowing caves, lanterns that save you, a feather (double jump) and a crystal (dash) that open new paths, and an owl that shows secret walls.
+   Online: 🌐 opens the shared play screen (ds_net) and you see the other players in the same cave. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#05060d;color:#eef2ff;font-family:"Cairo",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.hud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:3;flex-wrap:wrap;padding-inline-end:120px}
+.pill{background:rgba(10,12,28,.7);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;backdrop-filter:blur(6px);white-space:nowrap}
+.pill.btn{pointer-events:auto}
+.hud .sp{flex:1}
+.pad{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;display:flex;gap:12px}
+.pad.l{left:16px}.pad.r{right:16px}
+.pad button{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);font-size:26px;backdrop-filter:blur(4px)}
+.pad button.on{background:rgba(250,204,21,.35)}
+.pad button.off{opacity:.25}
+@media (hover:hover) and (pointer:fine){.pad{display:none}}
+.ov{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,rgba(30,40,90,.55),rgba(2,3,8,.92));padding:20px}
+.card{width:min(460px,94vw);text-align:center;background:rgba(12,14,32,.85);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:24px 20px;box-shadow:0 30px 80px #000c;animation:in .45s cubic-bezier(.2,1.2,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(16px) scale(.96)}}
+.card h1{font:400 42px "Lalezar",sans-serif;margin:0;letter-spacing:1px;background:linear-gradient(180deg,#fff,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px rgba(125,211,252,.25)}
+.card p{color:#c7d2fe;line-height:1.75;margin:8px 0 16px}
+.card .b{display:block;width:100%;margin:8px 0;padding:13px;border-radius:16px;font-weight:900;font-size:17px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.card .b.go{background:linear-gradient(90deg,#facc15,#fb923c);color:#1e1b4b;border:0}
+.card .b.net{background:linear-gradient(90deg,#3b82f6,#6366f1);border:0}
+.card small{color:#94a3b8;display:block;margin-top:6px}
+.keys{font-size:12.5px;color:#94a3b8;margin-top:10px}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(10,12,28,.85);border:1px solid rgba(250,204,21,.4);border-radius:14px;padding:8px 16px;font-weight:800;pointer-events:none;transition:opacity .3s;opacity:0;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#map{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(2,3,8,.85)}
+#map canvas{position:static;width:min(92vw,900px);height:auto;border-radius:14px;border:1px solid rgba(255,255,255,.15);image-rendering:pixelated}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <span class="pill" id="hHp"></span><span class="pill" id="hOrb"></span><span class="pill" id="hRel"></span><span class="pill" id="hAb"></span><span class="pill" id="hTime"></span>
+  <span class="sp"></span>
+  <span class="pill" id="hNet" hidden></span>
+  <button class="pill btn" id="bMap">🗺️</button><button class="pill btn" id="bPause">⏸</button>
+</div>
+<div class="pad l"><button id="kL">◀</button><button id="kR">▶</button></div>
+<div class="pad r"><button id="kD">💨</button><button id="kA">🗡️</button><button id="kJ">⤴</button></div>
+<div id="toast"></div>
+<div id="map" hidden><canvas id="mc"></canvas></div>
+<div class="ov" id="ov"><div class="card" id="card"></div></div>
+<script src="../assets/js/ds_net.js?v=V11"></script>
+<script src="depths_map.js?v=V01"></script>
+<script src="depths.js?v=V01"></script>
+<script src="../assets/js/game_admin.js?v=V02" defer></script>
+</body>
+</html>
