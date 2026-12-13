@@ -206,7 +206,7 @@ css.textContent = `
 #govBtn{position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:60;width:52px;height:52px;border-radius:16px;border:1px solid #ffffff33;background:linear-gradient(160deg,#1e3a8a,#0f172a);color:#fff;font-size:26px;box-shadow:0 6px 20px #0008;cursor:pointer}
 #govBtn:active{transform:translateY(-50%) scale(.92)}
 #govBtn small{position:absolute;bottom:-16px;left:0;right:0;font-size:10px;text-align:center;color:#fde68a;text-shadow:0 1px 2px #000}
-#govP{position:fixed;inset:auto 0 0 0;max-height:78vh;z-index:61;background:linear-gradient(180deg,#0f172af2,#020617f7);backdrop-filter:blur(10px);color:#e2e8f0;border-radius:22px 22px 0 0;border-top:1px solid #ffffff22;font:14px system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.2,1.1);overflow:auto;padding:14px 14px 24px}
+#govP{position:fixed;inset:auto 0 0 0;max-height:78vh;z-index:2147483100;background:linear-gradient(180deg,#0f172af2,#020617f7);backdrop-filter:blur(10px);color:#e2e8f0;border-radius:22px 22px 0 0;border-top:1px solid #ffffff22;font:14px system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.2,1.1);overflow:auto;padding:14px 14px 24px}
 #govP.on{transform:none}
 #govP h3{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px}
 #govP .x{position:absolute;left:12px;top:10px;background:#ffffff14;border:0;color:#fff;border-radius:10px;width:34px;height:34px;font-size:18px}
@@ -233,7 +233,7 @@ css.textContent = `
 #govP .slots button.sel{outline:2px solid #facc15;background:#facc1533}#govP .slots button.full{background:#1e3a8a}
 #govChips{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:55;display:flex;gap:6px;pointer-events:none}
 #govChips span{background:#0f172acc;border:1px solid #ffffff22;color:#fff;border-radius:99px;padding:3px 9px;font:700 12px system-ui}
-#govNews{position:fixed;top:12px;left:50%;transform:translate(-50%,-140%);z-index:70;display:flex;gap:10px;align-items:center;max-width:92vw;background:linear-gradient(90deg,#b91c1c,#7f1d1d);color:#fff;border-radius:14px;padding:10px 14px;font:700 15px system-ui;box-shadow:0 10px 30px #0009;transition:transform .45s cubic-bezier(.2,1.4,.3,1);direction:rtl}
+#govNews{position:fixed;top:12px;left:50%;transform:translate(-50%,-140%);z-index:2147483150;display:flex;gap:10px;align-items:center;max-width:92vw;background:linear-gradient(90deg,#b91c1c,#7f1d1d);color:#fff;border-radius:14px;padding:10px 14px;font:700 15px system-ui;box-shadow:0 10px 30px #0009;transition:transform .45s cubic-bezier(.2,1.4,.3,1);direction:rtl}
 #govNews.on{transform:translate(-50%,0)}#govNews b{background:#fff;color:#b91c1c;border-radius:8px;padding:2px 8px;font-size:12px;animation:govBlink 1s infinite}
 @keyframes govBlink{50%{opacity:.4}}
 #govNight{position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(circle at 50% 60%,#0000 30%,#020617b0 100%);transition:opacity 1.5s;opacity:0}
@@ -300,7 +300,7 @@ function panel() {
   P.querySelectorAll('[data-bg]').forEach(r => r.oninput = () => { const s = P.querySelector('#bv_' + r.dataset.bg); if (s) s.textContent = r.value + '%'; });
   const bs = $('bsave'); if (bs) bs.onclick = () => { const v = k => +P.querySelector('[data-bg="' + k + '"]').value; const b = { army: v('army'), police: v('police'), health: v('health'), school: v('school') }; act('gov_budget', { p_city: S.city, p_army: b.army, p_police: b.police, p_health: b.health, p_school: b.school }, () => { S.budget = b; }).then(ok => ok && say('✔ ' + T('الميزانية اتحفظت', 'Budget saved'))); };
   const each = $('each'), gsum = $('gsum'); if (each) { const up = () => gsum.textContent = '= 🏦 ' + fmt((+each.value || 0) * (S.members || 0)) + ' ' + T('من الخزينة', 'from the treasury'); each.oninput = up; up(); }
-  const ga = $('gall'); if (ga) ga.onclick = () => { const n = Math.floor(+each.value); act('gov_grant_all', { p_city: S.city, p_each: n }, () => { const t = n * (S.members || 1); if (S.treasury < t) return 'NO_COINS'; S.treasury -= t; S.report.paid_out += t; pushShow('coins', 'grant:' + n); }).then(ok => { if (ok) { coinRain(); news(showText({ msg: 'grant:' + n })); } }); };
+  const ga = $('gall'); if (ga) ga.onclick = () => { const n = Math.floor(+each.value); if (!(n >= 1)) { say('⚠️ ' + T('اكتب رقم أكبر من صفر', 'Type a number above zero'), true); return; } act('gov_grant_all', { p_city: S.city, p_each: n }, () => { const t = n * (S.members || 1); if (S.treasury < t) return 'NO_COINS'; S.treasury -= t; S.report.paid_out += t; pushShow('coins', 'grant:' + n); }).then(ok => { if (ok) { coinRain(); news(showText({ msg: 'grant:' + n })); } }); };
   P.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { const k = b.dataset.sh, m = ($('msg') || {}).value || ''; act('gov_announce', { p_city: S.city, p_kind: k, p_msg: m }, () => { pushShow(k, m); }).then(ok => ok && play({ kind: k, msg: m || (k === 'news' ? T('بيان من الحكومة', 'A word from the government') : ''), by: S.ruler })); });
 }
 

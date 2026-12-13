@@ -68,10 +68,10 @@
   // ---------- the chat UI ----------
   const css = document.createElement('style');
   css.textContent = `
-  #fcBtn{position:fixed;left:14px;bottom:86px;z-index:80;width:62px;height:62px;border-radius:50%;border:3px solid #facc15;background:#0f172a url(../assets/img/mascot/logo_256.png) center/cover;box-shadow:0 8px 24px #0009,0 0 0 6px #facc1522;cursor:pointer;animation:fcBob 2.6s ease-in-out infinite}
+  #fcBtn{position:fixed;left:14px;bottom:86px;z-index:2147483090;width:62px;height:62px;border-radius:50%;border:3px solid #facc15;background:#0f172a url(../assets/img/mascot/logo_256.png) center/cover;box-shadow:0 8px 24px #0009,0 0 0 6px #facc1522;cursor:pointer;animation:fcBob 2.6s ease-in-out infinite}
   #fcBtn:after{content:attr(data-t);position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 11px system-ui;color:#fde68a;text-shadow:0 1px 3px #000}
   @keyframes fcBob{50%{transform:translateY(-5px)}}
-  #fcBox{position:fixed;left:12px;bottom:12px;z-index:81;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 90px));display:flex;flex-direction:column;background:linear-gradient(180deg,#111827f5,#020617fa);border:1px solid #ffffff22;border-radius:22px;box-shadow:0 20px 60px #000a;color:#e5e7eb;font:14px system-ui,'Segoe UI',Tahoma,sans-serif;direction:${EN ? 'ltr' : 'rtl'};transform-origin:bottom left;transform:scale(.2);opacity:0;pointer-events:none;transition:.28s cubic-bezier(.2,1.3,.3,1)}
+  #fcBox{position:fixed;left:12px;bottom:12px;z-index:2147483100;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 90px));display:flex;flex-direction:column;background:linear-gradient(180deg,#111827f5,#020617fa);border:1px solid #ffffff22;border-radius:22px;box-shadow:0 20px 60px #000a;color:#e5e7eb;font:14px system-ui,'Segoe UI',Tahoma,sans-serif;direction:${EN ? 'ltr' : 'rtl'};transform-origin:bottom left;transform:scale(.2);opacity:0;pointer-events:none;transition:.28s cubic-bezier(.2,1.3,.3,1)}
   #fcBox.on{transform:none;opacity:1;pointer-events:auto}
   #fcBox header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #ffffff14}
   #fcBox header img{width:40px;height:40px;border-radius:50%;border:2px solid #facc15}
