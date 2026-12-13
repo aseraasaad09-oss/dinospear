@@ -50,7 +50,7 @@
     bug: '<path d="M50 12 L90 84 H10 Z" fill="#facc15" ' + S + '/><path d="M50 38 V58" stroke="#0b0b12" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="71" r="5.5" fill="#0b0b12"/>',
     rm: '<path d="M22 30 H78 L72 88 H28 Z" fill="#f87171" ' + S + '/><path d="M14 30 H86 M38 30 V18 H62 V30" fill="none" ' + S + '/><path d="M40 44 V76 M60 44 V76" stroke="#0b0b12" stroke-width="5" stroke-linecap="round"/>',
     // removed-game art
-    ss: '<path d="M18 62 q0 -30 32 -34 q30 -2 32 22 q0 18 -20 22 H30 q-12 0 -12 -10z" fill="#f472b6" ' + S + '/><path d="M40 40 q8 10 20 6" fill="none" ' + S + '/>',
+    ss: '<image href="' + '../assets/img/icons3d/slipper.png" x="4" y="4" width="92" height="92"/>',   // V2.13: Blender slipper instead of the drawn blob
     zm: '<circle cx="50" cy="50" r="34" fill="#fb923c" ' + S + '/><circle cx="38" cy="44" r="7" fill="#fef08a" stroke="#0b0b12" stroke-width="3"/><circle cx="62" cy="44" r="7" fill="#fef08a" stroke="#0b0b12" stroke-width="3"/><path d="M36 66 l6 -5 l6 5 l6 -5 l6 5 l6 -5" fill="none" stroke="#0b0b12" stroke-width="4"/>',
     zb: '<path d="M38 12 H62 M42 12 V40 L18 82 Q16 88 24 88 H76 Q84 88 82 82 L58 40 V12" fill="#86efac" ' + S + '/><circle cx="44" cy="70" r="5" fill="#fff" stroke="#0b0b12" stroke-width="3"/><circle cx="60" cy="62" r="4" fill="#fff" stroke="#0b0b12" stroke-width="3"/>',
     sw: '<path d="M22 82 L70 22 L84 16 L78 30 L30 88 Z" fill="#e5e7eb" ' + S + '/><path d="M18 66 L36 84 M14 90 L26 78" stroke="#7c3aed" stroke-width="9" stroke-linecap="round"/>',

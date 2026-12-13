@@ -12,7 +12,7 @@
       l.textContent = '';
       a.forEach(function (x, i) {
         var d = document.createElement('div'); d.className = 'chg-i' + (i ? '' : ' new');
-        var h = document.createElement('div'); h.className = 'chg-v'; h.textContent = x.v + (i ? '' : (en() ? ' · latest' : ' · الأحدث')) + ' · ' + (x.date || ''); d.appendChild(h);
+        var h = document.createElement('div'); h.className = 'chg-v'; h.textContent = (en() ? 'Update ' : 'التحديث ') + String(x.v).replace(/^V/, '') + (x.ver ? ' (' + x.ver + ')' : '') + (i ? '' : (en() ? ' · latest' : ' · الأحدث')) + ' · ' + (x.date || ''); d.appendChild(h);
         var u = document.createElement('ul'); (en() ? x.en : x.ar).forEach(function (t) { var li = document.createElement('li'); li.textContent = t; u.appendChild(li); }); d.appendChild(u);
         l.appendChild(d);
       });

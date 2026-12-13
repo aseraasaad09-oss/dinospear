@@ -384,7 +384,7 @@ GAMES.push({ id: 'postman', ic: '📦', bg: '#60a5fa', n: ['Jet Postman', 'ال�
   } });
 
 // 7 ---------- SLIPPER DODGE ----------
-GAMES.push({ id: 'slipper', ic: '🩴', bg: '#f472b6', n: ['Slipper Dodge', 'اهرب من الشبشب'],
+GAMES.push({ id: 'slipper', ic: '🩴', img: '../assets/img/icons3d/slipper.png', bg: '#f472b6', n: ['Slipper Dodge', 'اهرب من الشبشب'],
   help: ['You broke the vase… Mum is throwing slippers! ◀ ▶ move · Jump (Space/↑) over low slippers · Duck (↓) under high ones · grab the snacks. 3 hits and you are grounded!', 'كسرت الفازة… ماما بترمي شباشب! ◀ ▶ اتحرك · نط (Space/↑) فوق الشبشب الواطي · وطّي (↓) تحت العالي · ولمّ الأكل. 3 ضربات وتتعاقب!'],
   pads: [{ k: 'l', ic: '◀', side: 'l' }, { k: 'r', ic: '▶', side: 'l' }, { k: 'd', ic: '⬇', side: 'r', t: ['Duck', 'وطّي'] }, { k: 'act', ic: '⬆', side: 'r', t: ['Jump', 'نط'] }],
   init(g) {
@@ -499,7 +499,7 @@ function drawMenu() {
   const gr = $('grid'); gr.innerHTML = '';
   GAMES.forEach(gm => {
     const b = document.createElement('button'); b.className = 'g'; b.type = 'button'; b.style.background = `linear-gradient(160deg,${gm.bg},#0b1020 140%)`;
-    const i = document.createElement('i'); i.textContent = gm.ic; const t = document.createElement('b'); t.textContent = T(gm.n[0], gm.n[1]); const s = document.createElement('small'); s.textContent = T(gm.help[0], gm.help[1]).slice(0, 90) + '…';
+    const i = document.createElement('i'); if (gm.img) { const im = new Image(); im.src = gm.img; im.alt = ''; im.style.cssText = 'width:1.2em;height:1.2em;object-fit:contain'; i.appendChild(im); } else i.textContent = gm.ic; const t = document.createElement('b'); t.textContent = T(gm.n[0], gm.n[1]); const s = document.createElement('small'); s.textContent = T(gm.help[0], gm.help[1]).slice(0, 90) + '…';
     const be = document.createElement('span'); be.className = 'best'; be.textContent = '★ ' + (best[gm.id] || 0); const t3 = document.createElement('span'); t3.className = 't3'; t3.textContent = '3D';
     b.append(i, t, s, be, t3); b.onclick = () => openGame(gm); gr.append(b);
   });

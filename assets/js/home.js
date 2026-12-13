@@ -438,7 +438,7 @@
     var en = (document.documentElement.lang || 'ar').indexOf('en') === 0, b = UPD.box;
     b.innerHTML = '';
     var h = document.createElement('div'); h.style.cssText = 'font-weight:900;font-size:17px;margin-bottom:6px';
-    h.textContent = auto ? (en ? 'Updating the app…' : 'جاري تحديث البرنامج…') : (en ? 'New update ' : 'تحديث جديد ') + info.v + ' 🎉';
+    h.textContent = auto ? (en ? 'Updating the app…' : 'جاري تحديث البرنامج…') : (en ? 'New: update ' : 'جديد: التحديث ') + String(info.v).replace(/^V/, '') + ' 🎉';
     b.appendChild(h);
     var list = (en ? info.en : info.ar) || [];
     if (list.length) { var ul = document.createElement('ul'); ul.style.cssText = 'margin:0 0 10px;padding-inline-start:20px;line-height:1.7;font-size:14px;opacity:.92'; list.slice(0, 5).forEach(function (x) { var li = document.createElement('li'); li.textContent = x; ul.appendChild(li); }); b.appendChild(ul); }
@@ -457,7 +457,7 @@
     var en = (document.documentElement.lang || 'ar').indexOf('en') === 0;
     function fire() {
       try {
-        var n = new Notification(en ? 'DINOSPEAR — new update ' + info.v : 'DINOSPEAR — تحديث جديد ' + info.v, { body: ((en ? info.en : info.ar) || []).slice(0, 2).join(' • ') + (en ? '\nOpen the app to update.' : '\nافتح البرنامج علشان تحدّث.'), icon: 'assets/img/icon-192.png', tag: 'ds-update' });
+        var n = new Notification(en ? 'DINOSPEAR — update ' + String(info.v).replace(/^V/, '') : 'DINOSPEAR — التحديث ' + String(info.v).replace(/^V/, ''), { body: ((en ? info.en : info.ar) || []).slice(0, 2).join(' • ') + (en ? '\nOpen the app to update.' : '\nافتح البرنامج علشان تحدّث.'), icon: 'assets/img/icon-192.png', tag: 'ds-update' });
         n.onclick = function () { window.focus(); n.close(); };
       } catch (e) {}
     }
