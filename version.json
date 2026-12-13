@@ -1,16 +1,26 @@
 {
- "v": "V85",
- "ver": "V2.10.0",
+ "v": "V86",
+ "ver": "V2.11.0",
  "date": "2026-12-13",
  "ar": [
+  "🌍 البرنامج بقى يبدأ في عالم 3D: لف الكرة، اختار قارة، بعدين دولة، وادخلها أو اشتري دولتك (السعر بيغلى مع كل بيعة، ولما يوصل مليون بيرخص للنص)",
+  "💱 اقتصاد زي الدنيا: العملة المطلوبة بتقوى (أكل أرخص وشغل بيدّي أكتر)، واللي محدش عايزها بتقع. فيه شغل كل 8 ساعات، وإيجار، وصرف عملات",
+  "🏛️ حكومة دولتك: الحاكم بيحدد الإيجار ويعيّن محاسب ووزير وقائد جيش وقاضي وشرطة بمرتبات، والشعب يقدر يمضي على انقلاب",
+  "❓ جولة لأول مرة، وشرح لكل جزء في البرنامج، وفيديو متحرك بيشرح إزاي تعمل حساب وتدخل وترجّع الباسورد",
+  "🎮 بوابة الألعاب: كل الألعاب بتبدأ من العالم 3D",
   "🚕 شاشة الأونلاين الجديدة: اختار «العب» (أونلاين / جنب بعض / من غير نت) و«الأوضة» (مع الناس / اختار أوضة / أوضة خاصة) ودوس زرار واحد كبير «يلا بينا»، وكمان بتشوف كام واحد بيلعب دلوقتي",
   "📶 سبير تاون جنب بعض: زرار «📶 جنب بعض» فوق بيوصّلك بالموبايل اللي جنبك من غير نت، والشات والفقاعات والـ3 سيرفرات بيشتغلوا زي الأونلاين بالظبط",
   "⛏️ لعبة جديدة في الأركيد: «احفر وطلّع الألماظ» — احفر لتحت، لمّ فحم وحديد ودهب وياقوت وألماظ، اطلع بيع وطوّر الفاس والشنطة، واحذر الحمم"
  ],
  "en": [
+  "🌍 The program now starts in a 3D world: spin the globe, pick a continent, then a country — visit it or buy your own (the price rises with each sale and halves at a million)",
+  "💱 A real-world economy: coins in demand get stronger (cheaper food, better pay), unwanted coins fall. Work every 8 hours, rent, coin exchange",
+  "🏛️ Your government: the ruler sets rent and appoints an accountant, minister, general, judge and police on salaries; the people can sign a coup",
+  "❓ A first-time tour, a guide to every part, and an animated walkthrough for sign up, sign in and a forgotten password",
+  "🎮 Games gate: every game starts from the 3D world",
   "🚕 New online screen: pick PLAY (online / nearby / no internet) and ROOM (with people / pick a room / private), then one big START button — and see how many are playing now",
   "📶 Spear Town nearby: the «📶 Nearby» button links you to the phone next to you with no internet — chat, bubbles and the 3 servers work just like online",
   "⛏️ New arcade game: «Dig for Diamonds» — dig down, collect coal, iron, gold, ruby and diamonds, go up to sell and upgrade your pickaxe and bag, watch out for lava"
  ],
- "features": 3
+ "features": 8
 }
