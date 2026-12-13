@@ -68,7 +68,7 @@
   // V2.12.0: the fun layer (motion, gift chests, levels, badges, weekly top players) on every page that has this guard
   try {
     if (!/\/versions\//.test(location.pathname) && !document.getElementById('dsFunJs')) {
-      var fs = document.currentScript, fsrc = fs && fs.src ? fs.src.replace(/guard\.js(\?.*)?$/, 'ds_fun.js?v=V07') : null;
+      var fs = document.currentScript, fsrc = fs && fs.src ? fs.src.replace(/guard\.js(\?.*)?$/, 'ds_fun.js?v=V08') : null;
       if (fsrc) { var f = document.createElement('script'); f.id = 'dsFunJs'; f.src = fsrc; f.async = true; (document.head || document.documentElement).appendChild(f); }
     }
   } catch (e) {}

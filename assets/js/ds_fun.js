@@ -5,6 +5,9 @@
      Every 10 minutes = a gift chest (signed in: real coins from the server; signed out: ⭐ stars on this device).
    - Levels from total time, 12 achievements, and the weekly top-20 of the players who play the most (prizes for the top 10).
    - Settings: motion, sounds, the side button. Server part: sql/play_rewards_v01.sql. */
+// V2.13: drawn Blender icons instead of emoji (ds_icons.js), on every page that has the fun layer
+(function () { try { if (window.DSIcons || document.getElementById('dsIconsJs')) return; var me = document.currentScript, b = me && me.src ? me.src.split('assets/js/')[0] : '../'; var f = document.createElement('script'); f.id = 'dsIconsJs'; f.src = b + 'assets/js/ds_icons.js?v=V01'; f.defer = true; (document.head || document.documentElement).appendChild(f); } catch (e) { } })();
+
 (function () {
   'use strict';
   if (window.DSFun || /\/versions\//.test(location.pathname)) return;
