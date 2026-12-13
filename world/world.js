@@ -74,9 +74,14 @@ const rim = new THREE.DirectionalLight(0x60a5fa, 1.2); rim.position.set(-10, 2, 
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.35, sizeAttenuation: true, transparent: true, opacity: .8 }))); }
 const globe = new THREE.Group(); scene.add(globe);
 const RAD = 5;
-const ocean = new THREE.Mesh(new THREE.SphereGeometry(RAD, 128, 64), new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: .55, metalness: .05 }));
+const ocean = new THREE.Mesh(new THREE.SphereGeometry(RAD, 128, 64), new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: .78, metalness: .02 }));
 globe.add(ocean);
-const glow = new THREE.Mesh(new THREE.SphereGeometry(RAD * 1.06, 48, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: .08, side: THREE.BackSide }));
+// atmosphere: a soft blue rim that is bright at the edge of the Earth and clear in the middle (fresnel), like photos from space
+const glow = new THREE.Mesh(new THREE.SphereGeometry(RAD * 1.08, 64, 48), new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
+  uniforms: { c: { value: new THREE.Color(0x4fb3ff) } },
+  vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform vec3 c; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(clamp(1.0 - abs(dot(vN, vV)) , 0.0, 1.0), 2.2); float a = smoothstep(0.0, 1.0, f) * 0.65; gl_FragColor = vec4(c * 1.1, a * (1.0 - smoothstep(0.86, 1.0, f) * 0.85)); }' }));
 scene.add(glow);
 const ll = (lat, lon, r) => { const a = THREE.MathUtils.degToRad(90 - lat), b = THREE.MathUtils.degToRad(lon + 180); return new THREE.Vector3(-r * Math.sin(a) * Math.cos(b), r * Math.cos(a), r * Math.sin(a) * Math.sin(b)); };
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -207,7 +212,7 @@ function startBuild(t) {
   bar.innerHTML = '<b>📍 ' + T('دوس على الأرض مكان مدينتك', 'Tap the land where your city goes') + '</b><button class="btn" id="bxNo">' + T('إلغاء', 'Cancel') + '</button>';
   document.body.appendChild(bar); $('bxNo').onclick = () => { BUILD.end(); sheet.classList.remove('min'); };
 }
-function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 49 : 40; cam.updateProjectionMatrix(); }   // tall phones: wider lens so the whole Earth fits above the panel
 addEventListener('resize', resize); resize();
 let last = performance.now();
 function frame(now) {
@@ -216,7 +221,7 @@ function frame(now) {
   if (tPitch != null) pitch += (tPitch - pitch) * Math.min(1, dt * 3);
   dist += (tDist - dist) * Math.min(1, dt * 3);
   globe.rotation.set(pitch, yaw, 0, 'XYZ');
-  cam.position.set(0, 0, dist); cam.lookAt(0, -dist * (innerWidth < 700 ? .17 : .15), 0);
+  const wide = innerWidth >= 980; cam.position.set(0, 0, dist); cam.lookAt(wide ? dist * .13 : 0, wide ? 0 : -dist * (innerWidth < 700 ? .17 : .15), 0);   // wide: the panel is on the side, so the globe moves left and sits in the middle height
   pins.children.forEach((g, i) => { g.children[1].position.y = (g.userData.h || .58) + Math.sin(now / 400 + i) * .05; });
   R.render(scene, cam); paintLabels();
   requestAnimationFrame(frame);
