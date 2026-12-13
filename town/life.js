@@ -156,6 +156,9 @@
       h += '<div class="card"><h4>🏠 ' + T('بيتك', 'Your house') + ' · ' + esc(hp) + ' · ' + T('تطوير ', 'upgrades ') + lv + '/5</h4>' +
         (lv < 5 ? '<button class="b p" data-hu>⬆️ ' + T('طوّر', 'Upgrade') + ' (' + 250 * (lv + 1) + ' 🪙)</button>' : '<p>✅ ' + T('وصلت لأعلى تطوير', 'Fully upgraded') + '</p>') +
         '<button class="b" data-hstyle>🎨 ' + T('غيّر شكل البيت', 'Change house style') + '</button></div>';
+      // V2.13: every stage also adds a Blender yard piece (houseup.js) — show the whole ladder
+      var HS = window.DSHouseStages || [];
+      if (HS.length) { h += '<div class="card"><h4>🏡 ' + T('كل مرحلة بتضيف إيه', 'What each stage adds') + '</h4>'; for (var si = 1; si < HS.length; si++) h += '<p>' + (si <= lv ? '✅' : '🔒') + ' ' + si + ' · ' + T(HS[si].ar, HS[si].en) + (si <= lv ? '' : ' (' + 250 * si + ' 🪙)') + '</p>'; h += '</div>'; }
     }
     P.innerHTML = h + '</div>';
     var q = function (s) { return P.querySelectorAll(s); };
