@@ -111,7 +111,7 @@
     var W = G.W, H = G.H, px = cellPx(W, H), bd = $('bd'), me = viewer(), fog = G.r.fog ? X.visible(G, me) : null;
     var mv = {}, sw = {}; if (sel >= 0) { X.gen(G, sel).forEach(function (j) { mv[j] = 1; }); X.genAbsorb(G, sel).forEach(function (j) { sw[j] = 1; }); }
     bd.style.gridTemplateColumns = 'repeat(' + W + ',' + px + 'px)'; bd.style.gridAutoRows = px + 'px';
-    var ang = NET || S.vs === 'local' ? ANG[G.sides[me]] || 0 : 0; bd.style.transform = 'rotate(' + ang + 'deg)'; if (S.shape) bd.setAttribute('data-shape', S.shape); else bd.removeAttribute('data-shape');
+    var ang = NET || S.vs === 'local' ? ANG[G.sides[me]] || 0 : 0; bd.style.transform = 'rotate(' + ang + 'deg)'; if (window.CHXUI) window.CHXUI.ang = ang; if (S.shape) bd.setAttribute('data-shape', S.shape); else bd.removeAttribute('data-shape');
     var h = '';
     for (var i = 0; i < W * H; i++) {
       var x = i % W, y = Math.floor(i / W), c = G.c[i], cls = 'sq ' + ((x + y) % 2 ? 'd' : 'l') + (S.shape === 'tri' && (x + y) % 2 ? ' dn' : '');
@@ -299,13 +299,16 @@
     seg($('bPl'), 'data-n', B.players, function (v) { if (+v > maxPl(B.W, B.H)) return; B.players = +v; if (owner >= B.players) owner = 0; bsave(); build(); });
     $('bPlNote').textContent = T('Bigger board = more players (8×8 → 3, 12×12 → 4)', 'كل ما البورد تكبر يلعب لاعيبة أكتر (8×8 → 3، 12×12 → 4)');
     $('bRules').innerHTML = X.RULES.filter(function (r) { return ['normal', 'holes', 'shuffle'].indexOf(r.id) < 0; }).map(function (r) { return '<label title="' + esc(T(r.d[0], r.d[1])) + '"><input type="checkbox" value="' + r.id + '"' + (B.rules.indexOf(r.id) >= 0 ? ' checked' : '') + '>' + esc(T(r.n[0], r.n[1])) + '</label>'; }).join('');
-    seg($('bTool'), 'data-t', tool, function (v) { tool = v; build(); });
+    if (!$('bTool').querySelector('[data-t=rand]')) { var rb = document.createElement('button'); rb.setAttribute('data-t', 'rand'); rb.style.cssText = 'background:#fff;color:#0b1020'; rb.textContent = T('⬜ Random area', '⬜ منطقة عشوائية'); $('bTool').appendChild(rb); }
+    seg($('bTool'), 'data-t', tool, function (v) { tool = v; randA = -1; build(); });
+    $('bTip') && ($('bTip').textContent = tool === 'rand' ? T('Tap one corner, then the opposite corner: the area fills with random pieces of the colour you picked.', 'دوس على ركن وبعدين الركن اللي قصاده: المنطقة هتتملي قطع عشوائية باللون اللي اخترته.') : '');
     $('bOwn').innerHTML = X.COLS.slice(0, B.players).map(function (c, i) { return '<button data-o="' + i + '"><i class="dot" style="background:' + c.bg + '"></i></button>'; }).join('');
     seg($('bOwn'), 'data-o', owner, function (v) { owner = +v; build(); });
     $('pal').innerHTML = Object.keys(P).map(function (t) { var p = P[t]; return '<button data-t="' + t + '" title="' + esc(X.pname(t)) + '" class="' + (t === brush ? 'on' : '') + '">' + (safeImg(p.img) ? '<img src="' + p.img + '">' : esc(p.g)) + '</button>'; }).join('');
+    $('pal').insertAdjacentHTML('beforeend', '<button id="palNew" type="button" title="' + T('Make a new piece', 'اعمل قطعة جديدة') + '" style="background:#fde68a;color:#0b1020;font-weight:900">➕</button>');
     bdraw(); blist();
   }
-  $('pal').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; brush = b.getAttribute('data-t'); tool = 'put'; build(); };
+  $('pal').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.id === 'palNew') { window.__fromBuild = 1; show('maker'); maker(); return; } brush = b.getAttribute('data-t'); tool = 'put'; build(); };
   $('bName').oninput = function () { B.name = $('bName').value; bsave(); };
   $('bRules').onchange = function () { B.rules = Array.prototype.filter.call($('bRules').querySelectorAll('input'), function (i) { return i.checked; }).map(function (i) { return i.value; }); bsave(); };
   function resize(W, H) {
@@ -320,17 +323,29 @@
     var W = B.W, H = B.H, px = Math.max(16, Math.floor(Math.min(innerWidth - 40, 760) / Math.max(W, H))), at = {}, holes = {};
     B.cells.forEach(function (c) { at[c[0]] = c; }); B.holes.forEach(function (h) { holes[h] = 1; });
     var bd = $('bbd'); bd.style.gridTemplateColumns = 'repeat(' + W + ',' + px + 'px)'; bd.style.gridAutoRows = px + 'px';
-    var h = ''; for (var i = 0; i < W * H; i++) { var x = i % W, y = Math.floor(i / W), c = at[i]; h += '<div class="sq ' + (holes[i] ? 'hole' : (x + y) % 2 ? 'd' : 'l') + '" data-i="' + i + '">' + (c && P[c[1]] ? pieceHTML({ t: c[1], o: c[2] }, px) : '') + '</div>'; }
+    var h = ''; for (var i = 0; i < W * H; i++) { var x = i % W, y = Math.floor(i / W), c = at[i]; h += '<div class="sq ' + (holes[i] ? 'hole' : (x + y) % 2 ? 'd' : 'l') + '" data-i="' + i + '"' + (i === randA ? ' style="outline:4px solid #fff;outline-offset:-4px"' : '') + '>' + (c && P[c[1]] ? pieceHTML({ t: c[1], o: c[2] }, px) : '') + '</div>'; }
     bd.innerHTML = h;
   }
   $('bbd').onclick = function (e) {
     var d = e.target.closest('.sq'); if (!d) return; var i = +d.getAttribute('data-i');
+    if (tool === 'rand') {   // V2.22.0 ⬜ white button: tap 2 corners → that area fills with random pieces
+      if (randA < 0) { randA = i; bdraw(); return; }
+      var W = B.W, x0 = Math.min(randA % W, i % W), x1 = Math.max(randA % W, i % W), y0 = Math.min(Math.floor(randA / W), Math.floor(i / W)), y1 = Math.max(Math.floor(randA / W), Math.floor(i / W));
+      var kinds = Object.keys(P).filter(function (t) { return !P[t].royal; }); randA = -1;
+      for (var yy = y0; yy <= y1; yy++) for (var xx = x0; xx <= x1; xx++) {
+        var j = yy * W + xx; if (B.holes.indexOf(j) >= 0) continue;
+        B.cells = B.cells.filter(function (cc) { return cc[0] !== j || (P[cc[1]] && P[cc[1]].royal); });
+        if (Math.random() < 0.6 && !B.cells.some(function (cc) { return cc[0] === j; })) B.cells.push([j, kinds[Math.floor(Math.random() * kinds.length)], owner]);
+      }
+      bsave(); bdraw(); return;
+    }
     B.cells = B.cells.filter(function (c) { return c[0] !== i; });
     var hi = B.holes.indexOf(i);
     if (tool === 'hole') { if (hi >= 0) B.holes.splice(hi, 1); else B.holes.push(i); }
     else { if (hi >= 0) B.holes.splice(hi, 1); if (tool === 'put') B.cells.push([i, brush, owner]); }
     bsave(); bdraw();
   };
+  var randA = -1;
   $('bClear').onclick = function () { B.cells = []; B.holes = []; bsave(); bdraw(); };
   $('bFill').onclick = function () {
     var cells = new Array(B.W * B.H).fill(null), sides = X.seatsFor(B.players), aw = function (sd) { return sd === 'left' || sd === 'right' ? B.H : B.W; };
@@ -409,6 +424,7 @@
     L = L.filter(function (c) { return c.id !== id; }); L.push({ id: id, name: name, emoji: $('mEmoji').value.trim(), img: img, m: M.moves, ab: M.ab, v: Math.max(1, v), about: ($('mAbout') ? $('mAbout').value.trim().slice(0, 200) : old.about || ''), t: Date.now() });
     store.set('chx_custom', L); X.loadCustom(); X.vcache(); alert(T('Saved! It is now in "My chess".', 'اتحفظت! هتلاقيها في "شطرنجي".'));
     M = { moves: [], ab: {}, mode: 'j', kind: 'b' }; $('mName').value = ''; $('mEmoji').value = ''; clearCv(); maker(); if ($('mAbout')) $('mAbout').value = ''; if (/studio/.test(location.hash)) location.href = 'studio.html';
+    if (window.__fromBuild) { window.__fromBuild = 0; brush = id; tool = 'put'; X.vcache(); show('build'); build(); }
   };
   function mlist() {
     var L = store.get('chx_custom', []);
@@ -502,16 +518,18 @@
       DSNet.lobby({ game: 'chess500', title: 'CHESS 500', max: 4, onJoin: function (room) { NET = { room: room, cfg: cfg }; roomScreen(); } });
     };
     if (window.DSNet) return go();
-    var s = document.createElement('script'); s.src = '../../assets/js/ds_net.js?v=V11'; s.onload = go; s.onerror = function () { alert(T('Online needs internet', 'الأونلاين محتاج نت')); }; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = '../../assets/js/ds_net.js?v=V12'; s.onload = go; s.onerror = function () { alert(T('Online needs internet', 'الأونلاين محتاج نت')); }; document.head.appendChild(s);
   }
   function what(cfg) { return cfg.kind === 'custom' ? cfg.s.name : cfg.kind === 'var' ? X.variant(cfg.i).name : T('Normal chess', 'الشطرنج العادي'); }
   function roomScreen() {
-    var room = NET.room; show('room'); $('rCode').textContent = room.code; $('rWhat').textContent = what(NET.cfg);
+    var room = NET.room; NET.t0 = Date.now(); show('room');
+    if (window.__dsHub) setTimeout(function () { if (!NET || NET.hubGo || !room.isHost || room.people.length < 2 || !$('room') || $('room').hidden) return; NET.hubGo = 1; hostStart(); }, 12500); $('rCode').textContent = room.code; $('rWhat').textContent = what(NET.cfg);
     room.onPeople(function (ppl) {
       if ($('room').hidden && G && !G.over && seats) {   // someone left mid-game → the computer plays for them
         seats = seats.map(function (id) { return id === 'ai' || ppl.some(function (p) { return p.id === id; }) ? id : 'ai'; }); draw(); loop();
       }
       $('rPpl').innerHTML = ppl.map(function (p, i) { return '<div class="row" style="margin:4px 0"><i class="dot" style="background:' + (X.COLS[i] || X.COLS[0]).bg + '"></i><b>' + esc(p.n) + '</b>' + (i === 0 ? ' 👑' : '') + '</div>'; }).join('');
+      if (window.__dsHub && room.isHost && !NET.hubGo && ppl.length >= 2 && (ppl.length >= Math.min(4, window.__dsHub.n) || (NET.t0 && Date.now() - NET.t0 > 12000))) { NET.hubGo = 1; setTimeout(hostStart, 600); }   // games zone: start by itself
       $('rHost').hidden = !room.isHost; $('rWait').textContent = room.isHost ? T('2 to 4 players. Send the code to your friends.', 'من 2 لـ 4. ابعت الكود لصحابك.') : T('Waiting for the host to start…', 'مستني صاحب الأوضة يبدأ…');
     });
     room.on('go', function (d) {

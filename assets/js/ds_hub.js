@@ -1,4 +1,4 @@
-/* DINOSPEAR hub V05 (V2.18.2: «Zones» — the events zone and every games section of the program are back) · V04 (V2.17.1: sign in / sign up / forgot password back in «Me») · V03 (V2.17: DINO DEPTHS) · V02 (V2.16: DINO Chat) · V01 (V2.15): one list of every place in the site, shared by the phone version (/m/) and the iPad + laptop version (/t/).
+/* DINOSPEAR hub V06 (V2.22.0: 🎮 games zone server) · V05 (V2.18.2: «Zones» — the events zone and every games section of the program are back) · V04 (V2.17.1: sign in / sign up / forgot password back in «Me») · V03 (V2.17: DINO DEPTHS) · V02 (V2.16: DINO Chat) · V01 (V2.15): one list of every place in the site, shared by the phone version (/m/) and the iPad + laptop version (/t/).
    Each item: id, section, icon (Blender 3D icon in assets/img/ui3d), Arabic + English name and one-line text, path from the site root. */
 (function () {
   var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
@@ -8,6 +8,7 @@
     people: ['الناس', 'People'], me: ['أنا', 'Me']
   };
   var L = [
+    ['zone', 'zones', 'gamepad', 'منطقة الألعاب: سيرفر', 'Games zone: server', 'اعمل سيرفر، امشوا مع بعض، وادخلوا أي لعبة سوا', 'Make a server, walk together, jump into any game together', 'zone/index.html', 'new'],
     ['events', 'zones', 'party', 'ألعاب الإيفنتات', 'Event games', 'الألعاب اللي فيها إيفنت دلوقتي وبوس الشهر', 'Games with a live event and the monthly boss', 'demo/index.html?sec=events', 'hot'],
     ['zonline', 'zones', 'signal', 'كل ألعاب الأونلاين', 'All online games', 'كل لعبة تقدر تلعبها مع ناس', 'Every game you can play with people', 'demo/index.html?sec=online'],
     ['zfight', 'zones', 'target', 'ساحة النزال', 'Battle Arena', 'ألعاب القتال والمبارزة', 'Fighting and duel games', 'demo/index.html?sec=fight'],

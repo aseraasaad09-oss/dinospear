@@ -84,6 +84,38 @@
   };
 
   // ---------- forgot password ----------
+  // V2.22.0: 🎂 birthday picker (day / month / year) — sign up saves it, «forgot password» uses it
+  A.dobPick = function () {
+    var w = el('div', { style: 'display:flex;gap:6px;margin:4px 0', dir: 'ltr' }), S = [el('select', {}), el('select', {}), el('select', {})];
+    var o = function (sel, v, txt) { var x = document.createElement('option'); x.value = v; x.textContent = txt; sel.appendChild(x); };
+    o(S[0], '', t('Day', 'يوم')); for (var i = 1; i <= 31; i++) o(S[0], i, i);
+    o(S[1], '', t('Month', 'شهر')); for (var m = 1; m <= 12; m++) o(S[1], m, m);
+    var now = new Date().getFullYear(); o(S[2], '', t('Year', 'سنة')); for (var y = now - 4; y >= 1920; y--) o(S[2], y, y);
+    S.forEach(function (s) { s.style.cssText = 'flex:1;padding:10px;border-radius:12px;border:1.5px solid #cbd5e1;font:600 15px system-ui'; w.appendChild(s); });
+    return { el: w, val: function () { var d = +S[0].value, mm = +S[1].value, yy = +S[2].value; if (!d || !mm || !yy) return ''; return yy + '-' + ('0' + mm).slice(-2) + '-' + ('0' + d).slice(-2); } };
+  };
+  A.forgotDob = function (sb) {
+    var box = sheet('🎂 ' + t('Get your account back with your birthday', 'رجّع حسابك بتاريخ ميلادك'));
+    box.appendChild(el('p', { class: 'sm', text: t('Your name, the birthday you wrote when you signed up, then a new password. 5 tries an hour.', 'اسمك، وتاريخ الميلاد اللي كتبته وإنت بتعمل الحساب، وبعدين باسورد جديد. 5 محاولات في الساعة.') }));
+    var nm = el('input', { type: 'text', maxlength: '40', placeholder: t('Your name', 'اسمك'), autocapitalize: 'off', spellcheck: 'false' }), dp = A.dobPick();
+    var p1 = el('input', { type: 'password', maxlength: '72', autocomplete: 'new-password', placeholder: t('New password (8+)', 'باسورد جديد (8 أو أكتر)') }), p2 = el('input', { type: 'password', maxlength: '72', autocomplete: 'new-password', placeholder: t('Again', 'تاني') });
+    var go = el('button', { class: 'bt', type: 'button', text: t('Change my password', 'غيّر الباسورد') });
+    [nm, dp.el, p1, p2, go].forEach(function (x) { box.appendChild(x); }); var say = msg(box);
+    go.onclick = function () {
+      if (!sb) return say(t('Can\'t reach the server right now.', 'مش قادرين نوصل للسيرفر دلوقتي.'), 'err');
+      var n = DSA.u(nm.value), dob = dp.val(), a = DSA.p(p1.value);
+      if (!DSA.ok(n)) return say(DSA.urule(), 'err'); if (!dob) return say(t('Pick day, month and year.', 'اختار اليوم والشهر والسنة.'), 'err');
+      if (a.length < 8) return say(DSA.prule(), 'err'); if (a !== DSA.p(p2.value)) return say(t('The two passwords are not the same.', 'الباسوردين مش زي بعض.'), 'err');
+      busy(go, true);
+      sb.rpc('reset_by_dob', { p_email: DSA.mail(n, 'players.aserworld.com'), p_dob: dob, p_new: a }).then(function (r) {
+        if (r.error) throw r.error;
+        if (r.data === 'ok') { say(t('Done! Sign in with the new password.', 'تمام! ادخل بالباسورد الجديد.'), 'ok'); go.hidden = true; return; }
+        say(r.data === 'slow' ? t('Too many tries — wait an hour.', 'محاولات كتير — استنى ساعة.') : r.data === 'nodob' ? t('This account has no birthday saved. Ask the admin in Help.', 'الحساب ده مفيهوش تاريخ ميلاد. كلّم الأدمن من «المساعدة».') : t('Name or birthday is wrong.', 'الاسم أو تاريخ الميلاد غلط.'), 'err');
+      }).catch(function (x) { say(/does not exist|Could not find/i.test((x && x.message) || '') ? t('The server is not updated yet (reset_by_dob_v01.sql).', 'السيرفر لسه ما اتحدّثش (reset_by_dob_v01.sql).') : err(x), 'err'); })
+        .then(function () { busy(go, false); });
+    };
+    setTimeout(function () { nm.focus(); }, 40);
+  };
   A.forgot = function (sb) {
     var box = sheet(t('Forgot your password?', 'نسيت الباسورد؟'));
     box.appendChild(el('p', { class: 'sm', text: t('Works only if you linked an email or a phone to your account before (⚙️ My account). If you did not, ask the admin in Help.', 'بيشتغل بس لو كنت ربطت إيميل أو رقم تليفون بحسابك قبل كده (⚙️ حسابي). لو ماربطتش، كلّم الأدمن من «المساعدة».') }));
@@ -92,6 +124,7 @@
     var inp = el('input', { type: 'email', autocomplete: 'email', placeholder: 'name@gmail.com', dir: 'ltr' }), code = el('input', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', placeholder: t('Code from the SMS', 'الكود اللي في الرسالة'), dir: 'ltr', hidden: '' });
     var go = el('button', { class: 'bt', type: 'button', text: t('Send me a link', 'ابعتلي لينك') });
     box.appendChild(inp); box.appendChild(code); box.appendChild(go); var say = msg(box);
+    box.appendChild(el('button', { class: 'bt', type: 'button', style: 'background:#f59e0b;margin-top:8px', text: '🎂 ' + t('I have no email/phone — use my birthday', 'معنديش إيميل ولا رقم — استخدم تاريخ ميلادي'), onclick: function () { A.close(); A.forgotDob(sb); } }));
     function setMode(m) { mode = m; bE.className = m === 'email' ? 'on' : ''; bP.className = m === 'phone' ? 'on' : ''; inp.type = m === 'email' ? 'email' : 'tel'; inp.placeholder = m === 'email' ? 'name@gmail.com' : '01012345678'; inp.autocomplete = m === 'email' ? 'email' : 'tel'; code.hidden = true; go.textContent = m === 'email' ? t('Send me a link', 'ابعتلي لينك') : t('Send me a code', 'ابعتلي كود'); say(''); }
     bE.onclick = function () { setMode('email'); }; bP.onclick = function () { setMode('phone'); };
     var sentTo = '';
@@ -143,6 +176,10 @@
       var mail = A.realEmail(u), ph = u.phone ? '+' + String(u.phone).replace(/^\+/, '') : '';
       box.appendChild(el('p', { class: 'sm', html: t('Linked: ', 'مربوط: ') + '✉️ ' + (mail ? '<span class="chip">' + esc(mail) + '</span>' : '<span class="chip no">' + t('no email', 'مفيش إيميل') + '</span>') + (u.new_email ? ' <span class="chip wait">' + t('waiting: ', 'مستني تأكيد: ') + esc(u.new_email) + '</span>' : '') + ' &nbsp; 📱 ' + (ph ? '<span class="chip">' + esc(ph) + '</span>' : '<span class="chip no">' + t('no phone', 'مفيش رقم') + '</span>') + '<br>' + t('Link at least one, so you can get your account back if you forget the password.', 'اربط واحد على الأقل، عشان لو نسيت الباسورد ترجّع حسابك.') }));
 
+      // V2.22.0: birthday (for accounts made before it was asked at sign up)
+      var md = u.user_metadata || {}, sD = el('div', { class: 'sec' }, [el('b', { text: '🎂 ' + t('Birthday', 'تاريخ الميلاد') + (md.dob ? ' — ' + md.dob : '') })]), dp = A.dobPick(), bD = el('button', { class: 'bt', type: 'button', text: t('Save', 'احفظ') });
+      sD.appendChild(el('p', { class: 'sm', text: t('Gets your account back if you forget the password.', 'بيرجّعلك الحساب لو نسيت الباسورد.') })); sD.appendChild(dp.el); sD.appendChild(bD); var sayD = msg(sD); box.appendChild(sD);
+      bD.onclick = function () { var v = dp.val(); if (!v) return sayD(t('Pick day, month and year.', 'اختار اليوم والشهر والسنة.'), 'err'); sb.auth.updateUser({ data: { dob: v } }).then(function (r) { if (r.error) throw r.error; sayD(t('Saved', 'اتحفظ'), 'ok'); }).catch(function (x) { sayD(err(x), 'err'); }); };
       // name
       var sN = el('div', { class: 'sec' }, [el('b', { text: '🏷 ' + t('Name', 'الاسم') })]), iN = el('input', { type: 'text', maxlength: '40', value: name, autocapitalize: 'off', spellcheck: 'false' }), bN = el('button', { class: 'bt', type: 'button', text: t('Change the name', 'غيّر الاسم') });
       sN.appendChild(el('p', { class: 'sm', text: DSA.urule() })); sN.appendChild(iN); sN.appendChild(bN); var sayN = msg(sN); box.appendChild(sN);

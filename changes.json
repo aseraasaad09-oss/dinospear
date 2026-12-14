@@ -1,5 +1,28 @@
 [
  {
+  "v": "V103",
+  "ver": "V2.22.0",
+  "date": "2026-12-14",
+  "ar": [
+   "🎮 منطقة الألعاب: اعمل سيرفر وامشوا مع بعض في منطقة فيها 4 بوابات، وأول ما حد يختار لعبة كل اللي في السيرفر بيدخلوها معاه على طول (ومعاها اللعب مع اللي جنبك ولوحدك)",
+   "💬 شات عام في كل صفحة: أي حاجة تكتبها بيشوفها كل اللي فاتحين البرنامج",
+   "♟️ الشطرنج 3D اتعمل من جديد: قطع حقيقية معمولة في Blender، الكاميرا بتجيب البورد كله من ناحيتك، و4 زراير للكاميرا",
+   "♟️ في «شطرنجي»: زرار أبيض بيملا أي منطقة بقطع عشوائية، و➕ تعمل قطعة جديدة من غير ما تخرج",
+   "🎂 الحساب الجديد بيسأل عن سنك وتاريخ ميلادك، ونسيت الباسورد بقى يشتغل بتاريخ الميلاد",
+   "💻 نسخة الآيباد واللابتوب: 4 أشكال ترتيب تختار منها، وتظبط حجم المربعات والكلام واللون، وروابط احتياطي لو الشكل اتلخبط",
+   "🛟 لو البرنامج فضل يقفل ويفتح، بيدخل «وضع الأمان» لوحده ويوقف التكرار"
+  ],
+  "en": [
+   "🎮 Games zone: make a server, walk together through 4 gates, everyone joins the picked game at once",
+   "💬 Global chat on every page",
+   "♟️ 3D chess rebuilt with Blender pieces and a camera that fits the board",
+   "♟️ My chess: white random-area button + make a piece without leaving",
+   "🎂 Sign up asks age + birthday; forgot password works with the birthday",
+   "💻 iPad/laptop: 4 layouts + your own settings + fallback links",
+   "🛟 Safe mode stops reload loops"
+  ]
+ },
+ {
   "v": "V102",
   "ver": "V2.21.0",
   "date": "2026-12-14",

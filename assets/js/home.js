@@ -65,9 +65,28 @@
   var sb = (window.supabase && window.ASER_KEY) ? window.supabase.createClient(URL, window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
   var mode = 'in', busy = false;
   window.DS_SB = sb;   // V58: shared with ds_account.js (my account / forgot password)
+  // V2.22.0: sign up asks your age + birthday (day / month / year); the birthday gets the account back if you forget the password
+  function dobFill() {
+    var d = document.getElementById('dobD'); if (!d || d.options.length) return;
+    var en = DSA.t('en', 'ar') === 'en', M = en ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var o = function (sel, v, txt) { var x = document.createElement('option'); x.value = v; x.textContent = txt; sel.appendChild(x); };
+    o(d, '', DSA.t('Day', 'يوم')); for (var i = 1; i <= 31; i++) o(d, i, i);
+    var m = document.getElementById('dobM'); o(m, '', DSA.t('Month', 'شهر')); M.forEach(function (n, i) { o(m, i + 1, (i + 1) + ' · ' + n); });
+    var y = document.getElementById('dobY'), now = new Date().getFullYear(); o(y, '', DSA.t('Year', 'سنة')); for (var k = now - 4; k >= 1920; k--) o(y, k, k);
+    if (en) { document.getElementById('ageL').textContent = 'Your age'; document.getElementById('dobL').textContent = 'Your birthday (day / month / year) — gets your account back if you forget the password'; }
+  }
+  function dobRead() {   // → { dob:'YYYY-MM-DD', age } or an error text
+    var d = +$('dobD').value, m = +$('dobM').value, y = +$('dobY').value, age = +$('age').value;
+    if (!d || !m || !y) return DSA.t('Pick your birthday: day, month and year.', 'اختار تاريخ ميلادك: اليوم والشهر والسنة.');
+    var dt = new Date(y, m - 1, d); if (dt.getMonth() !== m - 1) return DSA.t('That day is not in that month.', 'اليوم ده مش موجود في الشهر ده.');
+    var now = new Date(), real = now.getFullYear() - y - ((now.getMonth() < m - 1 || (now.getMonth() === m - 1 && now.getDate() < d)) ? 1 : 0);
+    if (!age) return DSA.t('Write your age.', 'اكتب سنك.');
+    if (Math.abs(real - age) > 0) return DSA.t('Your age and birthday don\'t match (by the birthday you are ' + real + ').', 'سنك مش ماشي مع تاريخ ميلادك (على حسب التاريخ إنت عندك ' + real + ').');
+    return { dob: y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2), age: age };
+  }
   function setMode(m) {
     mode = m; $('tIn').setAttribute('aria-selected', m === 'in'); $('tUp').setAttribute('aria-selected', m === 'up');
-    $('p2box').hidden = m !== 'up'; $('pass').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+    $('p2box').hidden = m !== 'up'; var db = document.getElementById('dobbox'); if (db) { db.hidden = m !== 'up'; dobFill(); } $('pass').autocomplete = m === 'up' ? 'new-password' : 'current-password';
     $('aBtn').textContent = m === 'up' ? t('signup') : t('signin'); status('');
     $('uname').placeholder = m === 'up' ? '' : DSA.t('Name, email or phone', 'الاسم أو الإيميل أو رقم التليفون'); var fg = document.getElementById('forgotBtn'); if (fg) fg.hidden = m === 'up';
   }
@@ -89,10 +108,11 @@
     if (!DSA.ok(n) && !other) return status(DSA.urule(), 'err');
     if (p.length < 8) return status(DSA.prule(), 'err');
     if (mode === 'up' && p !== DSA.p($('pass2').value)) return status(DSA.t('The two passwords are not the same.', 'الباسوردين مش زي بعض.'), 'err');
+    var DOB = mode === 'up' && document.getElementById('dobD') ? dobRead() : null; if (typeof DOB === 'string') return status(DOB, 'err');
     if (busy) return; busy = true; $('aBtn').disabled = true; status(DSA.t('Loading…', 'بنحمّل…'));
     var email = DSA.mail(n, DOMAIN);
     var job = mode === 'up'
-      ? sb.rpc('username_available', { p_username: n }).then(function (r) { if (r.error) throw r.error; if (!r.data) throw { message: 'USERNAME_TAKEN' }; return sb.auth.signUp({ email: email, password: p, options: { data: { username: n } } }); })
+      ? sb.rpc('username_available', { p_username: n }).then(function (r) { if (r.error) throw r.error; if (!r.data) throw { message: 'USERNAME_TAKEN' }; var md = { username: n }; if (DOB) { md.dob = DOB.dob; md.age = DOB.age; } return sb.auth.signUp({ email: email, password: p, options: { data: md } }); })
       : window.DSACC ? DSACC.signIn(sb, $('uname').value, p, DOMAIN) : sb.auth.signInWithPassword({ email: email, password: p });   // V58: name, email or phone
     job.then(function (r) { if (r.error) throw r.error; $('pass').value = ''; $('pass2').value = ''; status(''); })
       .catch(function (e) { status(errText(e), 'err'); })
@@ -452,7 +472,7 @@
     setTimeout(function () { t && t.remove(); }, 12000);
   }, 600000);
   // V10: in-app updates — the app checks by itself, shows "new update" with what changed, one tap updates
-  var APP_V = 'V102';
+  var APP_V = 'V103';
   var UPD = { box: null, shown: '' };
   function wipeAndReload() {
     var p = [];

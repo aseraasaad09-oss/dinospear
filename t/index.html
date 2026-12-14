@@ -11,7 +11,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Lalezar&display=swap">
 <style>
-/* DINOSPEAR iPad + laptop version V02 (V2.18.3): the phone look the owner likes (dark, big 3D icons), made for big screens:
+/* DINOSPEAR iPad + laptop version V03 (V2.22.0: 4 layouts + your own settings + fallback links) · V02 (V2.18.3): the phone look the owner likes (dark, big 3D icons), made for big screens:
    icon rail on the side, one big hero + a second banner, big icon tiles, news + recent in a slim column; iPad portrait = bottom bar like the phone */
 :root{--bg:#0b0f24;--card:#151b3a;--card2:#1c2450;--ink:#f1f5ff;--mute:#9aa6d6;--line:rgba(255,255,255,.08);--acc:#a78bfa;--gold:#facc15;--hot:#f97316;--f:"Cairo",system-ui,sans-serif;--d:"Lalezar","Cairo",sans-serif}
 *{box-sizing:border-box}
@@ -87,9 +87,49 @@ section.v{display:none}section.v.on{display:block;animation:in .3s cubic-bezier(
   .banners{grid-template-columns:1fr}.ban{min-height:200px}}
 .footP{display:none}@media (max-width:900px){.footP{display:block;grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* V03 (V2.22.0): 4 layouts you pick in «أنا ← الشكل» + your own tile size, colour, text size and side column.
+   Always-there fallback: plain links show until the page finished drawing (if anything breaks, people can still play). */
+.cards{grid-template-columns:repeat(auto-fill,minmax(var(--tile,178px),1fr))}
+html{font-size:var(--fs,16px)}body{font-size:var(--fs,16px)}
+.ban.a{background:linear-gradient(135deg,#2563eb,var(--acc) 60%,#db2777)}.nav button.on{background:linear-gradient(135deg,var(--acc),rgba(219,39,119,.45))}
+body.noside aside.side{display:none}body.noside .app{grid-template-columns:230px 1fr}
+@media (max-width:1260px){body.noside .app{grid-template-columns:96px 1fr}}
+/* 2) big grid: the menu goes on top, everything is a big tile */
+body.lay-grid .app{grid-template-columns:1fr!important;max-width:1400px}
+body.lay-grid aside.nav{position:sticky;top:10px;z-index:20;padding:8px;bottom:auto;left:auto;right:auto}
+body.lay-grid aside.nav .brand{display:none}body.lay-grid aside.nav .list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+body.lay-grid .nav button{width:auto;flex-direction:row}body.lay-grid aside.nav .foot{display:flex;gap:8px;justify-content:center;border:0;margin:6px 0 0;padding:0}
+body.lay-grid aside.side{grid-column:1;position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+body.lay-grid .card img{width:calc(var(--tile,178px) * .62);height:calc(var(--tile,178px) * .62)}
+/* 3) list: fast rows, small icons */
+body.lay-list .cards{grid-template-columns:repeat(auto-fill,minmax(max(300px,var(--tile,178px)),1fr));gap:8px}
+body.lay-list .card{flex-direction:row;text-align:start;padding:10px 14px;border-radius:18px;gap:12px}
+body.lay-list .card img{width:54px;height:54px;margin:0;flex:none}body.lay-list .card b{flex:none;min-width:120px}
+body.lay-list .banners{grid-template-columns:1fr 1fr}body.lay-list .ban{min-height:150px;padding:18px}body.lay-list .ban b{font-size:28px}
+/* 4) big phone: the phone look in the middle, bottom bar */
+body.lay-big .app{grid-template-columns:1fr!important;max-width:820px;padding:16px 16px 110px}
+body.lay-big aside.nav{position:fixed;z-index:20;left:50%;transform:translateX(-50%);width:min(800px,calc(100% - 24px));bottom:12px;top:auto;padding:6px;border-radius:24px;background:rgba(21,27,58,.95)}
+body.lay-big aside.nav .brand,body.lay-big aside.nav .foot{display:none}body.lay-big aside.nav .list{display:flex;justify-content:space-around}
+body.lay-big .nav button{width:auto;flex:1;flex-direction:column;font-size:11.5px;gap:2px;padding:6px 2px}
+body.lay-big aside.side{grid-column:1;position:static;display:grid;grid-template-columns:1fr 1fr}body.lay-big .banners{grid-template-columns:1fr}body.lay-big .footP{display:block;grid-column:1/-1}
+/* settings panel */
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.lays button{padding:14px 10px;border-radius:18px;background:var(--card);border:2px solid var(--line);font-weight:900;text-align:center}
+.lays button.on{border-color:var(--acc);background:var(--card2)}.lays small{display:block;font-weight:600;color:var(--mute);font-size:12px}
+.setr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin-bottom:10px;font-weight:800}
+.setr input[type=range]{flex:1;min-width:160px;accent-color:var(--acc)}.setr input[type=color]{width:46px;height:34px;border:0;background:none}
+/* fallback links */
+#fb{max-width:900px;margin:30px auto;padding:20px;background:#151b3a;border-radius:22px;border:1px solid rgba(255,255,255,.1)}
+#fb h2{margin-top:0}#fb a{display:inline-block;margin:6px;padding:12px 18px;border-radius:14px;background:#a78bfa;color:#0b0f24;font-weight:900;text-decoration:none}
+body.ok:not(.simple) #fb{display:none}body.simple .app{display:none}
 </style>
 </head>
 <body>
+<nav id="fb"><h2>🛟 DINOSPEAR — روابط سريعة · Quick links</h2>
+ <a href="../zone/index.html">🎮 منطقة الألعاب · Games zone</a><a href="../demo/index.html">📚 كل الألعاب · All games</a><a href="../games/chess/index.html">♟️ الشطرنج · Chess</a>
+ <a href="../world/">🌍 العالم · World</a><a href="../town/index.html">🏙️ المدينة · City</a><a href="../war/index.html">🛡️ DINO WAR</a><a href="../games/pack/index.html">🕹️ أركيد 150</a>
+ <a href="../m/index.html">📱 نسخة التليفون · Phone version</a><a href="../index.html?home=1">🔑 الدخول · Sign in</a>
+ <p style="color:#9aa6d6">لو الصفحة دي ظاهرة يبقى الشكل الكبير ما اشتغلش — العب من هنا لحد ما يتصلّح. <button type="button" id="fbBack" style="color:#a78bfa;text-decoration:underline">رجّع الشكل العادي</button></p></nav>
 <div class="app">
   <aside class="nav">
     <div class="brand"><img src="../assets/img/ssy_128.png" alt=""><div><b>DINOSPEAR</b><small id="sub"></small></div></div>
@@ -106,7 +146,7 @@ section.v{display:none}section.v.on{display:block;animation:in .3s cubic-bezier(
     <div class="box"><h3 id="recH"></h3><div id="rec"></div></div>
   </aside>
 </div>
-<script src="../assets/js/ds_hub.js?v=V06"></script><script src="../assets/js/ds_feel.js?v=V01" async></script><script src="../assets/js/ds_ai.js?v=V01" defer></script>
+<script src="../assets/js/ds_hub.js?v=V07"></script><script src="../assets/js/ds_feel.js?v=V01" async></script><script src="../assets/js/ds_ai.js?v=V01" defer></script><script src="../assets/js/ds_chat.js?v=V01" defer></script>
 <script>
 (function () {
   var H = DSHub, T = H.T, $ = function (i) { return document.getElementById(i); }, R = '../';
@@ -120,7 +160,7 @@ section.v{display:none}section.v.on{display:block;animation:in .3s cubic-bezier(
   function tag(it) { return it.tag ? '<em class="tag ' + it.tag + '">' + (it.tag === 'new' ? T('جديد', 'NEW') : T('مميز', 'TOP')) + '</em>' : ''; }
   function card(it) { return '<button class="card" data-id="' + it.id + '"><img src="' + R + it.icon + '" alt="" loading="lazy"><b>' + esc(it.name) + tag(it) + '</b><small>' + esc(it.text) + '</small></button>'; }
   function sec(s) { return H.items.filter(function (x) { return x.sec === s; }); }
-  var NAV = [['home', 'house', T('الرئيسية', 'Home')], ['world', 'globe', H.SEC.world[H.EN ? 1 : 0]], ['play', 'gamepad', H.SEC.play[H.EN ? 1 : 0]], ['zones', 'party', H.SEC.zones[H.EN ? 1 : 0]], ['make', 'palette', H.SEC.make[H.EN ? 1 : 0]], ['people', 'people', H.SEC.people[H.EN ? 1 : 0]], ['me', 'person', H.SEC.me[H.EN ? 1 : 0]]];
+  var NAV = [['home', 'house', T('الرئيسية', 'Home')], ['look', 'palette', T('الشكل', 'Look')], ['world', 'globe', H.SEC.world[H.EN ? 1 : 0]], ['play', 'gamepad', H.SEC.play[H.EN ? 1 : 0]], ['zones', 'party', H.SEC.zones[H.EN ? 1 : 0]], ['make', 'palette', H.SEC.make[H.EN ? 1 : 0]], ['people', 'people', H.SEC.people[H.EN ? 1 : 0]], ['me', 'person', H.SEC.me[H.EN ? 1 : 0]]];
   $('nav').innerHTML = NAV.map(function (n) { return '<button data-v="' + n[0] + '"><img src="' + R + 'assets/img/ui3d/' + n[1] + '.png" alt="">' + n[2] + '</button>'; }).join('');
   var w = H.byId('world'), tn = H.byId('town');
   var html = '<section class="v" id="v-home"><div class="hello"><div><h1>' + (name ? T('أهلًا يا ', 'Hi ') + esc(name) : T('أهلًا بيك في DINOSPEAR', 'Welcome to DINOSPEAR')) + '</h1><p>' + T('اختار هتعمل إيه النهارده', 'Pick what to do today') + '</p></div><span class="chip" id="ver"></span></div>' +
@@ -128,6 +168,16 @@ section.v{display:none}section.v.on{display:block;animation:in .3s cubic-bezier(
     '<button class="ban b" data-id="town"><b>' + esc(tn.name) + '</b><p>' + esc(tn.text) + '</p><span class="go">' + T('العب 🏙️', 'Play 🏙️') + '</span><img src="' + R + tn.icon + '" alt=""></button></div>' +
     '<h2>🔥 ' + T('الأهم دلوقتي', 'Top picks') + '</h2><div class="cards">' + H.items.filter(function (x) { return x.tag && x.id !== 'world' && x.id !== 'town'; }).concat([H.byId('arcade'), H.byId('versus'), H.byId('live')]).map(card).join('') + '</div></section>';
   ['world', 'play', 'zones', 'make', 'people', 'me'].forEach(function (s) { html += '<section class="v" id="v-' + s + '"><h2>' + H.SEC[s][H.EN ? 1 : 0] + '</h2><div class="cards">' + sec(s).map(card).join('') + '</div></section>'; });
+  html += '<section class="v" id="v-look"><h2>🎨 ' + T('الشكل والترتيب', 'Look & layout') + '</h2><div class="lays" id="lays">' +
+    [['rail', '🧭', T('شريط جانبي', 'Side rail'), T('القايمة على الجنب والأخبار على الناحية التانية', 'Menu on the side, news on the other')],
+     ['grid', '🧱', T('شبكة كبيرة', 'Big grid'), T('القايمة فوق وكل حاجة مربعات كبيرة', 'Menu on top, big tiles')],
+     ['list', '📋', T('قايمة سريعة', 'Fast list'), T('صفوف صغيرة، تلاقي أي حاجة بسرعة', 'Small rows, find anything fast')],
+     ['big', '📱', T('تليفون كبير', 'Big phone'), T('شكل التليفون في النص وشريط تحت', 'The phone look in the middle, bottom bar')]].map(function (l) { return '<button type="button" data-lay="' + l[0] + '"><span style="font-size:30px">' + l[1] + '</span><br>' + l[2] + '<small>' + l[3] + '</small></button>'; }).join('') + '</div>' +
+    '<label class="setr">🔲 ' + T('حجم المربعات', 'Tile size') + '<input type="range" id="sTile" min="120" max="280" step="10"></label>' +
+    '<label class="setr">🔠 ' + T('حجم الكلام', 'Text size') + '<input type="range" id="sFs" min="13" max="21" step="1"></label>' +
+    '<label class="setr">🎨 ' + T('اللون', 'Colour') + '<input type="color" id="sAcc"></label>' +
+    '<label class="setr"><input type="checkbox" id="sSide"> ' + T('اعرض عمود الأخبار والحساب', 'Show the news + account column') + '</label>' +
+    '<div class="setr" style="justify-content:space-between">' + T('لو الشكل اتلخبط:', 'If the look breaks:') + ' <span><button type="button" class="chip" id="sReset">↺ ' + T('رجّع الأصلي', 'Reset') + '</button> <button type="button" class="chip" id="sSimple">🛟 ' + T('الروابط البسيطة', 'Simple links') + '</button></span></div></section>';
   $('main').innerHTML = html;
   function show(id) {
     document.querySelectorAll('section.v').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + id); });
@@ -140,13 +190,31 @@ section.v{display:none}section.v.on{display:block;animation:in .3s cubic-bezier(
   document.querySelectorAll('#lang button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === (H.EN ? 'en' : 'ar')); });
   document.querySelector('#ui [data-ui="t"]').classList.add('on');
   (function () { var fp = document.querySelector('.nav .foot').cloneNode(true); fp.className = 'box footP'; fp.querySelectorAll('[id]').forEach(function (e) { e.removeAttribute('id'); }); document.querySelector('aside.side').appendChild(fp); })();   // V02: language + look switch stay reachable when the side menu becomes a bottom bar
+  // ---- layout settings (ds_tset) ----
+  var SET = { lay: 'rail', tile: 178, fs: 16, acc: '#a78bfa', side: true };
+  try { var sv = JSON.parse(localStorage.getItem('ds_tset') || '{}'); for (var k in sv) SET[k] = sv[k]; } catch (e) {}
+  function apply() {
+    var bd = document.body; bd.classList.remove('lay-rail', 'lay-grid', 'lay-list', 'lay-big'); bd.classList.add('lay-' + SET.lay); bd.classList.toggle('noside', !SET.side);
+    var rs = document.documentElement.style; rs.setProperty('--tile', SET.tile + 'px'); rs.setProperty('--fs', SET.fs + 'px'); rs.setProperty('--acc', SET.acc);
+    document.querySelectorAll('#lays button').forEach(function (x) { x.classList.toggle('on', x.dataset.lay === SET.lay); });
+    $('sTile').value = SET.tile; $('sFs').value = SET.fs; $('sAcc').value = SET.acc; $('sSide').checked = !!SET.side;
+    try { localStorage.setItem('ds_tset', JSON.stringify(SET)); } catch (e) {}
+  }
+  apply();
+  $('sTile').oninput = function () { SET.tile = +this.value; apply(); }; $('sFs').oninput = function () { SET.fs = +this.value; apply(); };
+  $('sAcc').oninput = function () { SET.acc = this.value; apply(); }; $('sSide').onchange = function () { SET.side = this.checked; apply(); };
+  $('sReset').onclick = function () { SET = { lay: 'rail', tile: 178, fs: 16, acc: '#a78bfa', side: true }; apply(); };
+  $('sSimple').onclick = function () { document.body.classList.add('simple'); scrollTo(0, 0); };
+  $('fbBack').onclick = function () { document.body.classList.remove('simple'); };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.lay) { SET.lay = b.dataset.lay; return apply(); }
     if (b.dataset.v) return show(b.dataset.v);
     if (b.dataset.id) return H.go(H.byId(b.dataset.id), R);
     if (b.dataset.lang) { try { localStorage.setItem('aser_lang', b.dataset.lang); } catch (x) {} return location.reload(); }
     if (b.dataset.ui) { try { localStorage.setItem('ds_ui', b.dataset.ui); } catch (x) {} location.href = R + (b.dataset.ui === 'classic' ? 'world/' : b.dataset.ui + '/'); }
   });
+  document.body.classList.add('ok');   // drawn fine → hide the fallback links
   fetch(R + 'version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     var c = $('ver'); if (c) c.textContent = v.ver || '';
     var L = (H.EN ? v.en : v.ar) || [];

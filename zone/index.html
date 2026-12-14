@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V10"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>منطقة الألعاب — DINOSPEAR</title>
+<link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
+<!-- GAMES ZONE V01 (14/12, V2.22.0): make a server / join one / nearby / play alone.
+     A server = one online room (DSNet, game 'zone'). Everybody in it walks in the same lobby (top-down), with 4 gates:
+     🧠 brain & table · ⚡ arcade race · ⚔️ fight · 🌍 worlds. Walk into a gate → pick a game → EVERYONE in the server
+     goes to that game at once, into the same room (#hub=CODE&hn=N; ds_net V12 joins and starts by itself, no questions). -->
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1020;color:#e2e8f0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+#start{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 20%,#3b2f7a,#0b1020 70%);z-index:5;overflow:auto}
+.card{width:min(440px,100%);background:rgba(15,23,42,.88);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:22px;text-align:center;box-shadow:0 20px 60px #0008}
+h1{margin:0 0 4px;font-size:28px;color:#fde68a}.sub{margin:0 0 16px;color:#94a3b8;font-size:14px}
+.big{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:14px 16px;border-radius:16px;border:0;color:#0b1020;font-weight:800;font-size:17px;text-align:start}
+.big small{display:block;font-weight:500;font-size:12.5px;opacity:.8}.big i{font-style:normal;font-size:28px}
+.b1{background:linear-gradient(135deg,#38bdf8,#818cf8)}.b2{background:linear-gradient(135deg,#34d399,#a3e635)}.b3{background:linear-gradient(135deg,#fbbf24,#fb7185)}.b4{background:#e2e8f0}
+#back{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:10px;z-index:6;width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(15,23,42,.8);color:#fff;font-size:20px}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:8px;align-items:center;background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:6px 8px 6px 14px;font-size:14px;white-space:nowrap}
+#hud b{color:#fde68a;letter-spacing:2px}#hud button{border:0;border-radius:999px;padding:6px 12px;background:#38bdf8;color:#0b1020;font-weight:800}
+#tip{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 14px);left:50%;transform:translateX(-50%);z-index:3;background:rgba(15,23,42,.8);border-radius:12px;padding:8px 14px;font-size:13px;color:#cbd5e1;max-width:92vw;text-align:center}
+#pick{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#0009;padding:16px}
+#pick .card{max-height:86vh;overflow:auto;text-align:start}
+#pick h2{margin:0 0 4px;font-size:22px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.g{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);border-radius:14px;padding:12px 10px;color:#e2e8f0;text-align:center}
+.g b{display:block;font-size:26px;margin-bottom:4px}.g:hover,.g:focus{background:rgba(56,189,248,.18);outline:none}
+.x{margin-top:14px;width:100%;padding:10px;border-radius:12px;border:0;background:#334155;color:#fff}
+#toast{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);z-index:9;background:#fde68a;color:#0b1020;font-weight:800;padding:14px 22px;border-radius:16px;font-size:18px;box-shadow:0 10px 40px #0008;text-align:center}
+</style>
+</head>
+<body>
+<button id="back" type="button" aria-label="رجوع">‹</button>
+<div id="start"><div class="card">
+  <h1>🎮 منطقة الألعاب</h1>
+  <p class="sub" id="sub">اعمل سيرفر لصحابك، أو العب لوحدك</p>
+  <button class="big b1" id="mk" type="button"><i>🌐</i><span id="mkT">اعمل سيرفر / ادخل سيرفر<small>كود من 4 حروف أو سيرفر عام</small></span></button>
+  <button class="big b2" id="nr" type="button"><i>📡</i><span>العب مع اللي جنبك<small>أقرب جهاز ليك (نفس الواي فاي أو هوت سبوت)</small></span></button>
+  <button class="big b3" id="solo" type="button"><i>🕹️</i><span>لوحدي (من غير نت)<small>نفس المنطقة والبوابات، بس إنت لوحدك</small></span></button>
+  <button class="big b4" id="all" type="button"><i>📚</i><span>كل الألعاب<small>القايمة الكاملة</small></span></button>
+</div></div>
+<canvas id="cv" hidden></canvas>
+<div id="hud" hidden></div>
+<div id="tip" hidden></div>
+<div id="pick" hidden><div class="card"><h2 id="pT"></h2><div class="sub" id="pS"></div><div class="gl" id="pL"></div><button class="x" id="pX" type="button">رجوع للمنطقة</button></div></div>
+<script src="../assets/js/ds_net.js?v=V12"></script>
+<script>
+(function () {
+  var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  var T = function (a, e) { return EN ? e : a; }, $ = function (id) { return document.getElementById(id); };
+  // the 4 gates: [icon, Arabic, English, colour, games]   each game: [icon, Arabic, English, path from the site root]
+  var GATES = [
+    ['🧠', 'العقل والترابيزة', 'Brain & table', '#a78bfa', [
+      ['♟️', 'الشطرنج', 'Chess', 'games/chess/index.html'], ['🎲', 'ألعاب الطاولة', 'Board games', 'games/boards/index.html'],
+      ['👥', 'لعبة الاتنين', 'Duo', 'games/duo.html'], ['🎨', 'الألوان', 'Colors', 'games/colors.html']]],
+    ['⚡', 'سباق الأركيد', 'Arcade race', '#38bdf8', [
+      ['🏃', 'داش 3D', 'Dash 3D', 'games/dash3d.html'], ['🚀', 'راش 3D', 'Rush 3D', 'games/rush3d.html'], ['🏍️', 'موتو 3D', 'Moto 3D', 'games/moto3d.html'],
+      ['🕹️', 'أركيد 3D', 'Arcade 3D', 'games/arcade3d.html'], ['🎯', 'أركيد 150', 'Arcade 150', 'games/pack/index.html']]],
+    ['⚔️', 'ساحة النزال', 'Fight arena', '#fb7185', [
+      ['🤺', 'مبارزة', 'Duel', 'games/duel.html'], ['🥊', 'مبارزة 3D', 'Duel 3D', 'games/duel3d.html'], ['🔪', 'القاتل', 'Killer', 'games/killer.html'],
+      ['🆚', 'تحدّي 1 ضد 1', '1 v 1', 'games/versus.html'], ['🙈', 'استخبّى', 'Hide', 'games/hide.html']]],
+    ['🌍', 'العوالم', 'Worlds', '#34d399', [
+      ['🛡️', 'DINO WAR', 'DINO WAR', 'war/index.html'], ['🏙️', 'المدينة 3D', 'City 3D', 'town/index.html'], ['🏰', 'ASER WORLD', 'ASER WORLD', 'games/aserworld.html'],
+      ['🧟', 'زومبي', 'Zombie', 'games/zombie.html'], ['🔦', 'DINO DEPTHS', 'DINO DEPTHS', 'games/depths.html']]]
+  ];
+  var ROOT = '../', room = null, solo = false, me = { x: 0, y: 0, tx: null, ty: null }, others = {}, cv = $('cv'), cx = cv.getContext('2d');
+  var W = 0, H = 0, S = 1, SIZE = 900, inGate = -1, gateCool = 0, keys = {}, joy = null, going = false;
+  $('back').onclick = function () { if (room) try { room.leave(); } catch (e) {} location.href = '../index.html'; };
+  $('all').onclick = function () { location.href = '../demo/index.html'; };
+  $('solo').onclick = function () { solo = true; enter(); };
+  function onJoin(r) {
+    room = r; enter();
+    r.on('p', function (d, f) { if (!d) return; var o = others[f] || (others[f] = { x: d.x, y: d.y }); o.tx = +d.x || 0; o.ty = +d.y || 0; o.n = String(d.n || '?').slice(0, 16); o.t = Date.now(); });
+    r.on('go', function (d) { if (d && typeof d.u === 'string' && /^[a-z0-9_\/.\-]+$/i.test(d.u)) travel(d.u, d.t, d.who); });
+    r.on('hi', function () { sendPos(true); });
+    r.onPeople(function (ppl) { var ids = {}; ppl.forEach(function (p) { ids[p.id] = p; }); Object.keys(others).forEach(function (k) { if (!ids[k]) delete others[k]; else others[k].col = ids[k].col; }); hud(); });
+    r.send('hi', {});
+  }
+  $('mk').onclick = function () {
+    if (!window.DSNet) return alert(T('الأونلاين محتاج نت', 'Online needs internet'));
+    DSNet.lobby({ game: 'zone', title: T('منطقة الألعاب', 'Games zone'), max: 16, onJoin: onJoin });
+  };
+  $('nr').onclick = function () {
+    if (!window.DSNet) return alert(T('مش قادر أحمّل اللعب مع اللي جنبك', 'Could not load nearby play'));
+    DSNet.nearest({ game: 'zone', title: T('منطقة الألعاب', 'Games zone'), max: 8, onJoin: onJoin });
+  };
+  // a page opened with #zone=CODE (shared link) → straight into that server
+  var zh = /[#&]zone=([A-Z]{4})/.exec(location.hash || '');
+  if (zh && window.DSNet) DSNet.join('zone', zh[1], null).then(onJoin).catch(function () {});
+  function hud() {
+    var h = $('hud'); h.hidden = false;
+    if (solo || !room) { h.innerHTML = '🕹️ ' + T('لوحدك', 'Solo') + ' <button type="button" id="hMk">🌐 ' + T('سيرفر', 'Server') + '</button>'; $('hMk').onclick = function () { solo = false; $('mk').onclick(); }; return; }
+    h.innerHTML = '🌐 ' + T('السيرفر', 'Server') + ' <b>' + DSNet.esc(room.code) + '</b> · 👥 ' + room.people.length + ' <button type="button" id="hSh">' + T('ابعت', 'Share') + '</button>';
+    $('hSh').onclick = function () {
+      var u = location.origin + location.pathname + '#zone=' + room.code, t = T('تعالى ادخل سيرفري في DINOSPEAR — الكود ', 'Join my DINOSPEAR server — code ') + room.code;
+      if (navigator.share) navigator.share({ title: 'DINOSPEAR', text: t, url: u }).catch(function () {}); else { try { navigator.clipboard.writeText(t + ' ' + u); } catch (e) {} toast(T('اتنسخ اللينك', 'Link copied'), 1400); }
+    };
+  }
+  function enter() {
+    $('start').hidden = true; cv.hidden = false; $('tip').hidden = false;
+    $('tip').textContent = T('اتحرك بالأسهم أو اسحب صباعك، وادخل أي بوابة — كل اللي في السيرفر هيدخلوا اللعبة معاك', 'Move with the arrows or drag, walk into a gate — everyone in the server joins the game with you');
+    me.x = (Math.random() - 0.5) * 120; me.y = (Math.random() - 0.5) * 120; hud(); fit(); requestAnimationFrame(tick);
+  }
+  function fit() { var d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); S = Math.max(Math.min(W, H) / (SIZE + 80), Math.min(W, H) / 620); }
+  addEventListener('resize', fit);
+  // gates: N E S W on the room edge
+  function gatePos(i) { var r = SIZE / 2 - 40; return [[0, -r], [r, 0], [0, r], [-r, 0]][i]; }
+  // controls: keys, drag joystick, tap to walk
+  addEventListener('keydown', function (e) { keys[e.key.toLowerCase()] = 1; }); addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = 0; });
+  cv.addEventListener('pointerdown', function (e) { joy = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, m: false, t: Date.now() }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', function (e) { if (!joy) return; joy.dx = e.clientX - joy.x; joy.dy = e.clientY - joy.y; if (Math.abs(joy.dx) + Math.abs(joy.dy) > 12) joy.m = true; });
+  cv.addEventListener('pointerup', function (e) {
+    if (joy && !joy.m) { me.tx = (e.clientX - W / 2) / S + me.x * 0 + camX; me.ty = (e.clientY - H / 2) / S + camY; }
+    joy = null;
+  });
+  var camX = 0, camY = 0, last = 0, sendT = 0;
+  function sendPos(force) { if (!room || solo) return; var n = Date.now(); if (!force && n - sendT < 120) return; sendT = n; room.send('p', { x: Math.round(me.x), y: Math.round(me.y), n: DSNet.name() }); }
+  function tick(t) {
+    if (going) return;
+    var dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t;
+    var vx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), vy = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0);
+    if (joy && joy.m) { var l = Math.hypot(joy.dx, joy.dy) || 1; vx = joy.dx / Math.max(l, 40); vy = joy.dy / Math.max(l, 40); me.tx = null; }
+    if (vx || vy) me.tx = null;
+    if (me.tx != null) { var ddx = me.tx - me.x, ddy = me.ty - me.y, dd = Math.hypot(ddx, ddy); if (dd < 6) me.tx = null; else { vx = ddx / dd; vy = ddy / dd; } }
+    var sp = 260, lv = Math.hypot(vx, vy); if (lv > 1) { vx /= lv; vy /= lv; }
+    me.x = Math.max(-SIZE / 2 + 20, Math.min(SIZE / 2 - 20, me.x + vx * sp * dt)); me.y = Math.max(-SIZE / 2 + 20, Math.min(SIZE / 2 - 20, me.y + vy * sp * dt));
+    if (vx || vy) sendPos(false);
+    camX += (me.x * 0.5 - camX) * 0.1; camY += (me.y * 0.5 - camY) * 0.1;
+    Object.keys(others).forEach(function (k) { var o = others[k]; o.x += (o.tx - o.x) * 0.2; o.y += (o.ty - o.y) * 0.2; });
+    // gate check
+    var g = -1; for (var i = 0; i < 4; i++) { var p = gatePos(i); if (Math.hypot(me.x - p[0], me.y - p[1]) < 60) g = i; }
+    if (g >= 0 && inGate < 0 && Date.now() > gateCool && $('pick').hidden) openGate(g);
+    inGate = g;
+    draw(); requestAnimationFrame(tick);
+  }
+  function draw() {
+    cx.clearRect(0, 0, W, H); cx.save(); cx.translate(W / 2 - camX * S, H / 2 - camY * S); cx.scale(S, S);
+    var h = SIZE / 2;
+    // floor
+    cx.fillStyle = '#1e2547'; rr(-h, -h, SIZE, SIZE, 40); cx.fill();
+    cx.strokeStyle = 'rgba(255,255,255,.05)'; cx.lineWidth = 2; for (var k = -h + 60; k < h; k += 60) { cx.beginPath(); cx.moveTo(k, -h); cx.lineTo(k, h); cx.moveTo(-h, k); cx.lineTo(h, k); cx.stroke(); }
+    cx.strokeStyle = '#6366f1'; cx.lineWidth = 6; rr(-h, -h, SIZE, SIZE, 40); cx.stroke();
+    // centre logo
+    cx.fillStyle = 'rgba(253,230,138,.10)'; cx.beginPath(); cx.arc(0, 0, 110, 0, 7); cx.fill();
+    cx.direction = 'ltr'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = 'rgba(253,230,138,.6)'; cx.font = '800 34px system-ui'; cx.fillText('DINOSPEAR', 0, 0);
+    // gates
+    for (var i = 0; i < 4; i++) {
+      var p = gatePos(i), G = GATES[i], pulse = 1 + Math.sin(Date.now() / 300 + i) * 0.06;
+      cx.save(); cx.translate(p[0], p[1]);
+      var grd = cx.createRadialGradient(0, 0, 10, 0, 0, 80 * pulse); grd.addColorStop(0, G[3]); grd.addColorStop(1, 'rgba(0,0,0,0)');
+      cx.fillStyle = grd; cx.beginPath(); cx.arc(0, 0, 80 * pulse, 0, 7); cx.fill();
+      cx.fillStyle = '#0b1020'; cx.strokeStyle = G[3]; cx.lineWidth = 6; cx.beginPath(); cx.arc(0, 0, 48, 0, 7); cx.fill(); cx.stroke();
+      cx.font = '40px system-ui'; cx.fillStyle = '#fff'; cx.fillText(G[0], 0, 2);
+      cx.font = '800 22px system-ui'; cx.fillStyle = G[3]; var ty = i === 0 ? 78 : i === 2 ? -78 : 78; cx.fillText(EN ? G[2] : G[1], 0, ty);
+      cx.restore();
+    }
+    // players
+    Object.keys(others).forEach(function (k) { var o = others[k]; if (o.x == null) return; avatar(o.x, o.y, o.col || '#94a3b8', o.n || '?', false); });
+    avatar(me.x, me.y, '#fde68a', window.DSNet ? DSNet.name() : T('إنت', 'You'), true);
+    if (me.tx != null) { cx.strokeStyle = 'rgba(253,230,138,.6)'; cx.lineWidth = 3; cx.beginPath(); cx.arc(me.tx, me.ty, 12, 0, 7); cx.stroke(); }
+    cx.restore();
+    if (joy && joy.m) { cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 3; cx.beginPath(); cx.arc(joy.x, joy.y, 44, 0, 7); cx.stroke(); var l = Math.min(44, Math.hypot(joy.dx, joy.dy)), a = Math.atan2(joy.dy, joy.dx); cx.fillStyle = 'rgba(255,255,255,.5)'; cx.beginPath(); cx.arc(joy.x + Math.cos(a) * l, joy.y + Math.sin(a) * l, 18, 0, 7); cx.fill(); }
+  }
+  function avatar(x, y, col, name, mine) {
+    cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.ellipse(x, y + 22, 20, 7, 0, 0, 7); cx.fill();
+    cx.fillStyle = col; cx.beginPath(); cx.arc(x, y, 20, 0, 7); cx.fill();
+    cx.strokeStyle = mine ? '#fff' : 'rgba(0,0,0,.4)'; cx.lineWidth = mine ? 4 : 2; cx.stroke();
+    cx.fillStyle = '#0b1020'; cx.beginPath(); cx.arc(x - 6, y - 4, 3, 0, 7); cx.arc(x + 6, y - 4, 3, 0, 7); cx.fill();
+    cx.font = '700 16px system-ui'; cx.fillStyle = '#fff'; cx.fillText(String(name).slice(0, 14), x, y - 34);
+  }
+  function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+  function openGate(i) {
+    var G = GATES[i]; $('pT').textContent = G[0] + ' ' + (EN ? G[2] : G[1]);
+    $('pS').textContent = room && !solo ? T('اختار لعبة — كل اللي في السيرفر (' + room.people.length + ') هيدخلوها معاك على طول', 'Pick a game — everyone in the server (' + room.people.length + ') joins it with you') : T('اختار لعبة', 'Pick a game');
+    $('pL').innerHTML = G[4].map(function (g, k) { return '<button class="g" type="button" data-k="' + k + '"><b>' + g[0] + '</b>' + (EN ? g[2] : g[1]) + '</button>'; }).join('');
+    [].forEach.call($('pL').children, function (b) { b.onclick = function () { var g = G[4][+b.getAttribute('data-k')]; pickGame(g); }; });
+    $('pick').hidden = false;
+  }
+  $('pX').onclick = function () { $('pick').hidden = true; gateCool = Date.now() + 1500; var p = me; p.x *= 0.7; p.y *= 0.7; };
+  function pickGame(g) {
+    var name = EN ? g[2] : g[1];
+    if (room && !solo && room.people.length > 1) room.send('go', { u: g[3], t: name, who: DSNet.name() });
+    travel(g[3], name, null);
+  }
+  function toast(t, ms) { var d = document.createElement('div'); d.id = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, ms || 1500); }
+  function travel(u, name, who) {
+    if (going) return; going = true; $('pick').hidden = true;
+    toast((who ? String(who).slice(0, 16) + ' ' + T('اختار', 'picked') + ' ' : '') + '▶ ' + String(name || '').slice(0, 30), 1200);
+    var hash = room && !solo && room.people.length > 1 ? '#hub=' + room.code + '&hn=' + room.people.length : '';
+    try { sessionStorage.setItem('ds_zone_back', room && !solo ? room.code : 'solo'); } catch (e) {}
+    setTimeout(function () { if (room) try { room.leave(); } catch (e) {} location.href = ROOT + u + hash; }, 900);
+  }
+})();
+</script>
+</body>
+</html>

@@ -8,6 +8,10 @@
    Offline (offline.html / ?offline=1 / no internet): nothing is shown. */
 (function () {
   if (window.DSNet) return;
+  // V12 (14/12): opened from the 🎮 games zone server (#hub=CODE&hn=N) → everyone in that server lands in the SAME room of this game
+  // at once (no code to type, no questions) and the room starts by itself when they are all in (or after 12 s with 2+).
+  var HUB = (function () { var m = /[#&]hub=([A-Z]{4})/.exec(location.hash || ''), n = /[#&]hn=(\d+)/.exec(location.hash || ''); return m ? { code: m[1], n: n ? +n[1] : 2 } : null; })();
+  window.__dsHub = HUB;
   // V07: room codes typed on an Arabic keyboard become the English letter on the same key (ض→Q, ش→A …)
   var AR_KEYS = { 'ض': 'Q', 'ص': 'W', 'ث': 'E', 'ق': 'R', 'ف': 'T', 'غ': 'Y', 'ع': 'U', 'ه': 'I', 'خ': 'O', 'ح': 'P', 'ش': 'A', 'س': 'S', 'ي': 'D', 'ب': 'F', 'ل': 'G', 'ا': 'H', 'أ': 'H', 'إ': 'H', 'آ': 'H', 'ت': 'J', 'ن': 'K', 'م': 'L', 'ئ': 'Z', 'ء': 'X', 'ؤ': 'C', 'ر': 'V', 'ى': 'N', 'ة': 'M', 'لا': 'B' };
   function fixCode(v) { v = String(v || '').replace(/لا/g, 'B'); var o = ''; for (var i = 0; i < v.length; i++) o += AR_KEYS[v[i]] || v[i]; return o.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); }
@@ -267,6 +271,7 @@
     $('dsnCode').oninput = function () { var v = fixCode($('dsnCode').value); if ($('dsnCode').value !== v) $('dsnCode').value = v; $('dsnMsg').textContent = ''; if (v.length === 4 && !$('dsnJoin').disabled) go(v, false); };
     // V03: invited from the 📡 nearby radar (page opened with #near=CODE) -> both phones go straight into the same private room
     var nh = o.__near ? [0, o.__near] : /[#&]near=([A-Z]{4})/.exec(location.hash || '');
+    if (HUB && !window.__dsHubUsed) { window.__dsHubUsed = 1; try { $('dsnPub').checked = false; history.replaceState(null, '', location.pathname + location.search); } catch (e) {} max = Math.max(max, Math.min(HUB.n, 8)); setTimeout(function () { go(HUB.code, true); }, 200); }
     var jh = /[#&]join=([A-Z]{4})/.exec(location.hash || '');
     // V08: «Make a server» in the portal opens the game with #host=1&sn=NAME&pub=0|1 → the room is made right away
     var hh = /[#&]host=1/.test(location.hash || ''), snm = /[#&]sn=([^&]*)/.exec(location.hash || '');
@@ -288,6 +293,13 @@
       $('dsnW').textContent = ppl.length < need ? T('Waiting for players…', 'مستني لاعيبة…') : (room.isHost ? T('Ready! Press Start.', 'جاهزين! دوس ابدأ.') : T('Waiting for the host to start…', 'مستني صاحب الأوضة يبدأ…'));
     });
     $('dsnGo').onclick = function () { if (o.onStart) o.onStart(); };
+    if (HUB) {   // games zone: start by itself
+      var fired = false, t0 = Date.now(), tk = setInterval(function () {
+        if (!bg.isConnected || fired) return clearInterval(tk);
+        var n = room.people.length, need = o.min || 2;
+        if (room.isHost && n >= need && (n >= Math.min(HUB.n, o.max || 8) || Date.now() - t0 > 12000)) { fired = true; clearInterval(tk); if (o.onStart) o.onStart(); }
+      }, 500);
+    }
     $('dsnL').onclick = function () { room.leave(); bg.remove(); if (o.onLeave) o.onLeave(); };
     return { close: function () { bg.remove(); } };
   }
@@ -331,12 +343,16 @@
           room.on('go', function (d) { goRace(d.seed); });
           room.on('hi', function () { push(true); });
           room.onPeople(function () { raceBoard(); }); room.send('hi', {});
+          if (HUB) { var t1 = Date.now(), tk2 = setInterval(function () {   // games zone: GO by itself when everyone is in
+            if (R.st !== 'wait') return clearInterval(tk2);
+            if (room.isHost && room.people.length >= 2 && (room.people.length >= HUB.n || Date.now() - t1 > 12000)) { clearInterval(tk2); var seed = Math.floor(Math.random() * 1e9); room.send('go', { seed: seed }); goRace(seed); }
+          }, 500); }
           if (room.isHost) toast(T('Room ', 'الأوضة ') + room.code + T(' — send the code to your friends', ' — ابعت الكود لصحابك'), 3500);
         } });
       };
       if (o.fabStyle) b.style.cssText += ';' + o.fabStyle;
       document.body.appendChild(b);
-      if (/[#&](lo|join|host)=/.test(location.hash || '') && !window.__dsRemoteLo) setTimeout(function () { b.click(); }, 700);
+      if ((HUB || /[#&](lo|join|host)=/.test(location.hash || '')) && !window.__dsRemoteLo) setTimeout(function () { b.click(); }, 700);
       // V02: games with the corner arrow bar (rotate.js) show 🌐 inside the bar instead; elsewhere you can drag this button out of the way
       if (window.DS_dock) window.DS_dock();
       var dg = null;
@@ -357,7 +373,7 @@
   }, 2500);
 
   window.DSNet = {
-    ver: 'V10', id: myId, servers: servers, nearest: nearest, mode: playMode, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
+    ver: 'V12', hub: HUB, id: myId, servers: servers, nearest: nearest, mode: playMode, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
     lobby: lobby, waiting: waiting, join: makeRoom, race: race, rng: rng, client: client,
     score: function (n) { if (!R.on) return; R.score = n; push(false); },
     status: function (s) { if (!R.on) return; R.st = s; push(true); },

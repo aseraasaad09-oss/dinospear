@@ -4,6 +4,30 @@
 (function () {
   var OK = /^(aseraasaad09-oss\.github\.io|localhost|127\.0\.0\.1|\[::1\])$/i;
   var h = location.hostname;
+  // V2.22.0 loop breaker: if pages keep opening and closing again and again (8 loads in 12 s in one tab), the tab switches to
+  // SAFE mode: the extras (fun layer, button feel, helper, button editor, auto-nearby) stay off, the service worker is reset once,
+  // and a small bar says so. Players can still play. ?safe=1 turns it on by hand, ?safe=0 (or the bar's button) turns it off.
+  var SAFE = false;
+  try {
+    var now = Date.now(), ld = JSON.parse(sessionStorage.getItem('ds_loads') || '[]').filter(function (t) { return now - t < 12000; });
+    ld.push(now); sessionStorage.setItem('ds_loads', JSON.stringify(ld));
+    if (/[?&]safe=0\b/.test(location.search)) { sessionStorage.removeItem('ds_safe'); sessionStorage.setItem('ds_loads', '[]'); }
+    else if (ld.length >= 8 || /[?&]safe=1\b/.test(location.search)) {
+      if (sessionStorage.getItem('ds_safe') !== '1') {
+        sessionStorage.setItem('ds_safe', '1');
+        try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { if (!/\/versions\//.test(r.scope)) r.unregister(); }); }); } catch (e) {}
+      }
+    }
+    SAFE = sessionStorage.getItem('ds_safe') === '1'; window.__dsSafe = SAFE;
+    if (SAFE) addEventListener('DOMContentLoaded', function () {
+      var en = false; try { en = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+      var d = document.createElement('div'); d.id = 'dsSafeBar';
+      d.setAttribute('style', 'position:fixed;left:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:2147483640;background:#0f172a;color:#fde68a;border:1px solid #f59e0b;border-radius:12px;padding:6px 10px;font:700 12px Cairo,system-ui,sans-serif;display:flex;gap:8px;align-items:center;opacity:.92');
+      d.innerHTML = (en ? '🛟 Safe mode (the page kept reloading)' : '🛟 وضع الأمان (الصفحة كانت بتقفل وتفتح)') + ' <button type="button" style="border:0;border-radius:8px;background:#f59e0b;color:#111;font:800 12px Cairo,system-ui;padding:3px 8px;cursor:pointer">' + (en ? 'Normal' : 'رجّع العادي') + '</button>';
+      d.querySelector('button').onclick = function () { try { sessionStorage.removeItem('ds_safe'); sessionStorage.setItem('ds_loads', '[]'); } catch (e) {} location.reload(); };
+      document.body.appendChild(d);
+    });
+  } catch (e) {}
   // V04 shield (Dec 2026): a safety rule for every page — scripts and data may only come from DINOSPEAR and the few services it really uses,
   // so injected code can't load an outside script or send a signed-in player's session to a stranger's server.
   try {
@@ -44,12 +68,17 @@
   // V2.18.2: every game page gets the ⚙ «move any button anywhere» editor (touch_layout.js), also games without rotate.js
   try {
     var gt = document.currentScript && document.currentScript.src;
-    if (gt && /\/games\//.test(location.pathname) && !/[?&]embed/.test(location.search)) addEventListener('load', function () { if (window.DS_TL) return; var st = document.createElement('script'); st.src = gt.replace(/guard\.js(\?.*)?$/, 'touch_layout.js?v=V67'); (document.head || document.documentElement).appendChild(st); });
+    if (gt && /\/games\//.test(location.pathname) && !SAFE && !/[?&]embed/.test(location.search)) addEventListener('load', function () { if (window.DS_TL) return; var st = document.createElement('script'); st.src = gt.replace(/guard\.js(\?.*)?$/, 'touch_layout.js?v=V67'); (document.head || document.documentElement).appendChild(st); });
   } catch (e) {}
   // V2.19.0: 🤖 DINO helper on every page (ds_ai.js) — knows the whole program + the page; optional real AI in the browser
   try {
     var ga = document.currentScript && document.currentScript.src;
-    if (ga && !/[?&]embed/.test(location.search)) addEventListener('load', function () { if (window.DS_AI) return; var sa = document.createElement('script'); sa.src = ga.replace(/guard\.js(\?.*)?$/, 'ds_ai.js?v=V01'); (document.head || document.documentElement).appendChild(sa); });
+    if (ga && !SAFE && !/[?&]embed/.test(location.search)) addEventListener('load', function () { if (window.DS_AI) return; var sa = document.createElement('script'); sa.src = ga.replace(/guard\.js(\?.*)?$/, 'ds_ai.js?v=V01'); (document.head || document.documentElement).appendChild(sa); });
+  } catch (e) {}
+  // V2.22.0: 💬 global chat on every page (ds_chat.js) — what you write is seen live by everyone who has the program open
+  try {
+    var gc = document.currentScript && document.currentScript.src;
+    if (gc && !/[?&]embed/.test(location.search) && !/offline\.html/.test(location.pathname)) addEventListener('load', function () { if (window.DSChat) return; var sc = document.createElement('script'); sc.src = gc.replace(/guard\.js(\?.*)?$/, 'ds_chat.js?v=V01'); (document.head || document.documentElement).appendChild(sc); });
   } catch (e) {}
   // V2.21.0: 🎬 the way back to the Studio zone for tools opened from it (ds_studio.js)
   try {
@@ -59,7 +88,7 @@
   // V2.17 (14/12): button feel + game-controller support on every page (ds_feel.js)
   try {
     var gf = document.currentScript && document.currentScript.src;
-    if (gf && !/[?&]embed/.test(location.search)) { var sf = document.createElement('script'); sf.src = gf.replace(/guard\.js(\?.*)?$/, 'ds_feel.js?v=V01'); sf.async = true; (document.head || document.documentElement).appendChild(sf); }
+    if (gf && !SAFE && !/[?&]embed/.test(location.search)) { var sf = document.createElement('script'); sf.src = gf.replace(/guard\.js(\?.*)?$/, 'ds_feel.js?v=V01'); sf.async = true; (document.head || document.documentElement).appendChild(sf); }
   } catch (e) {}
   // Stage 11: every game is online — a game page with no 🌐 yet (no rotate.js / ds_net.js) gets the online race button
   try {
@@ -68,7 +97,7 @@
       addEventListener('load', function () { setTimeout(function () {
         if (window.DSNet || document.querySelector('script[src*="ds_net.js"]') || window.DS_NO_RACE) return;   // games with their own online (hide, mm, killer, duel, the 3D town) skip it
         var pg = (location.pathname.split('/').pop() || '').replace(/\.html$/, ''); if (/^(hide|mm|killer|duel)$/.test(pg) || /\/town\//.test(location.pathname)) return;
-        var dn = document.createElement('script'); dn.src = gb.replace(/guard\.js.*$/, 'ds_net.js?v=V11');
+        var dn = document.createElement('script'); dn.src = gb.replace(/guard\.js.*$/, 'ds_net.js?v=V12');
         dn.onload = function () { if (window.DSNet && !window.DS_NO_RACE) DSNet.race({ game: 'g-' + pg, title: document.title, autoTime: true }); };
         document.head.appendChild(dn);
       }, 1500); });
@@ -80,14 +109,14 @@
   }
   // 9/12 nearby: a page opened from a 📡 invite (#near=CODE) presses its own online button so the two phones meet in the same room
   // V06 10/12: the same for the portal links (#join=CODE, #host=1, ⚡ #quick=1) — no more «tap the Online button» step
-  if (/[#&](near=[A-Z]{4}|nl=1|join=[A-Z]{4}|host=1|quick=1)/.test(location.hash || '')) addEventListener('load', function () { var n = 0; (function f() { if (window.__dsLobbyCalled) return; var b = document.querySelector('#dsnFab,[data-online],#near'); if (b) b.click(); else if (++n < 15) setTimeout(f, 600); })(); });
+  if (/[#&](near=[A-Z]{4}|nl=1|join=[A-Z]{4}|hub=[A-Z]{4}|host=1|quick=1)/.test(location.hash || '')) addEventListener('load', function () { var n = 0; (function f() { if (window.__dsLobbyCalled) return; var b = document.querySelector('#dsnFab,[data-online],#near'); if (b) b.click(); else if (++n < 15) setTimeout(f, 600); })(); });
   // V05: an invite that lands on the page you are already on (only the #hash changes) → reload so the online button is pressed
   addEventListener('hashchange', function () { if (/[#&]near=[A-Z]{4}/.test(location.hash || '')) location.reload(); });
   // 9/12 nearby: if you chose "visible to people near me", every page quietly keeps you on the nearby radar
-  try { if (localStorage.getItem('ds_near_vis') === '1' && !/[?&]embed/.test(location.search)) addEventListener('load', function () { setTimeout(function () { if (window.DSNear) return DSNear.listen(); var me = document.currentScript || document.querySelector('script[src*="guard.js"]'), s = document.createElement('script'); s.src = me.src.replace(/guard\.js.*$/, 'ds_nearby.js?v=V04'); s.onload = function () { if (window.DSNear) DSNear.listen(); }; document.head.appendChild(s); }, 3000); }); } catch (e) {}
+  try { if (localStorage.getItem('ds_near_vis') === '1' && !SAFE && !/[?&]embed/.test(location.search)) addEventListener('load', function () { setTimeout(function () { if (window.DSNear) return DSNear.listen(); var me = document.currentScript || document.querySelector('script[src*="guard.js"]'), s = document.createElement('script'); s.src = me.src.replace(/guard\.js.*$/, 'ds_nearby.js?v=V04'); s.onload = function () { if (window.DSNear) DSNear.listen(); }; document.head.appendChild(s); }, 3000); }); } catch (e) {}
   // V2.12.0: the fun layer (motion, gift chests, levels, badges, weekly top players) on every page that has this guard
   try {
-    if (!/\/versions\//.test(location.pathname) && !document.getElementById('dsFunJs')) {
+    if (!SAFE && !/\/versions\//.test(location.pathname) && !document.getElementById('dsFunJs')) {
       var fs = document.currentScript, fsrc = fs && fs.src ? fs.src.replace(/guard\.js(\?.*)?$/, 'ds_fun.js?v=V08') : null;
       if (fsrc) { var f = document.createElement('script'); f.id = 'dsFunJs'; f.src = fsrc; f.async = true; (document.head || document.documentElement).appendChild(f); }
     }

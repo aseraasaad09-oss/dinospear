@@ -1,9 +1,22 @@
-// CHESS 500 — 3D view V01: the same game drawn with three.js (any board size, holes, 2–4 players, two floors stacked).
+// CHESS 500 — 3D view V02 (14/12, V2.22.0): real Staunton pieces made in Blender (assets/models/chess/set.glb: K Q R B N P),
+// the camera fits the whole board on any screen (phone portrait too) and starts behind YOUR side, light pieces vs dark-blue pieces
+// that stay readable, and 4 camera buttons: ↻ turn, ⬆ from above, 🎥 tilt, ⟲ back to start. The view resizes with the page.
+// V01: the same game drawn with three.js (any board size, holes, 2–4 players, two floors stacked).
 // Turn it on with the 🧊 3D button. Drag to turn the camera, pinch / wheel to zoom, tap a square or a piece to play.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+// the Blender set: one mesh per kind; exotic pieces use the nearest classic shape + their picture on top
+const SET = {}; let setReady = false;
+new GLTFLoader().load(new URL('../../assets/models/chess/set.glb?v=V01', import.meta.url).href, g => {
+  g.scene.updateMatrixWorld(true);
+  g.scene.traverse(o => { if (o.isMesh && /^[KQRBNP]$/.test(o.name)) { const geo = o.geometry.clone(); geo.applyMatrix4(new THREE.Matrix4().makeScale(o.scale.x, o.scale.y, o.scale.z)); SET[o.name] = geo; } });
+  setReady = true; dirty = true; if (lastDraw) draw(...lastDraw);
+}, undefined, () => {});
+const CLASSIC = { K: 'K', Q: 'Q', R: 'R', B: 'B', N: 'N', P: 'P' };
+let lastDraw = null;
 
-const COL = ['#f8fafc', '#1f2937', '#ef4444', '#2563eb'];
+const COL = ['#f3ede0', '#3b4a6b', '#e05252', '#3b82f6'];
 let R = null, scene, cam, ctl, root, host, ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), pickables = [], lastKey = '';
 const glyphTex = {};
 
@@ -32,15 +45,25 @@ const GEO = {
 
 function init() {
   host = document.createElement('div'); host.id = 'v3d';
-  host.style.cssText = 'width:min(96vw,900px);height:min(70vh,760px);border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2b1f55,#0b1020);touch-action:none';
+  host.style.cssText = 'position:relative;width:min(96vw,900px);height:min(72vh,760px);min-height:320px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 25%,#4b3f8a,#151a35);touch-action:none';
   document.getElementById('bd').after(host);
-  R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.shadowMap.enabled = true; R.toneMapping = THREE.ACESFilmicToneMapping;
+  // camera buttons
+  const bar = document.createElement('div');
+  bar.style.cssText = 'position:absolute;right:8px;bottom:8px;display:flex;gap:6px;z-index:2';
+  [['↻', () => turn(1)], ['⬆', () => view('top')], ['🎥', () => view('tilt')], ['⟲', () => view('home')]].forEach(([t, f]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+    b.style.cssText = 'width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(15,23,42,.75);color:#fff;font:700 18px system-ui;cursor:pointer';
+    b.onclick = e => { e.stopPropagation(); f(); }; b.onpointerdown = e => e.stopPropagation(); bar.appendChild(b);
+  });
+  host.appendChild(bar);
+  R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
   host.appendChild(R.domElement);
-  scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0b1020, 30, 70);
+  scene = new THREE.Scene(); scene.background = new THREE.Color('#26294d');
   cam = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
-  ctl = new OrbitControls(cam, R.domElement); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.47; ctl.minDistance = 4; ctl.maxDistance = 60;
-  scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e1b4b, 0.9));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(8, 16, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  ctl = new OrbitControls(cam, R.domElement); ctl.enableDamping = true; ctl.dampingFactor = 0.12; ctl.enablePan = false; ctl.rotateSpeed = 0.7; ctl.maxPolarAngle = Math.PI * 0.46; ctl.minDistance = 3; ctl.maxDistance = 80;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.6));
+  const rim = new THREE.DirectionalLight(0x93c5fd, 0.9); rim.position.set(-8, 6, -10); scene.add(rim);
+  const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(8, 16, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
   const s = sun.shadow.camera; s.left = s.bottom = -16; s.right = s.top = 16; scene.add(sun);
   root = new THREE.Group(); scene.add(root);
   let down = null;
@@ -53,22 +76,51 @@ function init() {
   });
   const fit = () => { const w = host.clientWidth, h = host.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   addEventListener('resize', fit); fit();
+  try { new ResizeObserver(() => { fit(); home(); dirty = true; }).observe(host); } catch (e) {}
   ctl.addEventListener('change', () => { dirty = true; });
   loop(true);
 }
 
 function piece(c, P) {
   const p = P[c.t] || {}, g = new THREE.Group(), col = COL[c.o] || COL[0], fg = c.o === 0 ? '#0f172a' : '#ffffff';
-  const m = mat('pc' + c.o, () => new THREE.MeshStandardMaterial({ color: col, roughness: 0.35, metalness: 0.15 }));
+  const m = mat('pc' + c.o, () => new THREE.MeshStandardMaterial({ color: col, roughness: 0.32, metalness: c.o === 0 ? 0.05 : 0.25, emissive: c.o === 0 ? '#000' : col, emissiveIntensity: c.o === 0 ? 0 : 0.12 }));
+  const kind = p.royal ? 'K' : CLASSIC[c.t];
+  if (setReady && kind && SET[kind]) {
+    const mesh = new THREE.Mesh(SET[kind], m); mesh.castShadow = true; mesh.receiveShadow = true;
+    // knights look at the other side (their forward)
+    if (kind === 'N') { const f = (window.CHX && window.CHX.SIDES && c.o != null) ? null : null; mesh.rotation.y = c.o === 0 ? Math.PI / 2 : c.o === 1 ? -Math.PI / 2 : c.o === 2 ? 0 : Math.PI; }
+    g.add(mesh);
+    if (!CLASSIC[c.t] || p.custom) {   // an exotic or custom piece: its picture floats above the classic shape
+      const fk = 'sp|' + (p.img || p.g) + '|' + fg, face = new THREE.Sprite(mat(fk, () => new THREE.SpriteMaterial({ map: tex(p.g, p.img, p.img ? '#000' : fg), transparent: true, depthWrite: false })));
+      face.scale.set(0.7, 0.7, 1); face.position.y = 1.55; g.add(face);
+    }
+    return g;
+  }
   const base = new THREE.Mesh(GEO.base, m); base.position.y = 0.21; const body = new THREE.Mesh(GEO.body, m); body.position.y = 0.58; const head = new THREE.Mesh(GEO.head, m); head.position.y = 0.98;
   [base, body, head].forEach(o => { o.castShadow = true; g.add(o); });
   if (p.royal) { const cr = new THREE.Mesh(GEO.crown, mat('gold', () => new THREE.MeshStandardMaterial({ color: '#facc15', metalness: 0.8, roughness: 0.25, emissive: '#6b4f00' }))); cr.position.y = 1.3; g.add(cr); }
   const fk = 'sp|' + (p.img || p.g) + '|' + fg, face = new THREE.Sprite(mat(fk, () => new THREE.SpriteMaterial({ map: tex(p.g, p.img, p.img ? '#000' : fg), transparent: true, depthWrite: false })));
-  face.scale.set(0.62, 0.62, 1); face.position.y = p.royal ? 1.75 : 1.45; g.add(face);
+  face.scale.set(0.8, 0.8, 1); face.position.y = p.royal ? 1.75 : 1.5; g.add(face);
   return g;
 }
 
+// ---------- camera: fit the whole board, from the player's side ----------
+let span = 8, lift = 0, yaw = 0, pitch = 0.95;   // pitch: angle down from horizontal (radians)
+function place() {
+  if (!cam) return;
+  const vfov = cam.fov * Math.PI / 180, hfov = 2 * Math.atan(Math.tan(vfov / 2) * cam.aspect);
+  const need = span * 0.62 + 0.6;   // half-size of the board + a margin
+  const d = Math.max(need / Math.tan(vfov / 2), need / Math.tan(hfov / 2)) * (pitch > 1.3 ? 1.0 : 1.12);
+  const ty = lift;
+  cam.position.set(Math.sin(yaw) * Math.cos(pitch) * d, ty + Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d);
+  ctl.target.set(0, ty, 0); cam.lookAt(ctl.target); ctl.update(); dirty = true;
+}
+function home() { yaw = -((window.CHXUI && window.CHXUI.ang) || 0) * Math.PI / 180; pitch = 0.95; place(); }
+function turn(dir) { const off = cam.position.clone().sub(ctl.target); yaw = Math.atan2(off.x, off.z) + dir * Math.PI / 2; pitch = Math.asin(Math.min(1, off.y / off.length())); place(); }
+function view(k) { const off = cam.position.clone().sub(ctl.target); yaw = Math.atan2(off.x, off.z); if (k === 'top') pitch = 1.45; else if (k === 'tilt') pitch = 0.62; else return home(); place(); }
+
 export function draw(G, sel, mv, sw, P, last, fog) {
+  lastDraw = [G, sel, mv, sw, P, last, fog];
   if (!R) init();
   host.hidden = false; loop(true); dirty = true; document.getElementById('bd').style.display = 'none';
   root.clear(); pickables = [];
@@ -92,11 +144,12 @@ export function draw(G, sel, mv, sw, P, last, fog) {
     [[-cx - 0.5, -(fl - 1) / 2 - 0.5], [cx + 0.5, -(fl - 1) / 2 - 0.5], [-cx - 0.5, (fl - 1) / 2 + 0.5], [cx + 0.5, (fl - 1) / 2 + 0.5]].forEach(([x, z]) => { const p = new THREE.Mesh(GEO.pillar, pm); p.position.set(x, LIFT / 2 - 0.1, z); root.add(p); });
   }
   const key = W + 'x' + H + (G.floors ? 'f' : '');
-  if (key !== lastKey) { lastKey = key; const span = Math.max(W, fl >= 0 ? fl : H); cam.position.set(0, span * 1.05 + (fl >= 0 ? 3 : 0), span * 1.05); ctl.target.set(0, fl >= 0 ? 1.4 : 0, 0); }
+  const angKey = (window.CHXUI && window.CHXUI.ang) || 0;
+  if (key + '|' + angKey !== lastKey) { lastKey = key + '|' + angKey; span = Math.max(W, fl >= 0 ? fl : H); lift = fl >= 0 ? 1.4 : 0; home(); }
 }
 export function hide() { if (host) host.hidden = true; loop(false); document.getElementById('bd').style.display = ''; }
 // draw only while the 3D board is on screen and something moved (saves battery and memory on phones)
-let dirty = true, idle = 0;
+var dirty = true, idle = 0;
 function loop(on) {
   if (!R) return;
   R.setAnimationLoop(on ? () => { if (!host.isConnected || host.hidden || document.hidden) return; const moved = ctl.update(); if (moved || dirty) { R.render(scene, cam); dirty = false; idle = 0; } else if (++idle > 600) { R.renderLists.dispose(); idle = 0; } } : null);

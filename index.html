@@ -211,6 +211,11 @@ body.v-app #app,body.v-wa #wa,body.v-ideas #ideas,body.v-helper #helper,body.v-p
    <label for="pass" data-i="pass"></label>
    <input type="password" id="pass" maxlength="72" autocomplete="current-password" required>
    <div id="p2box" hidden><label for="pass2" data-i="pass2"></label><input type="password" id="pass2" maxlength="72" autocomplete="new-password"></div>
+   <div id="dobbox" hidden style="display:grid;gap:6px;margin:6px 0">
+    <label for="age">🎂 <span id="ageL">سنك</span></label><input type="number" id="age" min="5" max="100" inputmode="numeric" style="max-width:120px">
+    <label id="dobL">تاريخ ميلادك (يوم / شهر / سنة) — بيرجّعلك الحساب لو نسيت الباسورد</label>
+    <div style="display:flex;gap:6px" dir="ltr"><select id="dobD" aria-label="day"></select><select id="dobM" aria-label="month"></select><select id="dobY" aria-label="year"></select></div>
+   </div>
    <p class="rule" id="prule"></p>
    <button class="btn" type="submit" id="aBtn"></button>
    <div class="status" id="ast" role="status" aria-live="polite"></div>
@@ -382,8 +387,8 @@ f.onsubmit=function(e){e.preventDefault();if(A.start(n.value))games();else{r.tex
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="key.js"></script>
 <script src="assets/js/rotate.js?v=V912h" data-noask></script>
-<script src="assets/js/ds_auth.js?v=V67"></script><script src="assets/js/ds_account.js?v=V68"></script>
-<script src="assets/js/ds_ver.js?v=V13"></script><script src="assets/js/home.js?v=V96"></script><script src="assets/js/ds_playmode.js?v=V73"></script><script src="assets/js/events.js?v=V67b" defer></script><script src="assets/js/changes.js?v=V65" defer></script><script src="assets/js/translate.js?v=V64" defer></script>
+<script src="assets/js/ds_auth.js?v=V67"></script><script src="assets/js/ds_account.js?v=V69"></script>
+<script src="assets/js/ds_ver.js?v=V14"></script><script src="assets/js/home.js?v=V97"></script><script src="assets/js/ds_playmode.js?v=V73"></script><script src="assets/js/events.js?v=V67b" defer></script><script src="assets/js/changes.js?v=V65" defer></script><script src="assets/js/translate.js?v=V64" defer></script>
 <div class="sheet" id="offSheet" hidden><div class="box" style="text-align:center">
 <h3 id="offH">مفيش نت</h3><p id="offP" style="line-height:1.8;color:var(--muted)">تحب تدخل الوضع الأوفلاين؟ فيه الألعاب اللي بتشتغل من غير نت والمقال عن اللعبة.</p>
 <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px"><a class="btn" id="offGo" href="offline.html">أيوه، ادخل الأوفلاين</a><button class="btn ghost" id="offNo" type="button">لأ، استنى النت</button></div></div></div>
