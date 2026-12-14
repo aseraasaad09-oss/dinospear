@@ -17,6 +17,7 @@
     ['ztable', 'zones', 'dice', 'قهوة الترابيزة', 'Table café', 'ألعاب الترابيزة', 'Board games', 'demo/index.html?sec=table'],
     ['zstudio', 'zones', 'clapper', 'استوديو لايف', 'Live studio', 'كليبات وأفلام', 'Clips and movies', 'demo/index.html?sec=studio'],
     ['zmuseum', 'zones', 'hourglass', 'متحف الألعاب', 'Game museum', 'أول ألعاب اتعملت 3D من جديد', 'The first games, rebuilt in 3D', 'demo/index.html?sec=rm'],
+    ['war', 'world', 'tank', 'DINO WAR', 'DINO WAR', 'المدينة الجديدة 3D: احمي قلعتك، اركب الدبابة، واحتل قلعة العدو', 'The new 3D city: guard your fort, drive the tank, take the enemy fort', 'war/', 'new'],
     ['world', 'world', 'globe', 'العالم 3D', 'World 3D', 'لف الكرة، ادخل قارة واشتري دولتك', 'Spin the Earth, pick a continent, buy your country', 'world/', 'hot'],
     ['town', 'world', 'city', 'المدينة 3D', 'City 3D', 'امشي، اسوق، ابني بيتك، واحكم المدينة', 'Walk, drive, build your home and run the city', 'town/index.html', 'hot'],
     ['hall', 'world', 'bank', 'مجلس المدينة', 'City hall', 'الخزينة والضرايب والانتخابات', 'Treasury, taxes and elections', 'app/cityhall.html'],

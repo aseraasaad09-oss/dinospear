@@ -19,13 +19,13 @@
   // ---------- the map of the whole program (ds_hub.js) ----------
   function hub(cb) {
     if (window.DSHub) return cb(window.DSHub);
-    var s = document.createElement('script'); s.src = ROOT + 'assets/js/ds_hub.js?v=V05';
+    var s = document.createElement('script'); s.src = ROOT + 'assets/js/ds_hub.js?v=V06';
     s.onload = function () { cb(window.DSHub || null); }; s.onerror = function () { cb(null); }; document.head.appendChild(s);
   }
   var STOP = /^(ال|في|من|علي|على|عايز|عاوز|انا|أنا|فين|ازاي|إزاي|ايه|إيه|لعبه|لعبة|العب|و|يا|the|a|to|i|want|play|where|game|is|how)$/;
   // words people say → words in the games' names and lines
   var SYN = [[/عربي|سيار|عجل|car|drive/, 'سباق سيارات تاكسي موتوسيكل race'], [/موتو|موتسيكل|bike|moto/, 'موتوسيكلات moto'], [/طيار|طير|fly|plane/, 'طيران fly'], [/زومبي|zombie/, 'زومبي zombie'], [/شطرنج|chess/, 'شطرنج chess'], [/قتال|ضرب|fight|duel/, 'قتال ضد fight'],
-    [/صحاب|اصحاب|اونلاين|friends|online/, 'أونلاين online'], [/قصه|حكايه|اكتب|story|write/, 'قصة text'], [/مدينه|city|town/, 'المدينة town'], [/عالم|world|ارض|كوكب/, 'العالم world'], [/ارسم|الوان|color|draw/, 'ألوان colors'], [/ورق|كوتشين|board|cards/, 'ترابيزة table'], [/شات|كلام|chat/, 'شات chat']];
+    [/صحاب|اصحاب|اونلاين|friends|online/, 'أونلاين online'], [/قصه|حكايه|اكتب|story|write/, 'قصة text'], [/حرب|دبابه|قلعه|war|tank|fort/, 'DINO WAR'], [/مدينه|city|town/, 'المدينة town DINO WAR'], [/عالم|world|ارض|كوكب/, 'العالم world'], [/ارسم|الوان|color|draw/, 'ألوان colors'], [/ورق|كوتشين|board|cards/, 'ترابيزة table'], [/شات|كلام|chat/, 'شات chat']];
   function find(H, q, n) {
     var nq = norm(q); SYN.forEach(function (x) { if (x[0].test(nq)) q += ' ' + x[1]; });
     var w = norm(q).split(' ').filter(function (x) { return x.length > 1 && !STOP.test(x); });

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V10"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>DINO WAR — DINOSPEAR</title>
+<meta property="og:title" content="DINO WAR — DINOSPEAR"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
+<link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<style>
+/* DINO WAR V01 (14/12, V2.20.0) — the new 3D city, built from scratch with Blender models (assets/models/war + game).
+   ONE game for everything city-related: the city itself (houses, shops, bank, city hall), the war (two forts, tanks, zombies),
+   and gates to the World 3D, the old town, ASER WORLD and all the games. Saved on the device (ds_war_v1). */
+html,body{margin:0;background:#05070f;overflow:hidden;font-family:Cairo,system-ui,Tahoma,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+.hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:110px;display:flex;flex-wrap:wrap;gap:6px;z-index:5;pointer-events:none;direction:rtl}
+.pill{background:rgba(15,23,42,.75);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:5px 11px;font-weight:900;font-size:15px;white-space:nowrap}
+#hpBar{position:relative;width:150px;height:14px;border-radius:9px;background:rgba(0,0,0,.45);overflow:hidden;align-self:center;border:1px solid rgba(255,255,255,.2)}
+#hpFill{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(90deg,#ef4444,#22c55e)}
+#msg{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(15,23,42,.85);border-radius:14px;padding:7px 14px;font-weight:800;font-size:15px;pointer-events:none;transition:opacity .3s;max-width:90vw;text-align:center}
+#cap{position:fixed;top:104px;left:50%;transform:translateX(-50%);width:220px;height:12px;border-radius:8px;background:rgba(0,0,0,.5);overflow:hidden;z-index:6;border:1px solid rgba(255,255,255,.25)}
+#capF{height:100%;width:0;background:linear-gradient(90deg,#facc15,#22c55e)}
+#near{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);z-index:7;border:0;border-radius:16px;padding:11px 20px;font:900 17px Cairo,sans-serif;background:linear-gradient(90deg,#a855f7,#ec4899);color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.4);cursor:pointer}
+#mini{position:fixed;top:max(54px,calc(env(safe-area-inset-top) + 44px));right:10px;width:120px;height:120px;border-radius:14px;background:rgba(15,23,42,.7);border:1px solid rgba(255,255,255,.2);z-index:5}
+.screen{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:radial-gradient(circle at 50% 25%,rgba(239,68,68,.28),rgba(5,8,20,.94));padding:16px;overflow:auto}
+.card{background:rgba(15,23,42,.92);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:22px;max-width:520px;width:100%;text-align:center}
+.card h1{margin:0 0 4px;font-size:44px;letter-spacing:1px;background:linear-gradient(90deg,#f87171,#facc15,#4ade80);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card p{opacity:.88;line-height:1.75;margin:6px 0}
+.card ul{text-align:start;line-height:1.8;margin:8px 0;padding-inline-start:20px;opacity:.9}
+.big{border:0;border-radius:14px;padding:12px 20px;font-weight:900;font-size:16px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-family:inherit;margin:4px;text-decoration:none;display:inline-block}
+.big.go{background:linear-gradient(90deg,#ef4444,#f97316);font-size:21px;padding:14px 36px}
+#shop .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-radius:12px;background:rgba(255,255,255,.06);margin:6px 0;text-align:start}
+#joy{position:fixed;left:18px;bottom:max(18px,env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);z-index:6;touch-action:none}
+#joyK{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.35)}
+.acts{position:fixed;right:14px;bottom:max(16px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,66px);gap:10px;z-index:6}
+.acts button{width:66px;height:66px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(15,23,42,.6);color:#fff;font-size:26px;touch-action:none}
+.acts button:active{transform:scale(.92)}
+#bMenu{position:fixed;top:max(10px,env(safe-area-inset-top));right:58px;z-index:7;border:0;border-radius:12px;background:rgba(15,23,42,.75);color:#fff;font-size:20px;padding:6px 11px}
+@media (pointer:fine){#joy,.acts{display:none}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="hud" id="hud">
+  <span class="pill">⚔️ <span id="wave">1</span></span>
+  <span class="pill">🪙 <span id="coins">0</span></span>
+  <span class="pill">💀 <span id="kills">0</span></span>
+  <div id="hpBar"><div id="hpFill"></div></div>
+  <span class="pill" id="mode" hidden>🚙</span>
+</div>
+<canvas id="mini" width="120" height="120"></canvas>
+<div id="msg" style="opacity:0"></div>
+<div id="cap" hidden><div id="capF"></div></div>
+<button id="near" type="button" hidden></button>
+<button id="bMenu" type="button" aria-label="القايمة">☰</button>
+<div id="joy"><div id="joyK"></div></div>
+<div class="acts"><button id="kJump" type="button" aria-label="نط">⤴️</button><button id="kFire" type="button" aria-label="ارمي">🗡️</button><button id="kTank" type="button" aria-label="دبابة">🚙</button><button id="kRun" type="button" aria-label="اجري">💨</button></div>
+
+<div class="screen" id="start">
+  <div class="card">
+    <h1>DINO WAR</h1>
+    <p>المدينة الجديدة. كل حاجة في مكان واحد: المدينة، والحرب، وبوابات للعالم 3D والمدينة القديمة و ASER WORLD وكل الألعاب.</p>
+    <ul>
+      <li>🛡️ احمي القلعة الخضرا بتاعتك، واحتل القلعة الحمرا: اقف جواها لحد ما الشريط يتملي.</li>
+      <li>🧟 الزومبي والدبابات الحمرا بيهجموا موجة ورا موجة.</li>
+      <li>🚙 اركب الدبابة الخضرا (E) واضرب بيها (F أو كليك).</li>
+      <li>🏦 البنك بيشيل فلوسك، والمحل بيبيعلك ترقيات، وبوابات الأحياء بتوديك لباقي البرنامج.</li>
+      <li>⌨️ WASD أو الأسهم · Shift جري · مسافة نط · F ارمي الرمح · E اركب/انزل · اسحب الشاشة عشان تلف الكاميرا.</li>
+    </ul>
+    <button class="big go" id="bGo" type="button">ابدأ الحرب ⚔️</button><br>
+    <a class="big" href="../t/">🏠 الرئيسية</a>
+    <p style="font-size:13px;opacity:.6">كل المباني والدبابات والشخصيات معمولة في Blender.</p>
+  </div>
+</div>
+<div class="screen" id="shop" hidden>
+  <div class="card">
+    <h1 style="font-size:32px">🛒 المحل</h1>
+    <p>معاك 🪙 <b id="shopCoins">0</b></p>
+    <div id="shopRows"></div>
+    <button class="big go" id="shopX" type="button">رجوع للحرب</button>
+  </div>
+</div>
+<div class="screen" id="menu" hidden>
+  <div class="card">
+    <h1 style="font-size:32px">☰ DINO WAR</h1>
+    <p>الأحياء:</p>
+    <a class="big" href="../world/">🌍 العالم 3D</a><a class="big" href="../town/">🏙️ المدينة القديمة</a><a class="big" href="../games/aserworld.html">⭐ ASER WORLD</a><a class="big" href="../demo/index.html">🎮 كل الألعاب</a><br>
+    <button class="big go" id="menuX" type="button">كمّل</button> <a class="big" href="../t/">🏠 الرئيسية</a>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const $ = (i) => document.getElementById(i);
+const EN = (() => { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })();
+const KEY = 'ds_war_v1';
+let S = { coins: 0, bank: 0, wave: 1, kills: 0, up: { spear: 0, speed: 0, armor: 0, tank: 0 } };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); S.up = Object.assign({ spear: 0, speed: 0, armor: 0, tank: 0 }, S.up || {}); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const LOW = matchMedia('(pointer:coarse)').matches || (() => { try { return localStorage.getItem('ds_q') === 'low'; } catch (e) { return false; } })();
+
+// ---------- renderer / scene ----------
+const R = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: !LOW, powerPreference: 'high-performance' });
+R.setPixelRatio(Math.min(devicePixelRatio, LOW ? 1.25 : 2)); R.shadowMap.enabled = !LOW; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#8ec5ff'); scene.fog = new THREE.Fog('#8ec5ff', 90, 260);
+const cam = new THREE.PerspectiveCamera(60, 1, .1, 600);
+scene.add(new THREE.HemisphereLight('#dbeafe', '#3f6212', 1.1));
+const sun = new THREE.DirectionalLight('#fff7e6', 2.2); sun.position.set(60, 90, 30); sun.castShadow = !LOW;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .05; Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 260 }); scene.add(sun, sun.target);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ color: '#5a8f3c', roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+function fit() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', fit); fit();
+
+// ---------- the Blender models ----------
+const L = new GLTFLoader(), M = {};
+const WAR = ['tower', 'house', 'shop', 'hall', 'bank', 'base', 'tank', 'sandbags', 'watchtower', 'road', 'cross', 'lamp', 'bench', 'portal'];
+const GAME = ['hero_dino', 'zombie', 'tree', 'coin', 'rock', 'crate'];
+const load = (url) => new Promise((ok) => L.load(url, (g) => ok(g.scene), undefined, () => ok(null)));
+await Promise.all(WAR.map((n) => load('../assets/models/war/' + n + '.glb?v=V01').then((s) => { M[n] = s; })).concat(GAME.map((n) => load('../assets/models/game/' + n + '.glb?v=V01').then((s) => { M[n] = s; }))));
+function shadows(o, cast = true) { o.traverse((c) => { if (c.isMesh) { c.castShadow = cast && !LOW; c.receiveShadow = true; } }); return o; }
+function copy(n) { const s = M[n]; if (!s) { const b = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#888' })); return b; } const c = s.clone(true); c.traverse((m) => { if (m.isMesh) m.material = Array.isArray(m.material) ? m.material.map((x) => x.clone()) : m.material.clone(); }); return shadows(c); }
+function tint(o, matName, color) { o.traverse((m) => { if (m.isMesh) [].concat(m.material).forEach((x) => { if (x.name && x.name.startsWith(matName)) { x.color.set(color); if (x.emissive && matName === 'Glow') x.emissive.set(color); } }); }); }
+// many copies of one model = one InstancedMesh per part (fast on phones)
+function instances(n, list) {
+  const s = M[n]; if (!s || !list.length) return; s.updateMatrixWorld(true);
+  s.traverse((c) => {
+    if (!c.isMesh) return;
+    const im = new THREE.InstancedMesh(c.geometry, c.material, list.length); im.castShadow = !LOW && n !== 'road' && n !== 'cross'; im.receiveShadow = true;
+    const m = new THREE.Matrix4();
+    list.forEach((t, i) => { m.compose(new THREE.Vector3(t[0], 0, t[1]), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), t[2] || 0), new THREE.Vector3(t[3] || 1, t[3] || 1, t[3] || 1)); im.setMatrixAt(i, m.clone().multiply(c.matrixWorld)); });
+    scene.add(im);
+  });
+}
+
+// ---------- the city: roads every 40 m, blocks of buildings between ----------
+const G = 40, N = 3, SIZE = G * N + 20;       // roads on x,z = −120…120
+const boxes = [];                              // solid boxes {x,z,hx,hz}
+const solid = (x, z, hx, hz) => boxes.push({ x, z, hx, hz });
+const roads = [], crosses = [], lamps = [], trees = [], benches = [];
+for (let i = -N; i <= N; i++) for (let t = -SIZE + 5; t < SIZE; t += 10) {
+  const onCross = Math.abs(((t % G) + G) % G) < 1e-6;
+  if (onCross) { if (i === -N || true) crosses.push([i * G, t]); continue; }
+  roads.push([i * G, t, 0]); roads.push([t, i * G, Math.PI / 2]);
+}
+const crossSet = new Set(); crosses.forEach((c) => crossSet.add(c[0] + ',' + c[1]));
+for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) crossSet.add(i * G + ',' + j * G);
+instances('road', roads); instances('cross', [...crossSet].map((k) => k.split(',').map(Number)));
+// what each block holds (the 4 quarters of the map have a feel; the two forts and the centre square are special)
+const P = { // special places
+  myBase: new THREE.Vector3(-100, 0, 100), enemyBase: new THREE.Vector3(100, 0, -100), square: new THREE.Vector3(0, 0, 0)
+};
+const BLD = ['house', 'shop', 'tower', 'house', 'bank', 'shop', 'tower', 'house'];
+const FOOT = { house: [2.7, 2.4, 1], shop: [3.1, 2.4, 1], tower: [3.1, 3.1, 1], bank: [3.5, 2.8, 1], hall: [6.1, 4.1, 1] };
+const placed = {};
+let rnd = 7; const rand = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+for (let i = -N; i < N; i++) for (let j = -N; j < N; j++) {
+  const cx = i * G + G / 2, cz = j * G + G / 2;
+  const d1 = Math.hypot(cx - P.myBase.x, cz - P.myBase.z), d2 = Math.hypot(cx - P.enemyBase.x, cz - P.enemyBase.z);
+  if (d1 < 10 || d2 < 10) continue;                       // the forts' blocks
+  if (Math.hypot(cx, cz) < 25) continue;                  // the centre square
+  // 4 lots per block, each facing the nearest road
+  [[-9, -9], [9, -9], [-9, 9], [9, 9]].forEach(([dx, dz], k) => {
+    const x = cx + dx, z = cz + dz; let n = BLD[Math.floor(rand() * BLD.length)];
+    if (rand() < .18) { trees.push([x, z, rand() * 6, 1.6 + rand()]); trees.push([x + 4, z - 3, rand() * 6, 1.3 + rand()]); solid(x, z, .8, .8); return; }
+    const rot = dz < 0 ? Math.PI : 0;   // doors (−Y in Blender = +Z here… front faces the road)
+    (placed[n] = placed[n] || []).push([x, z, rot, 1]);
+    const f = FOOT[n]; solid(x, z, f[0], f[1]);
+  });
+  lamps.push([cx - 15, cz - 15, 0]); lamps.push([cx + 15, cz + 15, Math.PI]);
+  if (rand() < .5) benches.push([cx, cz - 16, 0]);
+}
+Object.keys(placed).forEach((n) => instances(n, placed[n]));
+instances('lamp', lamps); instances('bench', benches);
+for (let k = 0; k < 60; k++) { const a = rand() * Math.PI * 2, r = SIZE + 10 + rand() * 60; trees.push([Math.cos(a) * r, Math.sin(a) * r, rand() * 6, 1.5 + rand() * 1.5]); }
+instances('tree', trees);
+// the centre: city hall + a fountain-like ring of crates
+const hall = copy('hall'); hall.position.set(0, 0, -8); scene.add(hall); solid(0, -8, 6.1, 4.1);
+// the forts
+// the fort's gate is Blender −Y = three +Z; rot π turns it to −Z. Walls are solid except a 3 m gate gap; the keep and corner towers too.
+function fort(pos, color, rot) { const b = copy('base'); b.position.copy(pos); b.rotation.y = rot; tint(b, 'Paint', color); scene.add(b);
+  const g = rot ? -1 : 1;                                   // the gate side (z sign)
+  for (const s of [-1, 1]) solid(pos.x + s * 6, pos.z, .6, 6.5);
+  solid(pos.x, pos.z - g * 6, 6.5, .6);                     // back wall
+  solid(pos.x - 4, pos.z + g * 6, 2.5, .6); solid(pos.x + 4, pos.z + g * 6, 2.5, .6);   // front wall, the gate gap between
+  solid(pos.x, pos.z - g * 1.5, 2.3, 2.3);                  // the keep
+  for (const x of [-6, 6]) for (const z of [-6, 6]) solid(pos.x + x, pos.z + z, 1.2, 1.2);
+  return b; }
+// my fort (south-west) opens north-east toward the city; the enemy's (north-east) opens south-west
+const myFort = fort(P.myBase, '#22c55e', Math.PI), enFort = fort(P.enemyBase, '#ef4444', 0);
+const flags = [myFort, enFort].map((b) => b.getObjectByName('Flag'));
+[[P.myBase.x - 12, P.myBase.z - 12], [P.enemyBase.x + 12, P.enemyBase.z + 12]].forEach(([x, z]) => { const w = copy('watchtower'); w.position.set(x, 0, z); scene.add(w); solid(x, z, 1.3, 1.3); });
+const bags = []; for (let k = 0; k < 6; k++) { if (k === 2 || k === 3) continue; bags.push([P.myBase.x - 10 + k * 4, P.myBase.z - 10, 0]); bags.push([P.enemyBase.x - 10 + k * 4, P.enemyBase.z + 10, 0]); }
+instances('sandbags', bags);
+// the district gates: the rest of the program, one walk away
+const GATES = [
+  { pos: [0, -SIZE + 8], col: '#3b82f6', ar: '🌍 العالم 3D', en: '🌍 World 3D', href: '../world/' },
+  { pos: [SIZE - 8, 0], col: '#f59e0b', ar: '🏙️ المدينة القديمة', en: '🏙️ Old town', href: '../town/', rot: Math.PI / 2 },
+  { pos: [-SIZE + 8, 0], col: '#a855f7', ar: '⭐ ASER WORLD', en: '⭐ ASER WORLD', href: '../games/aserworld.html', rot: Math.PI / 2 },
+  { pos: [0, SIZE - 8], col: '#ec4899', ar: '🎮 كل الألعاب', en: '🎮 All games', href: '../demo/index.html' },
+  { pos: [-14, 6], col: '#22c55e', ar: '🛒 المحل (ترقيات)', en: '🛒 Shop (upgrades)', shop: true },
+  { pos: [14, 6], col: '#facc15', ar: '🏦 البنك (احفظ فلوسك)', en: '🏦 Bank (save coins)', bank: true }
+];
+GATES.forEach((g) => { const p = copy('portal'); p.position.set(g.pos[0], 0, g.pos[1]); p.rotation.y = g.rot || 0; tint(p, 'Glow', g.col); tint(p, 'PortalFill', g.col); scene.add(p); g.obj = p; });
+
+// ---------- the player: the Blender dino ----------
+function dino(color) {
+  const g = new THREE.Group(), d = copy('hero_dino'); d.rotation.y = -Math.PI / 2; d.scale.setScalar(1.25); tint(d, 'Paint', color); g.add(d);
+  g.userData.parts = ['legL', 'legR', 'armL', 'armR', 'tail'].reduce((o, n) => { o[n] = d.getObjectByName(n); return o; }, {}); return g;
+}
+const me = dino('#22c55e'); scene.add(me); me.position.copy(P.myBase).add(new THREE.Vector3(4, 0, -12));
+const pl = { vy: 0, onG: true, hp: 100, yaw: -Math.PI / 4, inTank: null, cool: 0, walk: 0, hurt: 0 };
+// tanks: one friendly near my fort, enemy ones come with the waves
+function makeTank(color, pos) { const t = copy('tank'); tint(t, 'Paint', color); t.position.copy(pos); scene.add(t); return { o: t, tur: t.getObjectByName('Turret'), hp: 120, cool: 0, yaw: 0 }; }
+const myTank = makeTank('#16a34a', P.myBase.clone().add(new THREE.Vector3(12, 0, -14)));
+// ---------- enemies, spears, shells, coins ----------
+const foes = [], shots = [], coins = [];
+function spawnWave() {
+  const n = 3 + S.wave * 2, nt = Math.floor(S.wave / 2);
+  for (let k = 0; k < n; k++) { const z = copy('zombie'); z.position.set(P.enemyBase.x + (rand() - .5) * 20, 0, P.enemyBase.z + 12 + rand() * 14); scene.add(z); foes.push({ o: z, hp: 30 + S.wave * 6, sp: 2.2 + S.wave * .15 + rand(), kind: 'z', cool: 0 }); }
+  for (let k = 0; k < nt; k++) { const t = makeTank('#dc2626', new THREE.Vector3(P.enemyBase.x - 15 + k * 8, 0, P.enemyBase.z + 20)); foes.push(Object.assign(t, { kind: 't', hp: 90 + S.wave * 15, sp: 3.2 })); }
+  say((EN ? 'Wave ' : 'الموجة ') + S.wave + ' — ' + n + (EN ? ' zombies' : ' زومبي') + (nt ? ' + ' + nt + (EN ? ' tanks' : ' دبابة') : ''));
+}
+const spearGeo = new THREE.CylinderGeometry(.05, .05, 1.6, 6); spearGeo.rotateZ(Math.PI / 2);
+const spearMat = new THREE.MeshStandardMaterial({ color: '#facc15', emissive: '#a16207', emissiveIntensity: .6 });
+const shellGeo = new THREE.SphereGeometry(.22, 10, 8), shellMat = new THREE.MeshStandardMaterial({ color: '#111827', emissive: '#f97316', emissiveIntensity: 1 });
+function fire(from, dir, who, dmg, tank) {
+  const m = new THREE.Mesh(tank ? shellGeo : spearGeo, tank ? shellMat : spearMat); m.position.copy(from); m.rotation.y = Math.atan2(-dir.z, dir.x); scene.add(m);
+  shots.push({ m, v: dir.clone().multiplyScalar(tank ? 42 : 32), who, dmg, life: 1.6 });
+  sfx(tank ? 90 : 520, tank ? .25 : .08, tank ? 'sawtooth' : 'triangle');
+}
+function dropCoin(p) { const c = copy('coin'); c.position.set(p.x, .6, p.z); scene.add(c); coins.push(c); }
+
+// ---------- sound (tiny, made in code) ----------
+let AC = null; function sfx(f, d, type) { try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.value = f; o.frequency.exponentialRampToValueAtTime(Math.max(40, f * .5), AC.currentTime + d); g.gain.value = .08; g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {} }
+
+// ---------- input ----------
+const K = {}; addEventListener('keydown', (e) => { K[e.code] = true; if (e.code === 'KeyE') toggleTank(); if (e.code === 'KeyF') wantFire = true; if (e.code === 'Space') wantJump = true; if (e.code === 'Escape') openMenu(); });
+addEventListener('keyup', (e) => { K[e.code] = false; });
+let wantFire = false, wantJump = false, joy = { x: 0, y: 0 }, run = false, drag = null;
+$('gl').addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: 0 }; });
+addEventListener('pointermove', (e) => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x; drag.moved += Math.abs(dx); pl.yaw -= dx * .006; drag.x = e.clientX; });
+addEventListener('pointerup', (e) => { if (drag && e.pointerId === drag.id && drag.moved < 6 && e.pointerType === 'mouse') wantFire = true; drag = null; });
+(function joystick() {
+  const J = $('joy'), Kn = $('joyK'); let id = null, c = null;
+  J.addEventListener('pointerdown', (e) => { id = e.pointerId; const r = J.getBoundingClientRect(); c = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; J.setPointerCapture(id); mv(e); e.stopPropagation(); });
+  J.addEventListener('pointermove', (e) => { if (e.pointerId === id) mv(e); });
+  const end = (e) => { if (e.pointerId !== id) return; id = null; joy = { x: 0, y: 0 }; Kn.style.transform = ''; };
+  J.addEventListener('pointerup', end); J.addEventListener('pointercancel', end);
+  function mv(e) { let dx = e.clientX - c.x, dy = e.clientY - c.y; const l = Math.hypot(dx, dy), mx = 50; if (l > mx) { dx *= mx / l; dy *= mx / l; } joy = { x: dx / mx, y: dy / mx }; Kn.style.transform = `translate(${dx}px,${dy}px)`; }
+})();
+const tap = (id, fn) => $(id).addEventListener('pointerdown', (e) => { e.stopPropagation(); fn(); });
+tap('kJump', () => { wantJump = true; }); tap('kFire', () => { wantFire = true; }); tap('kTank', () => toggleTank());
+$('kRun').addEventListener('pointerdown', (e) => { e.stopPropagation(); run = !run; $('kRun').style.background = run ? 'rgba(34,197,94,.6)' : ''; });
+
+// ---------- helpers ----------
+let msgT = 0; function say(t) { const m = $('msg'); m.textContent = t; m.style.opacity = 1; msgT = 2.8; }
+function hud() { $('wave').textContent = S.wave; $('coins').textContent = S.coins + (S.bank ? ' (+' + S.bank + '🏦)' : ''); $('kills').textContent = S.kills; $('hpFill').style.width = Math.max(0, pl.hp) + '%'; $('mode').hidden = !pl.inTank; }
+function collide(p, r) {
+  for (const b of boxes) { const dx = p.x - b.x, dz = p.z - b.z, ox = b.hx + r - Math.abs(dx), oz = b.hz + r - Math.abs(dz);
+    if (ox > 0 && oz > 0) { if (ox < oz) p.x += Math.sign(dx) * ox; else p.z += Math.sign(dz) * oz; } }
+  p.x = Math.max(-SIZE - 40, Math.min(SIZE + 40, p.x)); p.z = Math.max(-SIZE - 40, Math.min(SIZE + 40, p.z));
+}
+function toggleTank() {
+  if (pl.inTank) { pl.inTank = null; me.visible = true; me.position.copy(myTank.o.position).add(new THREE.Vector3(3, 0, 0)); say(EN ? 'Out of the tank' : 'نزلت من الدبابة'); return; }
+  if (myTank.hp > 0 && me.position.distanceTo(myTank.o.position) < 6) { pl.inTank = myTank; me.visible = false; pl.yaw = myTank.yaw + Math.PI / 2; say(EN ? '🚙 In the tank! F / click = fire' : '🚙 ركبت الدبابة! F أو كليك = اضرب'); }
+  else say(EN ? 'Go near the green tank' : 'روح جنب الدبابة الخضرا');
+}
+function hurt(d) { pl.hp -= d * (1 - S.up.armor * .12) * (pl.inTank ? .5 : 1); pl.hurt = .25; sfx(160, .15, 'square');
+  if (pl.hp <= 0) { const lost = Math.floor(S.coins / 2); S.coins -= lost; pl.hp = 100; pl.inTank = null; me.visible = true; me.position.copy(P.myBase).add(new THREE.Vector3(4, 0, -12)); say(EN ? '💥 You fell! Back at your fort. Lost ' + lost + ' coins (the bank keeps the rest safe)' : '💥 وقعت! رجعت للقلعة. ضاع ' + lost + ' 🪙 (اللي في البنك محفوظ)'); save(); } }
+
+// ---------- shop / bank / gates ----------
+const UPS = [['spear', '🗡️', 'رمح أقوى', 'Stronger spear'], ['speed', '👟', 'أسرع', 'Faster'], ['armor', '🛡️', 'درع', 'Armor'], ['tank', '🚙', 'دبابة أقوى', 'Stronger tank']];
+const price = (k) => 20 + S.up[k] * 25;
+function openShop() { paused = true; $('shop').hidden = false; drawShop(); }
+function drawShop() { $('shopCoins').textContent = S.coins; $('shopRows').innerHTML = UPS.map((u) => '<div class="row"><span>' + u[1] + ' ' + (EN ? u[3] : u[2]) + ' · ' + (EN ? 'level ' : 'مستوى ') + S.up[u[0]] + '</span><button class="big" data-up="' + u[0] + '" type="button">🪙 ' + price(u[0]) + '</button></div>').join(''); }
+$('shopRows').addEventListener('click', (e) => { const b = e.target.closest('[data-up]'); if (!b) return; const k = b.dataset.up; if (S.up[k] >= 6) return; if (S.coins < price(k)) { b.textContent = EN ? 'Not enough' : 'مش كفاية'; return; } S.coins -= price(k); S.up[k]++; if (k === 'tank') myTank.hp = 120 + S.up.tank * 30; save(); drawShop(); hud(); sfx(880, .2); });
+$('shopX').onclick = () => { $('shop').hidden = true; paused = false; };
+function openMenu() { paused = true; $('menu').hidden = false; } $('bMenu').onclick = openMenu; $('menuX').onclick = () => { $('menu').hidden = true; paused = false; };
+let nearGate = null;
+$('near').onclick = () => useGate();
+function useGate() { const g = nearGate; if (!g) return; if (g.shop) return openShop(); if (g.bank) { S.bank += S.coins; const n = S.coins; S.coins = 0; save(); hud(); say(EN ? '🏦 Saved ' + n + ' coins. Total in the bank: ' + S.bank : '🏦 حفظت ' + n + ' 🪙. في البنك: ' + S.bank); return; } save(); location.href = g.href; }
+addEventListener('keydown', (e) => { if (e.code === 'Enter') useGate(); });
+
+// ---------- the loop ----------
+let paused = true, last = performance.now(), capT = 0, waveOn = false, t0 = 0;
+$('bGo').onclick = () => { $('start').hidden = true; paused = false; last = performance.now(); if (!waveOn) { waveOn = true; spawnWave(); } try { AC = AC || new AudioContext(); } catch (e) {} };
+const v3 = new THREE.Vector3(), fwd = new THREE.Vector3(), camPos = new THREE.Vector3();
+function step(dt) {
+  t0 += dt;
+  // move
+  let ix = joy.x + ((K.KeyD || K.ArrowRight) ? 1 : 0) - ((K.KeyA || K.ArrowLeft) ? 1 : 0);
+  let iz = joy.y + ((K.KeyS || K.ArrowDown) ? 1 : 0) - ((K.KeyW || K.ArrowUp) ? 1 : 0);
+  const fx = Math.sin(pl.yaw), fz = Math.cos(pl.yaw);          // camera looks along (−fx, −fz)
+  if (pl.inTank) {
+    const T = pl.inTank; T.yaw -= ix * dt * 1.6; const sp = -iz * (9 + S.up.tank * 1.2);
+    T.o.position.x += Math.cos(T.yaw) * sp * dt; T.o.position.z -= Math.sin(T.yaw) * sp * dt; T.o.rotation.y = T.yaw; collide(T.o.position, 2);
+    pl.yaw += (T.yaw + Math.PI / 2 - pl.yaw) * Math.min(1, dt * 3);
+    me.position.copy(T.o.position);
+    if (T.tur) T.tur.rotation.y = 0;
+  } else {
+    const l = Math.hypot(ix, iz); if (l > 1) { ix /= l; iz /= l; }
+    const sp = (6 + S.up.speed * .8) * ((run || K.ShiftLeft || K.ShiftRight) ? 1.7 : 1);
+    const mx = (ix * -fz + iz * -fx) * -1, mz = (ix * fx + iz * -fz) * -1;
+    // world move: forward = −(fx,fz), right = (−fz, fx)… keep it simple:
+    const wx = -fx * -iz + -fz * ix * -1, wz = -fz * -iz + fx * ix * -1;
+    if (Math.hypot(ix, iz) > .05) { me.position.x += wx * sp * dt; me.position.z += wz * sp * dt; me.rotation.y = Math.atan2(-wz, wx); pl.walk += dt * sp * 1.4; } else pl.walk *= .9;
+    if (wantJump && pl.onG) { pl.vy = 7.5; pl.onG = false; sfx(400, .12); }
+    pl.vy -= 20 * dt; me.position.y += pl.vy * dt; if (me.position.y <= 0) { me.position.y = 0; pl.vy = 0; pl.onG = true; }
+    collide(me.position, .7);
+    const pr = me.userData.parts, s = Math.sin(pl.walk) * .7;
+    if (pr.legL) pr.legL.rotation.z = s; if (pr.legR) pr.legR.rotation.z = -s; if (pr.armL) pr.armL.rotation.z = -s * .7; if (pr.armR) pr.armR.rotation.z = s * .7; if (pr.tail) pr.tail.rotation.y = Math.sin(t0 * 3) * .25;
+  }
+  wantJump = false;
+  // fire
+  pl.cool -= dt;
+  if (wantFire && pl.cool <= 0) {
+    if (pl.inTank) { const T = pl.inTank; fwd.set(Math.cos(T.yaw), 0, -Math.sin(T.yaw)); fire(T.o.position.clone().add(new THREE.Vector3(0, 1.4, 0)).addScaledVector(fwd, 2.4), fwd, 'me', 45 + S.up.tank * 12, true); pl.cool = .7; }
+    else { fwd.set(Math.cos(me.rotation.y), 0, -Math.sin(me.rotation.y)); fire(me.position.clone().add(new THREE.Vector3(0, 1.3, 0)).addScaledVector(fwd, .8), fwd, 'me', 18 + S.up.spear * 7, false); pl.cool = .35; }
+  }
+  wantFire = false;
+  // enemies
+  const target = pl.inTank ? pl.inTank.o.position : me.position;
+  for (let i = foes.length - 1; i >= 0; i--) {
+    const f = foes[i], p = f.o.position, d = v3.subVectors(target, p); d.y = 0; const dist = d.length();
+    const goal = dist < 45 ? target : P.myBase;
+    v3.subVectors(goal, p); v3.y = 0; const gl = v3.length() || 1;
+    if (f.kind === 'z') {
+      if (dist > 1.4) { p.addScaledVector(v3, f.sp * dt / gl); f.o.rotation.y = Math.atan2(-v3.z, v3.x); }
+      f.cool -= dt; if (dist < 1.8 && f.cool <= 0) { hurt(8); f.cool = 1; }
+      f.o.position.y = Math.abs(Math.sin(t0 * 6 + i)) * .12;
+    } else {
+      if (dist > 14) { p.addScaledVector(v3, f.sp * dt / gl); }
+      f.yaw = Math.atan2(-v3.z, v3.x); f.o.rotation.y = f.yaw;
+      f.cool -= dt; if (dist < 30 && f.cool <= 0) { fwd.set(target.x - p.x, 0, target.z - p.z).normalize(); fire(p.clone().add(new THREE.Vector3(0, 1.4, 0)).addScaledVector(fwd, 2.4), fwd, 'foe', 12, true); f.cool = 2.4 - Math.min(1.2, S.wave * .1); }
+    }
+    collide(p, f.kind === 't' ? 2 : .6);
+  }
+  // shots
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i]; s.m.position.addScaledVector(s.v, dt); s.life -= dt; let hitIt = s.life <= 0;
+    if (!hitIt) for (const b of boxes) if (Math.abs(s.m.position.x - b.x) < b.hx && Math.abs(s.m.position.z - b.z) < b.hz && s.m.position.y < 14) { hitIt = true; break; }
+    if (!hitIt && s.who === 'me') for (let j = foes.length - 1; j >= 0; j--) { const f = foes[j]; if (f.o.position.distanceTo(s.m.position) < (f.kind === 't' ? 2.4 : 1.3) + .2 && s.m.position.y < 3.5) {
+      f.hp -= s.dmg; hitIt = true; sfx(260, .1, 'square');
+      if (f.hp <= 0) { scene.remove(f.o); foes.splice(j, 1); S.kills++; dropCoin(f.o.position); if (f.kind === 't') { dropCoin(f.o.position.clone().add(new THREE.Vector3(2, 0, 0))); dropCoin(f.o.position.clone().add(new THREE.Vector3(-2, 0, 1))); } hud(); }
+      break; } }
+    if (!hitIt && s.who === 'foe' && s.m.position.distanceTo(new THREE.Vector3(target.x, 1.2, target.z)) < (pl.inTank ? 2.4 : 1.2)) { hurt(s.dmg); hitIt = true; }
+    if (hitIt) { scene.remove(s.m); shots.splice(i, 1); }
+  }
+  // coins
+  for (let i = coins.length - 1; i >= 0; i--) { const c = coins[i]; c.rotation.y += dt * 3; if (c.position.distanceTo(target) < 2.2) { scene.remove(c); coins.splice(i, 1); S.coins += 5 + S.wave; sfx(990, .1); hud(); save(); } }
+  // capture the red fort
+  const inEnemy = Math.abs(target.x - P.enemyBase.x) < 6 && Math.abs(target.z - P.enemyBase.z) < 6;
+  const guard = foes.some((f) => f.o.position.distanceTo(P.enemyBase) < 14);
+  $('cap').hidden = !inEnemy;
+  if (inEnemy) { if (!guard) capT += dt; $('capF').style.width = Math.min(100, capT / 8 * 100) + '%'; if (guard && Math.floor(t0 * 2) % 4 === 0) say(EN ? 'Beat the guards first!' : 'اهزم الحراس الأول!'); }
+  if (capT >= 8) { capT = 0; S.wave++; S.coins += 30 + S.wave * 5; save(); hud(); say(EN ? '🏆 You took the red fort! +coins · next wave' : '🏆 احتليت القلعة الحمرا! فلوس زيادة · الموجة الجاية'); sfx(660, .4); setTimeout(spawnWave, 2500); }
+  if (!foes.length && waveOn && !inEnemy && Math.floor(t0) % 6 === 0 && capT === 0) { /* empty map: tell the player what to do */ if (msgT <= 0) say(EN ? 'The red fort is open — go take it! (north-east)' : 'القلعة الحمرا مفتوحة — روح احتلها! (شمال شرق)'); }
+  // gates
+  nearGate = null; for (const g of GATES) if (Math.hypot(target.x - g.pos[0], target.z - g.pos[1]) < 5) nearGate = g;
+  $('near').hidden = !nearGate; if (nearGate) $('near').textContent = (EN ? nearGate.en : nearGate.ar) + (matchMedia('(pointer:fine)').matches ? ' ↵' : '');
+  // flags wave
+  flags.forEach((f, k) => { if (f) f.rotation.z = Math.sin(t0 * 3 + k) * .25; });
+  if (pl.hurt > 0) pl.hurt -= dt;
+  if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').style.opacity = 0; }
+  // camera behind the player
+  const dist = pl.inTank ? 15 : 9, h = pl.inTank ? 8 : 5;
+  let dd = dist;                                            // pull the camera in when a building is between it and the player
+  for (let k = 1; k <= 12; k++) { const t = dist * k / 12, cx = target.x + Math.sin(pl.yaw) * t, cz = target.z + Math.cos(pl.yaw) * t;
+    if (boxes.some((b) => Math.abs(cx - b.x) < b.hx + .3 && Math.abs(cz - b.z) < b.hz + .3)) { dd = Math.max(2.5, t - dist / 12); break; } }
+  camPos.set(target.x + Math.sin(pl.yaw) * dd, target.y + h * (dd / dist) + 1.2 * (1 - dd / dist), target.z + Math.cos(pl.yaw) * dd);
+  cam.position.lerp(camPos, Math.min(1, dt * 6)); cam.lookAt(target.x, target.y + 1.6, target.z);
+  sun.position.set(target.x + 60, 90, target.z + 30); sun.target.position.copy(target);
+}
+// minimap
+const mc = $('mini').getContext('2d');
+function mini() {
+  const s = 120 / ((SIZE + 40) * 2), X = (x) => (x + SIZE + 40) * s, Z = (z) => (z + SIZE + 40) * s;
+  mc.clearRect(0, 0, 120, 120); mc.fillStyle = 'rgba(148,163,184,.35)';
+  for (let i = -N; i <= N; i++) { mc.fillRect(X(i * G) - 1, 0, 2, 120); mc.fillRect(0, Z(i * G) - 1, 120, 2); }
+  mc.fillStyle = '#22c55e'; mc.fillRect(X(P.myBase.x) - 4, Z(P.myBase.z) - 4, 8, 8); mc.fillStyle = '#ef4444'; mc.fillRect(X(P.enemyBase.x) - 4, Z(P.enemyBase.z) - 4, 8, 8);
+  GATES.forEach((g) => { mc.fillStyle = g.col; mc.beginPath(); mc.arc(X(g.pos[0]), Z(g.pos[1]), 3, 0, 7); mc.fill(); });
+  mc.fillStyle = '#fca5a5'; foes.forEach((f) => mc.fillRect(X(f.o.position.x) - 1, Z(f.o.position.z) - 1, 2, 2));
+  const t = pl.inTank ? pl.inTank.o.position : me.position; mc.fillStyle = '#fff'; mc.beginPath(); mc.arc(X(t.x), Z(t.z), 3.5, 0, 7); mc.fill();
+}
+let fr = 0;
+function loop(now) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!paused) { step(dt); if ((fr++ & 7) === 0) mini(); }
+  R.render(scene, cam);
+}
+hud(); cam.position.set(me.position.x, 8, me.position.z + 10); cam.lookAt(me.position);
+requestAnimationFrame(loop);
+window.__war = { S, foes, me, pl, boxes };
+</script>
+</body>
+</html>
