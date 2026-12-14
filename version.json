@@ -1,12 +1,14 @@
 {
- "v": "V98",
- "ver": "V2.18.3",
+ "v": "V99",
+ "ver": "V2.19.0",
  "date": "2026-12-14",
  "ar": [
-  "💻 شكل جديد للآيباد واللابتوب: غامق زي الموبايل، أيقونات 3D كبيرة، قايمة جنب الشاشة، وفي الآيباد بالطول شريط تحت زي الموبايل"
+  "🤖 دينو المساعد في كل صفحة: بيعرف البرنامج كله والصفحة اللي إنت فيها، يلاقيلك أي لعبة، يقولك الجديد، ويساعدك تكتب قصتك في ذا تكست",
+  "🧠 «الذكاء الحقيقي» ببلاش: عقل صغير بيتحمّل على جهازك مرة واحدة وبيشتغل من غير نت (محتاج متصفح فيه WebGPU)"
  ],
  "en": [
-  "💻 New iPad & laptop look: dark like the phone, big 3D icons, a side rail, and a bottom bar on iPad portrait"
+  "🤖 DINO helper on every page: knows the whole program and the page you are on, finds any game, says what is new, helps you write your story in THE TEXT",
+  "🧠 Free «Real AI»: a small brain loaded onto your device once, then works offline (needs a browser with WebGPU)"
  ],
  "features": 18
 }

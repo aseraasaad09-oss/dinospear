@@ -46,6 +46,11 @@
     var gt = document.currentScript && document.currentScript.src;
     if (gt && /\/games\//.test(location.pathname) && !/[?&]embed/.test(location.search)) addEventListener('load', function () { if (window.DS_TL) return; var st = document.createElement('script'); st.src = gt.replace(/guard\.js(\?.*)?$/, 'touch_layout.js?v=V67'); (document.head || document.documentElement).appendChild(st); });
   } catch (e) {}
+  // V2.19.0: 🤖 DINO helper on every page (ds_ai.js) — knows the whole program + the page; optional real AI in the browser
+  try {
+    var ga = document.currentScript && document.currentScript.src;
+    if (ga && !/[?&]embed/.test(location.search)) addEventListener('load', function () { if (window.DS_AI) return; var sa = document.createElement('script'); sa.src = ga.replace(/guard\.js(\?.*)?$/, 'ds_ai.js?v=V01'); (document.head || document.documentElement).appendChild(sa); });
+  } catch (e) {}
   // V2.17 (14/12): button feel + game-controller support on every page (ds_feel.js)
   try {
     var gf = document.currentScript && document.currentScript.src;
