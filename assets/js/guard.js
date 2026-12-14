@@ -51,6 +51,11 @@
     var ga = document.currentScript && document.currentScript.src;
     if (ga && !/[?&]embed/.test(location.search)) addEventListener('load', function () { if (window.DS_AI) return; var sa = document.createElement('script'); sa.src = ga.replace(/guard\.js(\?.*)?$/, 'ds_ai.js?v=V01'); (document.head || document.documentElement).appendChild(sa); });
   } catch (e) {}
+  // V2.21.0: 🎬 the way back to the Studio zone for tools opened from it (ds_studio.js)
+  try {
+    var gs2 = document.currentScript && document.currentScript.src;
+    if (gs2 && !/[?&]embed/.test(location.search)) { var sd = document.createElement('script'); sd.src = gs2.replace(/guard\.js(\?.*)?$/, 'ds_studio.js?v=V01'); sd.defer = true; (document.head || document.documentElement).appendChild(sd); }
+  } catch (e) {}
   // V2.17 (14/12): button feel + game-controller support on every page (ds_feel.js)
   try {
     var gf = document.currentScript && document.currentScript.src;

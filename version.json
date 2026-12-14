@@ -1,14 +1,16 @@
 {
- "v": "V101",
- "ver": "V2.20.1",
+ "v": "V102",
+ "ver": "V2.21.0",
  "date": "2026-12-14",
  "ar": [
-  "♟️ الشطرنج: الكش مات بيخلّص الدور على طول، مش لازم تاكل الملك",
-  "♟️ مش هتقدر تحرك قطعة تسيب ملكك في كش، وبيظهر «كش!» لما ملكك يتهدد"
+  "🎬 منطقة الاستوديو اتعملت من الأول: كل أداة بتفتح في صفحتها كاملة بدل الشاشة الصغيرة اللي جوه الاستوديو",
+  "↩️ زرار «🎬 الاستوديو» فوق في كل أداة، وزرار الرجوع بتاع الأداة بيرجّعك للاستوديو مش للرئيسية",
+  "🔎 بحث في الأدوات، وأيقونات Blender، وبيفتكر آخر أداة استخدمتها، واستوديو الحركات بقى ليه مكان"
  ],
  "en": [
-  "♟️ Chess: checkmate ends the game at once, no need to eat the king",
-  "♟️ You can't make a move that leaves your king in check, and «Check!» shows when your king is attacked"
+  "🎬 The studio zone is rebuilt: every tool opens full screen instead of the small frame inside the studio",
+  "↩️ A «🎬 Studio» button on every tool, and the tool's own back button returns to the studio, not the home page",
+  "🔎 Tool search, Blender icons, remembers your last tool, and the Moves studio has its own card"
  ],
  "features": 18
 }

@@ -1,82 +1,103 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V10"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f24">
 <title>STUDIO · منطقة الاستوديو — DINOSPEAR</title>
+<link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1020;--card:#151b34;--line:#26305a;--tx:#f1f5f9;--mut:#9fb0d6}
-*{box-sizing:border-box}html,body{margin:0;height:100%}
-body{background:radial-gradient(1200px 600px at 80% -10%,#312e81 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#831843 0,transparent 55%),var(--bg);color:var(--tx);font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif;overflow:auto}
-.wrap{max-width:1080px;margin:0 auto;padding:18px 14px 80px}
-h1{margin:6px 0 4px;font-size:clamp(26px,5vw,40px);font-weight:900}
-.sub{color:var(--mut);margin:0 0 18px;line-height:1.7}
+/* STUDIO V02 (14/12, V2.21.0) — rebuilt from scratch. Every tool opens in its own full page (no frame inside a frame any more:
+   the old frame squeezed the tools, doubled the floating buttons and its back buttons led away from the studio).
+   Each link carries ?from=studio, and ds_studio.js (loaded by guard.js) adds a «🎬 الاستوديو» button on the tool that brings you back. */
+:root{--bg:#0b0f24;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--tx:#f1f5f9;--mut:#a5b4d4}
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;background:radial-gradient(1100px 600px at 85% -15%,#3730a3 0,transparent 60%),radial-gradient(900px 520px at -10% 115%,#9d174d 0,transparent 55%),var(--bg);color:var(--tx);font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 90px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top a{color:#fff;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800}
+h1{margin:14px 0 2px;font-size:clamp(30px,5.4vw,48px);font-weight:900;color:#fde68a;text-shadow:0 4px 18px rgba(236,72,153,.45)}
+.sub{color:var(--mut);margin:0 0 14px;line-height:1.7;font-size:15px}
+#q{width:100%;max-width:440px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:#fff;border-radius:14px;padding:11px 14px;font:700 15px Cairo,system-ui}
 h2{font-size:19px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.t{display:flex;flex-direction:column;gap:8px;text-align:start;border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--card);color:inherit;cursor:pointer;font:inherit;text-decoration:none;position:relative;overflow:hidden;transition:transform .15s,border-color .15s}
-.t:hover,.t:focus-visible{transform:translateY(-3px);border-color:#818cf8;outline:none}
-.t .e{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,var(--a),var(--b))}
-.t b{font-size:17px}.t span.d{color:var(--mut);font-size:13.5px;line-height:1.6}
-.t i{position:absolute;top:10px;inset-inline-end:10px;font-style:normal;font-size:11px;font-weight:900;background:#ef4444;color:#fff;border-radius:8px;padding:1px 8px}
-#tool{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column}
-#tool.on{display:flex}
-#bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0b1020;border-bottom:1px solid var(--line)}
-#bar button{border:0;border-radius:12px;padding:8px 14px;background:#4f46e5;color:#fff;font:800 15px Cairo,system-ui;cursor:pointer}
-#bar a{color:var(--mut);font-size:13px;text-decoration:none;margin-inline-start:auto}
-#bar b{font-size:16px}
-#fr{flex:1;width:100%;border:0;background:#fff}
+h2 img{width:30px;height:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.t{display:flex;gap:12px;align-items:flex-start;text-align:start;border:1px solid var(--line);border-radius:20px;padding:14px;background:var(--card);color:inherit;text-decoration:none;position:relative;transition:transform .15s,border-color .15s,background .15s;min-height:104px}
+.t:hover,.t:focus-visible{transform:translateY(-3px);border-color:#a5b4fc;background:rgba(255,255,255,.1);outline:none}
+.t .ic{flex:0 0 64px;height:64px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.t .ic img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.t b{display:block;font-size:17px;margin-bottom:2px}
+.t span{color:var(--mut);font-size:13.5px;line-height:1.6}
+.t.last{border-color:#fbbf24}
+.t.last::after{content:attr(data-lasttxt);position:absolute;top:8px;inset-inline-end:12px;font-size:11px;color:#fbbf24;font-weight:800}
+#none{display:none;color:var(--mut);margin-top:16px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🎬 <span data-a="منطقة الاستوديو" data-e="Studio zone">منطقة الاستوديو</span></h1>
-  <p class="sub" data-a="كل أدوات الصنع والأنيميشن والمونتاج في مكان واحد — بعيد عن الألعاب. دوس على أداة وهتفتح هنا، وزرار الرجوع بيرجعك للاستوديو." data-e="Every making, animation and editing tool in one place — away from the games. Tap a tool and it opens here; Back brings you to the studio.">كل أدوات الصنع والأنيميشن والمونتاج في مكان واحد — بعيد عن الألعاب. دوس على أداة وهتفتح هنا، وزرار الرجوع بيرجعك للاستوديو.</p>
-
-  <h2>🎞️ <span data-a="أنيميشن وفيديو" data-e="Animation & video">أنيميشن وفيديو</span></h2>
-  <div class="grid">
-    <button class="t" data-u="../app/stick.html" data-n="STICK STUDIO" style="--a:#f59e0b;--b:#ef4444"><i>NEW</i><div class="e">🎞️</div><b>STICK STUDIO</b><span class="d" data-a="اكتب جملة وخد فيلم ستيك مان كامل بالمزيكا والمؤثرات، واحفظه فيديو." data-e="Write a sentence, get a stickman film with music and effects — save it as video.">اكتب جملة وخد فيلم ستيك مان كامل بالمزيكا والمؤثرات، واحفظه فيديو.</span></button>
-    <button class="t" data-u="../app/awham.html" data-n="أوهام · LYRIC EDIT" style="--a:#8b5cf6;--b:#ec4899"><div class="e">🎵</div><b>أوهام · LYRIC EDIT</b><span class="d" data-a="إيديت موشن جرافيك لأغنية: لينك سبوتيفاي أو ساوند كلاود، والكلام بيتكتب بحركات، وتصدّره للتيك توك." data-e="Lyric motion-graphics edit: Spotify / SoundCloud link, animated words, export for TikTok.">إيديت موشن جرافيك لأغنية: لينك سبوتيفاي أو ساوند كلاود، والكلام بيتكتب بحركات، وتصدّره للتيك توك.</span></button>
-    <button class="t" data-u="../app/profile.html" data-n="DINO CLIPS" style="--a:#06b6d4;--b:#3b82f6"><div class="e">🎬</div><b>DINO CLIPS</b><span class="d" data-a="حسابك زي التيك توك — صوّر من جوه أي لعبة، مونتاج خفيف، وانشر." data-e="Your TikTok-style account — capture inside any game, light edit, post.">حسابك زي التيك توك — صوّر من جوه أي لعبة، مونتاج خفيف، وانشر.</span></button>
-  </div>
-
-  <h2>🏗️ <span data-a="بناء وتصميم" data-e="Build & design">بناء وتصميم</span></h2>
-  <div class="grid">
-    <button class="t" data-u="../town/studio.html" data-n="CITY STUDIO 3D" style="--a:#0ea5e9;--b:#6366f1"><div class="e">🏗️</div><b data-a="استوديو المدينة 3D" data-e="City Studio 3D">استوديو المدينة 3D</b><span class="d" data-a="ابنِ وغيّر شكل مدينتك 3D: مباني وطرق وديكور." data-e="Build and restyle your 3D city: buildings, roads, decor.">ابنِ وغيّر شكل مدينتك 3D: مباني وطرق وديكور.</span></button>
-    <button class="t" data-u="../games/kit.html" data-n="BLENDER KIT" style="--a:#facc15;--b:#f97316"><div class="e"><img src="../assets/img/mascot/logo_256.png" alt="" style="width:1.6em;height:1.6em;object-fit:contain"></div><b data-a="معرض بلندر" data-e="Blender Kit">معرض بلندر</b><span class="d" data-a="273 كائن ومجسم معمولين في بلندر، لفّهم 3D" data-e="273 Blender creatures and objects in 3D">273 كائن ومجسم معمولين في بلندر، لفّهم 3D</span></button>
-    <button class="t" data-u="../games/chars.html" data-n="CHARACTER LAB" style="--a:#a855f7;--b:#0ea5e9"><div class="e">🧍</div><b data-a="معمل الشخصيات" data-e="Character Lab">معمل الشخصيات</b><span class="d" data-a="ارسم بطلك وحرّكه 2D و3D من 4 جهات — كاميرا 2.5D." data-e="Draw your hero and animate it in 2D and 3D from 4 sides — 2.5D camera.">ارسم بطلك وحرّكه 2D و3D من 4 جهات — كاميرا 2.5D.</span></button>
-    <button class="t" id="hero2d" data-n="2D HERO" style="--a:#f59e0b;--b:#ec4899"><div class="e">🎭</div><b data-a="شخصيتي في الألعاب 2D" data-e="My 2D hero">شخصيتي في الألعاب 2D</b><span class="d" data-a="صمّم شخصيتك اللي بتظهر في كل ألعاب الـ2D." data-e="Design the hero that shows up in every 2D game.">صمّم شخصيتك اللي بتظهر في كل ألعاب الـ2D.</span></button>
-    <button class="t" data-u="../games/chess/studio.html" data-n="PIECE STUDIO" style="--a:#10b981;--b:#0d9488"><div class="e">🏪</div><b data-a="ستوديو قطع الشطرنج" data-e="Chess piece studio">ستوديو قطع الشطرنج</b><span class="d" data-a="اشتري واختار شكل قطع الشطرنج بتاعتك." data-e="Pick and unlock your chess piece looks.">اشتري واختار شكل قطع الشطرنج بتاعتك.</span></button>
-    <button class="t" data-u="../games/chess/index.html#maker" data-n="PIECE MAKER" style="--a:#eab308;--b:#f97316"><div class="e">🎨</div><b data-a="صانع القطع" data-e="Piece maker">صانع القطع</b><span class="d" data-a="اصنع قطعة شطرنج جديدة بإيدك." data-e="Make a brand-new chess piece by hand.">اصنع قطعة شطرنج جديدة بإيدك.</span></button>
-  </div>
+  <div class="top"><a href="../t/" id="home">🏠 <span data-a="الرئيسية" data-e="Home">الرئيسية</span></a><a href="../demo/index.html">🎮 <span data-a="الألعاب" data-e="Games">الألعاب</span></a></div>
+  <h1 data-a="🎬 منطقة الاستوديو" data-e="🎬 Studio zone">🎬 منطقة الاستوديو</h1>
+  <p class="sub" data-a="كل أدوات الصنع في مكان واحد. كل أداة بتفتح في صفحتها الكاملة، وزرار «🎬 الاستوديو» اللي فوق بيرجّعك هنا." data-e="Every making tool in one place. Each tool opens full screen, and the «🎬 Studio» button at the top brings you back here.">كل أدوات الصنع في مكان واحد.</p>
+  <input id="q" type="search" placeholder="دوّر على أداة… (فيلم، شطرنج، مدينة)" aria-label="search">
+  <div id="list"></div>
+  <p id="none" data-a="مفيش أداة بالاسم ده." data-e="No tool with that name.">مفيش أداة بالاسم ده.</p>
 </div>
-
-<div id="tool"><div id="bar"><button id="back" type="button">→ <span data-a="الاستوديو" data-e="Studio">الاستوديو</span></button><b id="tn"></b><a id="open" target="_top" href="#"><span data-a="افتح لوحده ↗" data-e="Open alone ↗">افتح لوحده ↗</span></a></div><iframe id="fr" title="studio tool" allow="fullscreen; autoplay; clipboard-write; camera; microphone" allowfullscreen></iframe></div>
-
 <script>
 (function () {
   var en = false; try { en = (localStorage.getItem('aser_lang') || 'ar') === 'en'; } catch (e) {}
-  if (en) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+  if (en) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; document.getElementById('q').placeholder = 'Find a tool… (film, chess, city)'; }
+  var T = function (a, e) { return en ? e : a; };
   [].forEach.call(document.querySelectorAll('[data-a]'), function (n) { n.textContent = en ? n.dataset.e : n.dataset.a; });
-  var tool = document.getElementById('tool'), fr = document.getElementById('fr'), tn = document.getElementById('tn'), op = document.getElementById('open');
-  function openTool(u, n) { tn.textContent = n; fr.src = u; op.href = u; tool.classList.add('on'); try { history.replaceState(null, '', '#' + encodeURIComponent(n)); } catch (e) {} }
-  function closeTool() { tool.classList.remove('on'); fr.removeAttribute('src'); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
-  document.getElementById('back').onclick = closeTool;
-  addEventListener('keydown', function (e) { if (e.key === 'Escape' && tool.classList.contains('on')) closeTool(); });
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('.t'); if (!b) return;
-    if (b.id === 'hero2d') {
-      window.DS_CHAR_NOBTN = 1;
-      var go = function () { try { DSChar.open(); } catch (x) {} };
-      if (window.DSChar) return go();
-      var s = document.createElement('script'); s.src = '../assets/js/ds_char2d.js?v=V04'; s.onload = go; document.head.appendChild(s); return;
-    }
-    openTool(b.dataset.u, b.dataset.n);
+  try { if (!matchMedia('(min-width:768px)').matches) document.getElementById('home').href = '../m/'; } catch (e) {}
+  var I = function (n) { return '../assets/img/ui3d/' + n + '.png'; };
+  // section: [id, icon, ar, en, tools]; tool: [id, icon, colour a, colour b, ar name, en name, ar text, en text, url, search words]
+  var S = [
+    ['vid', 'movie', 'فيديو وأنيميشن', 'Video & animation', [
+      ['stick', 'clapper', '#f59e0b', '#ef4444', 'استوديو الستيك', 'Stick studio', 'اكتب جملة وخد فيلم ستيك مان كامل بالمزيكا والمؤثرات، واحفظه فيديو.', 'Write one line, get a full stick-man film with music and effects, save it as a video.', '../app/stick.html', 'فيلم حلقه film stick ستيك'],
+      ['awham', 'speaker', '#8b5cf6', '#ec4899', 'أوهام · LYRIC EDIT', 'Awham · lyric edit', 'إيديت موشن جرافيك لأغنية: لينك سبوتيفاي أو ساوند كلاود أو ملف، والكلام بيتكتب بحركات.', 'A motion-graphics lyric edit: Spotify, SoundCloud or a file, words move on the beat.', '../app/awham.html', 'اغنيه مزيكا lyric music'],
+      ['moves', 'person', '#22c55e', '#0ea5e9', 'استوديو الحركات', 'Moves studio', '50 حركة جاهزة على 50 شخصية، واعمل حركاتك الخاصة.', '50 ready moves on 50 characters, and make your own.', '../games/moves.html', 'رقص حركه dance moves'],
+      ['clips', 'camera', '#06b6d4', '#3b82f6', 'DINO CLIPS', 'DINO CLIPS', 'حسابك زي التيك توك: صوّر من جوه أي لعبة، مونتاج خفيف، وانشر.', 'Your TikTok-like page: record inside any game, light editing, post.', '../app/profile.html', 'كليب تيك توك clip tiktok']
+    ]],
+    ['build', 'city', 'بناء وتصميم', 'Build & design', [
+      ['city', 'city', '#0ea5e9', '#6366f1', 'استوديو المدينة 3D', 'City studio 3D', 'ابني مدينتك 3D بإيدك: مباني وطرق وديكور، وامشي فيها.', 'Build your own 3D city by hand: buildings, roads, decor, then walk in it.', '../town/studio.html', 'مدينه بناء city build'],
+      ['kit', 'box', '#facc15', '#f97316', 'معرض Blender', 'Blender gallery', '273 كائن ومجسم معمولين في Blender، لفّهم 3D.', '273 creatures and props made in Blender, spin them in 3D.', '../games/kit.html', 'بلندر موديل blender model']
+    ]],
+    ['hero', 'people', 'شخصيات', 'Characters', [
+      ['chars', 'palette', '#a855f7', '#0ea5e9', 'معمل الشخصيات', 'Character lab', 'ارسم بطلك وحرّكه 2D و3D من 4 جهات.', 'Draw your hero and move it in 2D and 3D from 4 sides.', '../games/chars.html', 'شخصيه رسم hero draw'],
+      ['hero2d', 'star', '#f59e0b', '#ec4899', 'شخصيتي في الألعاب 2D', 'My 2D hero', 'صمّم الشخصية اللي بتظهر في كل ألعاب الـ2D.', 'Design the hero you play in every 2D game.', '../games/chars.html?open=hero2d', 'بطل hero 2d']
+    ]],
+    ['chess', 'chess', 'شطرنج', 'Chess', [
+      ['pieces', 'chess', '#10b981', '#0d9488', 'استوديو قطع الشطرنج', 'Chess piece studio', 'اعمل لحد 50 قطعة باسمك وشعارك وانشرها.', 'Make up to 50 pieces with your name and logo, and publish them.', '../games/chess/studio.html', 'قطع شطرنج chess piece'],
+      ['maker', 'sparkles', '#eab308', '#f97316', 'صانع القطع', 'Piece maker', 'اكتب القطعة بتعمل إيه، أو ارسمها، والقطعة تتعمل.', 'Say what the piece does, or draw it, and it is made.', '../games/chess/index.html#maker', 'صانع قطعه شطرنج maker chess']
+    ]]
+  ];
+  var last = ''; try { last = localStorage.getItem('ds_studio_last') || ''; } catch (e) {}
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var withFrom = function (u) { var h = u.indexOf('#'), base = h < 0 ? u : u.slice(0, h), hash = h < 0 ? '' : u.slice(h); return base + (base.indexOf('?') < 0 ? '?' : '&') + 'from=studio' + hash; };
+  document.getElementById('list').innerHTML = S.map(function (s) {
+    return '<section><h2><img src="' + I(s[1]) + '" alt="">' + esc(T(s[2], s[3])) + '</h2><div class="grid">' + s[4].map(function (t) {
+      return '<a class="t' + (t[0] === last ? ' last' : '') + '" data-id="' + t[0] + '" data-lasttxt="' + T('آخر مرة', 'last used') + '" data-w="' + esc((t[4] + ' ' + t[5] + ' ' + t[9]).toLowerCase()) + '" href="' + esc(withFrom(t[8])) + '" style="--a:' + t[2] + ';--b:' + t[3] + '">' +
+        '<div class="ic"><img src="' + I(t[1]) + '" alt=""></div><div><b>' + esc(T(t[4], t[5])) + '</b><span>' + esc(T(t[6], t[7])) + '</span></div></a>';
+    }).join('') + '</div></section>';
+  }).join('');
+  document.addEventListener('click', function (e) { var a = e.target.closest('a.t'); if (a) try { localStorage.setItem('ds_studio_last', a.dataset.id); } catch (x) {} });
+  var norm = function (s) { return s.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); };
+  document.getElementById('q').addEventListener('input', function () {
+    var q = norm(this.value.trim()), any = false;
+    [].forEach.call(document.querySelectorAll('section'), function (sec) {
+      var vis = 0; [].forEach.call(sec.querySelectorAll('a.t'), function (a) { var ok = !q || norm(a.dataset.w).indexOf(q) >= 0; a.hidden = !ok; if (ok) vis++; });
+      sec.hidden = !vis; if (vis) any = true;
+    });
+    document.getElementById('none').style.display = any ? 'none' : 'block';
   });
-  // a link like studio/index.html#STICK%20STUDIO opens that tool straight away
-  var h = decodeURIComponent((location.hash || '').slice(1)); if (h) { var t = [].filter.call(document.querySelectorAll('.t[data-n]'), function (x) { return x.dataset.n === h && x.dataset.u; })[0]; if (t) openTool(t.dataset.u, t.dataset.n); }
+  // old links like studio/index.html#STICK%20STUDIO still open the right tool
+  var OLD = { 'STICK STUDIO': 'stick', 'DINO CLIPS': 'clips', 'CITY STUDIO 3D': 'city', 'BLENDER KIT': 'kit', 'CHARACTER LAB': 'chars', '2D HERO': 'hero2d', 'PIECE STUDIO': 'pieces', 'PIECE MAKER': 'maker' };
+  var h = decodeURIComponent((location.hash || '').slice(1)), id = OLD[h] || (h.indexOf('LYRIC') >= 0 ? 'awham' : '');
+  if (id) { var a = document.querySelector('a.t[data-id="' + id + '"]'); if (a) location.replace(a.href); }
 })();
 </script>
-<script src="../assets/js/game_admin.js?v=V02" defer></script><script src="../assets/js/ds_fun.js?v=V08" defer></script></body>
+<script src="../assets/js/game_admin.js?v=V02" defer></script><script src="../assets/js/ds_fun.js?v=V08" defer></script>
+</body>
 </html>
