@@ -1,7 +1,8 @@
-// DINOSPEAR 3D kit V03 (V03: post = shared ds_gfx3d cinema pass with AO + god-rays; V02: rbox is now exactly w×h×d) — shared by the 3D copies of the 2D games (dash3d, duel3d, arcade3d, versus3d).
+// DINOSPEAR 3D kit V04 (V04: the dino is the Blender model hero_dino.glb; V03: V03: post = shared ds_gfx3d cinema pass with AO + god-rays; V02: rbox is now exactly w×h×d) — shared by the 3D copies of the 2D games (dash3d, duel3d, arcade3d, versus3d).
 // three.js r169 (same as engine.js). Gives: renderer with filmic tone mapping + soft shadows, gradient sky, sun/fill/rim lights,
 // cached PBR materials, a pooled glowing-particle system, a cute 3D dino builder, bloom on strong devices, and AR/EN helpers.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 export { THREE };
 
 // ---------- language + storage ----------
@@ -202,9 +203,40 @@ export function dino(color, o = {}) {
   const tail = cyl(0.04, 0.26, 0.8, body, 10); tail.rotation.z = Math.PI / 2 + 0.45; tail.position.set(-0.62, 0.62, 0); g.add(tail); g.userData.tail = tail;
   const sp = mat(o.spikes || 0xfde047, { r: 0.4 });
   for (let i = 0; i < 4; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.2, 6), sp); c.position.set(0.35 - i * 0.28, 1.25 - i * 0.12 + (i === 0 ? 0.35 : 0), 0); c.rotation.z = 0.3 * i; c.castShadow = true; g.add(c); }
-  if (o.scarf) { const sc = cyl(0.3, 0.32, 0.1, mat(o.scarf, { r: 0.7 }), 16); sc.position.set(0.35, 1.08, 0); sc.rotation.z = -0.4; g.add(sc); }
+  if (o.scarf) { const sc = cyl(0.3, 0.32, 0.1, mat(o.scarf, { r: 0.7 }), 16); sc.position.set(0.35, 1.08, 0); sc.rotation.z = -0.4; sc.userData.keep = 1; g.add(sc); }
   g.userData.t = 0;
+  heroGLB(g, color, o);
   return g;
+}
+// V04 (14/12, V2.18): the dino is now the Blender model assets/models/game/hero_dino.glb (made by blender_src/make_game_kit.py).
+// dino() still returns at once with the simple shape, then the Blender dino takes its place as soon as the file is loaded
+// (one download, every dino after that is a clone). Its parts legL / legR / armL / armR / tail move like before.
+// localStorage ds_blender = 'off' keeps the old shape.
+let heroP = null;
+function loadHero() {
+  if (!heroP) heroP = new Promise((res) => {
+    try { new GLTFLoader().load(new URL('../assets/models/game/hero_dino.glb?v=V01', import.meta.url).href, (gl) => res(gl.scene), undefined, () => res(null)); } catch (e) { res(null); }
+  });
+  return heroP;
+}
+function heroGLB(g, color, o) {
+  try { if (localStorage.getItem('ds_blender') === 'off') return; } catch (e) {}
+  loadHero().then((src) => {
+    if (!src) return;
+    const m = src.clone(true), cols = { Paint: color, Belly: o.belly || 0xfef3c7, Spike: o.spikes || 0xfde047 }, made = {};
+    m.traverse((n) => {
+      if (!n.isMesh) return;
+      n.castShadow = true; n.receiveShadow = true;
+      const fix = (mt) => { const base = (mt.name || '').replace(/\.\d+$/, ''); if (cols[base] == null) return mt; if (!made[base]) { made[base] = mt.clone(); made[base].color.set(cols[base]); } return made[base]; };
+      n.material = Array.isArray(n.material) ? n.material.map(fix) : fix(n.material);
+    });
+    const keep = g.children.filter((c) => c.userData.keep);
+    while (g.children.length) g.remove(g.children[0]);
+    g.add(m); keep.forEach((c) => g.add(c));
+    const u = g.userData;
+    for (const k of ['legL', 'legR', 'armL', 'armR', 'tail']) u[k] = m.getObjectByName(k) || null;
+    u.blender = true;
+  });
 }
 // little run/idle animation for the dino
 export function animDino(g, dt, speed, air) {
@@ -212,6 +244,7 @@ export function animDino(g, dt, speed, air) {
   const s = air ? 0.6 : Math.min(1, Math.abs(speed) / 4);
   if (u.legL) { u.legL.rotation.z = Math.sin(u.t * 3) * 0.7 * s; u.legR.rotation.z = -Math.sin(u.t * 3) * 0.7 * s; }
   if (u.tail) u.tail.rotation.y = Math.sin(u.t * 1.5) * 0.3;
+  if (u.armL && u.armR) { u.armL.rotation.z = -Math.sin(u.t * 3) * 0.5 * s; u.armR.rotation.z = Math.sin(u.t * 3) * 0.5 * s; }
 }
 
 // a soft round shadow blob (cheap, also works with shadows off)

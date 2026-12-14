@@ -1,16 +1,16 @@
 {
- "v": "V94",
- "ver": "V2.17.1",
+ "v": "V95",
+ "ver": "V2.18.0",
  "date": "2026-12-14",
  "ar": [
-  "🔑 رجعت صفحة الدخول: اللي مش داخل بحسابه بيشوف «تسجيل الدخول» و«حساب جديد» و«نسيت الباسورد» أول ما يفتح الموقع، وبعد ما يدخل بيروح على نسخة جهازه",
-  "📱 زرار «🔑 دخول» فوق في نسخة الموبايل، و«دوس هنا عشان تدخل» في نسخة الآيباد واللابتوب، و3 زراير جديدة في «أنا»: الدخول وحسابي، حساب جديد، نسيت الباسورد",
-  "🎂 فيلم عيد الميلاد مابقاش بيغطّي صفحة الدخول"
+  "🦖 الدينو بقى معمول في Blender: جسم واحد ناعم، وعينين كبار، وشوك على ضهره، ورجلين وإيدين وديل بيتحركوا وهو بيجري",
+  "🎮 دخل في Shadow Dash 3D، والمبارزة 3D، وأركيد 3D (9 ألعاب)، وVersus 3D، وبياخد لون كل لاعب",
+  "🧱 قطع Blender جديدة جاهزة للألعاب الجاية: زومبي، وصندوق، وبرميل، وصخرة، وشجرة، وعملة، وشوك"
  ],
  "en": [
-  "🔑 The sign-in page is back: if you are not signed in you see «Sign in», «Sign up» and «Forgot password» first, then your device version",
-  "📱 A «🔑 Sign in» button in the phone version, «Tap here to sign in» in the iPad & laptop version, and 3 new buttons in «Me»: Sign in & my account, Sign up, Forgot password",
-  "🎂 The birthday movie no longer covers the sign-in page"
+  "🦖 The dino is now made in Blender: one smooth body, big eyes, back spikes, and legs, arms and tail that move as it runs",
+  "🎮 It is in Shadow Dash 3D, Duel 3D, Arcade 3D (9 games) and Versus 3D, in each player's colour",
+  "🧱 New Blender pieces ready for the next games: zombie, crate, barrel, rock, tree, coin, spikes"
  ],
  "features": 18
 }
