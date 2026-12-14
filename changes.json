@@ -1,5 +1,20 @@
 [
  {
+  "v": "V94",
+  "ver": "V2.17.1",
+  "date": "2026-12-14",
+  "ar": [
+   "🔑 رجعت صفحة الدخول: اللي مش داخل بحسابه بيشوف «تسجيل الدخول» و«حساب جديد» و«نسيت الباسورد» أول ما يفتح الموقع، وبعد ما يدخل بيروح على نسخة جهازه",
+   "📱 زرار «🔑 دخول» فوق في نسخة الموبايل، و«دوس هنا عشان تدخل» في نسخة الآيباد واللابتوب، و3 زراير جديدة في «أنا»: الدخول وحسابي، حساب جديد، نسيت الباسورد",
+   "🎂 فيلم عيد الميلاد مابقاش بيغطّي صفحة الدخول"
+  ],
+  "en": [
+   "🔑 The sign-in page is back: if you are not signed in you see «Sign in», «Sign up» and «Forgot password» first, then your device version",
+   "📱 A «🔑 Sign in» button in the phone version, «Tap here to sign in» in the iPad & laptop version, and 3 new buttons in «Me»: Sign in & my account, Sign up, Forgot password",
+   "🎂 The birthday movie no longer covers the sign-in page"
+  ]
+ },
+ {
   "v": "V93",
   "ver": "V2.17.0",
   "date": "2026-12-14",

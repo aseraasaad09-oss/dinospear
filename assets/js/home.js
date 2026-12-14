@@ -72,6 +72,7 @@
     $('uname').placeholder = m === 'up' ? '' : DSA.t('Name, email or phone', 'الاسم أو الإيميل أو رقم التليفون'); var fg = document.getElementById('forgotBtn'); if (fg) fg.hidden = m === 'up';
   }
   $('tIn').onclick = function () { setMode('in'); }; $('tUp').onclick = function () { setMode('up'); };
+  if (location.hash === '#signup') setTimeout(function () { setMode('up'); }, 0);
   function status(msg, cls) { var s = $('ast'); s.textContent = msg || ''; s.className = 'status' + (cls ? ' ' + cls : ''); }
   function errText(e) {
     var m = (e && (e.message || e.code)) || '';
@@ -99,6 +100,7 @@
   });
   function show(user) {
     var on = !!user;
+    if (on && window.__dsGate) { var g = window.__dsGate; window.__dsGate = null; location.replace(g); return; }   // V2.17.1: signed in → your device version
     $('gate').hidden = on; $('site').hidden = !on; $('nav').hidden = !on; $('outBtn').hidden = !on; var ab = document.getElementById('accBtn'); if (ab) ab.hidden = !on; var nt = document.getElementById('navTog'); if (nt) nt.hidden = !on;
     var nm = on ? ((user.user_metadata && user.user_metadata.username) || '') : '';
     $('who').textContent = nm;
@@ -112,6 +114,7 @@
     $('who').style.cursor = 'pointer'; $('who').title = DSA.t('My account', 'حسابي'); $('who').onclick = function () { DSACC.open(sb); };
     DSACC.watch(sb);
     setMode(mode);
+    if (location.hash === '#forgot') setTimeout(function () { DSACC.forgot(sb); }, 300);   // V2.17.1: links from the phone / iPad versions
   }
   if (sb) {
     // Stage 20: sign in with an account you already have (Google / Discord / GitHub…), no phone number.
@@ -449,7 +452,7 @@
     setTimeout(function () { t && t.remove(); }, 12000);
   }, 600000);
   // V10: in-app updates — the app checks by itself, shows "new update" with what changed, one tap updates
-  var APP_V = 'V93';
+  var APP_V = 'V94';
   var UPD = { box: null, shown: '' };
   function wipeAndReload() {
     var p = [];

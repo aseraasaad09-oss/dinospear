@@ -1,20 +1,16 @@
 {
- "v": "V93",
- "ver": "V2.17.0",
+ "v": "V94",
+ "ver": "V2.17.1",
  "date": "2026-12-14",
  "ar": [
-  "🕳️ لعبة جديدة: DINO DEPTHS. دينو وقع في بير قديم ضلمة: الكهف منوّر بنور حقيقي (فوانيس، مشروم بينوّر، كور نور)، والفوانيس بتحفظ مكانك",
-  "🪶 ريشة بتخليك تنط مرتين، و💎 كريستالة اندفاع بتكسر الحيطان المشروخة، و🏺 5 أوض سرية والبومة 🦉 بتقولك على الحيطان اللي تتعدّي",
-  "🌐 أونلاين بشاشة تاكسي الإسكندرية: بتشوف اللاعبين التانيين جوه نفس الكهف زي أشباح منوّرة، وبتعرف مين طلع للنور الأول",
-  "🎮 دراع البلايستيشن أو الإكس بوكس أو أي دراع بقى بيشغّل كل ألعاب الموقع لوحده",
-  "✨ كل الزراير في الموقع بقى ليها ضغطة وموجة صغيرة لما تلمسها (بتتقفل لو اخترت حركة أقل)"
+  "🔑 رجعت صفحة الدخول: اللي مش داخل بحسابه بيشوف «تسجيل الدخول» و«حساب جديد» و«نسيت الباسورد» أول ما يفتح الموقع، وبعد ما يدخل بيروح على نسخة جهازه",
+  "📱 زرار «🔑 دخول» فوق في نسخة الموبايل، و«دوس هنا عشان تدخل» في نسخة الآيباد واللابتوب، و3 زراير جديدة في «أنا»: الدخول وحسابي، حساب جديد، نسيت الباسورد",
+  "🎂 فيلم عيد الميلاد مابقاش بيغطّي صفحة الدخول"
  ],
  "en": [
-  "🕳️ New game: DINO DEPTHS. Dino fell down a dark old well: real light in the cave (lanterns, glowing mushrooms, light orbs), and lanterns save your place",
-  "🪶 A feather for double jump, 💎 a dash crystal that breaks cracked walls, 🏺 5 secret rooms, and the owl 🦉 shows walls you can walk through",
-  "🌐 Online with the car-game style screen: other players show up in the same cave as glowing ghosts, and you see who reached the sun first",
-  "🎮 Any game controller (PlayStation, Xbox, others) now plays every game on the site",
-  "✨ Every button on the site now has a small press and ripple (off when you pick less motion)"
+  "🔑 The sign-in page is back: if you are not signed in you see «Sign in», «Sign up» and «Forgot password» first, then your device version",
+  "📱 A «🔑 Sign in» button in the phone version, «Tap here to sign in» in the iPad & laptop version, and 3 new buttons in «Me»: Sign in & my account, Sign up, Forgot password",
+  "🎂 The birthday movie no longer covers the sign-in page"
  ],
  "features": 18
 }

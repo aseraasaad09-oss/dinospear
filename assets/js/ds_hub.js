@@ -1,4 +1,4 @@
-/* DINOSPEAR hub V03 (V2.17: DINO DEPTHS) · V02 (V2.16: DINO Chat) · V01 (V2.15): one list of every place in the site, shared by the phone version (/m/) and the iPad + laptop version (/t/).
+/* DINOSPEAR hub V04 (V2.17.1: sign in / sign up / forgot password back in «Me») · V03 (V2.17: DINO DEPTHS) · V02 (V2.16: DINO Chat) · V01 (V2.15): one list of every place in the site, shared by the phone version (/m/) and the iPad + laptop version (/t/).
    Each item: id, section, icon (Blender 3D icon in assets/img/ui3d), Arabic + English name and one-line text, path from the site root. */
 (function () {
   var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
@@ -31,6 +31,9 @@
     ['friend', 'people', 'heart', 'صحابي', 'Friends', 'صحابك واللي بعتولك', 'Your friends and requests', 'app/friend.html'],
     ['ideas', 'people', 'sparkles', 'لوحة الأفكار', 'Ideas board', 'اقترح فكرة أو بلّغ عن مشكلة', 'Suggest an idea or report a bug', 'app/ideas.html'],
     ['discord', 'people', 'signal', 'ديسكورد', 'Discord', 'سيرفر DINOSPEAR', 'The DINOSPEAR server', 'https://discord.gg/zyqsh6mMw'],
+    ['login', 'me', 'key2', 'الدخول وحسابي', 'Sign in & my account', 'ادخل، أو اعمل حساب جديد، أو غيّر اسمك والباسورد', 'Log in, sign up, or change your name and password', 'index.html?home=1'],
+    ['signup', 'me', 'plus', 'حساب جديد', 'Sign up', 'اعمل حساب في دقيقة: اسم وباسورد بس', 'Make an account in a minute: a name and a password', 'index.html?home=1#signup'],
+    ['forgot', 'me', 'lock', 'نسيت الباسورد', 'Forgot password', 'رجّع حسابك بالإيميل أو التليفون', 'Get your account back by email or phone', 'index.html?home=1#forgot'],
     ['profile', 'me', 'person', 'بروفايلي', 'My profile', 'اسمك وشكلك وفلوسك', 'Your name, look and money', 'app/profile.html'],
     ['coll', 'me', 'star', 'مجموعتي', 'My collection', 'الكروت والكائنات اللي جمعتها', 'Cards and creatures you collected', 'app/collection.html'],
     ['guide', 'me', 'key2', 'الشرح', 'Guide', 'إزاي تلعب كل حاجة', 'How everything works', 'app/guide.html'],
@@ -39,13 +42,17 @@
   ];
   var items = L.map(function (r) { return { id: r[0], sec: r[1], icon: I(r[2]), name: EN ? r[4] : r[3], text: EN ? r[6] : r[5], href: r[7], tag: r[8] || '' }; });
   function T(a, b) { return EN ? b : a; }
+  if (signed()) items = items.filter(function (x) { return x.id !== 'signup' && x.id !== 'forgot'; });   // V04: signed in → only «my account»
   function me() { var n = ''; try { n = localStorage.getItem('ds_name') || ''; } catch (e) {} return n; }
+  // V04: signed in? (a Supabase session on this device) · a 5-day visitor?
+  function signed() { try { return Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k) && localStorage.getItem(k); }); } catch (e) { return false; } }
+  function guest() { try { var g = JSON.parse(localStorage.getItem('ds_guest') || 'null'); return g && g.exp > Date.now() ? g : null; } catch (e) { return null; } }
   function recent() { try { return JSON.parse(localStorage.getItem('ds_hub_recent') || '[]'); } catch (e) { return []; } }
   function visit(id) { var r = recent().filter(function (x) { return x !== id; }); r.unshift(id); try { localStorage.setItem('ds_hub_recent', JSON.stringify(r.slice(0, 6))); } catch (e) {} }
   function go(it, root) {
     if (it.href === '#classic') { try { localStorage.setItem('ds_ui', 'classic'); sessionStorage.setItem('ds_home', ''); } catch (e) {} location.href = root + 'world/'; return; }
     visit(it.id); if (/^https?:/.test(it.href)) { window.open(it.href, '_blank', 'noopener'); return; } location.href = root + it.href;
   }
-  window.DSHub = { EN: EN, T: T, SEC: SEC, items: items, me: me, recent: recent, go: go,
+  window.DSHub = { EN: EN, T: T, SEC: SEC, items: items, me: me, signed: signed, guest: guest, recent: recent, go: go,
     byId: function (id) { for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i]; return null; } };
 })();

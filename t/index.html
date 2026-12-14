@@ -92,7 +92,7 @@ section.v{display:none}section.v.on{display:block;animation:in .3s cubic-bezier(
     <div class="box"><h3 id="recH"></h3><div id="rec"></div></div>
   </aside>
 </div>
-<script src="../assets/js/ds_hub.js?v=V03"></script><script src="../assets/js/ds_feel.js?v=V01" async></script>
+<script src="../assets/js/ds_hub.js?v=V04"></script><script src="../assets/js/ds_feel.js?v=V01" async></script>
 <script>
 (function () {
   var H = DSHub, T = H.T, $ = function (i) { return document.getElementById(i); }, R = '../';
@@ -100,7 +100,8 @@ section.v{display:none}section.v.on{display:block;animation:in .3s cubic-bezier(
   if (H.EN) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
   var name = H.me();
   $('sub').textContent = T('نسخة الآيباد واللابتوب', 'iPad & laptop');
-  $('nm').textContent = name || T('ضيف', 'Guest'); $('nmS').textContent = name ? T('أهلًا بيك تاني 👋', 'Welcome back 👋') : T('سجّل من بروفايلي', 'Sign in from My profile');
+  $('nm').textContent = name || T('ضيف', 'Guest'); $('nmS').textContent = H.signed() ? T('أهلًا بيك تاني 👋', 'Welcome back 👋') : T('🔑 دوس هنا عشان تدخل أو تعمل حساب', '🔑 Tap here to sign in or sign up');
+  (function () { var bx = $('nm').closest('.box'); bx.style.cursor = 'pointer'; bx.title = T('الدخول وحسابي', 'Sign in & my account'); bx.onclick = function () { location.href = R + 'index.html?home=1'; }; })();   // V2.17.1
   $('newsH').textContent = T('الجديد في التحديث', 'What is new'); $('recH').textContent = T('آخر أماكن فتحتها', 'Recently opened');
   function tag(it) { return it.tag ? '<em class="tag ' + it.tag + '">' + (it.tag === 'new' ? T('جديد', 'NEW') : T('مميز', 'TOP')) + '</em>' : ''; }
   function card(it) { return '<button class="card" data-id="' + it.id + '"><img src="' + R + it.icon + '" alt="" loading="lazy"><b>' + esc(it.name) + tag(it) + '</b><small>' + esc(it.text) + '</small></button>'; }
