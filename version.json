@@ -1,16 +1,14 @@
 {
- "v": "V100",
- "ver": "V2.20.0",
+ "v": "V101",
+ "ver": "V2.20.1",
  "date": "2026-12-14",
  "ar": [
-  "🪖 DINO WAR: مدينة 3D جديدة من الأول، كل مبانيها ودباباتها معمولة في Blender",
-  "⚔️ احمي القلعة الخضرا، اركب الدبابة، اهزم موجات الزومبي والدبابات، واحتل القلعة الحمرا",
-  "🏦 بنك يحفظ فلوسك، 🛒 محل ترقيات، وبوابات للعالم 3D والمدينة القديمة و ASER WORLD وكل الألعاب"
+  "♟️ الشطرنج: الكش مات بيخلّص الدور على طول، مش لازم تاكل الملك",
+  "♟️ مش هتقدر تحرك قطعة تسيب ملكك في كش، وبيظهر «كش!» لما ملكك يتهدد"
  ],
  "en": [
-  "🪖 DINO WAR: a brand-new 3D city, every building and tank made in Blender",
-  "⚔️ Guard the green fort, drive the tank, beat zombie and tank waves, take the red fort",
-  "🏦 A bank that keeps your coins, 🛒 an upgrade shop, and gates to World 3D, the old town, ASER WORLD and all games"
+  "♟️ Chess: checkmate ends the game at once, no need to eat the king",
+  "♟️ You can't make a move that leaves your king in check, and «Check!» shows when your king is attacked"
  ],
  "features": 18
 }

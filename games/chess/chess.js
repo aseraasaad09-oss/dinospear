@@ -93,7 +93,7 @@
     { id: 'chaos', n: ['Chaos', 'الفوضى'], row: '', ext: '', pawn: 'P', promo: 'Q', chaos: 1 }
   ];
   var RULES = [
-    { id: 'normal', n: ['Normal', 'عادي'], d: ['Eat the king to knock a player out. Last one standing wins.', 'كُل الملك عشان تطلّع اللاعب. آخر واحد يفضل هو الكسبان.'] },
+    { id: 'normal', n: ['Normal', 'عادي'], d: ['Checkmate the king to knock a player out (no need to eat it). Last one standing wins.', 'كش مات للملك بيطلّع اللاعب على طول (مش لازم تاكل الملك). آخر واحد يفضل هو الكسبان.'] },
     { id: 'zombie', n: ['Zombie', 'زومبي'], d: ['Every piece you eat comes back on your side as a 🧟 zombie, on the square you came from.', 'كل قطعة تاكلها بترجع في صفّك 🧟 زومبي في المكان اللي جيت منه.'] },
     { id: 'mutant', n: ['Mutant', 'متحوّل'], d: ['The piece that eats turns into the piece it ate.', 'القطعة اللي بتاكل بتتحوّل للقطعة اللي كلتها.'] },
     { id: 'atomic', n: ['Atomic', 'ذري'], d: ['Eating blows up the square: both pieces and every non-pawn next to it die (kings too!).', 'الأكل بيفجّر المربع: القطعتين وكل اللي جنبهم يموتوا ماعدا العساكر (حتى الملوك!).'] },
@@ -220,7 +220,27 @@
     for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; var nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= G.H) continue; var j = ny * W + nx, q = G.c[j]; if (q && q.o !== pc.o && !immune(q)) out.push(j); }
     return out;
   }
-  function allMoves(G, p) { var out = []; for (var i = 0; i < G.c.length; i++) { var c = G.c[i]; if (c && c.o === p) { gen(G, i).forEach(function (j) { out.push([i, j, 0]); }); genAbsorb(G, i).forEach(function (j) { out.push([i, j, 1]); }); } } return out; }
+  function pseudo(G, p) { var out = []; for (var i = 0; i < G.c.length; i++) { var c = G.c[i]; if (c && c.o === p) { gen(G, i).forEach(function (j) { out.push([i, j, 0]); }); genAbsorb(G, i).forEach(function (j) { out.push([i, j, 1]); }); } } return out; }
+  // V03 (14/12): real check + checkmate. A move that leaves your own king attacked is not allowed; no safe move + king attacked =
+  // checkmate (that player is out at once, nobody has to eat the king); no safe move + not attacked = stalemate.
+  // Atomic keeps the old 'eat the king' way (kings can blow up from far away).
+  function chk(G) { return !G.r.atomic; }
+  function inCheck(G, p) {
+    var kings = {}, any = false; for (var i = 0; i < G.c.length; i++) { var c = G.c[i]; if (c && c.o === p && royal(c)) { kings[i] = 1; any = true; } }
+    if (!any) return false;
+    for (var k = 0; k < G.c.length; k++) { var d = G.c[k]; if (!d || d.o === p || !G.pl[d.o] || !G.pl[d.o].alive) continue;
+      var L = gen(G, k); for (var a = 0; a < L.length; a++) if (kings[L[a]]) return true;
+      var A = genAbsorb(G, k); for (var b2 = 0; b2 < A.length; b2++) if (kings[A[b2]]) return true; }
+    return false;
+  }
+  function safe(G, p, f, t, kind) {
+    var c0 = G.c, g = { W: G.W, H: G.H, h: G.h, r: G.r, pl: G.pl, fl: G.fl, floors: G.floors, tid: G.tid, c: c0.slice() };
+    if (kind) g.c[t] = null; else { g.c[t] = c0[f]; g.c[f] = null; }
+    return !inCheck(g, p);
+  }
+  function allMoves(G, p) { var L = pseudo(G, p); if (!chk(G)) return L; return L.filter(function (m) { return safe(G, p, m[0], m[1], m[2]); }); }
+  function genL(G, i) { var L = gen(G, i), pc = G.c[i]; if (!pc || !chk(G)) return L; return L.filter(function (j) { return safe(G, pc.o, i, j, 0); }); }
+  function absL(G, i) { var L = genAbsorb(G, i), pc = G.c[i]; if (!pc || !chk(G)) return L; return L.filter(function (j) { return safe(G, pc.o, i, j, 1); }); }
   function hasMove(G, p) { for (var i = 0; i < G.c.length; i++) { var c = G.c[i]; if (c && c.o === p && gen(G, i).length) return true; } return false; }
   function royal(c) { return c && PIECES[c.t] && PIECES[c.t].royal; }
   function out(G, o, ev) { if (!G.pl[o].alive) return; G.pl[o].alive = false; ev.push({ out: o }); for (var i = 0; i < G.c.length; i++) if (G.c[i] && G.c[i].o === o) G.c[i] = null; }
@@ -238,7 +258,7 @@
     if (kind) {   // swallow without moving
       var ab = PIECES[pc.t].ab || {}; kill(G, to, ev); ev.push({ swallow: from });
       var al0 = alive(G); if (al0.length <= 1) { G.over = true; G.win = al0.length ? al0[0] : -1; return ev; }
-      if (ab.free) { pc.fu = G.tid; if (!allMoves(G, mover).length) next(G, mover); } else next(G, mover);
+      if (ab.free) { pc.fu = G.tid; if (!allMoves(G, mover).length) next(G, mover, ev); } else next(G, mover, ev);
       return ev;
     }
     pc.mv = 1;
@@ -261,17 +281,22 @@
     }
     var al = alive(G);
     if (!G.over && al.length <= 1) { G.over = true; G.win = al.length ? al[0] : -1; }
-    if (!G.over) next(G, mover);
+    if (!G.over) next(G, mover, ev);
     if (!G.over && G.n > 600) { G.over = true; G.win = -1; }
     return ev;
   }
-  function next(G, mover) {
-    if (G.r.double && G.left > 1 && G.pl[mover].alive && hasMove(G, mover)) { G.left--; G.tid++; return; }
+  function next(G, mover, ev) {
+    ev = ev || [];
+    if (G.r.double && G.left > 1 && G.pl[mover].alive && allMoves(G, mover).length) { G.left--; G.tid++; return; }
     var n = G.pl.length, p = G.turn;
     for (var k = 0; k < n; k++) {
       p = (p + 1) % n;
       if (!G.pl[p].alive) continue;
-      if (allMoves(G, p).length) { G.turn = p; G.left = G.r.double ? 2 : 1; G.tid++; return; }
+      if (allMoves(G, p).length) { G.turn = p; G.left = G.r.double ? 2 : 1; G.tid++; if (chk(G) && inCheck(G, p)) ev.push({ check: p }); return; }
+      if (chk(G) && inCheck(G, p)) {   // checkmate: out now
+        ev.push({ mate: p }); out(G, p, ev);
+        var al = alive(G); if (al.length <= 1) { G.over = true; G.win = al.length ? al[0] : -1; return; }
+      } else if (chk(G) && alive(G).length === 2) { ev.push({ stale: p }); G.over = true; G.win = -1; return; }   // stalemate = draw
     }
     G.over = true; G.win = -1;   // nobody can move: draw
   }
@@ -377,6 +402,6 @@
   }
 
   window.CHX = { PIECES: PIECES, BASE_IDS: BASE_IDS, ARMIES: ARMIES, RULES: RULES, BOARDS: BOARDS, TOTAL: TOTAL, COLS: COLS, SIDES: SIDES,
-    variant: variant, newGame: newGame, rate: rate, gen: gen, genAbsorb: genAbsorb, apply: apply, allMoves: allMoves, aiMove: aiMove, visible: visible, royal: royal, pname: pname,
+    variant: variant, newGame: newGame, rate: rate, gen: genL, genAbsorb: absL, rawGen: gen, inCheck: inCheck, apply: apply, allMoves: allMoves, aiMove: aiMove, visible: visible, royal: royal, pname: pname,
     seatsFor: seatsFor, place: place, armyRow: armyRow, rng: rng, loadCustom: loadCustom, vcache: function () { vcache = {}; }, store: store, T: T, esc: esc, lang: lang, $: $ };
 })();

@@ -215,6 +215,7 @@
     var ev = X.apply(G, f, t, k), fx = {};
     if (rate && human) { tally[who] = tally[who] || {}; tally[who][rate] = (tally[who][rate] || 0) + 1; }
     ev.forEach(function (e) { if (e.boom != null) { fx[e.boom] = 1; } if (e.out != null) info('💥 ' + nameOf(e.out) + T(' is out!', ' خرج!')); if (e.swallow != null) info('😋 ' + T('Swallowed!', 'اتبلعت!')); });
+    ev.forEach(function (e) { if (e.check != null) info('⚠️ ' + T('Check! ', 'كش! ') + nameOf(e.check)); if (e.stale != null) info('🤝 ' + nameOf(e.stale) + T(' has no move: draw', ' ملوش حركة: تعادل')); if (e.mate != null) { G.mated = 1; info('♚ ' + T('Checkmate! ', 'كش مات! ') + nameOf(e.mate) + T(' is out', ' خرج')); } });
     if (mine && NET) NET.room.send('mv', { n: G.n - 1, f: f, t: t, k: k });
     draw(fx);
     ev.forEach(function (e) { if (e.dead != null && P[e.t] && P[e.t].royal) breakKing(e.dead, { t: e.t, o: e.o }); });
@@ -231,7 +232,7 @@
   }
   function finish() {
     var w = G.win, me = viewer(), won = w >= 0 && isMine(w);
-    $('eT').textContent = w < 0 ? T('Draw!', 'تعادل!') : (won && (NET || S.vs === 'ai') ? T('You win! 🏆', 'كسبت! 🏆') : nameOf(w) + T(' wins!', ' كسب!'));
+    $('eT').textContent = (G.mated && w >= 0 ? T('Checkmate! ', 'كش مات! ') : '') + (w < 0 ? T('Draw!', 'تعادل!') : (won && (NET || S.vs === 'ai') ? T('You win! 🏆', 'كسبت! 🏆') : nameOf(w) + T(' wins!', ' كسب!')));
     var tl = seats.map(function (s, i) { return tally[i] && s !== 'ai' ? '<div><i class="dot" style="background:' + X.COLS[i].bg + '"></i> ' + Object.keys(RATE).filter(function (r) { return tally[i][r]; }).map(function (r) { return RATE[r][0] + ' ' + tally[i][r]; }).join('  ') + '</div>' : ''; }).join('');
     $('eS').innerHTML = esc(G.name) + (tl ? '<div style="margin-top:8px;line-height:2">' + tl + '</div>' : '');
     if (G.vi != null && G.vi >= 0 && (won || S.vs === 'local')) { S.done[G.vi] = 1; store.set('chx_done', S.done); }

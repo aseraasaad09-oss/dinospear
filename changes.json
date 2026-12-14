@@ -1,5 +1,18 @@
 [
  {
+  "v": "V101",
+  "ver": "V2.20.1",
+  "date": "2026-12-14",
+  "ar": [
+   "♟️ الشطرنج: الكش مات بيخلّص الدور على طول، مش لازم تاكل الملك",
+   "♟️ مش هتقدر تحرك قطعة تسيب ملكك في كش، وبيظهر «كش!» لما ملكك يتهدد"
+  ],
+  "en": [
+   "♟️ Chess: checkmate ends the game at once, no need to eat the king",
+   "♟️ You can't make a move that leaves your king in check, and «Check!» shows when your king is attacked"
+  ]
+ },
+ {
   "v": "V100",
   "ver": "V2.20.0",
   "date": "2026-12-14",
