@@ -1,16 +1,18 @@
 {
- "v": "V95",
- "ver": "V2.18.0",
+ "v": "V96",
+ "ver": "V2.18.1",
  "date": "2026-12-14",
  "ar": [
-  "🦖 الدينو بقى معمول في Blender: جسم واحد ناعم، وعينين كبار، وشوك على ضهره، ورجلين وإيدين وديل بيتحركوا وهو بيجري",
-  "🎮 دخل في Shadow Dash 3D، والمبارزة 3D، وأركيد 3D (9 ألعاب)، وVersus 3D، وبياخد لون كل لاعب",
-  "🧱 قطع Blender جديدة جاهزة للألعاب الجاية: زومبي، وصندوق، وبرميل، وصخرة، وشجرة، وعملة، وشوك"
+  "🏃 Rush 3D: الدينو الجديد بتاع Blender بيجري في الشارع، والعملات بقت من Blender وبتلف",
+  "🏍️ موتوسيكل 3D: موتوسيكل Blender بعجل بيلف، وراكب Blender قاعد عليه",
+  "🎨 بطل الألوان: الشجر والصخور والبطل نفسه بقوا من Blender",
+  "🐞 موتوسيكل 3D: خانة العملات مبقتش مستخبية تحت زرار الأونلاين"
  ],
  "en": [
-  "🦖 The dino is now made in Blender: one smooth body, big eyes, back spikes, and legs, arms and tail that move as it runs",
-  "🎮 It is in Shadow Dash 3D, Duel 3D, Arcade 3D (9 games) and Versus 3D, in each player's colour",
-  "🧱 New Blender pieces ready for the next games: zombie, crate, barrel, rock, tree, coin, spikes"
+  "🏃 Rush 3D: the new Blender dino runs down the street, and the coins are spinning Blender coins",
+  "🏍️ Moto 3D: a Blender motorbike with turning wheels and a Blender rider on it",
+  "🎨 Hue Hero: the trees, rocks and the hero are now Blender models",
+  "🐞 Moto 3D: the coins box is no longer hidden under the online button"
  ],
  "features": 18
 }

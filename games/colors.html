@@ -168,8 +168,17 @@ const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, r
 // ground: a big grey meadow that gets its green back under every splash
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260, 1, 1), std(0x4ade80, { flatShading: false })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 const gp = paintable(ground, 0); paintables.pop(); // the ground follows the world %
-// props
-function tree(x, z) { const g = new THREE.Group(); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2, 7), std(0x92400e)); t.position.y = 1; g.add(t); const s = 1 + rnd() * 0.6;
+// props — V2.18.1: trees and rocks are the Blender models (assets/models/game, from blender_src/make_game_kit.py) when they load in time;
+// localStorage ds_blender='off' keeps the old shapes. rnd() is still called the same number of times, so the world stays the same.
+const BLK = {};
+await (async () => { let off = false; try { off = localStorage.getItem('ds_blender') === 'off'; } catch (e) {} if (off) return;
+  try { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); const l = new GLTFLoader();
+    await Promise.race([Promise.all(['tree', 'rock', 'person'].map(n => new Promise(res => l.load(new URL(n === 'person' ? 'models/person.glb' : '../assets/models/game/' + n + '.glb?v=V01', location.href).href, g => { BLK[n] = g.scene; res(); }, undefined, () => res())))), new Promise(r => setTimeout(r, 5000))]);
+  } catch (e) {} })();
+const blk = (n, sc) => { const m = BLK[n].clone(true); m.scale.setScalar(sc); m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return m; };
+function tree(x, z) { if (BLK.tree) { const s = 1 + rnd() * 0.6, g = new THREE.Group(); g.add(blk('tree', 1.55 * s)); g.rotation.y = x * 7 % 6.28; g.position.set(x, 0, z); scene.add(g); return paintable(g, 2.2); }
+  return treeOld(x, z); }
+function treeOld(x, z) { const g = new THREE.Group(); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2, 7), std(0x92400e)); t.position.y = 1; g.add(t); const s = 1 + rnd() * 0.6;
   [0, 1, 2].forEach(i => { const c = new THREE.Mesh(new THREE.ConeGeometry(1.6 * s - i * 0.35, 1.8, 8), std([0x16a34a, 0x15803d, 0x22c55e][i])); c.position.y = 2.3 + i * 0.9; g.add(c); }); g.position.set(x, 0, z); scene.add(g); return paintable(g, 2.2); }
 function house(x, z) { const g = new THREE.Group(), w = 4 + rnd() * 3, h = 3 + rnd() * 2, cols = [0xfde68a, 0xfca5a5, 0xa5b4fc, 0x99f6e4, 0xfdba74];
   const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), std(cols[Math.floor(rnd() * 5)])); b.position.y = h / 2; g.add(b);
@@ -177,7 +186,8 @@ function house(x, z) { const g = new THREE.Group(), w = 4 + rnd() * 3, h = 3 + r
   const d = new THREE.Mesh(new THREE.BoxGeometry(1, 1.8, 0.1), std(0x78350f)); d.position.set(0, 0.9, w / 2 + 0.05); g.add(d);
   g.position.set(x, 0, z); g.rotation.y = Math.floor(rnd() * 4) * Math.PI / 2; scene.add(g); return paintable(g, w * 0.75); }
 function flower(x, z) { const g = new THREE.Group(); const s = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.6), std(0x22c55e)); s.position.y = 0.3; g.add(s); const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 0), std([0xf472b6, 0xfacc15, 0xf97316, 0x60a5fa][Math.floor(rnd() * 4)])); f.position.y = 0.65; g.add(f); g.position.set(x, 0, z); scene.add(g); return paintable(g, 0.7); }
-function rock(x, z) { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8 + rnd() * 1.2, 0), std([0x94a3b8, 0xa8a29e][Math.floor(rnd() * 2)])); m.position.set(x, 0.5, z); m.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); scene.add(m); return paintable(m, 1.5); }
+function rock(x, z) { if (BLK.rock) { const sz = 0.8 + rnd() * 1.2; rnd(); const m = blk('rock', sz * 1.5); m.position.set(x, 0, z); m.rotation.set(0, rnd() * 3 + rnd() * 3 + rnd() * 3, 0); scene.add(m); return paintable(m, 1.5); }
+  const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8 + rnd() * 1.2, 0), std([0x94a3b8, 0xa8a29e][Math.floor(rnd() * 2)])); m.position.set(x, 0.5, z); m.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); scene.add(m); return paintable(m, 1.5); }
 function world() {
   seed = 912;
   for (let i = 0; i < 90; i++) { const x = (rnd() - 0.5) * 200, z = (rnd() - 0.5) * 200; if (Math.hypot(x, z) < 10 || CORNERS.some(b => Math.hypot(x - b[0], z - b[1]) < 14)) continue; tree(x, z); }
@@ -192,6 +202,7 @@ world();
 
 // ---------- hero: your drawn hero from THE TEXT, or a jointed figure ----------
 function figure(col) {
+  if (BLK.person) return figureBL(col);
   const g = new THREE.Group(), m = c => std(c, { flatShading: false, roughness: 0.6 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.75, 0.36), m(col)); body.position.y = 1.1; g.add(body);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), m(0xf2c49b)); head.position.y = 1.75; g.add(head);
@@ -199,6 +210,18 @@ function figure(col) {
   const limb = (x, y, c, len) => { const p = new THREE.Group(); p.position.set(x, y, 0); const l = new THREE.Mesh(new THREE.BoxGeometry(0.2, len, 0.22), m(c)); l.position.y = -len / 2; p.add(l); g.add(p); return p; };
   const aL = limb(-0.42, 1.45, 0xf2c49b, 0.65), aR = limb(0.42, 1.45, 0xf2c49b, 0.65), lL = limb(-0.16, 0.72, 0x1e293b, 0.72), lR = limb(0.16, 0.72, 0x1e293b, 0.72);
   const brush = new THREE.Group(); const st = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9), m(0x92400e)); st.position.y = -0.45; brush.add(st); const tip = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.4 })); tip.position.y = -1.0; tip.rotation.x = Math.PI; brush.add(tip); brush.position.y = -0.6; brush.rotation.x = 0.9; aR.add(brush); g.userData.tip = tip;
+  let t = 0; g.userData.anim = (dt, sp, air) => { t += dt * (4 + sp * 5); const a = air ? 0 : Math.sin(t) * Math.min(1, sp) * 0.7; lL.rotation.x = air ? -0.8 : a; lR.rotation.x = air ? 0.3 : -a; aL.rotation.x = -a; aR.rotation.x = -0.6 + a * 0.3; };
+  return g;
+}
+// the Blender person (games/models/person.glb, the same one Zombie and Hide & Seek use), shirt in the player's colour, brush in the right hand
+function figureBL(col) {
+  const g = new THREE.Group(), m = BLK.person.clone(true), P = n => m.getObjectByName(n);
+  m.traverse(o => { if (!o.isMesh) return; o.castShadow = true; if (o.material.name === 'Shirt') { o.material = o.material.clone(); o.material.color.set(col); } });
+  g.add(m);
+  const z = new THREE.Object3D(), aL = P('ArmL') || z, aR = P('ArmR') || z, lL = P('LegL') || z, lR = P('LegR') || z;
+  const brush = new THREE.Group(); const st = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9), std(0x92400e, { flatShading: false })); st.position.y = -0.45; brush.add(st);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.4 })); tip.position.y = -1.0; tip.rotation.x = Math.PI; brush.add(tip);
+  brush.position.y = -0.6; brush.rotation.x = 0.9; aR.add(brush); g.userData.tip = tip;
   let t = 0; g.userData.anim = (dt, sp, air) => { t += dt * (4 + sp * 5); const a = air ? 0 : Math.sin(t) * Math.min(1, sp) * 0.7; lL.rotation.x = air ? -0.8 : a; lR.rotation.x = air ? 0.3 : -a; aL.rotation.x = -a; aR.rotation.x = -0.6 + a * 0.3; };
   return g;
 }

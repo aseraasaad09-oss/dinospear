@@ -105,6 +105,17 @@ const tail=new THREE.Mesh(new THREE.ConeGeometry(.35,1.6,10),green); tail.rotati
 for(let i=0;i<5;i++){const sp=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,4),dark);sp.position.set(0,1.75-i*.12,-.2+i*.32);dino.add(sp);}
 const legs=[];for(const s of[-1,1]){const l=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.55,4,8),green);l.position.set(s*.32,.5,.1);dino.add(l);legs.push(l);}
 dino.add(body,head,jaw,tail); dino.traverse(o=>{if(o.isMesh)o.castShadow=true}); scene.add(dino);
+// V2.18.1: the Blender models (assets/models/game, made by blender_src/make_game_kit.py) take the place of the simple shapes once loaded.
+// localStorage ds_blender='off' keeps the old shapes.
+const BL={hero:null,coin:null};
+(()=>{let off=false;try{off=localStorage.getItem('ds_blender')==='off'}catch(e){} if(off)return;
+ import('three/addons/loaders/GLTFLoader.js').then(({GLTFLoader})=>{const l=new GLTFLoader(),u=n=>new URL('../assets/models/game/'+n+'.glb?v=V01',location.href).href;
+  l.load(u('hero_dino'),g=>{const m=g.scene;m.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;const nm=(o.material.name||'').replace(/\.\d+$/,'');if(nm==='Paint'){o.material=o.material.clone();o.material.color.set(0x22c55e);}if(nm==='Spike'){o.material=o.material.clone();o.material.color.set(0x15803d);}});
+   m.rotation.y=Math.PI/2; m.scale.setScalar(1.3);
+   dino.children.slice().forEach(c=>{if(c!==shieldM)dino.remove(c)}); dino.add(m);
+   BL.hero={legL:m.getObjectByName('legL'),legR:m.getObjectByName('legR'),armL:m.getObjectByName('armL'),armR:m.getObjectByName('armR'),tail:m.getObjectByName('tail')};},undefined,()=>{});
+  l.load(u('coin'),g=>{BL.coin=g.scene;},undefined,()=>{});
+ }).catch(()=>{});})();
 const shieldM=new THREE.Mesh(new THREE.SphereGeometry(1.5,20,14),new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.22})); shieldM.position.y=1.3; shieldM.visible=false; dino.add(shieldM);
 
 // ---------- obstacles & coins ----------
@@ -114,6 +125,7 @@ function mk(kind,lane,z){let m;
  else if(kind==='high'){m=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(2.1,.5,.3),M(0xdc2626,{emissive:0x7f1d1d}));b.position.y=2.1;const s1=new THREE.Mesh(new THREE.BoxGeometry(.15,2.4,.15),M(0x9ca3af));s1.position.set(-1,1.2,0);const s2=s1.clone();s2.position.x=1;m.add(b,s1,s2);}
  else if(kind==='tuk'){m=new THREE.Group();const c=[0xfacc15,0x22d3ee,0xa855f7,0xef4444][Math.random()*4|0];const b=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.6,2.6),M(c,{metalness:.3,roughness:.4}));b.position.y=1.05;const r=new THREE.Mesh(new THREE.BoxGeometry(1.9,.15,2.8),M(0x111827));r.position.y=1.95;const g=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.7),new THREE.MeshBasicMaterial({color:0x93c5fd}));g.position.set(0,1.4,1.31);
    const hl=new THREE.Mesh(new THREE.CircleGeometry(.16),new THREE.MeshBasicMaterial({color:0xfffbeb}));hl.position.set(0,.7,1.32);m.add(b,r,g,hl);for(const[x,z]of[[-.8,.9],[.8,.9],[0,-1]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.2,12),M(0x0f172a));w.rotation.z=Math.PI/2;w.position.set(x,.3,z);m.add(w);}m.userData.v=4;}
+ else if(kind==='coin'&&BL.coin){m=new THREE.Group();const c=BL.coin.clone(true);c.scale.setScalar(1.25);c.position.y=.55;m.add(c);m.userData.glb=1;}
  else if(kind==='coin'){m=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.08,18),M(0xfacc15,{metalness:.8,roughness:.25,emissive:0x78350f}));m.rotation.x=Math.PI/2;m.position.y=1;}
  else if(kind==='mag'){m=new THREE.Mesh(new THREE.TorusGeometry(.35,.12,8,16,Math.PI),M(0xef4444,{emissive:0x7f1d1d}));m.position.y=1.1;}
  else if(kind==='shd'){m=new THREE.Mesh(new THREE.OctahedronGeometry(.45),M(0x38bdf8,{emissive:0x0c4a6e}));m.position.y=1.1;}
@@ -164,7 +176,7 @@ function frame(){requestAnimationFrame(frame);let dt=Math.min(clk.getDelta(),.05
   st.slide=Math.max(0,st.slide-dt); st.mag=Math.max(0,st.mag-dt); st.shield=Math.max(0,st.shield-dt);
   // things
   for(let i=things.length-1;i>=0;i--){const t=things[i];t.position.z+=mv+(t.userData.v||0)*dt;const k=t.userData.kind;
-   if(k==='coin'){t.rotation.z+=dt*4;if(st.mag>0&&t.position.z>-14&&t.position.z<2){t.position.x+=(st.x-t.position.x)*dt*8;t.position.y+=(st.y+1-t.position.y)*dt*8;}}
+   if(k==='coin'){if(t.userData.glb)t.rotation.y+=dt*4;else t.rotation.z+=dt*4;if(st.mag>0&&t.position.z>-14&&t.position.z<2){t.position.x+=(st.x-t.position.x)*dt*8;t.position.y+=(st.y+1-t.position.y)*dt*8;}}
    const dz=Math.abs(t.position.z), dx=Math.abs(t.position.x-st.x);
    if(dz<.9&&dx<1){
     if(k==='coin'){st.coins++;scene.remove(t);things.splice(i,1);continue;}
@@ -179,7 +191,8 @@ function frame(){requestAnimationFrame(frame);let dt=Math.min(clk.getDelta(),.05
  // pose
  const run=st.run?st.t*st.speed*.55:0;
  dino.position.set(st.x,st.y,0); dino.scale.y=st.slide>0?.55:1; dino.rotation.z=(st.x-(st.lane-1)*LANE)*.12;
- legs[0].rotation.x=Math.sin(run)*.9; legs[1].rotation.x=-Math.sin(run)*.9; tail.rotation.y=Math.sin(run*.5)*.25;
+ if(BL.hero){const h=BL.hero,k=Math.sin(run)*.8;if(h.legL){h.legL.rotation.z=k;h.legR.rotation.z=-k;}if(h.armL){h.armL.rotation.z=-k*.6;h.armR.rotation.z=k*.6;}if(h.tail)h.tail.rotation.y=Math.sin(run*.5)*.3;}
+ else{legs[0].rotation.x=Math.sin(run)*.9; legs[1].rotation.x=-Math.sin(run)*.9; tail.rotation.y=Math.sin(run*.5)*.25;}
  shieldM.visible=st.shield>0;
  cam.position.set(st.x*.55,5.2+st.y*.3,8.4); cam.lookAt(st.x*.4,1.2,-8);
  sun.position.set(st.x-8,20,10); sun.target.position.set(st.x,0,-4);

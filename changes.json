@@ -1,5 +1,22 @@
 [
  {
+  "v": "V96",
+  "ver": "V2.18.1",
+  "date": "2026-12-14",
+  "ar": [
+   "🏃 Rush 3D: الدينو الجديد بتاع Blender بيجري في الشارع، والعملات بقت من Blender وبتلف",
+   "🏍️ موتوسيكل 3D: موتوسيكل Blender بعجل بيلف، وراكب Blender قاعد عليه",
+   "🎨 بطل الألوان: الشجر والصخور والبطل نفسه بقوا من Blender",
+   "🐞 موتوسيكل 3D: خانة العملات مبقتش مستخبية تحت زرار الأونلاين"
+  ],
+  "en": [
+   "🏃 Rush 3D: the new Blender dino runs down the street, and the coins are spinning Blender coins",
+   "🏍️ Moto 3D: a Blender motorbike with turning wheels and a Blender rider on it",
+   "🎨 Hue Hero: the trees, rocks and the hero are now Blender models",
+   "🐞 Moto 3D: the coins box is no longer hidden under the online button"
+  ]
+ },
+ {
   "v": "V95",
   "ver": "V2.18.0",
   "date": "2026-12-14",

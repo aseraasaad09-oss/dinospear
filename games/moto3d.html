@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#0b1020">
 <title>MOTO WORLD 3D — DINOSPEAR V01</title>
 <link rel="stylesheet" href="ui.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 <style>
 /* MOTO WORLD 3D V01 — an open 3D world on a motorbike: city, desert, hills, ramps, rings, coins, stunts. Phone + laptop. */
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
-#top{position:fixed;top:max(8px,env(safe-area-inset-top));inset-inline:8px;display:flex;gap:6px;flex-wrap:wrap;z-index:6;pointer-events:none}
+#top{position:fixed;top:max(8px,env(safe-area-inset-top));inset-inline:8px;padding-right:100px;display:flex;gap:6px;flex-wrap:wrap;z-index:6;pointer-events:none}
 #top .chip{pointer-events:auto}
 #mini{position:fixed;z-index:6;top:calc(max(8px,env(safe-area-inset-top)) + 48px);left:8px;width:120px;height:120px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4)}
 #spd{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));font:900 30px system-ui;text-shadow:0 3px 8px #000;direction:ltr}
@@ -189,6 +189,7 @@ function makeBike() {
   const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 6), chr); fork.position.set(0, 0.95, 0.75); fork.rotation.x = -0.35; body.add(fork);
   const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.8, 6), chr); bar.rotation.z = Math.PI / 2; bar.position.set(0, 1.42, 0.6); body.add(bar);
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfef9c3 })); lamp.position.set(0, 1.2, 0.95); body.add(lamp);
+  const parts = body.children.slice(), r0 = parts.length;
   // rider
   const skin = new THREE.MeshStandardMaterial({ color: 0xf1c27d }), suit = new THREE.MeshStandardMaterial({ color: 0x2563eb });
   const torso = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.65, 0.32), suit); torso.position.set(0, 1.55, -0.25); torso.rotation.x = 0.45; body.add(torso);
@@ -196,9 +197,30 @@ function makeBike() {
   [-1, 1].forEach(s => { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.7), suit); arm.position.set(0.25 * s, 1.55, 0.25); arm.rotation.x = 0.35; body.add(arm);
     const leg = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.7), suit); leg.position.set(0.24 * s, 1.0, -0.1); leg.rotation.x = -0.6; body.add(leg); });
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  g.userData = { body, wf, wb }; return g;
+  g.userData = { body, wf, wb, parts, rider: body.children.slice(r0) }; return g;
 }
 const bike = makeBike(); scene.add(bike);
+// V2.18.1: the motorbike made in Blender (games/models/bike.glb) takes the place of the box bike once loaded; the rider stays.
+// localStorage ds_blender='off' keeps the old bike.
+(() => { let off = false; try { off = localStorage.getItem('ds_blender') === 'off'; } catch (e) {} if (off) return;
+  import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => new GLTFLoader().load(new URL('models/bike.glb', location.href).href, gl => {
+    const u = bike.userData, m = gl.scene; m.rotation.y = -Math.PI / 2; m.scale.setScalar(1.15);
+    m.traverse(o => { if (o.isMesh) { o.castShadow = true; if ((o.material.name || '') === 'Tank') { o.material = o.material.clone(); o.material.color.set(0xdc2626); } } });
+    u.parts.forEach(o => { if (o !== u.parts.find(x => x.material && x.material.isMeshBasicMaterial)) u.body.remove(o); });
+    u.body.add(m); u.body.updateMatrixWorld(true);
+    const piv = n => { const w = m.getObjectByName(n); if (!w) return null; const p = new THREE.Object3D(); const wp = new THREE.Vector3(); w.getWorldPosition(wp); u.body.worldToLocal(wp); p.position.copy(wp); u.body.add(p); p.updateMatrixWorld(true); p.attach(w); return p; };
+    const f = piv('WheelF'), r = piv('WheelR'); if (f) u.wf = f; if (r) u.wb = r;
+    // the rider: the Blender person (games/models/person.glb) sitting on the seat, leaning on the bars
+    new GLTFLoader().load(new URL('models/person.glb', location.href).href, pg => {
+      const pm = pg.scene, P = n => pm.getObjectByName(n);
+      pm.traverse(o => { if (o.isMesh) { o.castShadow = true; const n = o.material.name; if (n === 'Shirt' || n === 'Pants') { o.material = o.material.clone(); o.material.color.set(0x2563eb); } } });
+      if (P('LegL')) { P('LegL').rotation.set(-1.35, 0, -0.18); P('LegR').rotation.set(-1.35, 0, 0.18); }
+      if (P('ArmL')) { P('ArmL').rotation.set(-1.25, 0, -0.12); P('ArmR').rotation.set(-1.25, 0, 0.12); }
+
+      pm.position.set(0, 0.48, -0.45); u.rider.forEach(o => u.body.remove(o)); u.body.add(pm);
+    }, undefined, () => {});
+  }, undefined, () => {})).catch(() => {});
+})();
 const B = { x: -24, z: 20, y: 0, vy: 0, yaw: Math.PI, sp: 0, lean: 0, air: 0, ground: true, boost: 100, spin: 0, flip: 0, airYaw: 0 };
 let coinN = store.get('mw_coins', 0), ringN = 0, stunt = store.get('mw_stunt', 0), best = store.get('mw_best', 0);
 
