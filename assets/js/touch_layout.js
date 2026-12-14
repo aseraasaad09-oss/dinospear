@@ -1,4 +1,4 @@
-// DINOSPEAR touch layout V01 — on phones, every game gets a ⚙ button: move, resize and fade every control (like PUBG's "customize layout").
+// DINOSPEAR touch layout V67 (any small on-screen button can be moved) · V01 — on phones, every game gets a ⚙ button: move, resize and fade every control (like PUBG's "customize layout").
 // Saved per game in this browser. Loaded by rotate.js (all games) and arcade.js (arcade games). Works with no changes inside the games:
 // it finds the joystick + action buttons by common selectors, or anything marked data-tl.
 (function () {
@@ -14,8 +14,21 @@
   var save = function (d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} };
   var data = load(), editing = false, sel = null, drag = null, forced = [];
 
+  // V67 (V2.18.2): «put ANY button anywhere» — besides the game controls, every small on-screen button with an id
+  // (pause, menu, back arrow, level chip, online button, camera, HUD buttons…) can be moved too.
+  var AUTO_SKIP = /^(dsTL|dsHow)/;
+  function hudButtons() {
+    var out = [], W = vw() * vh();
+    [].slice.call(document.querySelectorAll('button[id],a[id].btn,[role=button][id]')).forEach(function (el) {
+      if (AUTO_SKIP.test(el.id) || el.closest('#dsTL,[role=dialog],dialog')) return;
+      var r = el.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || r.width * r.height > W * 0.06) return;
+      for (var p = el; p && p !== document.body; p = p.parentElement) { var cs = getComputedStyle(p); if (cs.position === 'fixed') { var pr = p.getBoundingClientRect(); if (pr.width * pr.height > W * 0.45) return; out.push(el); return; } }
+    });
+    return out;
+  }
   function items() {
     var list = [].slice.call(document.querySelectorAll(SEL));
+    hudButtons().forEach(function (el) { if (list.indexOf(el) < 0) list.push(el); });
     return list.filter(function (el) { return !el.closest('#dsTL') && !list.some(function (o) { return o !== el && o.contains(el); }); });
   }
   function keyOf(el, i) { return el.dataset.tl || el.id || ('i' + i); }

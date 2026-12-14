@@ -1,18 +1,22 @@
 {
- "v": "V96",
- "ver": "V2.18.1",
+ "v": "V97",
+ "ver": "V2.18.2",
  "date": "2026-12-14",
  "ar": [
-  "🏃 Rush 3D: الدينو الجديد بتاع Blender بيجري في الشارع، والعملات بقت من Blender وبتلف",
-  "🏍️ موتوسيكل 3D: موتوسيكل Blender بعجل بيلف، وراكب Blender قاعد عليه",
-  "🎨 بطل الألوان: الشجر والصخور والبطل نفسه بقوا من Blender",
-  "🐞 موتوسيكل 3D: خانة العملات مبقتش مستخبية تحت زرار الأونلاين"
+  "🔁 لو رحت للشكل القديم، فيه زرار «✨ النسخة الجديدة» يرجّعك، وزرار 🏠 في العالم بيرجّعك للنسخة الجديدة",
+  "🎉 الإيفنتات وترتيب الألعاب رجعوا: قسم «المناطق والإيفنتات» في الموبايل والآيباد واللابتوب",
+  "📖 ذا تكست: كل قصة بقت لعبة مختلفة (السباق سباق، والدفاع دفاع)، ولو القصة قصيرة بيسألك «لعبتك نوعها إيه؟»",
+  "⚙ تقدر تحرّك أي زرار في الشاشة لأي مكان، في كل الألعاب (حتى الإيقاف والقايمة وزرار المستوى)",
+  "🚪 أبواب المدينة بتتفتح قدام عينك على الموبايل",
+  "🐞 Shadow Dash 2D مبقتش بتقفل لوحدها في القايمة"
  ],
  "en": [
-  "🏃 Rush 3D: the new Blender dino runs down the street, and the coins are spinning Blender coins",
-  "🏍️ Moto 3D: a Blender motorbike with turning wheels and a Blender rider on it",
-  "🎨 Hue Hero: the trees, rocks and the hero are now Blender models",
-  "🐞 Moto 3D: the coins box is no longer hidden under the online button"
+  "🔁 From the classic look a «✨ New look» button takes you back, and 🏠 in the world goes back to the new look",
+  "🎉 Event games and the games sections are back: «Zones & events» on phone, iPad and laptop",
+  "📖 THE TEXT: every story becomes a different game (a race is a race, defending is defending), and a short story asks «what kind of game is it?»",
+  "⚙ Move any on-screen button anywhere, in every game (even pause, menu and the level chip)",
+  "🚪 Town doors open in front of you on phones",
+  "🐞 Shadow Dash 2D no longer crashes on its menu"
  ],
  "features": 18
 }

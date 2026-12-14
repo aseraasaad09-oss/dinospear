@@ -66,6 +66,8 @@
     var games = hub.querySelector('.games'); if (!games) return;
     hub.dataset.v5 = '1';
     var cur = get('ds_hub_sec6', 'fight'); if (!GROUPS.some(function (g) { return g[0] === cur; })) cur = 'fight';
+    // V2.18.2: ?sec=events (from the new phone / iPad look) opens that section
+    try { var qs = new URLSearchParams(location.search).get('sec'); if (qs && GROUPS.some(function (g) { return g[0] === qs; })) { cur = qs; setTimeout(function () { var h = document.querySelector('#hub .hsec'); if (h) h.scrollIntoView({ block: 'start' }); }, 500); } } catch (e) {}
     // a link to a card (#killer, #boards …) opens the section that card is in
     var hid = decodeURIComponent(location.hash.slice(1));
     if (hid && document.getElementById(hid)) cur = CAT[hid] || 'arcade';

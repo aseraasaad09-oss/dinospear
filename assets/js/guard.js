@@ -41,6 +41,11 @@
       ['ds_shield.js?v=V01', 'ds_zone.js?v=V01', 'ds_guest.js?v=V01', 'ds_sync.js?v=V01', 'ds_wallet.js?v=V03', 'ds_perks.js?v=V01'].forEach(function (f) { var s = document.createElement('script'); s.src = base + f; s.defer = true; s.async = true; document.head.appendChild(s); });
     }
   } catch (e) {}
+  // V2.18.2: every game page gets the ⚙ «move any button anywhere» editor (touch_layout.js), also games without rotate.js
+  try {
+    var gt = document.currentScript && document.currentScript.src;
+    if (gt && /\/games\//.test(location.pathname) && !/[?&]embed/.test(location.search)) addEventListener('load', function () { if (window.DS_TL) return; var st = document.createElement('script'); st.src = gt.replace(/guard\.js(\?.*)?$/, 'touch_layout.js?v=V67'); (document.head || document.documentElement).appendChild(st); });
+  } catch (e) {}
   // V2.17 (14/12): button feel + game-controller support on every page (ds_feel.js)
   try {
     var gf = document.currentScript && document.currentScript.src;

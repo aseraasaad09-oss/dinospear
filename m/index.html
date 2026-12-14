@@ -80,7 +80,7 @@ h2{font:900 19px var(--f);margin:18px 2px 10px}
   <section class="view" id="v-me"></section>
 </main>
 <nav id="tabs"></nav>
-<script src="../assets/js/ds_hub.js?v=V04"></script><script src="../assets/js/ds_feel.js?v=V01" async></script>
+<script src="../assets/js/ds_hub.js?v=V05"></script><script src="../assets/js/ds_feel.js?v=V01" async></script>
 <script>
 (function () {
   var H = DSHub, T = H.T, $ = function (i) { return document.getElementById(i); }, R = '../';
@@ -107,7 +107,7 @@ h2{font:900 19px var(--f);margin:18px 2px 10px}
     (rec.length ? '<h2>' + T('كمّل من حيث وقفت', 'Continue') + '</h2><div class="row">' + rec.map(tile).join('') + '</div>' : '') +
     '<h2>' + T('الأهم دلوقتي', 'Top picks') + '</h2><div class="grid">' + hot.map(big).join('') + '</div>' +
     '<h2>' + T('الجديد في التحديث', 'What is new') + '</h2><div class="news" id="news">…</div>';
-  $('v-play').innerHTML = '<h2>' + T('العالم والمدينة', 'World & city') + '</h2><div class="list">' + sec('world').map(row).join('') + '</div><h2>' + T('ألعاب', 'Games') + '</h2><div class="list">' + sec('play').map(row).join('') + '</div>';
+  $('v-play').innerHTML = '<h2>' + T('العالم والمدينة', 'World & city') + '</h2><div class="list">' + sec('world').map(row).join('') + '</div><h2>' + T('ألعاب', 'Games') + '</h2><div class="list">' + sec('play').map(row).join('') + '</div><h2>🎉 ' + T('المناطق والإيفنتات', 'Zones & events') + '</h2><div class="list">' + sec('zones').map(row).join('') + '</div>';
   $('v-make').innerHTML = '<h2>' + T('اصنع حاجتك', 'Make your own') + '</h2><div class="grid">' + sec('make').map(big).join('') + '</div>';
   $('v-people').innerHTML = '<h2>' + T('الناس', 'People') + '</h2><div class="list">' + sec('people').map(row).join('') + '</div>';
   $('v-me').innerHTML = '<div class="me"><img src="' + R + 'assets/img/ui3d/person.png" alt=""><div><b>' + esc(name || T('ضيف', 'Guest')) + '</b><small>' + T('حسابك وكل حاجتك', 'Your account and stuff') + '</small></div></div>' +

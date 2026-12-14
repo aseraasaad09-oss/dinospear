@@ -5,7 +5,7 @@
   var touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   var me = document.currentScript, noAsk = me && me.hasAttribute('data-noask'), inFrame = window.top !== window;
   // V04: every game also gets the ⚙ "move / resize controls" editor (touch_layout.js next to this file)
-  try { if (me && me.src && !window.DS_TL) { var tl = document.createElement('script'); tl.src = me.src.replace(/rotate\.js(\?.*)?$/, 'touch_layout.js?v=V66'); tl.defer = true; document.head.appendChild(tl); } } catch (e) {}
+  try { if (me && me.src && !window.DS_TL) { var tl = document.createElement('script'); tl.src = me.src.replace(/rotate\.js(\?.*)?$/, 'touch_layout.js?v=V67'); tl.defer = true; document.head.appendChild(tl); } } catch (e) {}
   // V08: change any keyboard key in every game + ⚙ / F2 on computers (ds_keys.js next to this file)
   try { if (me && me.src && !window.DS_KEYS) { var dk = document.createElement('script'); dk.src = me.src.split('rotate.js')[0] + 'ds_keys.js?v=V02'; document.head.appendChild(dk); } } catch (e) {}
   // 👤 visitor account (ds_guest.js): no prizes while a visitor plays, ends after 5 days

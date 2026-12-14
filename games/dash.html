@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><script src="../assets/js/guard.js?v=V08"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta charset="utf-8"><script src="../assets/js/guard.js?v=V09"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
 <title>SHADOW DASH V10 — DINOSPEAR</title>
@@ -764,6 +764,7 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
   function eye(x, y, r, iris, angry) { blob(x, y, r, r, '#fff', 3); cx.fillStyle = iris; cx.beginPath(); cx.arc(x - r * 0.3, y + r * 0.1, r * 0.5, 0, 6.28); cx.fill(); if (angry) { cx.beginPath(); cx.moveTo(x - r * 1.2, y - r * 1.4); cx.lineTo(x + r * 1.1, y - r * 0.6); ink(4); } }
   function hsl(h, s, l, a) { return 'hsla(' + h + ',' + s + '%,' + l + '%,' + (a == null ? 1 : a) + ')'; }
   function background() {
+    if (!BOSSES[stage]) stage = 0;   // V2.18.2: a bad stage number (NaN / out of range) crashed the drawing
     var B = BOSSES[stage], h = B.hue, park = phaseName === 'park';
     var g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, hsl(h, 55, park ? 20 : 12)); g.addColorStop(0.65, hsl(h + 20, 60, park ? 42 : 30)); g.addColorStop(1, hsl(h + 30, 70, 58)); cx.fillStyle = g; cx.fillRect(-20, -20, W + 40, H + 40);
     var sg = cx.createRadialGradient(760, 120, 10, 760, 120, 150); sg.addColorStop(0, hsl(h + 40, 100, 88, 0.95)); sg.addColorStop(0.3, hsl(h + 40, 100, 70, 0.4)); sg.addColorStop(1, hsl(h, 100, 60, 0)); cx.fillStyle = sg; cx.fillRect(600, -40, 320, 320);

@@ -92,7 +92,7 @@ section.v{display:none}section.v.on{display:block;animation:in .3s cubic-bezier(
     <div class="box"><h3 id="recH"></h3><div id="rec"></div></div>
   </aside>
 </div>
-<script src="../assets/js/ds_hub.js?v=V04"></script><script src="../assets/js/ds_feel.js?v=V01" async></script>
+<script src="../assets/js/ds_hub.js?v=V05"></script><script src="../assets/js/ds_feel.js?v=V01" async></script>
 <script>
 (function () {
   var H = DSHub, T = H.T, $ = function (i) { return document.getElementById(i); }, R = '../';
@@ -106,14 +106,14 @@ section.v{display:none}section.v.on{display:block;animation:in .3s cubic-bezier(
   function tag(it) { return it.tag ? '<em class="tag ' + it.tag + '">' + (it.tag === 'new' ? T('جديد', 'NEW') : T('مميز', 'TOP')) + '</em>' : ''; }
   function card(it) { return '<button class="card" data-id="' + it.id + '"><img src="' + R + it.icon + '" alt="" loading="lazy"><b>' + esc(it.name) + tag(it) + '</b><small>' + esc(it.text) + '</small></button>'; }
   function sec(s) { return H.items.filter(function (x) { return x.sec === s; }); }
-  var NAV = [['home', 'house', T('الرئيسية', 'Home')], ['world', 'globe', H.SEC.world[H.EN ? 1 : 0]], ['play', 'gamepad', H.SEC.play[H.EN ? 1 : 0]], ['make', 'palette', H.SEC.make[H.EN ? 1 : 0]], ['people', 'people', H.SEC.people[H.EN ? 1 : 0]], ['me', 'person', H.SEC.me[H.EN ? 1 : 0]]];
+  var NAV = [['home', 'house', T('الرئيسية', 'Home')], ['world', 'globe', H.SEC.world[H.EN ? 1 : 0]], ['play', 'gamepad', H.SEC.play[H.EN ? 1 : 0]], ['zones', 'party', H.SEC.zones[H.EN ? 1 : 0]], ['make', 'palette', H.SEC.make[H.EN ? 1 : 0]], ['people', 'people', H.SEC.people[H.EN ? 1 : 0]], ['me', 'person', H.SEC.me[H.EN ? 1 : 0]]];
   $('nav').innerHTML = NAV.map(function (n) { return '<button data-v="' + n[0] + '"><img src="' + R + 'assets/img/ui3d/' + n[1] + '.png" alt="">' + n[2] + '</button>'; }).join('');
   var w = H.byId('world'), tn = H.byId('town');
   var html = '<section class="v" id="v-home"><div class="hello"><div><h1>' + (name ? T('أهلًا يا ', 'Hi ') + esc(name) : T('أهلًا بيك في DINOSPEAR', 'Welcome to DINOSPEAR')) + '</h1><p>' + T('اختار هتعمل إيه النهارده', 'Pick what to do today') + '</p></div><span class="chip" id="ver"></span></div>' +
     '<div class="banners"><button class="ban a" data-id="world"><b>' + esc(w.name) + '</b><p>' + esc(w.text) + '</p><span class="go">' + T('ادخل 🚀', 'Enter 🚀') + '</span><img src="' + R + w.icon + '" alt=""></button>' +
     '<button class="ban b" data-id="town"><b>' + esc(tn.name) + '</b><p>' + esc(tn.text) + '</p><span class="go">' + T('العب 🏙️', 'Play 🏙️') + '</span><img src="' + R + tn.icon + '" alt=""></button></div>' +
     '<h2>🔥 ' + T('الأهم دلوقتي', 'Top picks') + '</h2><div class="cards">' + H.items.filter(function (x) { return x.tag && x.id !== 'world' && x.id !== 'town'; }).concat([H.byId('arcade'), H.byId('versus'), H.byId('live')]).map(card).join('') + '</div></section>';
-  ['world', 'play', 'make', 'people', 'me'].forEach(function (s) { html += '<section class="v" id="v-' + s + '"><h2>' + H.SEC[s][H.EN ? 1 : 0] + '</h2><div class="cards">' + sec(s).map(card).join('') + '</div></section>'; });
+  ['world', 'play', 'zones', 'make', 'people', 'me'].forEach(function (s) { html += '<section class="v" id="v-' + s + '"><h2>' + H.SEC[s][H.EN ? 1 : 0] + '</h2><div class="cards">' + sec(s).map(card).join('') + '</div></section>'; });
   $('main').innerHTML = html;
   function show(id) {
     document.querySelectorAll('section.v').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + id); });

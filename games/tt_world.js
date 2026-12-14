@@ -91,6 +91,12 @@ export const MODE_RE = {
 };
 export const MODE_NAMES = { dna: ['🧬 Built from your words', '🧬 معمولة من كلامك'], classic: ['Old automatic choice', 'الاختيار التلقائي القديم'], explore: ['Explore (3D world)', 'استكشاف (عالم 3D)'], chase: ['Run from the villain', 'جري وهروب'], fly: ['Flying', 'طيران'], stealth: ['Sneaking past guards', 'تسلل من الحراس'], talk: ['Story scene + questions', 'مشهد وأسئلة من القصة'], puzzle: ['Box puzzle', 'لغز الصناديق'], defend: ['Protect the place', 'احمي المكان'], boss: ['Boss fight', 'معركة الزعيم'], duo: ['2 players — two worlds', 'لاعبين — عالمين'] };
 const DUO_OF = { chase: 'run', fly: 'run', stealth: 'dark', puzzle: 'plates', talk: 'lever', defend: 'lever', boss: 'boss', explore: 'plates' };
+// V2.18.2: what kind of game a text asks for (null = it does not say)
+export function storyKind(t) {
+  const sc = Object.keys(MODE_RE).map(k => [k, (String(t || '').match(new RegExp(MODE_RE[k].source, 'gi')) || []).length]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  return sc.length ? sc[0][0] : null;
+}
+const wordCount = t => (String(t || '').match(/\S+/g) || []).length;
 function pickModes(chapters, ans) {
   const order = ['explore', 'chase', 'talk', 'puzzle', 'stealth', 'fly', 'defend'];
   let prev = '';
@@ -98,7 +104,11 @@ function pickModes(chapters, ans) {
     const own = ans['m_ch' + (i + 1)], last = i === chapters.length - 1;
     let m;
     if (own && own !== 'auto') m = own === 'classic' ? '' : own;
-    else if (ans.play !== 'mix' && ans.players !== '2') m = 'explore';   // 9/12: the 3D world is back as the main game; 'different game each chapter' is the choice
+    else if (ans.g_kind && ans.g_kind !== 'auto' && ans.players !== '2') m = ans.g_kind;   // V2.18.2: the kind of game you picked (or that your story says)
+    else if (ans.play === 'explore' && ans.players !== '2') m = 'explore';   // you asked for the 3D world
+    else if (ans.play !== 'mix' && ans.players !== '2') {   // V2.18.2: before, EVERY story became the same 3D world. Now your words decide:
+      const k = storyKind(p); m = k || (wordCount(p) >= 25 ? 'dna' : 'explore');   // a racing story = a race, no clear kind = a game built from your words
+    }
     else if (ans.engine !== 'classic' && ans.players !== '2') m = 'dna';   // V08: every chapter is BUILT from its own words (tt_dna.js) — the old fixed games stay one tap away
     if (!m) {
       const sc = Object.keys(MODE_RE).map(k => [k, (p.match(new RegExp(MODE_RE[k].source, 'gi')) || []).length]).filter(x => x[1] > 0 && x[0] !== prev).sort((a, b) => b[1] - a[1]);
@@ -217,6 +227,11 @@ export function interview(story, title, ans) {
   const GOALS = { boss: ['Beat the boss', 'يهزم الزعيم'], rescue: ['Save a friend', 'ينقذ صاحبه'], escape: ['Escape', 'يهرب'], treasure: ['Find the treasure', 'يلاقي الكنز'] };
   if (b.goal) F('w_goal', 'Ending', 'النهاية', T(GOALS[b.goal][0], GOALS[b.goal][1]));
   else main.push({ k: 'w_goal', en: 'How should the story end?', ar: 'القصة تخلص إزاي؟', o: Object.keys(GOALS).map(k => opt(k + ' ' + T(GOALS[k][0], GOALS[k][1]), GOALS[k][0], GOALS[k][1])) });
+  // 4) V2.18.2: what kind of game — asked when the story is short or does not say it (before, every story became the same 3D world)
+  const KINDS = { chase: ['Race / run', 'سباق وجري'], fly: ['Flying', 'طيران'], stealth: ['Sneaking', 'تسلل'], puzzle: ['Puzzles and keys', 'ألغاز ومفاتيح'], defend: ['Defend a place', 'دفاع عن مكان'], boss: ['Fights and a boss', 'قتال وزعيم'], explore: ['Explore a 3D world', 'استكشاف عالم 3D'], dna: ['Built from my words', 'معمولة من كلامي'] };
+  const sk = storyKind(story);
+  if (sk && wordCount(story) >= 40) F('g_kind', 'Kind of game', 'نوع اللعبة', T(KINDS[sk][0], KINDS[sk][1]));
+  else main.unshift({ k: 'g_kind', en: wordCount(story) < 40 ? 'Your story is short, so tell me: what kind of game is it?' : 'Your story does not say what kind of game it is. Pick one:', ar: wordCount(story) < 40 ? 'قصتك قصيرة، فقولّي: لعبتك نوعها إيه؟' : 'قصتك ما قالتش نوع اللعبة. اختار:', o: (sk ? [sk] : []).concat(Object.keys(KINDS).filter(k => k !== sk)).map(k => opt(k, KINDS[k][0], KINDS[k][1])) });
   // what the story already decided (shown, not asked)
   if (b.friends.length) F('n_friend1', 'Friends', 'صحابه', b.friends.map(f => f.name).join('، '));
   if (b.item) F('n_item', 'Looks for', 'بيدوّر على', T(b.item[0], b.item[1]));

@@ -1,13 +1,22 @@
-/* DINOSPEAR hub V04 (V2.17.1: sign in / sign up / forgot password back in «Me») · V03 (V2.17: DINO DEPTHS) · V02 (V2.16: DINO Chat) · V01 (V2.15): one list of every place in the site, shared by the phone version (/m/) and the iPad + laptop version (/t/).
+/* DINOSPEAR hub V05 (V2.18.2: «Zones» — the events zone and every games section of the program are back) · V04 (V2.17.1: sign in / sign up / forgot password back in «Me») · V03 (V2.17: DINO DEPTHS) · V02 (V2.16: DINO Chat) · V01 (V2.15): one list of every place in the site, shared by the phone version (/m/) and the iPad + laptop version (/t/).
    Each item: id, section, icon (Blender 3D icon in assets/img/ui3d), Arabic + English name and one-line text, path from the site root. */
 (function () {
   var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
   var I = function (n) { return 'assets/img/ui3d/' + n + '.png'; };
   var SEC = {
-    play: ['العب', 'Play'], world: ['العالم والمدينة', 'World & city'], make: ['اصنع', 'Create'],
+    zones: ['المناطق والإيفنتات', 'Zones & events'], play: ['العب', 'Play'], world: ['العالم والمدينة', 'World & city'], make: ['اصنع', 'Create'],
     people: ['الناس', 'People'], me: ['أنا', 'Me']
   };
   var L = [
+    ['events', 'zones', 'party', 'ألعاب الإيفنتات', 'Event games', 'الألعاب اللي فيها إيفنت دلوقتي وبوس الشهر', 'Games with a live event and the monthly boss', 'demo/index.html?sec=events', 'hot'],
+    ['zonline', 'zones', 'signal', 'كل ألعاب الأونلاين', 'All online games', 'كل لعبة تقدر تلعبها مع ناس', 'Every game you can play with people', 'demo/index.html?sec=online'],
+    ['zfight', 'zones', 'target', 'ساحة النزال', 'Battle Arena', 'ألعاب القتال والمبارزة', 'Fighting and duel games', 'demo/index.html?sec=fight'],
+    ['zarcade', 'zones', 'joystick', 'صالة الأركيد', 'Arcade Hall', 'ألعاب سريعة ونافس على أعلى سكور', 'Quick games and high scores', 'demo/index.html?sec=arcade'],
+    ['zstory', 'zones', 'scroll', 'الحكايات', 'Stories', 'حكايات لوحدك أو مع الشلة', 'Stories alone or with friends', 'demo/index.html?sec=story'],
+    ['zworlds', 'zones', 'globe', 'عوالم مفتوحة', 'Open worlds', 'عوالم كبيرة تستكشفها', 'Big worlds to explore', 'demo/index.html?sec=worlds'],
+    ['ztable', 'zones', 'dice', 'قهوة الترابيزة', 'Table café', 'ألعاب الترابيزة', 'Board games', 'demo/index.html?sec=table'],
+    ['zstudio', 'zones', 'clapper', 'استوديو لايف', 'Live studio', 'كليبات وأفلام', 'Clips and movies', 'demo/index.html?sec=studio'],
+    ['zmuseum', 'zones', 'hourglass', 'متحف الألعاب', 'Game museum', 'أول ألعاب اتعملت 3D من جديد', 'The first games, rebuilt in 3D', 'demo/index.html?sec=rm'],
     ['world', 'world', 'globe', 'العالم 3D', 'World 3D', 'لف الكرة، ادخل قارة واشتري دولتك', 'Spin the Earth, pick a continent, buy your country', 'world/', 'hot'],
     ['town', 'world', 'city', 'المدينة 3D', 'City 3D', 'امشي، اسوق، ابني بيتك، واحكم المدينة', 'Walk, drive, build your home and run the city', 'town/index.html', 'hot'],
     ['hall', 'world', 'bank', 'مجلس المدينة', 'City hall', 'الخزينة والضرايب والانتخابات', 'Treasury, taxes and elections', 'app/cityhall.html'],
