@@ -348,12 +348,15 @@
     }
     draw();
     this.spin = function (idx, secs, cb) {
-      var start = ang, turns = 5 + Math.floor(secs), target = -(idx / n) * Math.PI * 2 - turns * Math.PI * 2, t0 = performance.now(), lastSlice = -1;
+      var start = ang, turns = 5 + Math.floor(secs), target = -(idx / n) * Math.PI * 2 - turns * Math.PI * 2, t0 = performance.now(), lastSlice = -1, fired = false;
+      function fin() { if (fired) return; fired = true; ang = target; draw(); cb && cb(); }
+      setTimeout(fin, secs * 1000 + 300); // a hidden tab pauses animation frames: the wheel still lands on time
       (function step() {
+        if (fired) return;
         var k = Math.min(1, (performance.now() - t0) / (secs * 1000)), e = 1 - Math.pow(1 - k, 3.4);
         ang = start + (target - start) * e; draw();
         var sl = Math.floor(-ang / (Math.PI * 2 / n) + 0.5); if (sl !== lastSlice) { lastSlice = sl; SFX.tick(); }
-        if (k < 1) requestAnimationFrame(step); else cb && cb();
+        if (k < 1) requestAnimationFrame(step); else fin();
       })();
     };
   }
@@ -832,6 +835,14 @@
   // the result screen adds coins once; coming back from the shop must not add them again
   var _showResult = showResult; showResult = function (v) { if (v._again) { var c = SAVE.coins, w = SAVE.wins, l = SAVE.losses, gm = SAVE.games; _showResult(v); SAVE.coins = c; SAVE.wins = w; SAVE.losses = l; SAVE.games = gm; save(); var cp = document.querySelector('.result .coins.big'); if (cp) cp.remove(); } else _showResult(v); };
 
+  // an online host whose tab is hidden still runs the rules and sends updates (animation frames stop in hidden tabs)
+  setInterval(function () {
+    if (!document.hidden || G.role !== 'host' || !G.room || !G.sim || G.phase !== 'play') return;
+    var now = performance.now(), dt = Math.min(0.25, (now - (G.hidT || now)) / 1000); G.hidT = now;
+    for (var i = 0; i < Math.round(dt * 60); i++) G.sim.step(1 / 60);
+    var sn = G.sim.snap(); G.netEv = G.netEv.concat(sn.e); sn.e = G.netEv.splice(0); G.room.send('snap', sn);
+  }, 100);
+  document.addEventListener('visibilitychange', function () { G.hidT = performance.now(); G.last = performance.now(); });
   addEventListener('resize', function () { sizeOV(); if (G.rend) G.rend.resize(); if (demo) demo.resize(); if (how) how.resize(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden && G.role === 'host' && !G.room && !HUD.hidden) pause(); });
   addEventListener('storage', function (e) { if (e.key === 'ds_gfx_mode' && G.rend && G.role && G.rend.mode !== PREF.view()) makeRenderer(G.obs); });
