@@ -1,0 +1,168 @@
+<!doctype html>
+<html translate="no" lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V12"></script><script src="../assets/js/ds_look.js?v=V04"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0f24">
+<title>DINOSPEAR · حساب جديد · Sign up</title><link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap">
+<style>
+/* DINOSPEAR sign-up V01 (V2.27.0): a separate, step-by-step sign-up: name → password → birthday → done. Each step checks itself before you go on. */
+:root{color-scheme:dark;--bg:#0b0f24;--card:#151b3a;--card2:#1c2450;--ink:#f1f5ff;--mute:#9aa6d6;--gold:#facc15;--ok:#22c55e;--bad:#f87171;--line:rgba(255,255,255,.1);--f:"Cairo",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--f)}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(110% 60% at 80% -10%,#3b1d7a 0,transparent 60%),radial-gradient(80% 40% at 0% 10%,#0e4d6e 0,transparent 55%),var(--bg)}
+.top{width:min(460px,100%);display:flex;align-items:center;gap:10px}
+.top a{color:var(--ink);text-decoration:none;width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:18px}
+.top img{width:40px;height:40px;border-radius:12px}
+.top b{flex:1;font-size:19px;font-weight:900}
+.dots{width:min(460px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0 6px}
+.dots i{height:6px;border-radius:9px;background:var(--card2);transition:background .2s}
+.dots i.on{background:var(--gold)}
+.step{font-size:12.5px;color:var(--mute);font-weight:800;width:min(460px,100%)}
+.card{width:min(460px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;margin-top:8px;display:grid;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.big{font-size:46px;line-height:1;text-align:center}
+h1{margin:0;font-size:22px;font-weight:900;text-align:center}
+p{margin:0;color:var(--mute);line-height:1.7;text-align:center;font-size:14px}
+label{font-weight:800;font-size:14px}
+input,select{width:100%;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:14px;padding:13px 14px;font:700 16px var(--f);outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+.row{display:grid;grid-template-columns:1fr 1.3fr 1.2fr;gap:8px}
+.pw{position:relative}.pw button{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer}
+.msg{min-height:22px;font-size:13.5px;font-weight:800;text-align:center}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.meter{height:8px;border-radius:9px;background:var(--card2);overflow:hidden}.meter i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.btn{border:0;border-radius:16px;padding:14px;font:900 16px var(--f);cursor:pointer;background:var(--gold);color:#111}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.g{background:var(--card2);color:var(--ink)}
+.btns{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.tips{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.tips span::before{content:"• "}
+.hide{display:none!important}
+.alt{width:min(460px,100%);text-align:center;margin-top:14px;font-size:14px;color:var(--mute)}
+.alt a{color:#7dd3fc;font-weight:800}
+</style></head>
+<body>
+<div class="top"><a id="back" href="../index.html?home=1" aria-label="back">›</a><b id="ttl"></b><img src="../assets/img/ssy_128.png" alt=""></div>
+<div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+<div class="step" id="stepT"></div>
+<div class="card" id="card"></div>
+<div class="alt" id="alt"></div>
+<script src="../assets/vendor/supabase-2.45.4.js"></script><script src="../key.js"></script><script src="../assets/js/ds_auth.js?v=V67"></script>
+<script>
+(function () {
+  'use strict';
+  var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  if (EN) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; $('back').textContent = '‹'; }
+  function $(i) { return document.getElementById(i); }
+  var T = function (a, e) { return EN ? e : a; };
+  var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var URL = 'https://djpgranztcqxyfehynux.supabase.co', DOMAIN = 'players.aserworld.com';
+  var sb = null; try { sb = window.supabase.createClient(URL, window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } }); } catch (e) {}
+  var D = { name: '', pass: '', dob: null, age: 0 }, step = 0, checkT = null, nameOk = false;
+  $('ttl').textContent = T('حساب جديد', 'New account');
+  $('alt').innerHTML = T('عندك حساب؟ ', 'Have an account? ') + '<a href="../index.html?home=1">' + T('ادخل', 'Sign in') + '</a>';
+  function home() { var c = false; try { c = matchMedia('(pointer:coarse)').matches; } catch (e) {} var sm = Math.min(screen.width || innerWidth, screen.height || innerHeight); var u = ''; try { u = localStorage.getItem('ds_ui') || ''; } catch (e) {} if (!/^(m|t)$/.test(u)) u = (innerWidth < 641 || (c && sm < 600)) ? 'm' : 't'; return '../' + u + '/'; }
+  function dots() { document.querySelectorAll('.dots i').forEach(function (d, i) { d.classList.toggle('on', i <= step); }); $('stepT').textContent = T('خطوة ' + (step + 1) + ' من 4', 'Step ' + (step + 1) + ' of 4'); }
+  function msg(t, k) { var m = $('msg'); if (m) { m.textContent = t || ''; m.className = 'msg ' + (k || ''); } }
+  var S = [
+    function () {   // 1) name
+      return '<div class="big">👋</div><h1>' + T('اختار اسمك في اللعبة', 'Pick your player name') + '</h1><p>' + T('من 3 لـ 16 حرف، عربي أو إنجليزي وأرقام. متكتبش اسمك الحقيقي.', '3 to 16 characters, Arabic or English and numbers. Don\'t use your real name.') + '</p>' +
+        '<label for="nm">' + T('الاسم', 'Name') + '</label><input id="nm" maxlength="24" autocomplete="username" value="' + esc(D.name) + '" placeholder="' + T('مثلًا: دينو_البطل', 'e.g. dino_hero') + '"><div class="msg" id="msg"></div><button class="btn" id="go" disabled>' + T('التالي ←', 'Next →') + '</button>';
+    },
+    function () {   // 2) password
+      return '<div class="big">🔒</div><h1>' + T('اعمل باسورد', 'Make a password') + '</h1><p>' + T('8 حروف أو أكتر. المسافات مش بتتحسب.', '8 characters or more. Spaces don\'t count.') + '</p>' +
+        '<label for="p1">' + T('الباسورد', 'Password') + '</label><div class="pw"><input id="p1" type="password" autocomplete="new-password"><button type="button" data-eye="p1" aria-label="show">👁</button></div><div class="meter"><i id="mt"></i></div>' +
+        '<label for="p2">' + T('اكتبه تاني', 'Type it again') + '</label><div class="pw"><input id="p2" type="password" autocomplete="new-password"><button type="button" data-eye="p2" aria-label="show">👁</button></div>' +
+        '<div class="msg" id="msg"></div><div class="btns"><button class="btn g" id="prev">' + T('→', '←') + '</button><button class="btn" id="go" disabled>' + T('التالي ←', 'Next →') + '</button></div>';
+    },
+    function () {   // 3) birthday
+      var M = EN ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], y = new Date().getFullYear(), o = '';
+      var dd = '<option value="">' + T('يوم', 'Day') + '</option>'; for (var i = 1; i <= 31; i++) dd += '<option>' + i + '</option>';
+      var mm = '<option value="">' + T('شهر', 'Month') + '</option>' + M.map(function (n, i) { return '<option value="' + (i + 1) + '">' + n + '</option>'; }).join('');
+      var yy = '<option value="">' + T('سنة', 'Year') + '</option>'; for (var k = y - 4; k >= 1920; k--) yy += '<option>' + k + '</option>';
+      return '<div class="big">🎂</div><h1>' + T('عيد ميلادك', 'Your birthday') + '</h1><p>' + T('بيرجّعلك حسابك لو نسيت الباسورد، وبيعملك احتفال يوم عيد ميلادك.', 'It gets your account back if you forget the password, and gives you a party on your birthday.') + '</p>' +
+        '<div class="row"><select id="bd" aria-label="day">' + dd + '</select><select id="bm" aria-label="month">' + mm + '</select><select id="by" aria-label="year">' + yy + '</select></div><div class="msg" id="msg"></div>' +
+        '<div class="btns"><button class="btn g" id="prev">' + T('→', '←') + '</button><button class="btn" id="go" disabled>' + T('اعمل الحساب ✓', 'Create account ✓') + '</button></div>';
+    },
+    function () {   // 4) done
+      return '<div class="big">🎉</div><h1>' + T('أهلًا يا ', 'Welcome, ') + esc(D.name) + '!</h1><p>' + T('حسابك اتعمل واتحفظ على السيرفر. ادخل بنفس الاسم والباسورد من أي جهاز.', 'Your account is made and saved on the server. Sign in with the same name and password on any device.') + '</p>' +
+        '<div class="tips"><span>' + T('فلوسك ومستواك وإعداداتك بتتحفظ مع حسابك', 'Your coins, level and settings are saved with your account') + '</span><span>' + T('⚙ الإعدادات فيها «السريعة» و«كل الإعدادات»', '⚙ Settings has «Quick» and «All settings»') + '</span><span>' + T('🔍 فوق بتلاقي بيه أي لعبة', '🔍 at the top finds any game') + '</span></div>' +
+        '<button class="btn" id="go">' + T('يلا نلعب 🚀', 'Let\'s play 🚀') + '</button>';
+    }
+  ];
+  function draw() { $('card').innerHTML = S[step](); dots(); wire(); var f = $('card').querySelector('input,select'); if (f) setTimeout(function () { f.focus(); }, 50); }
+  function wire() {
+    var go = $('go'), prev = $('prev');
+    if (prev) prev.onclick = function () { step--; draw(); };
+    $('card').querySelectorAll('[data-eye]').forEach(function (b) { b.onclick = function () { var i = $(b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; }; });
+    if (step === 0) {
+      var nm = $('nm');
+      var check = function () {
+        var n = DSA.u(nm.value); D.name = n; nameOk = false; go.disabled = true;
+        if (!n) return msg('');
+        if (!DSA.ok(n)) return msg(T('الاسم لازم يكون من 3 لـ 16 حرف، ومن غير < >', 'The name must be 3 to 16 characters, without < >'), 'bad');
+        if (!sb) return msg(T('مش قادر أوصل للسيرفر دلوقتي — جرّب تاني', 'Cannot reach the server now — try again'), 'bad');
+        msg(T('بشوف الاسم…', 'Checking the name…'));
+        clearTimeout(checkT); checkT = setTimeout(function () {
+          sb.rpc('username_available', { p_username: n }).then(function (r) {
+            if (DSA.u(nm.value) !== n) return;
+            if (r.error) return msg(T('مشكلة في السيرفر: ', 'Server problem: ') + r.error.message, 'bad');
+            nameOk = !!r.data; go.disabled = !nameOk;
+            msg(nameOk ? T('✓ الاسم ده فاضي', '✓ That name is free') : T('الاسم ده متاخد — جرّب اسم تاني', 'That name is taken — try another one'), nameOk ? 'ok' : 'bad');
+          }).catch(function () { msg(T('مفيش اتصال بالسيرفر — جرّب تاني', 'No connection to the server — try again'), 'bad'); });
+        }, 350);
+      };
+      nm.addEventListener('input', check); if (D.name) check();
+      nm.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !go.disabled) go.click(); });
+      go.onclick = function () { if (nameOk) { step = 1; draw(); } };
+    }
+    if (step === 1) {
+      var p1 = $('p1'), p2 = $('p2'), mt = $('mt');
+      var chk = function () {
+        var a = DSA.p(p1.value), b = DSA.p(p2.value), sc = Math.min(4, (a.length >= 8) + (a.length >= 12) + /[0-9]/.test(a) + (/[^A-Za-z0-9]/.test(a) || /[A-Z]/.test(a)));
+        mt.style.width = (a ? Math.max(15, sc * 25) : 0) + '%'; mt.style.background = ['#f87171', '#f87171', '#fb923c', '#facc15', '#22c55e'][sc];
+        var ok = a.length >= 8 && a === b; go.disabled = !ok;
+        if (a && a.length < 8) msg(T('لسه ' + (8 - a.length) + ' حروف', (8 - a.length) + ' more characters'), 'bad');
+        else if (b && a !== b) msg(T('الباسوردين مش زي بعض', 'The two passwords are not the same'), 'bad');
+        else msg(ok ? T('✓ تمام', '✓ Good') : '', ok ? 'ok' : '');
+      };
+      p1.oninput = p2.oninput = chk;
+      p2.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !go.disabled) go.click(); });
+      go.onclick = function () { D.pass = DSA.p(p1.value); step = 2; draw(); };
+    }
+    if (step === 2) {
+      var bd = $('bd'), bm = $('bm'), by = $('by');
+      var rd = function () {
+        var d = +bd.value, m = +bm.value, y = +by.value; go.disabled = true; D.dob = null;
+        if (!d || !m || !y) return msg('');
+        var dt = new Date(y, m - 1, d); if (dt.getMonth() !== m - 1) return msg(T('اليوم ده مش موجود في الشهر ده', 'That day is not in that month'), 'bad');
+        var now = new Date(); D.age = now.getFullYear() - y - ((now.getMonth() < m - 1 || (now.getMonth() === m - 1 && now.getDate() < d)) ? 1 : 0);
+        D.dob = y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2); go.disabled = false;
+        msg(T('✓ عندك ' + D.age + ' سنة', '✓ You are ' + D.age), 'ok');
+      };
+      bd.onchange = bm.onchange = by.onchange = rd;
+      go.onclick = function () {
+        if (!D.dob || !sb) return;
+        go.disabled = true; go.textContent = T('بنعمل الحساب…', 'Creating your account…'); msg('');
+        sb.rpc('username_available', { p_username: D.name }).then(function (r) {
+          if (r.error) throw r.error; if (!r.data) throw { message: 'USERNAME_TAKEN' };
+          return sb.auth.signUp({ email: DSA.mail(D.name, DOMAIN), password: D.pass, options: { data: { username: D.name, dob: D.dob, age: D.age } } });
+        }).then(function (r) {
+          if (r.error) throw r.error;
+          try { localStorage.setItem('ds_name', D.name); localStorage.removeItem('ds_guest'); } catch (e) {}
+          D.pass = ''; step = 3; draw();
+        }).catch(function (e) {
+          var m = (e && (e.message || e.code)) || '';
+          go.disabled = false; go.textContent = T('جرّب تاني', 'Try again');
+          if (/USERNAME_TAKEN|already/i.test(m)) { msg(T('حد أخد الاسم ده دلوقتي — ارجع واختار اسم تاني', 'Someone just took that name — go back and pick another'), 'bad'); return; }
+          if (/rate|too many/i.test(m)) return msg(T('محاولات كتير — استنى دقيقة', 'Too many tries — wait a minute'), 'bad');
+          if (/fetch|network/i.test(m)) return msg(T('مفيش اتصال بالسيرفر — جرّب تاني', 'No connection to the server — try again'), 'bad');
+          msg(T('حصلت مشكلة: ', 'Something went wrong: ') + m, 'bad');
+        });
+      };
+    }
+    if (step === 3) go.onclick = function () { location.href = home(); };
+  }
+  if (!sb) { $('card').innerHTML = '<div class="big">📡</div><h1>' + T('مش قادر أوصل للسيرفر', 'Cannot reach the server') + '</h1><p>' + T('اتأكد من النت وجرّب تاني.', 'Check your internet and try again.') + '</p><button class="btn" onclick="location.reload()">' + T('جرّب تاني', 'Try again') + '</button>'; return; }
+  draw();
+})();
+</script>
+</body></html>

@@ -1,20 +1,22 @@
 {
- "v": "V110",
- "ver": "V2.27.0",
+ "v": "V111",
+ "ver": "V2.28.0",
  "date": "2026-12-16",
  "ar": [
-  "🔵🔴 لعبة جديدة «سومبي»: العجلة الزرقا بتختار منقذك والحمرا بتختار كابوسك، واحمي الطفل",
-  "👹 13 كابوس من الأساطير: الغول، النداهة، أبو رجل مسلوخة، العفريت، الرخ، ميدوسا، الكراكن وغيرهم — كل كابوس ليه قلوب وكل قلب ليه صحة",
-  "🧿 حماية للطفل: الخرزة الزرقا بتجمّد الكابوس 5 ثواني، والكف بيضربه برق — وليلة نادرة فيها كل الكوابيس مرة واحدة",
-  "🧊 شكل الألعاب في الإعدادات: 2D، أو شخصيتك مسطحة في عالم 3D، أو 3D كامل بموديلات بلندر",
-  "🌍 العب لوحدك، أو مع صحابك برقم أوضة، أو «مع أي حد» لما يكون فيه حد بيلعب"
+  "🗼 برج الألعاب الجديد: شخصيتك فلات ماشية في عالم 3D، كل الألعاب (84 لعبة) مرصوصة، وكل 10 ألعاب سلّمة بتطلعك للدور اللي فوق",
+  "🏆 أول صالة في البرج فيها أكتر 3 ألعاب اتلعبت النهارده من كل اللاعيبة",
+  "🌐 لوحة أونلاين جديدة: لوحدي، مع أصحابي، مع اللي جنبي، و«مع أي حد» بيظهر بس لما يكون فيه ناس فعلًا + كل السيرفرات الشغالة",
+  "📥 نزّل البرنامج كله مرة واحدة ويفتح من غير نت (والبرنامج المتثبت بينزّل نفسه لوحده على الواي فاي)",
+  "🎬 فيديوهات شرح جوه البرنامج بصوت، و🆕 تسجيل حساب جديد خطوة بخطوة — والأسامي العربي بقت تتسجل",
+  "👆 اتصلحت مشكلة إن الزراير ساعات مابتدوسش على الموبايل"
  ],
  "en": [
-  "🔵🔴 New game «SOMBIE»: the blue wheel picks your savior, the red picks your nightmare — guard the child",
-  "👹 13 legendary nightmares: the Ghoul, the Naddaha, Abu Rigl Maslukha, the Ifrit, the Rukh, Medusa, the Kraken and more — each with hearts, each heart with its own health",
-  "🧿 Child charms: the blue bead freezes the nightmare for 5 s, the khamsa strikes it with lightning — and a rare night with every nightmare at once",
-  "🧊 Game view in settings: 2D, a flat hero in a 3D world, or full 3D with Blender models",
-  "🌍 Play alone, with friends by room code, or «with anyone» when someone is playing"
+  "🗼 New games tower: your flat hero walks a 3D world, every game (84) in rows, and a staircase every 10 games takes you up a floor",
+  "🏆 The first hall shows the 3 games everyone played most today",
+  "🌐 New online panel: alone, with friends, near me, and «with anyone» only when people are really on + every live server",
+  "📥 Download the whole program once and it opens with no internet (the installed app saves itself on Wi-Fi)",
+  "🎬 How-to videos with voice inside the program, and 🆕 a step-by-step sign-up — Arabic names work now",
+  "👆 Fixed buttons sometimes not responding to taps on phones"
  ],
- "features": 5
+ "features": 6
 }

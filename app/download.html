@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html translate="no" lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V12"></script><meta name="copyright" content="© 2026 Aser World. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نزّل البرنامج كله — DINOSPEAR</title>
+<link rel="icon" href="../favicon.svg"><meta name="theme-color" content="#0b1026">
+<!-- DOWNLOAD V01 (V2.28.0): one button saves the whole program (pages, pictures, 3D models, libraries, ASER WORLD)
+     so it opens with no internet. Uses assets/js/ds_offline.js. -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0b1026;color:#fff;font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif}
+body{background:radial-gradient(1000px 500px at 50% -10%,#0e7490 0%,#0b1026 60%) fixed}
+main{width:min(540px,100%);margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 40px}
+a.b{color:#fff;text-decoration:none;font-weight:800;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.08);display:inline-block}
+h1{font-size:26px;margin:16px 0 4px}
+p{opacity:.85;line-height:1.7;margin:6px 0}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:16px;margin:14px 0}
+.bar{height:16px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);background-size:200% 100%;animation:sh 2s linear infinite;transition:width .3s}
+@keyframes sh{to{background-position:-200% 0}}
+.go{width:100%;border:0;border-radius:18px;padding:16px;font:900 19px inherit;font-family:inherit;color:#04121a;background:linear-gradient(135deg,#22d3ee,#a3e635);cursor:pointer;margin-top:8px}
+.go[disabled]{opacity:.5}
+.ghost{width:100%;border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:11px;font:800 15px inherit;font-family:inherit;color:#fff;background:transparent;cursor:pointer;margin-top:8px}
+label{display:flex;gap:10px;align-items:center;margin:10px 0;font-weight:700}
+input[type=checkbox]{width:22px;height:22px}
+ul{margin:6px 0;padding-inline-start:20px;line-height:1.9;opacity:.9}
+#st{font-weight:800}
+</style>
+</head><body><main>
+<a class="b" href="settings.html" id="back"></a>
+<h1 id="h"></h1>
+<p id="p1"></p>
+<div class="card">
+  <div id="st"></div>
+  <div class="bar"><i id="fill"></i></div>
+  <small id="sub" style="opacity:.75"></small>
+  <label><input type="checkbox" id="aw" checked> <span id="awT"></span></label>
+  <label><input type="checkbox" id="auto"> <span id="autoT"></span></label>
+  <button class="go" id="go" type="button"></button>
+  <button class="ghost" id="stop" type="button" hidden></button>
+  <button class="ghost" id="clr" type="button"></button>
+</div>
+<div class="card"><b id="wh"></b><ul id="wl"></ul></div>
+</main>
+<script src="../assets/js/ds_offline.js?v=V01"></script>
+<script>
+(function () {
+  var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  var T = function (a, e) { return EN ? e : a; }, $ = function (id) { return document.getElementById(id); };
+  document.documentElement.lang = EN ? 'en' : 'ar'; document.documentElement.dir = EN ? 'ltr' : 'rtl';
+  var MB = function (b) { return Math.round(b / 1048576) + T(' ميجا', ' MB'); };
+  $('back').textContent = '← ' + T('الإعدادات', 'Settings');
+  $('h').textContent = T('📥 نزّل البرنامج كله', '📥 Download the whole program');
+  $('p1').textContent = T('مرة واحدة على الواي فاي، وبعدها البرنامج يفتح من غير نت: كل الألعاب والصور والموديلات. اللي محتاج نت بس: اللعب أونلاين والتعليقات والشات.', 'Once on Wi-Fi, then the program opens with no internet: every game, picture and model. Only online play, comments and chat need internet.');
+  $('awT').textContent = T('ونزّل ASER WORLD كمان (حوالي 100 ميجا)', 'Also download ASER WORLD (about 100 MB)');
+  $('autoT').textContent = T('نزّل التحديثات لوحدها لما يكون فيه نت', 'Download updates by itself when online');
+  $('go').textContent = T('نزّل دلوقتي', 'Download now');
+  $('stop').textContent = T('وقّف', 'Stop'); $('clr').textContent = T('امسح النسخة اللي نزلت', 'Delete the downloaded copy');
+  $('wh').textContent = T('اللي هيشتغل من غير نت', 'Works with no internet');
+  $('wl').innerHTML = [T('كل الألعاب (برج الألعاب كله، أركيد 150، إندي 52، الشطرنج ضد الكمبيوتر…)', 'Every game (the whole tower, Arcade 150, Indie 52, chess vs computer…)'), T('الصور والموديلات 3D', 'Pictures and 3D models'), T('الإعدادات وحسابك على الجهاز', 'Settings and your account on this device'), T('اللعب مع اللي جنبك على نفس الواي فاي', 'Playing with someone on the same Wi-Fi')].map(function (x) { return '<li>' + x + '</li>'; }).join('');
+  try { $('auto').checked = localStorage.getItem('ds_l_offline_auto') !== 'off'; } catch (e) {}
+  $('auto').onchange = function () { try { localStorage.setItem('ds_l_offline_auto', this.checked ? 'on' : 'off'); } catch (e) {} };
+  function show() {
+    var st = DSOff.state();
+    $('st').textContent = st && st.ok ? T('✅ البرنامج متنزل كله (', '✅ The whole program is saved (') + MB(st.bytes) + ')' : st ? T('⚠️ اتنزل جزء، دوس نزّل تاني يكمّل', '⚠️ Part saved, press download to finish') : T('لسه ما نزلش', 'Not downloaded yet');
+    $('fill').style.width = st && st.ok ? '100%' : '0';
+    $('sub').textContent = st ? T('آخر مرة: ', 'Last time: ') + new Date(st.at).toLocaleString(EN ? 'en' : 'ar-EG') : '';
+    DSOff.size().then(function (e) { if (e && e.quota) $('sub').textContent += (st ? ' · ' : '') + T('المساحة المستخدمة ', 'Space used ') + MB(e.usage) + ' / ' + MB(e.quota); });
+  }
+  show();
+  $('go').onclick = function () {
+    if (!navigator.onLine) { $('st').textContent = T('محتاج نت عشان ينزل', 'Needs internet to download'); return; }
+    $('go').disabled = true; $('stop').hidden = false;
+    DSOff.start({ aw: $('aw').checked, onProgress: function (p) {
+      var pc = p.total ? Math.min(100, Math.round(p.done / p.total * 100)) : 100;
+      $('fill').style.width = pc + '%';
+      $('st').textContent = p.end ? '' : T('بينزل… ', 'Downloading… ') + pc + '% · ' + MB(p.done) + ' / ' + MB(p.total);
+      $('sub').textContent = p.end ? '' : T('فاضل ' + p.left + ' ملف', p.left + ' files left') + (p.fails ? ' · ' + T('اتعاد ', 'retry ') + p.fails : '');
+    } }).then(function (st) { $('go').disabled = false; $('stop').hidden = true; show(); if (st.fails) $('st').textContent = T('⚠️ ' + st.fails + ' ملف ما نزلش، دوس نزّل تاني', '⚠️ ' + st.fails + ' files failed, press download again'); })
+      .catch(function () { $('go').disabled = false; $('stop').hidden = true; $('st').textContent = T('ما قدرتش أنزل دلوقتي، جرّب تاني', 'Could not download now, try again'); });
+  };
+  $('stop').onclick = function () { DSOff.stop(); };
+  $('clr').onclick = function () { DSOff.clear().then(show); };
+  if (/[?&]go=1/.test(location.search)) $('go').click();
+})();
+</script>
+</body></html>

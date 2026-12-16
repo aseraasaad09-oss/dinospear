@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html translate="no" lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V12"></script><meta name="copyright" content="© 2026 Aser World. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>فيديوهات الشرح — DINOSPEAR</title>
+<link rel="icon" href="../favicon.svg"><meta name="theme-color" content="#0b1026">
+<!-- LEARN V01 (V2.28.0): short explainer "videos" inside the program. Each one is an animated phone screen with a
+     finger that taps, a caption and an optional voice (speechSynthesis), a play/pause button and a progress bar —
+     no video files, so they work offline and always show the real buttons of this version.
+     Open one directly: app/learn.html#tower (tower, online, signup, settings, offline, search). -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0b1026;color:#fff;font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+main{width:min(980px,100%);margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px 40px}
+.top{display:flex;gap:8px;align-items:center}
+.top a{color:#fff;text-decoration:none;font-weight:800;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.08)}
+h1{font-size:24px;margin:10px 0}
+.wrap{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:820px){.wrap{grid-template-columns:360px 1fr;align-items:start}}
+.player{background:#05081a;border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:14px;position:sticky;top:10px}
+.phone{position:relative;width:min(300px,78vw);aspect-ratio:9/17;margin:0 auto;border-radius:34px;border:8px solid #1f2937;background:#0f172a;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.scr{position:absolute;inset:0;padding:14px 12px;display:flex;flex-direction:column;gap:8px;transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.scr.hide{opacity:0;transform:translateY(16px) scale(.97)}
+.bar{display:flex;gap:6px;align-items:center;font-size:11px;font-weight:800}
+.chip{padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.1);font-size:11px;font-weight:800;white-space:nowrap}
+.chip.hot{background:linear-gradient(135deg,#7c3aed,#06b6d4)}
+.tile{border-radius:14px;padding:10px;font-weight:900;font-size:13px;display:flex;gap:8px;align-items:center;transition:transform .25s,box-shadow .25s}
+.tile small{display:block;font-weight:600;opacity:.8;font-size:10.5px}
+.tile.on{transform:scale(1.05);box-shadow:0 0 0 3px #fff}
+.finger{position:absolute;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 6px rgba(255,255,255,.25);transition:left .7s cubic-bezier(.4,0,.2,1),top .7s cubic-bezier(.4,0,.2,1),transform .15s;z-index:5;pointer-events:none;margin:-19px 0 0 -19px}
+.finger.tap{transform:scale(.7)}
+.cap{min-height:64px;margin:12px 4px 6px;font-weight:800;font-size:15px;line-height:1.6;text-align:center}
+.ctr{display:flex;gap:8px;align-items:center}
+.ctr button{border:0;border-radius:12px;padding:9px 12px;font:900 15px inherit;font-family:inherit;color:#fff;background:rgba(255,255,255,.1);cursor:pointer;min-width:44px;min-height:40px}
+.prog{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#a78bfa)}
+.list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.vid{display:flex;gap:12px;align-items:center;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px;background:rgba(255,255,255,.05);color:#fff;font:800 15px inherit;font-family:inherit;text-align:start;cursor:pointer}
+.vid i{font-style:normal;font-size:30px;width:52px;height:52px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.08)}
+.vid small{display:block;opacity:.65;font-weight:600;font-size:12px}
+.vid.on{border-color:#22d3ee;background:rgba(34,211,238,.12)}
+.mini3d{flex:1;border-radius:14px;background:linear-gradient(#141a3a,#0b1026);position:relative;overflow:hidden}
+.mini3d .fl{position:absolute;height:6px;background:#2a3170;border-radius:3px}
+.mini3d .dr{position:absolute;width:26px;height:36px;border-radius:13px 13px 4px 4px;display:grid;place-items:center;font-size:14px}
+.mini3d .dino{position:absolute;font-size:24px;transition:left .7s,bottom .7s}
+.bar2{height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}.bar2 i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#a3e635);transition:width .8s}
+html.dsLess .scr,html.dsLess .finger{transition:none}
+</style>
+</head><body><main>
+<div class="top"><a href="../index.html" id="back"></a></div>
+<h1 id="h"></h1>
+<div class="wrap">
+  <div class="player">
+    <div class="phone" id="ph"><div class="scr" id="scr"></div><div class="finger" id="fg" hidden></div></div>
+    <div class="cap" id="cap"></div>
+    <div class="ctr"><button type="button" id="pp">▶</button><div class="prog"><i id="pg"></i></div><button type="button" id="vo" aria-label="voice">🔊</button></div>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+</main>
+<script>
+(function () {
+  var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  var T = function (a, e) { return EN ? e : a; }, $ = function (id) { return document.getElementById(id); };
+  document.documentElement.lang = EN ? 'en' : 'ar'; document.documentElement.dir = EN ? 'ltr' : 'rtl';
+  $('back').textContent = '← ' + T('الموقع', 'Site');
+  $('h').textContent = T('🎬 فيديوهات الشرح', '🎬 How-to videos');
+  var LESS = false; try { LESS = localStorage.getItem('ds_motion') === 'less'; } catch (e) {}
+  var voice = true; try { voice = localStorage.getItem('ds_l_learn_voice') !== 'off'; } catch (e) {}
+  $('vo').textContent = voice ? '🔊' : '🔇';
+
+  // screens: small HTML builders. tile(id, icon, title, sub, colours)
+  function tile(id, ic, t, s, c) { return '<div class="tile" data-k="' + id + '" style="background:' + c + '"><span style="font-size:22px">' + ic + '</span><span>' + t + '<small>' + (s || '') + '</small></span></div>'; }
+  function top(extra) { return '<div class="bar"><span class="chip">←</span><span class="chip hot" data-k="find">🔍</span><span class="chip" data-k="gear">⚙</span>' + (extra || '') + '</div>'; }
+  var HUB = function () { return top() + tile('tower', '🗼', T('برج الألعاب', 'Games tower'), T('كل الألعاب', 'Every game'), 'linear-gradient(135deg,#7c3aed,#06b6d4)') + tile('online', '🌐', T('العب أونلاين', 'Play online'), T('أصحابي أو أي حد', 'Friends or anyone'), 'linear-gradient(135deg,#38bdf8,#818cf8)') + tile('sign', '🆕', T('حساب جديد', 'New account'), T('خطوة بخطوة', 'Step by step'), 'linear-gradient(135deg,#f59e0b,#ef4444)') + tile('dl', '📥', T('نزّل البرنامج كله', 'Download everything'), T('للأوفلاين', 'For offline'), 'linear-gradient(135deg,#22d3ee,#a3e635)'); };
+  function tower(step) {
+    var h = '<div class="bar"><span class="chip">←</span><span class="chip hot">🔍</span><span class="chip">⬆</span><span class="chip">⬇</span><span class="chip" style="margin-inline-start:auto">' + (step < 2 ? T('🏆 الصالة', '🏆 Hall') : T('الدور 1', 'Floor 1')) + '</span></div><div class="mini3d" id="m3">';
+    h += '<div class="fl" style="left:4%;right:52%;bottom:30%"></div><div class="fl" style="left:52%;right:4%;bottom:58%"></div>';
+    h += '<div class="fl" style="left:40%;width:20%;bottom:44%;transform:rotate(-38deg)"></div>';
+    ['🥇', '🥈', '🥉'].forEach(function (m, i) { h += '<div class="dr" style="left:' + (8 + i * 13) + '%;bottom:31%;background:hsl(' + (40 + i * 60) + ',70%,50%)">' + m + '</div>'; });
+    ['♟️', '🎲', '🧟', '🏍️'].forEach(function (m, i) { h += '<div class="dr" style="left:' + (56 + i * 10) + '%;bottom:59%;background:hsl(' + (200 + i * 40) + ',70%,50%)">' + m + '</div>'; });
+    var pos = [[10, 31], [36, 31], [62, 59]][Math.min(step, 2)];
+    return h + '<div class="dino" style="left:' + pos[0] + '%;bottom:' + pos[1] + '%">🦖</div></div><div class="tile" style="background:rgba(255,255,255,.08)">' + (step === 1 ? T('🥇 أكتر لعبة اتلعبت النهارده', '🥇 Most played today') : step === 2 ? T('▶ العب الشطرنج', '▶ Play chess') : T('امشي يمين وشمال', 'Walk left and right')) + '</div><div class="bar" style="justify-content:space-between"><span class="chip" data-k="left">◀</span><span class="chip" data-k="right">▶</span></div>';
+  }
+  function online(any) { return '<div class="bar"><span class="chip">←</span></div><b>' + T('تلعب إزاي النهارده؟', 'How do you play?') + '</b><div class="chip" style="align-self:flex-start">🟢 ' + T(any ? '5 في الموقع دلوقتي' : '1 في الموقع دلوقتي', any ? '5 on the site now' : '1 on the site now') + '</div>' +
+    tile('solo', '🕹️', T('لوحدي', 'Alone'), T('من غير نت', 'No internet'), 'linear-gradient(135deg,#fbbf24,#fb7185)') + tile('fr', '👫', T('مع أصحابي', 'With friends'), T('سيرفر بكود', 'A server with a code'), 'linear-gradient(135deg,#38bdf8,#818cf8)') + tile('nr', '📡', T('مع اللي جنبي', 'Near me'), T('نفس الواي فاي', 'Same Wi-Fi'), 'linear-gradient(135deg,#34d399,#a3e635)') + (any ? tile('any', '🌍', T('مع أي حد', 'With anyone'), T('بيظهر بس لما فيه ناس', 'Shows only when people are on'), 'linear-gradient(135deg,#f472b6,#c084fc)') : ''); }
+  function signup(step) { var t = [T('اختار اسمك', 'Pick your name'), T('اختار باسورد', 'Pick a password'), T('عيد ميلادك', 'Your birthday'), T('🎉 خلاص!', '🎉 Done!')][step];
+    var f = ['<div class="tile" style="background:rgba(255,255,255,.08)">✏️ ' + T('دينوالبطل', 'DinoHero') + ' <span style="margin-inline-start:auto;color:#4ade80">✓ ' + T('متاح', 'free') + '</span></div>', '<div class="tile" style="background:rgba(255,255,255,.08)">🔒 ••••••••</div><div class="bar2"><i style="width:80%"></i></div>', '<div class="tile" style="background:rgba(255,255,255,.08)">🎂 2014 / 05 / 12</div>', '<div style="font-size:60px;text-align:center">🦖</div>'][step];
+    return '<div class="bar"><span class="chip">' + (step + 1) + ' / 4</span></div><b style="font-size:18px">' + t + '</b>' + f + '<div class="tile" data-k="next" style="background:linear-gradient(135deg,#f97316,#ef4444);justify-content:center">' + (step < 3 ? T('التالي ←', 'Next →') : T('ادخل', 'Go in')) + '</div>'; }
+  function settings(all) { return '<div class="bar"><span class="chip">←</span><b>⚙ ' + T('الإعدادات', 'Settings') + '</b></div><div class="bar"><span class="chip ' + (all ? '' : 'hot') + '" data-k="quick">⚡ ' + T('السريعة', 'Quick') + '</span><span class="chip ' + (all ? 'hot' : '') + '" data-k="all">🧰 ' + T('الكل', 'All') + '</span></div>' +
+    (all ? tile('', '👀', T('شكل وعين', 'Look and eyes'), '', 'rgba(255,255,255,.08)') + tile('', '🔊', T('الصوت', 'Sound'), '', 'rgba(255,255,255,.08)') + tile('', '🎮', T('الألعاب', 'Games'), '', 'rgba(255,255,255,.08)') + tile('', '💚', T('وقت اللعب الصحي', 'Healthy time'), '', 'rgba(255,255,255,.08)') + tile('', '🧰', T('أدوات', 'Tools'), '', 'rgba(255,255,255,.08)')
+      : tile('', '🔊', T('صوت المؤثرات', 'Effects volume'), '▮▮▮▮▯', 'rgba(255,255,255,.08)') + tile('', '🌐', T('اللغة', 'Language'), 'عربي / English', 'rgba(255,255,255,.08)') + tile('lay', '🧩', T('شكل الصفحة', 'Layout'), T('5 أشكال', '5 layouts'), 'rgba(255,255,255,.08)') + tile('', '👀', T('راحة العين', 'Eye comfort'), '', 'rgba(255,255,255,.08)')); }
+  function offline(p) { return '<div class="bar"><span class="chip">←</span></div><b>📥 ' + T('نزّل البرنامج كله', 'Download everything') + '</b><div class="bar2"><i style="width:' + p + '%"></i></div><small>' + (p >= 100 ? T('✅ يفتح من غير نت', '✅ Opens with no internet') : p + '%') + '</small><div class="tile" data-k="go" style="background:linear-gradient(135deg,#22d3ee,#a3e635);color:#04121a;justify-content:center">' + T('نزّل دلوقتي', 'Download now') + '</div>' + (p >= 100 ? '<div class="tile" style="background:rgba(255,255,255,.08)">✈️ ' + T('وضع الطيران… والألعاب شغالة', 'Airplane mode… games still work') + '</div>' : ''); }
+  function search(q) { return top() + '<div class="tile" style="background:rgba(255,255,255,.1)">🔎 ' + (q || '<span style="opacity:.5">' + T('دوّر…', 'Search…') + '</span>') + '</div>' + (q ? tile('res', '♟️', T('الشطرنج 3D', 'Chess 3D'), T('الدور 1', 'Floor 1'), 'rgba(255,255,255,.08)') + tile('', '🎲', T('ألعاب الطاولة', 'Board games'), '', 'rgba(255,255,255,.06)') : ''); }
+
+  // a video = steps: [screen html, caption, tap target (data-k) or null, ms]
+  var V = [
+    ['tower', '🗼', T('برج الألعاب', 'The games tower'), T('امشي وادخل أي لعبة', 'Walk in and play any game'), [
+      [HUB, T('دوس على «برج الألعاب»', 'Tap «Games tower»'), 'tower'],
+      [function () { return tower(0); }, T('ده دينو بتاعك: فلات بس ماشي في عالم 3D. امشي بـ ◀ ▶', 'This is your dino: flat, walking in a 3D world. Walk with ◀ ▶'), 'right'],
+      [function () { return tower(1); }, T('أول صالة فيها أكتر 3 ألعاب اتلعبت النهارده', 'The first hall has the 3 games played most today'), null],
+      [function () { return tower(2); }, T('كل 10 ألعاب فيه سلّمة بتطلعك للدور اللي فوق. قرّب من باب ودوس «العب»', 'Every 10 games a staircase takes you up. Walk to a door and press «Play»'), null]]],
+    ['online', '🌐', T('العب أونلاين', 'Play online'), T('أصحابك أو أي حد فاتح', 'Friends or anyone online'), [
+      [HUB, T('دوس على «العب أونلاين»', 'Tap «Play online»'), 'online'],
+      [function () { return online(false); }, T('لوحدي: من غير نت. مع أصحابي: بتعمل سيرفر بكود وتبعته', 'Alone: no internet. Friends: make a server and send the code'), 'fr'],
+      [function () { return online(true); }, T('«مع أي حد» بيظهر بس لما يكون فيه ناس فاتحين فعلًا', '«With anyone» only shows when people are really online'), 'any']]],
+    ['signup', '🆕', T('حساب جديد', 'New account'), T('4 خطوات بس', 'Just 4 steps'), [
+      [HUB, T('دوس «حساب جديد»', 'Tap «New account»'), 'sign'],
+      [function () { return signup(0); }, T('اكتب اسمك، بالعربي أو الإنجليزي، وهيقولك لو متاح', 'Type your name, Arabic or English, it tells you if it is free'), 'next'],
+      [function () { return signup(1); }, T('اختار باسورد قوي، الشريط بيقولك قوته', 'Pick a strong password, the bar shows how strong'), 'next'],
+      [function () { return signup(2); }, T('عيد ميلادك عشان نحتفل بيك', 'Your birthday so we can celebrate'), 'next'],
+      [function () { return signup(3); }, T('خلاص! حسابك اتعمل ويتحفظ على كل أجهزتك', 'Done! Your account is saved on all your devices'), null]]],
+    ['settings', '⚙', T('الإعدادات', 'Settings'), T('السريعة والكل', 'Quick and all'), [
+      [HUB, T('دوس ⚙ فوق', 'Tap ⚙ at the top'), 'gear'],
+      [function () { return settings(false); }, T('«السريعة»: اللي بتغيّره كتير، زي الصوت واللغة وشكل الصفحة', '«Quick»: what you change often, like sound, language and layout'), 'lay'],
+      [function () { return settings(true); }, T('«الكل»: كل الإعدادات متقسمة، وفيه بحث فوق', '«All»: every setting in groups, with a search at the top'), 'all']]],
+    ['offline', '📥', T('من غير نت', 'No internet'), T('نزّل البرنامج كله', 'Download everything'), [
+      [HUB, T('دوس «نزّل البرنامج كله»', 'Tap «Download everything»'), 'dl'],
+      [function () { return offline(0); }, T('دوس «نزّل دلوقتي» وانت على واي فاي', 'Press «Download now» on Wi-Fi'), 'go'],
+      [function () { return offline(55); }, T('بينزّل الألعاب والصور والموديلات…', 'Saving games, pictures and models…'), null],
+      [function () { return offline(100); }, T('خلاص: البرنامج يفتح من غير نت. اللي محتاج نت بس: الأونلاين والتعليقات', 'Done: it opens with no internet. Only online play and comments need it'), null]]],
+    ['search', '🔍', T('البحث', 'Search'), T('أي لعبة في ثانية', 'Any game in a second'), [
+      [HUB, T('دوس 🔍 أو اكتب / على الكيبورد', 'Tap 🔍 or press / on a keyboard'), 'find'],
+      [function () { return search(''); }, T('اكتب اسم اللعبة', 'Type the game name'), null],
+      [function () { return search(T('شطرنج', 'chess')); }, T('دوس عليها وتدخلها على طول', 'Tap it and you are in'), 'res']]]
+  ];
+
+  var cur = null, si = 0, playing = false, timer = null, t0 = 0, dur = 0;
+  function say(t) { if (!voice || !window.speechSynthesis) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = EN ? 'en-US' : 'ar-EG'; u.rate = 1; speechSynthesis.speak(u); } catch (e) {} }
+  function finger(k) {
+    var fg = $('fg'), el = k && $('scr').querySelector('[data-k="' + k + '"]');
+    if (!el) { fg.hidden = true; return; }
+    var pr = $('ph').getBoundingClientRect(), r = el.getBoundingClientRect();
+    fg.hidden = false; fg.style.left = (r.left - pr.left + r.width / 2) + 'px'; fg.style.top = (r.top - pr.top + r.height / 2) + 'px';
+    setTimeout(function () { fg.classList.add('tap'); el.classList.add('on'); setTimeout(function () { fg.classList.remove('tap'); }, 180); }, LESS ? 50 : 900);
+  }
+  function show(i) {
+    var st = cur[4][i]; si = i; var scr = $('scr');
+    scr.classList.add('hide');
+    setTimeout(function () { scr.innerHTML = st[0](); scr.classList.remove('hide'); $('cap').textContent = st[1]; say(st[1]); setTimeout(function () { finger(st[2]); }, 350); }, LESS ? 0 : 250);
+  }
+  var STEP = 3600;
+  function tick() {
+    if (!playing) return;
+    var el = Date.now() - t0; $('pg').style.width = Math.min(100, el / dur * 100) + '%';
+    var i = Math.min(cur[4].length - 1, Math.floor(el / STEP)); if (i !== si) show(i);
+    if (el >= dur) { playing = false; $('pp').textContent = '↻'; try { localStorage.setItem('ds_l_learn_' + cur[0], '1'); } catch (e) {} paintList(); return; }
+    timer = requestAnimationFrame(tick);
+  }
+  function open(id, auto) {
+    cur = V.filter(function (v) { return v[0] === id; })[0] || V[0]; dur = cur[4].length * STEP; si = -1;
+    try { history.replaceState(null, '', '#' + cur[0]); } catch (e) {}
+    paintList(); show(0); si = 0; $('pg').style.width = '0';
+    if (auto) play(); else { playing = false; $('pp').textContent = '▶'; }
+  }
+  function play() { if (!cur) return; if ($('pp').textContent === '↻') { open(cur[0], true); return; } playing = true; t0 = Date.now() - si * STEP; $('pp').textContent = '⏸'; show(si); cancelAnimationFrame(timer); timer = requestAnimationFrame(tick); }
+  $('pp').onclick = function () { if (playing) { playing = false; $('pp').textContent = '▶'; try { speechSynthesis.cancel(); } catch (e) {} } else play(); };
+  $('vo').onclick = function () { voice = !voice; $('vo').textContent = voice ? '🔊' : '🔇'; try { localStorage.setItem('ds_l_learn_voice', voice ? 'on' : 'off'); if (!voice) speechSynthesis.cancel(); } catch (e) {} };
+  function paintList() {
+    $('list').innerHTML = V.map(function (v) { var seen = false; try { seen = localStorage.getItem('ds_l_learn_' + v[0]) === '1'; } catch (e) {}
+      return '<button type="button" class="vid' + (cur && cur[0] === v[0] ? ' on' : '') + '" data-v="' + v[0] + '"><i>' + v[1] + '</i><span>' + v[2] + '<small>' + v[3] + ' · ' + Math.round(v[4].length * STEP / 1000) + T(' ثانية', ' s') + (seen ? ' · ✓' : '') + '</small></span></button>'; }).join('');
+  }
+  $('list').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (b) { open(b.dataset.v, true); if (innerWidth < 820) scrollTo({ top: 0, behavior: 'smooth' }); } });
+  open((location.hash || '').slice(1) || 'tower', false);
+  window.DS_LEARN = { V: V, open: open, cur: function () { return cur && cur[0]; }, step: function () { return si; } };
+})();
+</script>
+</body></html>
