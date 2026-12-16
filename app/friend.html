@@ -42,7 +42,7 @@ a.b.g{background:#334155;color:#fff}
   var sb = window.supabase.createClient('https://djpgranztcqxyfehynux.supabase.co', window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
   sb.auth.getSession().then(function (r) {
     if (!r.data || !r.data.session) return later();
-    return sb.rpc('add_friend', { p_code: code }).then(function (x) {
+    return sb.rpc('friend_add_code', { p_code: code }).then(function (x) {
       if (x.error) { var t = String(x.error.message || ''); say(T('ما اتضافش', 'Not added'), /self|نفسك/i.test(t) ? T('ده الكود بتاعك انت 😄', 'That is your own code 😄') : t); return; }
       $('card').querySelector('.big').textContent = '🎉';
       say(T('بقيتوا أصحاب!', 'You are friends now!'), (x.data ? x.data + ' · ' : '') + T('من «👥 أصحابي» تقدر تكلّمه، ولما يكون بيلعب تدوس «🎮 ادخل معاه».', 'In «👥 My friends» you can chat, and tap «🎮 Join» when they are playing.'));

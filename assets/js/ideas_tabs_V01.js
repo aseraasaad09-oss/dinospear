@@ -190,7 +190,7 @@
     var add = el('button', 'xbtn', T('Add', 'ضيف')); f.appendChild(inp); f.appendChild(add);
     f.onsubmit = function (ev) {
       ev.preventDefault(); var c = inp.value.replace(/\D/g, ''); if (c.length !== 6) { msg.textContent = T('The ID is 6 numbers.', 'الـID 6 أرقام.'); msg.className = 'status err'; return; }
-      sb.rpc('add_friend', { p_code: c }).then(function (r) {
+      sb.rpc('friend_add_code', { p_code: c }).then(function (r) {
         if (r.error) { msg.textContent = errTxt(r.error); msg.className = 'status err'; return; }
         inp.value = ''; msg.textContent = T('Added ', 'اتضاف ') + r.data + ' ✓'; msg.className = 'status ok'; load();
       });
@@ -202,7 +202,7 @@
     panel.appendChild(el('p', 'xh', '👥 ' + T('Your friends', 'أصحابك')));
     var box = el('div', 'xp'); panel.appendChild(box);
     function load() {
-      sb.rpc('my_friends').then(function (r) {
+      sb.rpc('my_friends_code').then(function (r) {
         box.innerHTML = '';
         if (r.error) { box.appendChild(el('p', 'empty', errTxt(r.error))); return; }
         if (!(r.data || []).length) box.appendChild(el('p', 'empty', T('No friends yet. Add one by ID ☝️', 'لسه مفيش أصحاب. ضيف واحد بالـID ☝️')));
