@@ -88,7 +88,7 @@
           if (ids[0] === myId && LOG.length) try { x.send({ type: 'broadcast', event: 'h', payload: { to: (r.payload || {}).f, l: LOG.slice(-30).map(function (m) { return { id: m.id, n: m.n, t: m.t, at: m.at, p: m.p }; }) } }); } catch (e) {}
         });
         x.on('broadcast', { event: 'h' }, function (r) { var d = r.payload || {}; if (d.to !== myId || !Array.isArray(d.l)) return; d.l.slice(0, 30).forEach(function (m) { add(m, true); }); });
-        x.on('presence', { event: 'sync' }, function () { online = Object.keys(x.presenceState()).length; paint(); });
+        x.on('presence', { event: 'sync' }, function () { online = Object.keys(x.presenceState()).length; window.DS_ONLINE = online; paint(); });
         x.subscribe(function (s) {
           if (s === 'SUBSCRIBED') { ch = x; connecting = false; try { x.track({ at: Date.now() }); } catch (e) {} if (!asked) { asked = true; setTimeout(function () { try { x.send({ type: 'broadcast', event: 'h?', payload: { f: myId } }); } catch (e) {} }, 800); } paint(); }
           else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') { connecting = false; }

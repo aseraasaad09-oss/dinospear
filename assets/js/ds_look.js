@@ -1,4 +1,4 @@
-/* DINOSPEAR ds_look V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
+/* DINOSPEAR ds_look V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
    Saved on this device (and synced with the account by ds_sync), keys start with ds_l_. The page app/settings.html changes them.
    • Look: text size, font, letter spacing, underline links, strong focus ring, contrast, colours (vivid/soft), colour-blind filters,
      grey mode, screen dimmer, eye comfort (warm screen, also by night), accent colour, plain background, no glass blur, big mouse cursor, scrollbars
@@ -84,12 +84,14 @@
     if (!el) { el = document.createElement('div'); el.id = 'dsEye'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
     el.style.cssText = 'position:fixed;inset:0;z-index:2147483600;pointer-events:none;mix-blend-mode:multiply;background:rgba(255,140,40,' + a + ')';
   }
+  try { document.documentElement.setAttribute('translate', 'no'); if (!document.querySelector('meta[name=google]')) { var mt = document.createElement('meta'); mt.name = 'google'; mt.content = 'notranslate'; (document.head || document.documentElement).appendChild(mt); } } catch (e) {}   // V03: Chrome's auto-translate was flipping Arabic ↔ English and changing words
   function apply() {
     if (inFrame) return;
     var st = document.getElementById('dsLook');
     if (!st) { st = document.createElement('style'); st.id = 'dsLook'; (document.head || document.documentElement).appendChild(st); }
     if (g('ds_l_cb', 'none') in CB && !document.body) document.addEventListener('DOMContentLoaded', apply, { once: true });
-    st.textContent = css(); font(); eye(); clock(); pinch();
+    if (HUB) document.documentElement.setAttribute('data-lay', g('ds_l_layout', 'cards'));
+    st.textContent = css(); font(); eye(); clock(); pinch(); tray();
   }
   function pinch() {   // V02: allow two-finger zoom on site pages (some pages turn it off)
     if (GAME || g('ds_l_pinch', 'off') !== 'on') return;
@@ -236,6 +238,77 @@
   }
   function updateNow() { s('ds_l_upd_chk', '0'); return liveV().then(function (v) { if (v && v.v) s('ds_l_seen_v', v.v); return wipe(); }).catch(wipe).then(function () { window.__dsLeaveOk = true; location.reload(); }); }
 
+  // ---------- V03: floating bubbles (helper 🤖, chat 💬, level chip) tucked into ONE small corner button on phones ----------
+  function trayMode() { var m = g('ds_l_bubbles', 'auto'); if (m === 'auto') { var c = false; try { c = matchMedia('(pointer:coarse)').matches; } catch (e) {} return (innerWidth < 760 || c) ? 'tray' : 'show'; } return m; }
+  function tray() {
+    if (inFrame || !document.body) return;
+    var m = trayMode(), st = document.getElementById('dsTrayCss'), b = document.getElementById('dsTray');
+    if (m === 'show') { if (st) st.remove(); if (b) b.remove(); document.documentElement.classList.remove('dsTrayOpen'); return; }
+    if (!st) { st = document.createElement('style'); st.id = 'dsTrayCss'; document.head.appendChild(st); }
+    st.textContent = m === 'hide' ? '#dsChatB,#dsAiB,#dsfChip,#dsTray{display:none!important}' :
+      'html:not(.dsTrayOpen) #dsChatB,html:not(.dsTrayOpen) #dsAiB,html:not(.dsTrayOpen) #dsfChip{display:none!important}' +
+      'html.dsTrayOpen #dsAiB,html.dsTrayOpen #dsChatB,html.dsTrayOpen #dsfChip{top:auto!important;left:8px!important;right:auto!important;transform:none!important;width:42px!important;height:42px!important;border-radius:14px!important;opacity:1!important}' +
+      'html.dsTrayOpen #dsAiB{bottom:calc(env(safe-area-inset-bottom) + 136px)!important}html.dsTrayOpen #dsChatB{bottom:calc(env(safe-area-inset-bottom) + 184px)!important}html.dsTrayOpen #dsfChip{bottom:calc(env(safe-area-inset-bottom) + 232px)!important}' +
+      '#dsTray{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:2147483001;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(15,23,42,.78);color:#fff;font:900 18px system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +
+      '@media (max-height:480px){#dsTray{bottom:8px;width:32px;height:32px;font-size:15px}html.dsTrayOpen #dsAiB{bottom:46px!important}html.dsTrayOpen #dsChatB{bottom:92px!important}html.dsTrayOpen #dsfChip{bottom:138px!important}}';
+    if (m === 'hide') return;
+    if (!b) {
+      b = document.createElement('button'); b.id = 'dsTray'; b.type = 'button'; b.setAttribute('aria-label', T('المساعد والشات', 'Helper and chat')); b.title = b.getAttribute('aria-label');
+      b.onclick = function () { var o = document.documentElement.classList.toggle('dsTrayOpen'); b.textContent = o ? '✕' : '⋯'; };
+      b.textContent = '⋯'; document.body.appendChild(b);
+      document.addEventListener('click', function (e) { if (document.documentElement.classList.contains('dsTrayOpen') && !e.target.closest('#dsTray,#dsAiB,#dsChatB,#dsfChip,#dsAi,#dsChatP')) { document.documentElement.classList.remove('dsTrayOpen'); b.textContent = '⋯'; } }, true);
+    }
+  }
+
+  // ---------- V03: «play with» menu before a game: alone / near me / anyone (only when someone is online) / friends ----------
+  function sheet(html) {
+    var w = document.createElement('div'); w.className = 'dsLookSheet'; w.dir = EN ? 'ltr' : 'rtl';
+    w.style.cssText = 'position:fixed;inset:0;z-index:2147483643;background:rgba(5,8,20,.72);display:flex;align-items:flex-end;justify-content:center;font:700 14px Cairo,system-ui,sans-serif;color:#fff';
+    w.innerHTML = '<div style="width:min(520px,100%);background:#0f172a;border:1px solid rgba(255,255,255,.14);border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:9px;box-shadow:0 -20px 60px rgba(0,0,0,.5)">' + html + '</div>';
+    w.addEventListener('click', function (e) { if (e.target === w) w.remove(); });
+    document.body.appendChild(w); return w;
+  }
+  var BTN = 'display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;border-radius:16px;padding:12px 14px;font:800 15px Cairo,system-ui,sans-serif;cursor:pointer';
+  function playWith(it, go) {
+    var mem = g('ds_l_playwith', '');
+    function pick(m) {
+      try { if (m === 'solo') { s('ds_play_mode', 'off'); sessionStorage.setItem('ds_offline', '1'); } else { sessionStorage.removeItem('ds_offline'); s('ds_play_mode', m === 'near' ? 'near' : 'on'); } } catch (e) {}
+      if (m === 'friends') { location.href = ROOT + 'zone/index.html'; return; }
+      go();
+    }
+    if (g('ds_l_ask_play', 'on') === 'off') return go();
+    if (mem && mem !== 'friends') return pick(mem);
+    var n = +(window.DS_ONLINE || 0);
+    var opts = [['solo', '🎮', T('العب لوحدي', 'Play alone'), T('من غير نت ومن غير ناس', 'No internet, no people')], ['near', '📶', T('مع اللي جنبي', 'With people near me'), T('نفس الواي فاي أو قريبين منك', 'Same Wi-Fi or close to you')], ['friends', '👫', T('مع أصحابي', 'With my friends'), T('اعمل سيرفر وادخلوا سوا', 'Make a server and go in together')]];
+    if (n > 1) opts.splice(1, 0, ['any', '🌍', T('مع أي حد', 'With anyone'), T('فيه ' + (n - 1) + ' فاتحين دلوقتي — هتدخل معاهم على طول', (n - 1) + ' online now — you join them right away')]);
+    var w = sheet('<b style="font-size:17px">' + esc(it.name) + '</b><small style="opacity:.7;margin-top:-4px">' + T('هتلعب مع مين؟', 'Who do you play with?') + '</small>' +
+      opts.map(function (o) { return '<button type="button" data-m="' + o[0] + '" style="' + BTN + '"><span style="font-size:24px">' + o[1] + '</span><span><b style="display:block">' + o[2] + '</b><small style="opacity:.65;font-weight:700">' + o[3] + '</small></span></button>'; }).join('') +
+      '<label style="display:flex;gap:8px;align-items:center;font-size:13px;opacity:.8;padding:2px 4px"><input type="checkbox" id="dsPwRem"> ' + T('افتكر اختياري (تغيّره من ⚙ الإعدادات)', 'Remember my choice (change it in ⚙ settings)') + '</label>');
+    w.addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (!b) return; if (w.querySelector('#dsPwRem').checked) s('ds_l_playwith', b.dataset.m); w.remove(); pick(b.dataset.m); });
+  }
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // ---------- V03: rest corner between games (after a long game, back on the home) ----------
+  function markGame() { if (!GAME || inFrame) return; var run = gj('ds_l_run', null); s('ds_l_lastgame', JSON.stringify({ at: Date.now(), start: run ? run.start : Date.now(), path: P })); }
+  if (GAME) { addEventListener('pagehide', markGame); setInterval(markGame, 30000); }
+  function rest() {
+    if (!HUB || inFrame || g('ds_l_rest', 'on') === 'off') return;
+    var lg = gj('ds_l_lastgame', null); if (!lg || Date.now() - lg.at > 3 * 60000 || lg.at - lg.start < 8 * 60000) return;
+    s('ds_l_lastgame', 'null');
+    var mins = Math.round((lg.at - lg.start) / 60000), TIPS = [T('بص على حاجة بعيدة 20 ثانية', 'Look at something far away for 20 seconds'), T('اشرب كوباية مية', 'Drink a glass of water'), T('قوم اتمشى شوية وفرد ضهرك', 'Stand up, walk a little, stretch your back'), T('غمّض عينك وخد 5 أنفاس عميقة', 'Close your eyes and take 5 deep breaths')];
+    var w = sheet('<div style="text-align:center;font-size:44px;line-height:1">🧘</div><b style="font-size:18px;text-align:center">' + T('ركن الراحة', 'Rest corner') + '</b><p style="margin:0;text-align:center;opacity:.8;line-height:1.7">' + T('لعبت ' + mins + ' دقيقة ورا بعض. ريّح شوية قبل اللعبة الجاية:', 'You played ' + mins + ' minutes in a row. Rest a bit before the next game:') + '</p>' +
+      '<ul style="margin:0;padding-inline-start:22px;line-height:1.9;opacity:.92">' + TIPS.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+      '<div id="dsRestT" style="text-align:center;font:900 40px system-ui;direction:ltr;color:#facc15">0:20</div>' +
+      '<button type="button" data-r="go" style="' + BTN + ';justify-content:center;background:#facc15;color:#111">' + T('▶ ابدأ 20 ثانية راحة لعينك', '▶ Start a 20-second eye break') + '</button><button type="button" data-r="x" style="' + BTN + ';justify-content:center">' + T('كمّل', 'Continue') + '</button>');
+    var tm = null;
+    w.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-r]'); if (!b) return;
+      if (b.dataset.r === 'x') { clearInterval(tm); w.remove(); return; }
+      var n = 20, el = w.querySelector('#dsRestT'); b.disabled = true; b.style.opacity = '.5';
+      tm = setInterval(function () { n--; el.textContent = '0:' + ('0' + Math.max(0, n)).slice(-2); if (n <= 0) { clearInterval(tm); el.textContent = '✓'; b.textContent = T('برافو! عينك ارتاحت 👀', 'Well done! Your eyes rested 👀'); try { navigator.vibrate && navigator.vibrate(80); } catch (er) {} } }, 1000);
+    });
+  }
+
   // ---------- quick search (Ctrl+K or /) ----------
   var CMDS = function () { return [
     ['⚙', T('مركز الإعدادات', 'Settings center'), function () { location.href = ROOT + 'app/settings.html'; }],
@@ -304,11 +377,11 @@
   });
 
   // ---------- start ----------
-  window.DS_LOOK = { say: say, update: updateNow, live: liveV, apply: apply, palette: palette, toast: toast, mute: mute, isQuiet: isQuiet, today: today, use: useAll, day: day, ROOT: ROOT, GAME: function () { return GAME; } };
+  window.DS_LOOK = { playWith: playWith, say: say, update: updateNow, live: liveV, apply: apply, palette: palette, toast: toast, mute: mute, isQuiet: isQuiet, today: today, use: useAll, day: day, ROOT: ROOT, GAME: function () { return GAME; } };
   apply();
   function ready() {
     if (!GAME && document.querySelector('script[src*="rotate.js"]:not([data-noask])')) GAME = true;
-    apply(); battery(); count(); limit(); autoUpd();
+    apply(); battery(); count(); limit(); autoUpd(); rest();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();   // guard.js adds this file late, sometimes after the page is ready
   addEventListener('storage', function (e) { if (!e.key || /^(ds_l_|aser_lang)/.test(e.key)) apply(); });

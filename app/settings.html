@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V11"></script><script src="../assets/js/ds_look.js?v=V02"></script><script src="../assets/js/ds_prefs.js?v=V02"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<html translate="no" lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V11"></script><script src="../assets/js/ds_look.js?v=V03"></script><script src="../assets/js/ds_prefs.js?v=V02"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0b0f24">
 <title>DINOSPEAR · مركز الإعدادات · Settings center</title><link rel="icon" href="../favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap">
@@ -27,17 +27,22 @@ main{max-width:980px;margin:0 auto;padding:6px 14px calc(40px + env(safe-area-in
 section{scroll-margin-top:175px}
 h2{font-size:18px;font-weight:900;margin:22px 4px 10px;display:flex;align-items:center;gap:8px}
 h2 small{font-size:12px;color:var(--mute);font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.st{padding:12px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line);margin-inline-start:-1px;margin-bottom:-1px}
 .st .tp{display:flex;gap:10px;align-items:flex-start}
-.st .tp i{font-style:normal;font-size:24px;line-height:1.2;flex:none;width:30px;text-align:center}
+.st .tp i{font-style:normal;font-size:19px;line-height:1;flex:none;width:34px;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center}
+.st:has(.sw-row){flex-direction:row;align-items:center}.st:has(.sw-row) .tp{flex:1}
+.tabs{max-width:980px;margin:8px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs button{border:0;border-radius:10px;padding:9px;font-weight:900;font-size:14px;background:transparent;color:var(--mute)}
+.tabs button.on{background:var(--gold);color:#111}
+body.quick nav.cats{display:none}
 .st .tp div{flex:1;min-width:0}
 .st b{display:block;font-size:15px;font-weight:900}
 .st small{display:block;color:var(--mute);font-size:12.5px;line-height:1.5}
-.st.ch{border-color:rgba(250,204,21,.45)}
+.st.ch .tp b::after{content:" •";color:var(--gold)}
 .seg{display:flex;flex-wrap:wrap;gap:5px}
-.seg button{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:800}
-.seg button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.seg{background:rgba(255,255,255,.05);border-radius:12px;padding:3px;gap:2px;width:fit-content;max-width:100%}.seg button{border:0;background:transparent;border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:800;color:var(--mute)}
+.seg button.on{background:var(--gold);color:#111}
 .sw{position:relative;width:52px;height:30px;border-radius:99px;border:0;background:#334155;flex:none;transition:background .15s}
 .sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
 .sw.on{background:#22c55e}.sw.on::after{inset-inline-start:25px}
@@ -68,6 +73,7 @@ h2 small{font-size:12px;color:var(--mute);font-weight:700}
 <body>
 <header>
   <div class="hd"><a id="back" href="../" aria-label="back">‹</a><h1 id="ttl"></h1><button class="ic" type="button" id="srch" aria-label="search">🔍</button></div>
+  <div class="tabs" id="tabs"><button type="button" data-tab="quick"></button><button type="button" data-tab="all"></button></div>
   <div class="find"><input id="q" type="search" autocomplete="off"></div>
   <nav class="cats" id="cats"></nav>
 </header>
@@ -97,10 +103,11 @@ h2 small{font-size:12px;color:var(--mute);font-weight:700}
   var SEC = [
     ['look', '🎨', 'الشكل', 'Look', 'ألوان وخط وحجم الكلام', 'Colours, font and text size', [
       ['aser_lang', '🌐', 'اللغة', 'Language', 'لغة الموقع كله', 'The language of the whole site', [['ar', 'عربي', 'عربي'], ['en', 'English', 'English']], 'ar', reload],
-      ['ds_ui', '🖥', 'شكل الموقع', 'Site look', 'النسخة اللي بتفتح أول ما تدخل', 'The version that opens first', [['', 'تلقائي', 'Auto'], ['m', '📱 موبايل', '📱 Phone'], ['t', '💻 آيباد ولابتوب', '💻 iPad & laptop'], ['classic', '🌍 الأصلي', '🌍 Classic']], ''],
+      ['ds_ui', '🖥', 'شكل الموقع', 'Site look', 'النسخة اللي بتفتح أول ما تدخل', 'The version that opens first', [['', 'تلقائي', 'Auto'], ['m', '📱 موبايل', '📱 Phone'], ['t', '💻 آيباد ولابتوب', '💻 iPad & laptop']], ''],
       ['ds_l_acc', '🖌', 'لون الموقع', 'Accent colour', 'لون الزراير والعلامات في الرئيسية', 'Colour of buttons and highlights on the home', 'color', 'def', look],
       ['ds_l_text', '🔠', 'حجم الكلام', 'Text size', 'يكبّر أو يصغّر صفحات الموقع (مش جوه الألعاب)', 'Makes site pages bigger or smaller (not inside games)', [['0.9', 'صغير', 'Small'], ['1', 'عادي', 'Normal'], ['1.1', 'كبير', 'Big'], ['1.2', 'أكبر', 'Bigger'], ['1.3', 'كبير جدًا', 'Huge']], '1', look],
       ['ds_l_font', '✍️', 'الخط', 'Font', 'شكل الكتابة في الصفحات', 'The letters on site pages', [['def', 'الأصلي', 'Original'], ['cairo', 'Cairo', 'Cairo'], ['tajawal', 'Tajawal', 'Tajawal'], ['kufi', 'كوفي', 'Kufi'], ['naskh', 'نسخ', 'Naskh'], ['system', 'خط الجهاز', 'Device font']], 'def', look],
+      ['ds_l_layout', '▦', 'ترتيب الصفحة الرئيسية', 'Home layout', '5 ترتيبات: كروت، قايمة، صغيرة، كبيرة، أو خفيفة من غير صور', '5 layouts: cards, list, small, big, or light without pictures', [['cards', '▦ كروت', '▦ Cards'], ['list', '☰ قايمة', '☰ List'], ['compact', '⠿ صغيرة', '⠿ Small'], ['big', '▭ كبيرة', '▭ Big'], ['mini', '≡ خفيفة', '≡ Light']], 'cards'],
       ['ds_l_bg', '🌌', 'خلفية الرئيسية', 'Home background', 'ألوان متدرجة أو لون واحد هادي', 'Colour glow or one calm colour', [['fancy', 'ملوّنة', 'Glow'], ['plain', 'سادة', 'Plain']], 'fancy', look],
       ['ds_l_blur', '🪟', 'الزجاج المغبّش', 'Glass blur', 'اقفله لو الموبايل تقيل', 'Turn it off if your phone is slow', 'switch', 'on', look],
       ['ds_l_scroll', '↕️', 'شريط التمرير', 'Scrollbars', 'شكل شريط النزول في الصفحات', 'How scrollbars look', [['def', 'عادي', 'Normal'], ['thin', 'رفيع', 'Thin'], ['hide', 'مخفي', 'Hidden']], 'def', look],
@@ -140,6 +147,9 @@ h2 small{font-size:12px;color:var(--mute);font-weight:700}
       ['ds_fps', '📈', 'عداد الفريمات', 'Frames counter', 'تعرف اللعبة شغّالة بسرعة قد إيه', 'See how fast a game runs', 'switch', 'off'],
       ['ds_play_mode', '📶', 'اللعب مع الناس', 'Play with people', 'أونلاين، أو مع اللي جنبك، أو لوحدك', 'Online, with people near you, or alone', [['on', '🌐 أونلاين', '🌐 Online'], ['near', '📶 قريب مني', '📶 Nearby'], ['off', '📴 أوفلاين', '📴 Offline']], 'on'],
       ['ds_keep_city', '🏙', 'المدينة 3D ورا اللعبة', '3D city behind games', 'أحلى بس أتقل', 'Prettier but heavier', [['0', 'لأ (أسرع)', 'No (faster)'], ['1', 'أيوه', 'Yes']], '0'],
+      ['ds_l_ask_play', '🤝', 'اسألني هلعب مع مين', 'Ask who I play with', 'قبل أي لعبة: لوحدك، مع اللي جنبك، مع أي حد (لو فيه حد فاتح)، أو مع أصحابك', 'Before a game: alone, near you, anyone (when someone is online), or friends', 'switch', 'on', look],
+      ['ds_l_playwith', '📌', 'اختياري المحفوظ', 'Saved choice', 'لو اخترت «افتكر اختياري» تقدر تغيّره هنا', 'If you ticked «remember my choice», change it here', [['', 'اسألني', 'Ask me'], ['solo', 'لوحدي', 'Alone'], ['near', 'جنبي', 'Near'], ['any', 'أي حد', 'Anyone']], '', look],
+      ['ds_l_rest', '🧘', 'ركن الراحة بين الألعاب', 'Rest corner between games', 'بعد لعبة طويلة (8 دقايق أو أكتر) يظهرلك ركن راحة ونصايح', 'After a long game (8+ minutes) a rest corner with tips shows up', 'switch', 'on', look],
       ['ds_l_wake', '☀️', 'الشاشة متطفيش', 'Keep screen on', 'وانت بتلعب الشاشة متقفلش لوحدها', 'The screen will not sleep while you play', 'switch', 'off', look],
       ['ds_l_leave', '🚪', 'اسألني قبل ما أقفل اللعبة', 'Ask before leaving a game', 'علشان متخرجش بالغلط وتضيّع الجيم', 'So you never leave by mistake and lose the round', 'switch', 'off', look],
       ['ds_l_batt', '🔋', 'توفير البطارية', 'Battery saver', 'لما البطارية تقل عن 20% الحركة تقل والجودة تخف لوحدها', 'Under 20% battery: less motion and lighter quality by itself', 'switch', 'off', look],
@@ -155,6 +165,7 @@ h2 small{font-size:12px;color:var(--mute);font-weight:700}
     ['tools', '🧰', 'أدوات', 'Tools', 'بحث، شات، ونسخة من إعداداتك', 'Search, chat and a copy of your settings', [
       ['ds_l_search', '🔍', 'البحث السريع', 'Quick search', 'Ctrl+K أو / تفتح بحث لأي لعبة أو مكان أو أمر', 'Ctrl+K or / opens a search for any game, place or command', 'switch', 'on', look],
       ['ds_l_chat', '💬', 'زرار الشات العام', 'Global chat button', 'اخفيه لو مش عايزه على الشاشة', 'Hide it if you do not want it on screen', [['show', 'ظاهر', 'Shown'], ['hide', 'مخفي', 'Hidden']], 'show', look],
+      ['ds_l_bubbles', '🫧', 'الزراير العايمة', 'Floating buttons', 'المساعد والشات ومستواك: في زرار ⋯ واحد في الركن، أو ظاهرين، أو مخفيين', 'Helper, chat and level: in one ⋯ corner button, shown, or hidden', [['auto', 'تلقائي', 'Auto'], ['tray', '⋯ زرار واحد', '⋯ One button'], ['show', 'ظاهرين', 'Shown'], ['hide', 'مخفيين', 'Hidden']], 'auto', look],
       ['ds_l_ai', '🤖', 'زرار المساعد', 'Helper button', 'زرار المساعد الذكي العايم على الشاشة', 'The floating smart helper button', [['show', 'ظاهر', 'Shown'], ['hide', 'مخفي', 'Hidden']], 'show', look],
       ['ds_l_autoupd', '🔄', 'حدّث لوحده', 'Update by itself', 'أول ما ينزل تحديث جديد الموقع يجيبه لوحده من غير ما يسألك', 'When a new update is out, the site loads it by itself without asking', 'switch', 'off', look],
     ]]
@@ -183,8 +194,20 @@ h2 small{font-size:12px;color:var(--mute);font-weight:700}
     return '<div class="stats"><div class="n">' + days[6][1] + '<small>' + esc(T('دقيقة النهارده', 'minutes today')) + (lim ? '<br>' + esc(T('من ' + lim, 'of ' + lim)) : '') + '</small><small style="margin-top:6px">' + esc(T('الأسبوع: ' + wk + ' د', 'Week: ' + wk + ' min')) + '</small></div><div class="bars">' +
       days.map(function (x) { return '<div title="' + x[1] + '"><em>' + x[1] + '</em><span style="height:' + Math.max(3, Math.round(x[1] / mx * 60)) + 'px"></span><em>' + names[x[0].getDay()] + '</em></div>'; }).join('') + '</div></div>';
   }
+  var QUICK = ['ds_vol_fx', 'ds_vol_mu', 'ds_q', 'aser_lang', 'ds_l_text', 'ds_l_eye', 'ds_l_layout', 'ds_l_bubbles', 'ds_motion', 'ds_l_ask_play', 'ds_l_break', 'ds_l_autoupd'];
+  var TAB = 'quick'; try { TAB = localStorage.getItem('ds_l_set_tab') || 'quick'; } catch (e) {} if (location.hash && location.hash !== '#quick') TAB = 'all';
+  function tabs() { document.body.classList.toggle('quick', TAB === 'quick'); document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === TAB); }); }
+  document.querySelector('[data-tab="quick"]').textContent = T('⚡ السريعة', '⚡ Quick');
+  document.querySelector('[data-tab="all"]').textContent = T('🧰 كل الإعدادات', '🧰 All settings');
+  document.getElementById('tabs').onclick = document.getElementById('tabs').onpointerup = function (e) { var b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === TAB) return; TAB = b.dataset.tab; try { localStorage.setItem('ds_l_set_tab', TAB); } catch (x) {} draw(); tabs(); scrollTo(0, 0); };
   function draw() {
     var h = '';
+    if (TAB === 'quick' && !$('q').value.trim()) {
+      h = '<section id="quick"><h2>⚡ ' + esc(T('اللي بتحتاجه كل شوية', 'What you change often')) + ' <small>' + esc(T('الباقي في «كل الإعدادات»', 'The rest is in «All settings»')) + '</small></h2><div class="grid">' + QUICK.map(function (k) { return KEYS[k] ? card(KEYS[k]) : ''; }).join('') +
+        '<div class="st" data-s="mute"><div class="tp"><i>🔇</i><div><b>' + esc(T('كتم كل حاجة', 'Mute everything')) + '</b><small>' + esc(T('دوسة تكتم ودوسة ترجّع', 'Tap to mute, tap again to bring back')) + '</small></div></div><div class="btns"><button type="button" class="bt y" data-a="mute">' + esc(g('ds_vol_fx', '1') === '0' && g('ds_vol_mu', '1') === '0' ? T('🔊 رجّع الصوت', '🔊 Unmute') : T('🔇 اكتم', '🔇 Mute')) + '</button></div></div>' +
+        '<div class="st" data-s="update"><div class="tp"><i>⬆️</i><div><b>' + esc(T('حدّث الموقع دلوقتي', 'Update the site now')) + '</b><small id="vInfo"></small></div></div><div class="btns"><button type="button" class="bt y" data-a="upd">🔄 ' + esc(T('حدّث', 'Update')) + '</button></div></div></div></section>';
+      $('main').innerHTML = h; $('empty').style.display = 'none'; vinfo(); return;
+    }
     SEC.forEach(function (sc) {
       h += '<section id="' + sc[0] + '"><h2>' + sc[1] + ' ' + esc(T(sc[2], sc[3])) + ' <small>' + esc(T(sc[4], sc[5])) + '</small></h2>';
       if (sc[0] === 'health') h += stats() + '<div style="height:10px"></div>';
@@ -216,7 +239,7 @@ h2 small{font-size:12px;color:var(--mute);font-weight:700}
     });
     $('empty').style.display = any ? 'none' : 'block'; $('empty').textContent = T('مفيش إعداد بالاسم ده', 'No setting with that name');
   }
-  $('q').addEventListener('input', filter);
+  $('q').addEventListener('input', function () { if (TAB === 'quick') { TAB = 'all'; tabs(); draw(); } filter(); });
   $('srch').onclick = function () { window.DS_LOOK ? DS_LOOK.palette() : $('q').focus(); };
 
   function allKeys() { var o = {}; Object.keys(KEYS).concat(['ds_l_qh_from', 'ds_l_qh_to']).forEach(function (k) { var v = g(k, null); if (v != null) o[k] = v; }); return o; }
@@ -272,7 +295,7 @@ h2 small{font-size:12px;color:var(--mute);font-weight:700}
   function spy() { var cur = ''; document.querySelectorAll('section').forEach(function (sc) { if (sc.getBoundingClientRect().top < 170) cur = sc.id; }); document.querySelectorAll('#cats a').forEach(function (a) { a.classList.toggle('on', a.dataset.c === cur); }); }
   addEventListener('scroll', spy, { passive: true });
   addEventListener('storage', function (e) { if (e.key && /^ds_l_use/.test(e.key)) return; });
-  draw(); spy();
+  draw(); tabs(); spy();
   if (location.hash) setTimeout(function () { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }, 60);
   setInterval(function () { if (!$('q').value) { var st = document.querySelector('.stats'); if (st) st.outerHTML = stats(); } }, 30000);
 })();
