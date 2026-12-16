@@ -1,20 +1,20 @@
 {
- "v": "V108",
- "ver": "V2.25.0",
+ "v": "V109",
+ "ver": "V2.26.0",
  "date": "2026-12-16",
  "ar": [
-  "🏰 ASER WORLD بقت جوه الموقع: زرار في الصفحة الرئيسية يفتحها وتلعب من المتصفح على طول، من غير تحميل برنامج",
-  "👥 تلعب أونلاين من متصفح لمتصفح: PLAY ONLINE، أو تبعت لصاحبك رقم الأوضة",
-  "🎨 واجهة اللعبة اتعملت من الأول، والعربي والإعدادات اتظبطوا",
-  "⌨ كل زرار في اللعبة تقدر تغيّره من الإعدادات",
-  "🛡 الزعيم الكبير مابيضربش اللاعب الجديد أول ما يدخل"
+  "🔵🔴 لعبة جديدة «سومبي»: العجلة الزرقا بتختار منقذك والحمرا بتختار كابوسك، واحمي الطفل",
+  "👹 13 كابوس من الأساطير: الغول، النداهة، أبو رجل مسلوخة، العفريت، الرخ، ميدوسا، الكراكن وغيرهم — كل كابوس ليه قلوب وكل قلب ليه صحة",
+  "🧿 حماية للطفل: الخرزة الزرقا بتجمّد الكابوس 5 ثواني، والكف بيضربه برق — وليلة نادرة فيها كل الكوابيس مرة واحدة",
+  "🧊 شكل الألعاب في الإعدادات: 2D، أو شخصيتك مسطحة في عالم 3D، أو 3D كامل بموديلات بلندر",
+  "🌍 العب لوحدك، أو مع صحابك برقم أوضة، أو «مع أي حد» لما يكون فيه حد بيلعب"
  ],
  "en": [
-  "🏰 ASER WORLD now plays inside the site: a button on the home page opens it in the browser, no program to install",
-  "👥 Online from browser to browser: PLAY ONLINE, or send your friend the room number",
-  "🎨 The game's interface was rebuilt, with Arabic and settings fixed",
-  "⌨ Every key in the game can be changed in settings",
-  "🛡 The big boss leaves brand-new players alone"
+  "🔵🔴 New game «SOMBIE»: the blue wheel picks your savior, the red picks your nightmare — guard the child",
+  "👹 13 legendary nightmares: the Ghoul, the Naddaha, Abu Rigl Maslukha, the Ifrit, the Rukh, Medusa, the Kraken and more — each with hearts, each heart with its own health",
+  "🧿 Child charms: the blue bead freezes the nightmare for 5 s, the khamsa strikes it with lightning — and a rare night with every nightmare at once",
+  "🧊 Game view in settings: 2D, a flat hero in a 3D world, or full 3D with Blender models",
+  "🌍 Play alone, with friends by room code, or «with anyone» when someone is playing"
  ],
  "features": 5
 }

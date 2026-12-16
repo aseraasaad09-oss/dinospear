@@ -1,5 +1,24 @@
 [
  {
+  "v": "V108",
+  "ver": "V2.25.0",
+  "date": "2026-12-16",
+  "ar": [
+   "🏰 ASER WORLD بقت جوه الموقع: زرار في الصفحة الرئيسية يفتحها وتلعب من المتصفح على طول، من غير تحميل برنامج",
+   "👥 تلعب أونلاين من متصفح لمتصفح: PLAY ONLINE، أو تبعت لصاحبك رقم الأوضة",
+   "🎨 واجهة اللعبة اتعملت من الأول، والعربي والإعدادات اتظبطوا",
+   "⌨ كل زرار في اللعبة تقدر تغيّره من الإعدادات",
+   "🛡 الزعيم الكبير مابيضربش اللاعب الجديد أول ما يدخل"
+  ],
+  "en": [
+   "🏰 ASER WORLD now plays inside the site: a button on the home page opens it in the browser, no program to install",
+   "👥 Online from browser to browser: PLAY ONLINE, or send your friend the room number",
+   "🎨 The game's interface was rebuilt, with Arabic and settings fixed",
+   "⌨ Every key in the game can be changed in settings",
+   "🛡 The big boss leaves brand-new players alone"
+  ]
+ },
+ {
   "v": "V107",
   "ver": "V2.24.1",
   "date": "2026-12-16",
