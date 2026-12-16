@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /next/
 Disallow: /dinospear/next/
-Sitemap: https://aserworld.com/sitemap.xml
+Sitemap: https://aseraasaad09-oss.github.io/dinospear/sitemap.xml
