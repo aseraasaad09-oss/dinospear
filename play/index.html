@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حمّل ASER WORLD — نسخة تجريبية | داينوسبير</title>
 <meta name="description" content="حمّل النسخة التجريبية من ASER WORLD للكمبيوتر ببلاش، والعب أونلاين مع أصحابك.">
-<meta property="og:title" content="ASER WORLD V23 — نسخة تجريبية للتحميل"><meta property="og:description" content="للكمبيوتر، ببلاش. دي مش اللعبة الأصلية، جرّبها وقول لنا الغلطات."><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/play/cover.jpg">
+<meta property="og:title" content="ASER WORLD V24 — نسخة تجريبية للتحميل"><meta property="og:description" content="للكمبيوتر، ببلاش. دي مش اللعبة الأصلية، جرّبها وقول لنا الغلطات."><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/play/cover.jpg">
 <link rel="icon" href="../favicon.svg">
 <style>
 :root{--ink:#10243a;--bg:#eaf4ff;--blue:#1c6bd0;--go:#1f7a2e}
@@ -20,18 +20,18 @@ ol,ul{padding-inline-start:24px;margin:6px 0}a{color:#0b4ea2}summary{cursor:poin
 </head>
 <body><main>
 <img src="cover.jpg" width="1280" height="720" alt="صورة من لعبة ASER WORLD">
-<h1>حمّل ASER WORLD V23</h1>
+<h1>حمّل ASER WORLD V24</h1>
 <p class="test">دي نسخة تجريبية، مش اللعبة الأصلية. لو لقيت غلطة أو عندك فكرة، اكتبها في <a href="https://discord.gg/zyqsh6mMw">سيرفر الديسكورد</a>.</p>
-<p>للكمبيوتر (ويندوز 64‑بت). حجم الملف 181 ميجا، وببلاش.</p>
+<p>للكمبيوتر (ويندوز 64‑بت). حجم الملف 217 ميجا، وببلاش.</p>
 <button id="go">حمّل اللعبة</button>
 <progress id="bar" max="100" value="0" hidden></progress>
 <p id="msg" role="status"></p>
-<h2>الجديد في V23</h2>
+<h2>الجديد في V24</h2>
 <ul>
-<li>عربيتك بتمشي ببنزين وممكن يخلص في نص الطريق. فيه محطات، وعربية بنزين تجيلك لحد عندك.</li>
-<li>مطارات بين المدن، وطرق أسفلت تسافر عليها بعربيتك.</li>
-<li>ناس وحراس وكلاب وقطط في المدينة بيتفاعلوا مع اللي بيحصل حواليهم.</li>
-<li>الضرب اتغيّر: الرصاصة بتطير، والنزيف حسب مكان الإصابة، ولازم ضمادة.</li>
+<li>مدينة مصرية جديدة: عمارات ببلكونات وغسيل وتكييفات ويفط عربي، وأسفلت ورصيف ونجيلة بخامات حقيقية.</li>
+<li>عربيات جديدة: ملاكي، تاكسي أبيض، شرطة، عربية صغيرة، وميكروباص.</li>
+<li>شجر جديد، وسما فيها سحاب بيتحرك، وغروب، وليل بنجوم والشبابيك بتنوّر.</li>
+<li>من V23: بنزين ومحطات ومطارات، ناس وحراس بيتفاعلوا، ورصاص ونزيف وضمادات.</li>
 </ul>
 <h2>بعد ما يتحمّل</h2>
 <ol>
@@ -43,19 +43,19 @@ ol,ul{padding-inline-start:24px;margin:6px 0}a{color:#0b4ea2}summary{cursor:poin
 <p>صاحبك يدخل اللعبة، وهيلاقي كود أوضة من 6 أرقام تحت على الشمال. إنت دوس PLAY WITH FRIENDS واكتب الكود. ولو عايز أي حد فاتح أوضة، دوس PLAY ONLINE.</p>
 <p>الأونلاين لسه بيتجرّب، وممكن ما يشتغلش على بعض شبكات الموبايل.</p>
 <details><summary>التحميل ما اشتغلش؟</summary>
-<p>حمّل الأربع أجزاء دول في فولدر واحد، وبعدين افتح CMD في نفس الفولدر واكتب السطر اللي تحت.</p>
+<p>حمّل الخمس أجزاء دول في فولدر واحد، وبعدين افتح CMD في نفس الفولدر واكتب السطر اللي تحت.</p>
 <ol id="parts"></ol>
-<p><code>copy /b aserworld_v23.part00+aserworld_v23.part01+aserworld_v23.part02+aserworld_v23.part03 ASER_WORLD_V23.zip</code></p>
+<p><code>copy /b aserworld_v24.part00+aserworld_v24.part01+aserworld_v24.part02+aserworld_v24.part03+aserworld_v24.part04 ASER_WORLD_V24.zip</code></p>
 </details>
 </main>
 <script>
-const BASE='https://raw.githubusercontent.com/aseraasaad09-oss/dinospear/game-files/aserworld_v23.part0', N=4, SIZE=190780934,
- SHA='02ea4141f0fc10ca0aaf9ae1f7f24e1625121758fa204cbe6a98d9eda6c12857', $=id=>document.getElementById(id);
+const BASE='https://raw.githubusercontent.com/aseraasaad09-oss/dinospear/game-files/aserworld_v24.part0', N=5, SIZE=227033775,
+ SHA='3b6d6357d3dcf3daa0ce0a54bbfec732dcc4bea1e5d99165b36b7e33e148261f', $=id=>document.getElementById(id);
 for(let i=0;i<N;i++){const li=document.createElement('li'),a=document.createElement('a');a.href=BASE+i;a.textContent='الجزء '+(i+1);li.append(a);$('parts').append(li)}
 const phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 if(phone)$('msg').textContent='إنت على موبايل، والنسخة دي للكمبيوتر بس. افتح الصفحة دي من الكمبيوتر.';
 let url=null;
-function save(){const a=document.createElement('a');a.href=url;a.download='ASER_WORLD_V23_TEST_Windows.zip';document.body.append(a);a.click();a.remove()}
+function save(){const a=document.createElement('a');a.href=url;a.download='ASER_WORLD_V24_TEST_Windows.zip';document.body.append(a);a.click();a.remove()}
 async function part(i,got,tick){
  for(let t=0;;t++){got[i]=0;try{
   const r=await fetch(BASE+i);if(!r.ok)throw Error(r.status);const rd=r.body.getReader(),c=[];
@@ -64,7 +64,7 @@ async function part(i,got,tick){
 $('go').onclick=async()=>{
  if(url){save();return}
  const b=$('go'),bar=$('bar'),m=$('msg'),got=[];b.disabled=true;b.textContent='بيتحمّل…';bar.hidden=false;
- const tick=()=>{const s=got.reduce((a,x)=>a+(x||0),0);bar.value=s/SIZE*100;m.textContent=Math.round(s/1048576)+' من 181 ميجا. سيب الصفحة مفتوحة.'};
+ const tick=()=>{const s=got.reduce((a,x)=>a+(x||0),0);bar.value=s/SIZE*100;m.textContent=Math.round(s/1048576)+' من 217 ميجا. سيب الصفحة مفتوحة.'};
  try{const p=[];for(let i=0;i<N;i++)p.push(await part(i,got,tick));
   const blob=new Blob(p,{type:'application/zip'});if(blob.size!==SIZE)throw Error('size');
   m.textContent='بنتأكد إن الملف سليم…';
