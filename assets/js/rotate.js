@@ -4,7 +4,7 @@
 (function () {
   var touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   var me = document.currentScript, noAsk = me && me.hasAttribute('data-noask'), inFrame = window.top !== window;
-  try { if (me && me.src && !noAsk) window.DS_GAME = true; if (me && me.src && !window.DS_LOOK) { var lk = document.createElement('script'); lk.src = me.src.replace(/rotate\.js(\?.*)?$/, 'ds_look.js?v=V03'); (document.head || document.documentElement).appendChild(lk); } } catch (e) {}   // V2.24.0: ⚙ Settings center look
+  try { if (me && me.src && !noAsk) window.DS_GAME = true; if (me && me.src && !window.DS_LOOK) { var lk = document.createElement('script'); lk.src = me.src.replace(/rotate\.js(\?.*)?$/, 'ds_look.js?v=V04'); (document.head || document.documentElement).appendChild(lk); } } catch (e) {}   // V2.24.0: ⚙ Settings center look
   // V04: every game also gets the ⚙ "move / resize controls" editor (touch_layout.js next to this file)
   try { if (me && me.src && !window.DS_TL) { var tl = document.createElement('script'); tl.src = me.src.replace(/rotate\.js(\?.*)?$/, 'touch_layout.js?v=V67'); tl.defer = true; document.head.appendChild(tl); } } catch (e) {}
   // V08: change any keyboard key in every game + ⚙ / F2 on computers (ds_keys.js next to this file)
@@ -30,7 +30,7 @@
   window.DS_KEYS_NOBTN = true;   // V09: the side dock has the ⚙ now — ds_keys.js does not add its own button
   var BASE = (me && me.src) ? me.src.split('assets/js/')[0] : '../';
   // V2.12.0: the fun layer (motion, gift chests, levels, badges, weekly top players) on every game page
-  (function () { if (window.DSFun || document.getElementById('dsFunJs')) return; var f = document.createElement('script'); f.id = 'dsFunJs'; f.src = BASE + 'assets/js/ds_fun.js?v=V09'; f.defer = true; (document.head || document.documentElement).appendChild(f); })();
+  (function () { if (window.DSFun || document.getElementById('dsFunJs')) return; var f = document.createElement('script'); f.id = 'dsFunJs'; f.src = BASE + 'assets/js/ds_fun.js?v=V10'; f.defer = true; (document.head || document.documentElement).appendChild(f); })();
   (function () { if (window.DSIcons || document.getElementById('dsIconsJs')) return; var f = document.createElement('script'); f.id = 'dsIconsJs'; f.src = BASE + 'assets/js/ds_icons.js?v=V01'; f.defer = true; (document.head || document.documentElement).appendChild(f); })();
   var g0 = function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, s0 = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
   var en0 = g0('aser_lang', 'ar') === 'en', t0 = function (a, e) { return en0 ? e : a; };

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html translate="no" lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V12"></script><meta name="copyright" content="© 2026 Aser World. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>العب أونلاين — DINOSPEAR</title>
+<link rel="icon" href="../favicon.svg"><meta name="theme-color" content="#0b1026">
+<!-- ONLINE PANEL V01 (V2.28.0): the one place to pick how you play.
+     🕹️ alone (no internet needed) · 👫 with friends (make a server + send the code) · 📡 whoever is next to you ·
+     🌍 with anyone: shown ONLY when real people are online right now (site presence 'ds-global-chat' or a live public
+     server in 'ds-servers'); it joins the busiest public server. Below: every live server, updated as it changes. -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0b1026;color:#fff;font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(1200px 600px at 50% -10%,#3b2f8a 0%,#0b1026 60%) fixed}
+main{width:min(560px,100%);margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px 40px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.top a{color:#fff;text-decoration:none;font-weight:800;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.08)}
+h1{margin:6px 0 2px;font-size:26px}
+.live{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:800;font-size:14px;margin:6px 0 12px}
+.dot{width:10px;height:10px;border-radius:50%;background:#64748b}
+.dot.on{background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.big{display:flex;align-items:center;gap:14px;width:100%;margin:10px 0;padding:16px;border-radius:20px;border:0;color:#0b1026;font:900 18px inherit;font-family:inherit;text-align:start;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.3);transform:translateY(12px);opacity:0;animation:in .5s cubic-bezier(.2,.9,.3,1.2) forwards}
+.big:nth-of-type(2){animation-delay:.06s}.big:nth-of-type(3){animation-delay:.12s}.big:nth-of-type(4){animation-delay:.18s}
+@keyframes in{to{transform:none;opacity:1}}
+.big i{font-style:normal;font-size:34px}
+.big small{display:block;font-weight:600;font-size:13px;opacity:.8}
+.big:active{transform:scale(.98)}
+.b1{background:linear-gradient(135deg,#fbbf24,#fb7185)}.b2{background:linear-gradient(135deg,#38bdf8,#818cf8)}.b3{background:linear-gradient(135deg,#34d399,#a3e635)}.b4{background:linear-gradient(135deg,#f472b6,#c084fc)}
+[hidden]{display:none!important}
+h2{font-size:15px;opacity:.75;margin:22px 4px 6px}
+.srv{display:flex;align-items:center;gap:10px;padding:11px;border-radius:16px;background:rgba(255,255,255,.07);margin:6px 0}
+.srv b{display:block}.srv small{opacity:.7}.srv .tx{flex:1;min-width:0}
+.srv button{border:0;border-radius:12px;padding:9px 14px;font:800 14px inherit;font-family:inherit;background:#22c55e;color:#04210f;cursor:pointer}
+.note{opacity:.7;font-size:13px;line-height:1.6;margin:6px 4px}
+html.dsLess .big{animation:none;opacity:1;transform:none}
+</style>
+</head><body><main>
+<div class="top"><a href="../index.html" id="back">←</a></div>
+<h1 id="h"></h1>
+<div class="live"><span class="dot" id="dot"></span><span id="liveT"></span></div>
+<button class="big b1" id="solo" type="button"><i>🕹️</i><span id="soloT"></span></button>
+<button class="big b2" id="fr" type="button"><i>👫</i><span id="frT"></span></button>
+<button class="big b3" id="nr" type="button"><i>📡</i><span id="nrT"></span></button>
+<button class="big b4" id="any" type="button" hidden><i>🌍</i><span id="anyT"></span></button>
+<h2 id="svH"></h2>
+<div id="list"></div>
+<p class="note" id="nt"></p>
+</main>
+<script src="../assets/js/ds_net.js?v=V12"></script>
+<script>
+(function () {
+  var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  var T = function (a, e) { return EN ? e : a; }, $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  document.documentElement.lang = EN ? 'en' : 'ar'; document.documentElement.dir = EN ? 'ltr' : 'rtl';
+  $('back').textContent = '← ' + T('الموقع', 'Site');
+  $('h').textContent = T('تلعب إزاي النهارده؟', 'How do you want to play?');
+  $('soloT').innerHTML = T('لوحدي', 'Alone') + '<small>' + T('من غير نت · برج الألعاب كله', 'No internet needed · the whole games tower') + '</small>';
+  $('frT').innerHTML = T('مع أصحابي', 'With my friends') + '<small>' + T('اعمل سيرفر بكود من 4 حروف وابعته لهم', 'Make a server with a 4-letter code and send it') + '</small>';
+  $('nrT').innerHTML = T('مع اللي جنبي', 'With whoever is next to me') + '<small>' + T('نفس الواي فاي أو الهوت سبوت', 'Same Wi-Fi or hotspot') + '</small>';
+  $('anyT').innerHTML = T('مع أي حد', 'With anyone') + '<small id="anyS"></small>';
+  $('svH').textContent = T('🌐 السيرفرات الشغالة دلوقتي', '🌐 Servers running now');
+  $('solo').onclick = function () { location.href = '../portal/index.html'; };
+  $('fr').onclick = function () { location.href = '../zone/index.html#go=mk'; };
+  $('nr').onclick = function () { location.href = '../zone/index.html#go=nr'; };
+  var people = 0, list = [], best = null;
+  function goTo(s) {
+    var u = String(s.u || '/zone/index.html'); if (!/^\/[a-z0-9_\/.\-]*$/i.test(u)) return;
+    if (!/^[A-Z]{4}$/.test(String(s.c || ''))) return;
+    location.href = u + (s.g === 'zone' ? '#zone=' : '#join=') + s.c;
+  }
+  $('any').onclick = function () { if (best) goTo(best); else location.href = '../zone/index.html#go=mk'; };
+  function paint() {
+    var open = list.filter(function (s) { return s.p !== false && (!s.m || (s.n || 1) < s.m); });
+    best = open[0] || null;
+    var others = Math.max(0, people - 1) + open.reduce(function (a, s) { return a + (s.n || 0); }, 0);
+    $('dot').className = 'dot' + (people > 1 || open.length ? ' on' : '');
+    $('liveT').textContent = !navigator.onLine ? T('مفيش نت دلوقتي', 'No internet right now')
+      : people ? T(people + ' في الموقع دلوقتي', people + ' on the site now') : T('بشوف مين موجود…', 'Checking who is here…');
+    $('any').hidden = !(people > 1 || open.length);
+    if (!$('any').hidden) $('anyS').textContent = best ? T('ادخل سيرفر ', 'Join ') + (best.t || best.g) + ' · 👥 ' + (best.n || 1) : T(Math.max(1, people - 1) + ' مستنيين حد يلعب معاهم', Math.max(1, people - 1) + ' waiting for someone to play');
+    $('list').innerHTML = open.length ? open.map(function (s, i) {
+      return '<div class="srv"><div class="tx"><b>' + esc(s.nm || s.t || s.g) + '</b><small>' + esc(s.t || s.g) + ' · ' + esc(s.h || '?') + ' · 👥 ' + (s.n || 1) + (s.m ? '/' + s.m : '') + '</small></div><button type="button" data-i="' + i + '">' + T('ادخل', 'Join') + '</button></div>';
+    }).join('') : '';
+    $('list').querySelectorAll('button').forEach(function (b) { b.onclick = function () { goTo(open[+b.dataset.i]); }; });
+    $('nt').textContent = open.length ? '' : (navigator.onLine ? T('مفيش سيرفرات عامة شغالة دلوقتي. اعمل واحد وصحابك هيلاقوه هنا.', 'No public servers right now. Make one and your friends will find it here.')
+      : T('من غير نت تقدر تلعب لوحدك، أو مع اللي جنبك لو على نفس الواي فاي.', 'Without internet you can play alone, or with someone on the same Wi-Fi.'));
+  }
+  paint();
+  addEventListener('online', paint); addEventListener('offline', paint);
+  if (window.DSNet && navigator.onLine && !(DSNet.offline && DSNet.offline() && localStorage.getItem('ds_play_mode') === 'off')) {
+    DSNet.servers(function (l) { list = l || []; paint(); });
+    DSNet.client().then(function (c) {
+      var x = c.channel('ds-global-chat', { config: { broadcast: { self: false }, presence: { key: DSNet.id } } });
+      x.on('presence', { event: 'sync' }, function () { people = Object.keys(x.presenceState()).length; window.DS_ONLINE = people; paint(); });
+      x.subscribe(function (s) { if (s === 'SUBSCRIBED') try { x.track({ at: Date.now() }); } catch (e) {} });
+    }).catch(function () {});
+  }
+  window.DS_ONLINE_PANEL = { paint: paint, set: function (p, l) { people = p; list = l || []; paint(); } };
+})();
+</script>
+</body></html>

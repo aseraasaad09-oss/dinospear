@@ -1,4 +1,4 @@
-/* DINOSPEAR ds_look V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
+/* DINOSPEAR ds_look V04 (V2.28.0: the installed app downloads the whole program for offline, friends → server) · V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
    Saved on this device (and synced with the account by ds_sync), keys start with ds_l_. The page app/settings.html changes them.
    • Look: text size, font, letter spacing, underline links, strong focus ring, contrast, colours (vivid/soft), colour-blind filters,
      grey mode, screen dimmer, eye comfort (warm screen, also by night), accent colour, plain background, no glass blur, big mouse cursor, scrollbars
@@ -273,7 +273,7 @@
     var mem = g('ds_l_playwith', '');
     function pick(m) {
       try { if (m === 'solo') { s('ds_play_mode', 'off'); sessionStorage.setItem('ds_offline', '1'); } else { sessionStorage.removeItem('ds_offline'); s('ds_play_mode', m === 'near' ? 'near' : 'on'); } } catch (e) {}
-      if (m === 'friends') { location.href = ROOT + 'zone/index.html'; return; }
+      if (m === 'friends') { location.href = ROOT + 'zone/index.html#go=mk'; return; }
       go();
     }
     if (g('ds_l_ask_play', 'on') === 'off') return go();
@@ -332,7 +332,7 @@
   function norm(x) { return String(x || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, ''); }
   function needHub(cb) {
     if (window.DSHub) return cb();
-    var sc = document.createElement('script'); sc.src = ROOT + 'assets/js/ds_hub.js?v=V09'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = ROOT + 'assets/js/ds_hub.js?v=V12'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
   }
   function palette() {
     if (inFrame) return;
@@ -379,9 +379,29 @@
   // ---------- start ----------
   window.DS_LOOK = { playWith: playWith, say: say, update: updateNow, live: liveV, apply: apply, palette: palette, toast: toast, mute: mute, isQuiet: isQuiet, today: today, use: useAll, day: day, ROOT: ROOT, GAME: function () { return GAME; } };
   apply();
+  // ---------- V04: the whole program offline. Installed app (or the setting on) → download everything in the background, once a day at most,
+  // only on Wi-Fi / no data saver, never during a game. Uses ds_offline.js (cache 'dsfull-pack', kept by sw.js across updates). ----------
+  function offAuto() {
+    var mode = g('ds_l_offline_auto', ''), app = false;
+    try { app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+    if (mode === 'off' || (!app && mode !== 'on') || GAME || !navigator.onLine || !('caches' in window)) return;
+    var c = navigator.connection || {}; if (c.saveData || c.type === 'cellular' || /2g/.test(c.effectiveType || '')) return;
+    var d = new Date().toDateString(); if (g('ds_l_off_chk', '') === d) return;
+    setTimeout(function () {
+      if (document.visibilityState !== 'visible') return;
+      s('ds_l_off_chk', d);
+      var sc = document.createElement('script'); sc.src = ROOT + 'assets/js/ds_offline.js?v=V01';
+      sc.onload = function () {
+        if (!window.DSOff || DSOff.running()) return; var first = !DSOff.state();
+        if (first) toast(T('📥 بنزّل البرنامج كله عشان يشتغل من غير نت… كمّل عادي', '📥 Saving the whole program for offline… carry on'), null, 5000);
+        DSOff.start({ quiet: true, aw: true }).then(function (st) { if (st && st.ok && first) toast(T('✅ البرنامج كله اتنزل: يفتح من غير نت دلوقتي', '✅ The whole program is saved: it opens with no internet now'), null, 6000); }).catch(function () {});
+      };
+      document.head.appendChild(sc);
+    }, 8000);
+  }
   function ready() {
     if (!GAME && document.querySelector('script[src*="rotate.js"]:not([data-noask])')) GAME = true;
-    apply(); battery(); count(); limit(); autoUpd(); rest();
+    apply(); battery(); count(); limit(); autoUpd(); rest(); offAuto();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();   // guard.js adds this file late, sometimes after the page is ready
   addEventListener('storage', function (e) { if (!e.key || /^(ds_l_|aser_lang)/.test(e.key)) apply(); });
