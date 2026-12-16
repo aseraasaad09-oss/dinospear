@@ -1,0 +1,1 @@
+{"v": "V25-21091b9f", "total": 105133256, "files": [{"key": "data", "type": "application/octet-stream", "size": 113538762, "parts": ["v25_data_0.bin", "v25_data_1.bin"]}, {"key": "framework", "type": "text/javascript", "size": 510757, "parts": ["v25_framework_0.bin"]}, {"key": "code", "type": "application/wasm", "size": 60618936, "parts": ["v25_code_0.bin"]}]}

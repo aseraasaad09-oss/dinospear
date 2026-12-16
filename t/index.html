@@ -119,6 +119,7 @@ body.lay-big aside.side{grid-column:1;position:static;display:grid;grid-template
 .lays button.on{border-color:var(--acc);background:var(--card2)}.lays small{display:block;font-weight:600;color:var(--mute);font-size:12px}
 .setr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin-bottom:10px;font-weight:800}
 .setr input[type=range]{flex:1;min-width:160px;accent-color:var(--acc)}.setr input[type=color]{width:46px;height:34px;border:0;background:none}
+.ban.aw{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:270px;background:linear-gradient(180deg,rgba(11,15,36,0) 25%,rgba(11,15,36,.9) 85%),url(../aserworld/cover.jpg) center/cover;box-shadow:0 24px 50px rgba(0,0,0,.4)}.ban.aw b{font-size:50px}.ban.aw p{max-width:100%;margin:2px 0 14px}.ban.aw .go{background:linear-gradient(90deg,#8c6eff,#c94fb8);color:#fff}
 /* fallback links */
 #fb{max-width:900px;margin:30px auto;padding:20px;background:#151b3a;border-radius:22px;border:1px solid rgba(255,255,255,.1)}
 #fb h2{margin-top:0}#fb a{display:inline-block;margin:6px;padding:12px 18px;border-radius:14px;background:#a78bfa;color:#0b0f24;font-weight:900;text-decoration:none}
@@ -127,7 +128,7 @@ body.ok:not(.simple) #fb{display:none}body.simple .app{display:none}
 </head>
 <body>
 <nav id="fb"><h2>🛟 DINOSPEAR — روابط سريعة · Quick links</h2>
- <a href="../zone/index.html">🎮 منطقة الألعاب · Games zone</a><a href="../demo/index.html">📚 كل الألعاب · All games</a><a href="../games/chess/index.html">♟️ الشطرنج · Chess</a>
+ <a href="../aserworld/">🏰 ASER WORLD</a><a href="../zone/index.html">🎮 منطقة الألعاب · Games zone</a><a href="../demo/index.html">📚 كل الألعاب · All games</a><a href="../games/chess/index.html">♟️ الشطرنج · Chess</a>
  <a href="../world/">🌍 العالم · World</a><a href="../town/index.html">🏙️ المدينة · City</a><a href="../war/index.html">🛡️ DINO WAR</a><a href="../games/pack/index.html">🕹️ أركيد 150</a>
  <a href="../m/index.html">📱 نسخة التليفون · Phone version</a><a href="../index.html?home=1">🔑 الدخول · Sign in</a>
  <p style="color:#9aa6d6">لو الصفحة دي ظاهرة يبقى الشكل الكبير ما اشتغلش — العب من هنا لحد ما يتصلّح. <button type="button" id="fbBack" style="color:#a78bfa;text-decoration:underline">رجّع الشكل العادي</button></p></nav>
@@ -147,7 +148,7 @@ body.ok:not(.simple) #fb{display:none}body.simple .app{display:none}
     <div class="box"><h3 id="recH"></h3><div id="rec"></div></div>
   </aside>
 </div>
-<script src="../assets/js/ds_hub.js?v=V08"></script><script src="../assets/js/ds_feel.js?v=V01" async></script><script src="../assets/js/ds_ai.js?v=V01" defer></script><script src="../assets/js/ds_chat.js?v=V01" defer></script>
+<script src="../assets/js/ds_hub.js?v=V09"></script><script src="../assets/js/ds_feel.js?v=V01" async></script><script src="../assets/js/ds_ai.js?v=V01" defer></script><script src="../assets/js/ds_chat.js?v=V01" defer></script>
 <script>
 (function () {
   var H = DSHub, T = H.T, $ = function (i) { return document.getElementById(i); }, R = '../';
@@ -165,9 +166,9 @@ body.ok:not(.simple) #fb{display:none}body.simple .app{display:none}
   $('nav').innerHTML = NAV.map(function (n) { return '<button data-v="' + n[0] + '"><img src="' + R + 'assets/img/ui3d/' + n[1] + '.png" alt="">' + n[2] + '</button>'; }).join('');
   var w = H.byId('world'), tn = H.byId('town');
   var html = '<section class="v" id="v-home"><div class="hello"><div><h1>' + (name ? T('أهلًا يا ', 'Hi ') + esc(name) : T('أهلًا بيك في DINOSPEAR', 'Welcome to DINOSPEAR')) + '</h1><p>' + T('اختار هتعمل إيه النهارده', 'Pick what to do today') + '</p></div><span class="chip" id="ver"></span></div>' +
-    '<div class="banners"><button class="ban a" data-id="world"><b>' + esc(w.name) + '</b><p>' + esc(w.text) + '</p><span class="go">' + T('ادخل 🚀', 'Enter 🚀') + '</span><img src="' + R + w.icon + '" alt=""></button>' +
-    '<button class="ban b" data-id="town"><b>' + esc(tn.name) + '</b><p>' + esc(tn.text) + '</p><span class="go">' + T('العب 🏙️', 'Play 🏙️') + '</span><img src="' + R + tn.icon + '" alt=""></button></div>' +
-    '<h2>🔥 ' + T('الأهم دلوقتي', 'Top picks') + '</h2><div class="cards">' + H.items.filter(function (x) { return x.tag && x.id !== 'world' && x.id !== 'town'; }).concat([H.byId('arcade'), H.byId('versus'), H.byId('live')]).map(card).join('') + '</div></section>';
+    '<div class="banners"><button class="ban aw" data-id="aserworld"><b dir="ltr">ASER WORLD</b><p>' + esc(H.byId('aserworld').text) + '</p><span class="go">' + T('العب دلوقتي', 'Play now') + '</span></button><button class="ban a" data-id="world"><b>' + esc(w.name) + '</b><p>' + esc(w.text) + '</p><span class="go">' + T('ادخل 🚀', 'Enter 🚀') + '</span><img src="' + R + w.icon + '" alt=""></button>' +
+    '</div>' +
+    '<h2>🔥 ' + T('الأهم دلوقتي', 'Top picks') + '</h2><div class="cards">' + H.items.filter(function (x) { return x.tag && x.id !== 'world' && x.id !== 'aserworld'; }).concat([H.byId('arcade'), H.byId('versus'), H.byId('live')]).map(card).join('') + '</div></section>';
   ['world', 'play', 'zones', 'make', 'people', 'me'].forEach(function (s) { html += '<section class="v" id="v-' + s + '"><h2>' + H.SEC[s][H.EN ? 1 : 0] + '</h2><div class="cards">' + sec(s).map(card).join('') + '</div></section>'; });
   html += '<section class="v" id="v-look"><h2>🎨 ' + T('الشكل والترتيب', 'Look & layout') + '</h2><div class="lays" id="lays">' +
     [['rail', '🧭', T('شريط جانبي', 'Side rail'), T('القايمة على الجنب والأخبار على الناحية التانية', 'Menu on the side, news on the other')],

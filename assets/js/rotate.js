@@ -63,7 +63,7 @@
   function restartSite() {
     var p = [];
     try { if ('serviceWorker' in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) {}
-    try { if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })); } catch (e) {}
+    try { if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf("aserworld-") !== 0; }).map(function (k) { return caches.delete(k); })); })); } catch (e) {}
     Promise.all(p).catch(function () {}).then(function () { var w = window; try { if (inFrame && window.top.location.href) w = window.top; } catch (e) {} w.location.reload(); });
   }
   function goTop(url) { try { if (inFrame && window.top.location.href) { window.top.location.href = url; return; } } catch (e) {} location.href = url; }

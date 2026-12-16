@@ -1,4 +1,4 @@
-/* DINOSPEAR hub V08 (V2.24.0: ⚙ Settings center item + ds_look on the hub) · V06 (V2.22.0: 🎮 games zone server) · V05 (V2.18.2: «Zones» — the events zone and every games section of the program are back) · V04 (V2.17.1: sign in / sign up / forgot password back in «Me») · V03 (V2.17: DINO DEPTHS) · V02 (V2.16: DINO Chat) · V01 (V2.15): one list of every place in the site, shared by the phone version (/m/) and the iPad + laptop version (/t/).
+/* DINOSPEAR hub V09 (V2.25.0: 🏰 ASER WORLD plays inside the site) · V08 (V2.24.0: ⚙ Settings center item + ds_look on the hub) · V06 (V2.22.0: 🎮 games zone server) · V05 (V2.18.2: «Zones» — the events zone and every games section of the program are back) · V04 (V2.17.1: sign in / sign up / forgot password back in «Me») · V03 (V2.17: DINO DEPTHS) · V02 (V2.16: DINO Chat) · V01 (V2.15): one list of every place in the site, shared by the phone version (/m/) and the iPad + laptop version (/t/).
    Each item: id, section, icon (Blender 3D icon in assets/img/ui3d), Arabic + English name and one-line text, path from the site root. */
 (function () {
   try { var hs = document.currentScript && document.currentScript.src; if (hs && !window.DS_LOOK) { var hl = document.createElement('script'); hl.src = hs.replace(/ds_hub\.js(\?.*)?$/, 'ds_look.js?v=V02'); (document.head || document.documentElement).appendChild(hl); } } catch (e) {}   // V08: ⚙ Settings center look on the hub
@@ -19,11 +19,12 @@
     ['ztable', 'zones', 'dice', 'قهوة الترابيزة', 'Table café', 'ألعاب الترابيزة', 'Board games', 'demo/index.html?sec=table'],
     ['zstudio', 'zones', 'clapper', 'استوديو لايف', 'Live studio', 'كليبات وأفلام', 'Clips and movies', 'demo/index.html?sec=studio'],
     ['zmuseum', 'zones', 'hourglass', 'متحف الألعاب', 'Game museum', 'أول ألعاب اتعملت 3D من جديد', 'The first games, rebuilt in 3D', 'demo/index.html?sec=rm'],
+    ['aserworld', 'world', 'castle', 'ASER WORLD', 'ASER WORLD', 'المدينة المفتوحة: سوق، حارب، ازرع واركب تنين، هنا من المتصفح على طول', 'The open city: drive, fight, farm and ride a dragon, right here in your browser', 'aserworld/', 'new'],
     ['war', 'world', 'tank', 'DINO WAR', 'DINO WAR', 'المدينة الجديدة 3D: احمي قلعتك، اركب الدبابة، واحتل قلعة العدو', 'The new 3D city: guard your fort, drive the tank, take the enemy fort', 'war/', 'new'],
     ['world', 'world', 'globe', 'العالم 3D', 'World 3D', 'لف الكرة، ادخل قارة واشتري دولتك', 'Spin the Earth, pick a continent, buy your country', 'world/', 'hot'],
     ['town', 'world', 'city', 'المدينة 3D', 'City 3D', 'امشي، اسوق، ابني بيتك، واحكم المدينة', 'Walk, drive, build your home and run the city', 'town/index.html', 'hot'],
     ['hall', 'world', 'bank', 'مجلس المدينة', 'City hall', 'الخزينة والضرايب والانتخابات', 'Treasury, taxes and elections', 'app/cityhall.html'],
-    ['aser', 'world', 'castle', 'ASER WORLD', 'ASER WORLD', 'العالم الكبير: بنك وشغل وزنازين', 'The big world: bank, jobs and dungeons', 'games/aserworld.html'],
+    ['aser', 'world', 'castle', 'ASER WORLD القديمة', 'ASER WORLD classic', 'أول نسخة: بنك وشغل وزنازين', 'The first version: bank, jobs and dungeons', 'games/aserworld.html'],
     ['portal', 'play', 'gamepad', 'بوابة الألعاب', 'Games portal', 'كل الألعاب في مكان واحد', 'Every game in one place', 'portal/index.html', 'hot'],
     ['arcade', 'play', 'joystick', 'أركيد 150', 'Arcade 150', '150 لعبة صغيرة، ادخل والعب على طول', '150 quick games, jump right in', 'games/pack/index.html'],
     ['versus', 'play', 'target', 'تحدّي 1 ضد 1', '1 v 1', 'العب ضد صاحبك على نفس الجهاز أو أونلاين', 'Play a friend on one device or online', 'games/versus.html'],

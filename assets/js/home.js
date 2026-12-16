@@ -472,12 +472,12 @@
     setTimeout(function () { t && t.remove(); }, 12000);
   }, 600000);
   // V10: in-app updates — the app checks by itself, shows "new update" with what changed, one tap updates
-  var APP_V = 'V107';
+  var APP_V = 'V108';
   var UPD = { box: null, shown: '' };
   function wipeAndReload() {
     var p = [];
     if ('serviceWorker' in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
-    if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+    if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf("aserworld-") !== 0; }).map(function (k) { return caches.delete(k); })); }));
     ['./', 'index.html', 'assets/js/home.js', 'assets/js/events.js', 'assets/js/translate.js', 'assets/js/rotate.js', 'assets/js/ds_auth.js', 'assets/js/icons.js', 'assets/js/upd_cine.js', 'sw.js', 'demo/index.html', 'town/index.html', 'app/city.html'].forEach(function (u) { p.push(fetch(u, { cache: 'reload' }).catch(function () {})); });
     try { sessionStorage.setItem('ds_upd_done', UPD.target || ''); localStorage.setItem('ds_upd_ok', UPD.target || ''); } catch (e) {}
     Promise.all(p).catch(function () {}).then(function () { location.replace(location.pathname + '?v=' + Date.now() + location.hash); });

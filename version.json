@@ -1,20 +1,20 @@
 {
- "v": "V107",
- "ver": "V2.24.1",
+ "v": "V108",
+ "ver": "V2.25.0",
  "date": "2026-12-16",
  "ar": [
-  "🔄 «حدّث لوحده» في الإعدادات: أول ما ينزل تحديث الموقع يجيبه من غير ما يسألك، وزرار «حدّث دلوقتي» بيوريك آخر نسخة",
-  "🔧 الصفحة الأصلية كانت بتفضل تقول «فيه تحديث» حتى بعد ما تحدّث — اتصلحت",
-  "⛶ شاشة كاملة في الألعاب (وممكن بالعرض) من أول لمسة",
-  "🗣 اقرالي الكلام: حدد أي كلام ودوس «🔊 اقرا»، وفيه «اقرا الصفحة» في البحث السريع",
-  "🤏 تكبير بصباعين، تحديد ونسخ الكلام، ساعة 12 ساعة، وإخفاء زرار المساعد — بقوا 51 إعداد"
+  "🏰 ASER WORLD بقت جوه الموقع: زرار في الصفحة الرئيسية يفتحها وتلعب من المتصفح على طول، من غير تحميل برنامج",
+  "👥 تلعب أونلاين من متصفح لمتصفح: PLAY ONLINE، أو تبعت لصاحبك رقم الأوضة",
+  "🎨 واجهة اللعبة اتعملت من الأول، والعربي والإعدادات اتظبطوا",
+  "⌨ كل زرار في اللعبة تقدر تغيّره من الإعدادات",
+  "🛡 الزعيم الكبير مابيضربش اللاعب الجديد أول ما يدخل"
  ],
  "en": [
-  "🔄 «Update by itself» in settings: new updates load without asking, and «Update now» shows the newest version",
-  "🔧 The classic page kept saying «update available» even after updating — fixed",
-  "⛶ Full screen in games (and sideways if you want) from the first tap",
-  "🗣 Read text aloud: select any text and tap «🔊 Read», plus «Read this page» in quick search",
-  "🤏 Pinch zoom, select & copy text, 12-hour clock, hide the helper button — 51 settings now"
+  "🏰 ASER WORLD now plays inside the site: a button on the home page opens it in the browser, no program to install",
+  "👥 Online from browser to browser: PLAY ONLINE, or send your friend the room number",
+  "🎨 The game's interface was rebuilt, with Arabic and settings fixed",
+  "⌨ Every key in the game can be changed in settings",
+  "🛡 The big boss leaves brand-new players alone"
  ],
- "features": 18
+ "features": 5
 }

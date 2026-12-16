@@ -220,7 +220,7 @@
   function wipe() {
     var p = [];
     try { if ('serviceWorker' in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) {}
-    try { if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })); } catch (e) {}
+    try { if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf("aserworld-") !== 0; }).map(function (k) { return caches.delete(k); })); })); } catch (e) {}
     return Promise.all(p).catch(function () {});
   }
   function liveV() { return fetch(ROOT + 'version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }); }
@@ -259,7 +259,7 @@
   function norm(x) { return String(x || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, ''); }
   function needHub(cb) {
     if (window.DSHub) return cb();
-    var sc = document.createElement('script'); sc.src = ROOT + 'assets/js/ds_hub.js?v=V08'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = ROOT + 'assets/js/ds_hub.js?v=V09'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
   }
   function palette() {
     if (inFrame) return;

@@ -1,0 +1,54 @@
+/* ASER WORLD inside the site: downloads the game in parts (GitHub allows 100 MB a file), unzips them here and starts it.
+   Parts stay in the browser's cache, so the second visit does not download again. */
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, go = $('go'), started = false, unity = null;
+  var phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+  function say(m) { $('msg').textContent = m; } function bar(p) { $('fill').style.width = Math.round(p * 100) + '%'; }
+  function fail(m) { $('load').classList.remove('on'); $('game').classList.remove('on'); $('err').textContent = m; go.hidden = false; go.disabled = false; go.textContent = 'جرّب تاني'; started = false; }
+  function able() {
+    try { var c = document.createElement('canvas').getContext('webgl2'); if (!c) return 'المتصفح ده مش بيشغّل 3D. شغّل Hardware acceleration من إعدادات المتصفح، أو افتح الصفحة من كروم أو إيدج.'; var x = c.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { return 'المتصفح ده مش بيشغّل 3D.'; }
+    if (!window.DecompressionStream || !window.WebAssembly) return 'المتصفح ده قديم على اللعبة. حدّثه وجرّب تاني.';
+    return '';
+  }
+  async function part(url, cache, got) {
+    var hit = cache && await cache.match(url); if (hit) { var b = await hit.arrayBuffer(); got(b.byteLength); return b; }
+    for (var n = 0; ; n++) {
+      var sum = 0;
+      try {
+        var r = await fetch(url); if (r.status !== 200) throw new Error('HTTP ' + r.status + ' ' + url); var rd = r.body.getReader(), all = [];
+        for (;;) { var x = await rd.read(); if (x.done) break; all.push(x.value); sum += x.value.length; got(x.value.length); }
+        var blob = new Blob(all); if (cache) try { await cache.put(url, new Response(blob)); } catch (e) { }
+        return await blob.arrayBuffer();
+      } catch (e) { got(-sum); if (n >= 2) throw e; await new Promise(function (k) { setTimeout(k, 1500); }); }
+    }
+  }
+  async function start() {
+    if (started) return; started = true; $('err').textContent = ''; var bad = able(); if (bad) return fail(bad);
+    go.hidden = true; $('load').classList.add('on'); say('بنجهّز اللعبة…'); bar(0);
+    try {
+      var M = await (await fetch('build/game.json?x=' + Date.now(), { cache: 'no-store' })).json(), cache = null;
+      try { cache = await caches.open('aserworld-' + M.v); (await caches.keys()).forEach(function (k) { if (/^aserworld-/.test(k) && k !== 'aserworld-' + M.v) caches.delete(k); }); } catch (e) { }
+      var done = 0, got = function (n) { done += n; bar(done / M.total * 0.8); say('بنحمّل المدينة: ' + Math.round(done / 1048576) + ' من ' + Math.round(M.total / 1048576) + ' ميجا'); }, url = {};
+      var jobs = []; M.files.forEach(function (f) { f.buf = []; f.parts.forEach(function (p, i) { jobs.push([f, i, 'build/' + p + '?v=' + M.v]); }); });
+      var work = async function () { var j; while ((j = jobs.shift())) j[0].buf[j[1]] = await part(j[2], cache, got); };
+      await Promise.all([work(), work(), work()]);
+      say('بنفك الضغط…');
+      for (var f of M.files) { var s = new Blob([new Uint8Array([0x1f, 0x8b])].concat(f.buf)).stream().pipeThrough(new DecompressionStream('gzip')); f.buf = null; var b = await new Response(s).blob(); if (b.size !== f.size) throw new Error('size ' + f.key); url[f.key] = URL.createObjectURL(new Blob([b], { type: f.type })); }
+      await new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'build/loader.js?v=' + M.v; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+      say('بنفتح العالم…'); var cv = $('cv'), dpr = window.devicePixelRatio || 1;
+      $('game').classList.add('on'); $('game').style.opacity = 0;
+      unity = await createUnityInstance(cv, { dataUrl: url.data, frameworkUrl: url.framework, codeUrl: url.code, streamingAssetsUrl: 'build/StreamingAssets', companyName: 'ASER', productName: 'Aser World', productVersion: M.v, matchWebGLToCanvasSize: true, devicePixelRatio: phone ? Math.min(dpr, 1) : Math.min(dpr, 1.25), autoSyncPersistentDataPath: true, showBanner: function (m, t) { if (t === 'error') console.error(m); } },
+        function (p) { bar(0.8 + p * 0.2); });
+      window.aserUnity = unity; Object.keys(url).forEach(function (k) { URL.revokeObjectURL(url[k]); });
+      $('game').style.opacity = 1; $('load').classList.remove('on'); document.body.style.overflow = 'hidden'; cv.focus();
+      if (phone) try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (e) { }
+    } catch (e) { console.error(e && e.stack || e); fail('اللعبة ما فتحتش. اتأكد من النت وجرّب تاني، ولو فضلت كده قول لنا في الديسكورد.'); }
+  }
+  go.onclick = start;
+  if (/[?&]play=1/.test(location.search)) start();
+  // اللعبة واخدة كل الزراير: ما يتقفلش الموقع بالغلط وانت بتلعب
+  addEventListener('beforeunload', function (e) { if (unity && !window.aserLeave) { e.preventDefault(); e.returnValue = ''; } });
+  addEventListener('contextmenu', function (e) { if (unity && e.target === $('cv')) e.preventDefault(); });
+  addEventListener('keydown', function (e) { if (unity && (e.key === 'Tab' || e.key === ' ' || /^(F[1-4]|F[6-9]|Arrow|'|\/)/.test(e.key))) e.preventDefault(); });
+  fetch('build/game.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (m) { $('size').textContent = 'أول مرة بتحمّل ' + Math.round(m.total / 1048576) + ' ميجا، وبعد كده بتفتح أسرع'; }).catch(function () { });
+})();

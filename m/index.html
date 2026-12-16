@@ -55,6 +55,7 @@ h2{font:900 19px var(--f);margin:18px 2px 10px}
 .big{border-radius:24px;padding:14px 12px;background:var(--card);border:1px solid var(--line);text-align:center}
 .big img{width:76px;height:76px;display:block;margin:0 auto 4px}
 .big b{font-weight:900;font-size:14.5px}
+.hero.aw{min-height:212px;margin-bottom:12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;background:linear-gradient(180deg,rgba(11,15,36,0) 20%,rgba(11,15,36,.88) 78%),url(../aserworld/cover.jpg) center/cover;box-shadow:0 18px 40px rgba(0,0,0,.4)}.hero.aw b{font-size:36px}.hero.aw p{max-width:100%;margin:2px 0 12px}.hero.aw .go{background:linear-gradient(90deg,#8c6eff,#c94fb8);color:#fff}
 .news{border-radius:22px;padding:14px 16px;background:var(--card);border:1px solid var(--line)}
 .news li{margin:4px 0;font-size:13.5px;line-height:1.6;color:#dbe2ff}
 .news ul{margin:0;padding:0 18px 0 0}
@@ -81,7 +82,7 @@ h2{font:900 19px var(--f);margin:18px 2px 10px}
   <section class="view" id="v-me"></section>
 </main>
 <nav id="tabs"></nav>
-<script src="../assets/js/ds_hub.js?v=V08"></script><script src="../assets/js/ds_feel.js?v=V01" async></script><script src="../assets/js/ds_ai.js?v=V01" defer></script><script src="../assets/js/ds_chat.js?v=V01" defer></script>
+<script src="../assets/js/ds_hub.js?v=V09"></script><script src="../assets/js/ds_feel.js?v=V01" async></script><script src="../assets/js/ds_ai.js?v=V01" defer></script><script src="../assets/js/ds_chat.js?v=V01" defer></script>
 <script>
 (function () {
   var H = DSHub, T = H.T, $ = function (i) { return document.getElementById(i); }, R = '../';
@@ -108,8 +109,9 @@ h2{font:900 19px var(--f);margin:18px 2px 10px}
   function sec(s) { return H.items.filter(function (x) { return x.sec === s; }); }
   // home
   var w = H.byId('world'), rec = H.recent().map(H.byId).filter(Boolean);
-  var hot = H.items.filter(function (x) { return x.tag; });
+  var hot = H.items.filter(function (x) { return x.tag && x.id !== 'aserworld'; });
   $('v-home').innerHTML =
+    '<button class="hero aw" data-id="aserworld"><b dir="ltr">ASER WORLD</b><p>' + esc(H.byId('aserworld').text) + '</p><span class="go">' + T('العب دلوقتي', 'Play now') + '</span></button>' +
     '<button class="hero" data-id="world"><b>' + T('ادخل العالم', 'Enter the world') + '</b><p>' + esc(w.text) + '</p><span class="go">' + T('يلا 🚀', 'Go 🚀') + '</span><img src="' + R + w.icon + '" alt=""></button>' +
     (rec.length ? '<h2>' + T('كمّل من حيث وقفت', 'Continue') + '</h2><div class="row">' + rec.map(tile).join('') + '</div>' : '') +
     '<h2>' + T('الأهم دلوقتي', 'Top picks') + '</h2><div class="grid">' + hot.map(big).join('') + '</div>' +
