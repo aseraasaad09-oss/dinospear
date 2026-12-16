@@ -2,7 +2,7 @@
 // numbers copied from Unity FarmGames.cs (FishingGame), AserRods.cs, FarmData2.cs RollFish, FarmPlayerAdventure.cs CmdCatchFish,
 // AserDaily.cs, AserPets.cs, FarmPlayerMove.cs + AserStamina.cs
 import { THREE, mat, makeChar, T, beep } from './engine.js';
-import { egp, ITEMS } from './aw_eco.js?v=V64';
+import { egp, ITEMS } from './aw_eco.js?v=V65';
 
 // ---------- Unity AserRod ----------
 export const RODS = [

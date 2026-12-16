@@ -20,7 +20,9 @@ export const SEEDS = [
   S('Ember Lily', 'زنبقة النار', 5, 1e7, 4500, 25e4, true, 1, col(1, .35, .05), .03, 1, 4), S('Moon Melon', 'بطيخ القمر', 5, 2e7, 5400, 5e5, false, 1, col(.6, .7, 1), .025, 1, 2),
   S('Sunflower', 'عباد الشمس', 6, 5e7, 7200, 12e5, true, 1, col(1, .8, .1), .015, 1, 4), S('Crystal Berry', 'توت الكريستال', 6, 1e8, 9000, 25e5, true, 3, col(.5, .95, 1), .01, 1, 5),
   S('Star Fruit', 'فاكهة النجمة', 6, 25e7, 10800, 6e6, true, 2, col(1, 1, .4), .007, 1, 5), S('Golden Apple', 'التفاحة الدهب', 7, 1e9, 14400, 25e6, true, 2, col(1, .82, .2), .003, 1, 3),
-  S('Rainbow Rose', 'وردة قوس قزح', 7, 25e8, 18000, 6e7, true, 1, col(1, .4, .8), .002, 1, 4)
+  S('Rainbow Rose', 'وردة قوس قزح', 7, 25e8, 18000, 6e7, true, 1, col(1, .4, .8), .002, 1, 4),
+  // V09: wheat feeds the ranch animals — it goes to the backpack as a resource, not as a fruit (always in stock)
+  Object.assign(S('Wheat', 'قمح', 0, 15, 25, 8, true, 2, col(.95, .8, .35), 1, 40, 1), { item: 36 })
 ];
 // id order = Unity FarmData.Items
 const I = (n, ar, sell, c) => ({ n, ar, sell, c });
@@ -30,7 +32,14 @@ export const ITEMS = [
   I('Dungeon Gem', 'جوهرة الدانجن', 20000, col(1, .25, .35)), I('Sardine', 'سردين', 30, col(.7, .75, .85)), I('Tilapia', 'بلطي', 60, col(.55, .6, .55)), I('Catfish', 'قرموط', 150, col(.45, .4, .3)),
   I('Salmon', 'سلمون', 400, col(1, .55, .45)), I('Tuna', 'تونة', 1200, col(.3, .35, .6)), I('Golden Fish', 'سمكة دهب', 8000, col(1, .8, .15)), I('Swordfish', 'أبو سيف', 25000, col(.3, .5, .9)),
   I('Glow Fish', 'سمكة منوّرة', 90000, col(.3, 1, .8)), I('Old Boot', 'جزمة قديمة', 1, col(.35, .25, .15)), I('Stone', 'حجر', 5, col(.55, .55, .55)), I('Coal', 'فحم', 20, col(.15, .15, .15)),
-  I('Wood', 'خشب', 10, col(.6, .42, .25)), I('Worm', 'دودة', 5, col(.95, .55, .6)), I('Elytra', 'جناحات ELYTRA', 50000, col(.55, .4, .75)), I('Ender Pearl', 'إندر بيرل', 800, col(.1, .55, .5))
+  I('Wood', 'خشب', 10, col(.6, .42, .25)), I('Worm', 'دودة', 5, col(.95, .55, .6)), I('Elytra', 'جناحات ELYTRA', 50000, col(.55, .4, .75)), I('Ender Pearl', 'إندر بيرل', 800, col(.1, .55, .5)),
+  // V09: new resources from the rocks on every island (aw_mine.js) and from the ranch animals (aw_farm.js)
+  I('Sand', 'رمل', 6, col(.9, .8, .55)), I('Clay', 'طين', 8, col(.72, .47, .34)), I('Salt', 'ملح', 15, col(.97, .97, .97)), I('Silver Ore', 'خام فضة', 220, col(.85, .88, .95)),
+  I('Tin Ore', 'خام قصدير', 60, col(.75, .78, .8)), I('Quartz', 'كوارتز', 180, col(.98, .9, .95)), I('Ruby', 'ياقوت أحمر', 6000, col(.95, .1, .2)), I('Sapphire', 'ياقوت أزرق', 6000, col(.15, .3, .95)),
+  I('Emerald', 'زمرد', 7000, col(.1, .85, .4)), I('Amethyst', 'جمشت', 1800, col(.65, .35, .95)), I('Sulfur', 'كبريت', 250, col(.95, .9, .2)), I('Ice Crystal', 'كريستال تلج', 700, col(.6, .95, 1)),
+  I('Wheat', 'قمح', 6, col(.95, .8, .35)), I('Egg', 'بيضة', 40, col(.98, .95, .88)), I('Milk', 'لبن', 90, col(1, 1, 1)), I('Wool', 'صوف', 160, col(.97, .96, .92)),
+  I('Honey', 'عسل', 300, col(1, .7, .1)), I('Feather', 'ريش', 50, col(.95, .95, .95)), I('Leather', 'جلد', 400, col(.55, .35, .2)), I('Manure', 'سماد طبيعي', 4, col(.4, .28, .15)),
+  I('Truffle', 'كمأة', 2500, col(.3, .22, .15))
 ];
 const W = (n, ar, dmg, price, recipe, c) => ({ n, ar, dmg, price, recipe, c });
 export const SWORDS = [
@@ -45,9 +54,6 @@ export const PICKS = [
   W('DIAMOND PICKAXE', 'بيكاكس ألماظ', 5, 1e5, [3, 6, 2, 4], col(.5, .95, 1)), W('CRYSTAL PICKAXE', 'بيكاكس كريستال', 6, 5e5, [4, 5, 3, 3, 7, 2], col(.8, .4, 1)),
   W('OBSIDIAN PICKAXE', 'بيكاكس أوبسيديان', 7, 25e5, [5, 5, 4, 3, 8, 1], col(.25, .1, .4)), W('RAINBOW PICKAXE', 'بيكاكس قوس قزح', 8, 15e6, [5, 8, 8, 2, 7, 8], col(1, .4, .8))
 ];
-// Vox.cs: rock types the pickaxe can break (hardness) and what they drop
-const ROCKS = [['STONE', 'حجر', 0, 18, col(.55, .55, .55)], ['COPPER ORE', 'خام نحاس', 1, 0, col(.85, .45, .2)], ['IRON ORE', 'خام حديد', 2, 1, col(.78, .78, .82)], ['DEEP STONE', 'حجر عميق', 3, 18, col(.32, .32, .36)], ['GOLD ORE', 'خام دهب', 3, 2, col(1, .82, .2)], ['DIAMOND', 'ألماظ', 4, 3, col(.5, .95, 1)], ['MAGIC CRYSTAL', 'كريستال سحري', 5, 4, col(.8, .4, 1)]];
-const ROCK_W = [30, 22, 16, 10, 10, 7, 5];
 // AserForge.cs: free forge materials (id, weight, power)
 const FMATS = [20, 18, 19, 6, 0, 1, 2, 3, 4, 7, 5, 8];
 const FW = { 20: 1, 18: 3.5, 19: 1.2, 6: 1, 0: 3, 1: 4, 2: 5, 3: 2, 4: 1, 7: 1.5, 5: 6, 8: 2 }, FP = { 20: .5, 18: .6, 19: 1, 6: 1, 0: 3, 1: 6, 2: 10, 3: 18, 4: 28, 7: 15, 5: 45, 8: 40 };
@@ -68,6 +74,7 @@ const tm = s => { if (s <= 0) return T('READY', 'جاهز'); s = Math.ceil(s); r
 const fruitValue = f => Math.max(1, Math.round(SEEDS[f.s].sell * f.w * f.w * MUT[f.m][1]));
 export const xpFor = l => l <= 1 ? 0 : Math.floor(30 * Math.pow(l, 1.7));
 export const maxPlants = l => Math.min(10 + l * 2, 120);
+const _me = {}; const bagCap = () => 100 + (_me.me && _me.me.tools && _me.me.tools.bag ? 60 : 0);
 const nm = o => T(o.n, o.ar);
 
 // ---------- setup ----------
@@ -78,7 +85,7 @@ export function setupEco(ctx) {
   me.ecoV = 1; me.seeds = me.seeds || SEEDS.map((_, i) => (i === 0 ? 3 : 0)); me.items = me.items || ITEMS.map(() => 0);
   while (me.items.length < ITEMS.length) me.items.push(0);
   me.fruits = me.fruits || []; me.plants = me.plants || []; me.pick = me.pick ?? 1; me.sword = me.sword ?? 0; me.forged = me.forged || null; me.held = me.held ?? 4; me.bought = me.bought || {};
-  me.elytra = me.elytra || 0;
+  me.elytra = me.elytra || 0; _me.me = me;
 
   // ----- seed shop stock: same on every device (seeded by the 5-minute slot, like the Unity server restock every 300 s) -----
   const slot = () => Math.floor(Date.now() / 300000);
@@ -93,7 +100,9 @@ export function setupEco(ctx) {
   const soil = new THREE.Mesh(new THREE.BoxGeometry(G.x1 - G.x0, 0.2, G.z1 - G.z0), mat(0x6b4423)); soil.position.set((G.x0 + G.x1) / 2, 0.1, (G.z0 + G.z1) / 2); soil.receiveShadow = true; scene.add(soil);
   for (const [x, z, w, d] of [[(G.x0 + G.x1) / 2, G.z0, G.x1 - G.x0, 0.3], [(G.x0 + G.x1) / 2, G.z1, G.x1 - G.x0, 0.3], [G.x0, (G.z0 + G.z1) / 2, 0.3, G.z1 - G.z0], [G.x1, (G.z0 + G.z1) / 2, 0.3, G.z1 - G.z0]]) { const f = new THREE.Mesh(new THREE.BoxGeometry(w, 0.8, d), mat(0xfef3c7)); f.position.set(x, 0.4, z); scene.add(f); }
   const plantMeshes = new Map();
-  const progress = p => Math.min(1, (Date.now() - p.t) / 1000 / SEEDS[p.s].grow);
+  // V09: a watered plant (watering can, or the sprinkler for the whole garden) grows 25% faster; fertiliser jumps it forward
+  const growTime = p => SEEDS[p.s].grow * (p.wet || (ext.sprinkler && ext.sprinkler()) ? 0.75 : 1);
+  const progress = p => Math.min(1, (Date.now() - p.t) / 1000 / growTime(p));
   function plantMesh(p) {
     const d = SEEDS[p.s], g = new THREE.Group(); g.position.set(p.x, 0.2, p.z);
     const tree = d.shape === 3, tall = d.shape === 1, big = d.shape === 2;
@@ -106,30 +115,20 @@ export function setupEco(ctx) {
   me.plants.forEach(plantMesh);
   function refreshPlant(p) { const g = plantMeshes.get(p) || plantMesh(p); const k = progress(p); g.scale.setScalar(0.35 + k * 0.65); g.userData.fr.visible = k >= 1; }
 
-  // ----- quarry rocks on THE FORGE CAVES island -----
-  const C = places.cave; const rocks = [];
-  let rs = 4242; const rr = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
-  const rockGeo = new THREE.DodecahedronGeometry(1.2, 0);
-  for (let i = 0; i < 70; i++) {
-    let x, z; do { x = C.x + (rr() - 0.5) * 160; z = C.z + (rr() - 0.5) * 160; } while (Math.hypot(x - C.x, z - C.z) < 18);
-    let w = rr() * 100, t = 0; while (w > ROCK_W[t]) { w -= ROCK_W[t]; t++; } t = Math.min(t, ROCKS.length - 1);
-    const m = new THREE.Mesh(rockGeo, mat(ROCKS[t][4], t >= 5 ? { emissive: ROCKS[t][4], emissiveIntensity: 0.35 } : null)); m.position.set(x, 0.8, z); m.rotation.set(rr() * 3, rr() * 3, 0); m.castShadow = true; scene.add(m);
-    rocks.push({ x, z, t, hp: 3, back: 0, m });
-  }
-
   // ----- equip bar: 1 SWORD · 2 FRUIT · 3 FIGHTING STYLE · 4 PICKAXE · 5 PORTAL GUN · 6-9 seeds (Unity AserEquip) -----
   const bar = document.getElementById('equip');
-  const seedSlots = () => { const l = []; me.seeds.forEach((c, i) => { if (c > 0 && l.length < 4) l.push(i); }); return l; };
+  const seedSlots = () => { const l = []; me.seeds.forEach((c, i) => { if (c > 0 && l.length < 5) l.push(i); }); return l; };
+  if (me.held === 5) me.held = 4;   // V09: the portal-gun slot that never worked is gone
   function drawBar() {
     const ss = seedSlots(); bar.innerHTML = '';
     const sw = me.forged && me.forged.dmg > SWORDS[me.sword].dmg ? { n: me.forged.name, ar: me.forged.name } : SWORDS[me.sword];
     const fr = ext.fruit && ext.fruit();
-    const cells = [['⚔️', nm(sw)], ['🍉', fr || T('NO FRUIT', 'مفيش فاكهة'), fr ? 0 : 1], ['🥋', ext.style ? ext.style() : T('STYLE', 'أسلوب')], ['⛏️', nm(PICKS[me.pick])], ['🌀', T('PORTAL', 'بوابة'), 1]];
-    ss.forEach(i => cells.push(['🌱', nm(SEEDS[i]) + ' ×' + me.seeds[i]]));
-    cells.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = (me.held === i + 1 ? 'on ' : '') + (c[2] ? 'soon' : ''); b.innerHTML = '<s>' + (i + 1) + '</s><i>' + c[0] + '</i><em>' + c[1] + '</em>'; b.onclick = () => hold(i + 1); bar.appendChild(b); });
+    const cells = [['⚔️', nm(sw), 0, 1], ['🍉', fr || T('NO FRUIT', 'مفيش فاكهة'), fr ? 0 : 1, 2], ['🥋', ext.style ? ext.style() : T('STYLE', 'أسلوب'), 0, 3], ['⛏️', nm(PICKS[me.pick]), 0, 4]];
+    ss.forEach((i, k) => cells.push([SEEDS[i].item ? '🌾' : '🌱', nm(SEEDS[i]) + ' ×' + me.seeds[i], 0, 6 + k]));
+    cells.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = (me.held === c[3] ? 'on ' : '') + (c[2] ? 'soon' : ''); b.innerHTML = '<s>' + (i + 1) + '</s><i>' + c[0] + '</i><em>' + c[1] + '</em>'; b.onclick = () => hold(c[3]); bar.appendChild(b); });
   }
   const ext = {};
-  function hold(n) { const ss = seedSlots(); if (n >= 6 && !ss[n - 6] && ss[n - 6] !== 0) return; if (n === 5) { toast(T('Coming in a next version', 'جاي في نسخة جاية')); return; } if (n === 2 && !(ext.fruit && ext.fruit())) { toast(T('Eat a fruit first (FRUIT shop)', 'كُل فاكهة الأول (محل الفاكهة)')); return; } me.held = n; drawBar(); }
+  function hold(n) { const ss = seedSlots(); if (n === 5) return; if (n >= 6 && !ss[n - 6] && ss[n - 6] !== 0) return; if (n === 2 && !(ext.fruit && ext.fruit())) { toast(T('Eat a fruit first (FRUIT shop)', 'كُل فاكهة الأول (محل الفاكهة)')); return; } me.held = n; drawBar(); }
   const heldSeed = () => (me.held >= 6 ? seedSlots()[me.held - 6] : undefined);
   drawBar();
 
@@ -147,9 +146,10 @@ export function setupEco(ctx) {
   function sellShop() {
     panel(T('SELL SHOP', 'محل البيع'), body => {
       const tot = me.fruits.reduce((a, f) => a + fruitValue(f), 0);
-      body.appendChild(row('🍎 ' + T('Fruits in your backpack: ', 'الفاكهة في شنطتك: ') + me.fruits.length + ' / 100<br><small>' + egp(tot) + '</small>', T('SELL ALL', 'بيع الكل'), () => { me.money += tot; me.fruits = []; window.AW_SOLD && AW_SOLD(tot); beep(880, 0.12, 'triangle', 0.06); toast(T('Sold for ', 'بعت بـ ') + egp(tot)); save(); sellShop(); }, !me.fruits.length));
+      body.appendChild(row('🍎 ' + T('Fruits in your backpack: ', 'الفاكهة في شنطتك: ') + me.fruits.length + ' / ' + bagCap() + '<br><small>' + egp(tot) + '</small>', T('SELL ALL', 'بيع الكل'), () => { me.money += tot; me.fruits = []; window.AW_SOLD && AW_SOLD(tot); beep(880, 0.12, 'triangle', 0.06); toast(T('Sold for ', 'بعت بـ ') + egp(tot)); save(); sellShop(); }, !me.fruits.length));
       me.fruits.slice(0, 30).forEach((f, k) => body.appendChild(row((MUT[f.m][0] ? '<b style="color:#ffd040">' + MUT[f.m][0].toUpperCase() + '</b> ' : '') + nm(SEEDS[f.s]) + ' <small>' + f.w.toFixed(2) + ' KG · ' + egp(fruitValue(f)) + '</small>', T('SELL', 'بيع'), () => { window.AW_SOLD && AW_SOLD(fruitValue(f)); me.money += fruitValue(f); me.fruits.splice(k, 1); save(); sellShop(); })));
-      ITEMS.forEach((it, id) => { if (me.items[id] > 0 && id !== 22) body.appendChild(row('📦 ' + nm(it) + ' ×' + me.items[id] + ' <small>' + egp(it.sell) + T(' each', ' للواحدة') + '</small>', T('SELL 1', 'بيع 1'), () => { me.items[id]--; me.money += it.sell; save(); sellShop(); })); });
+      if (ext.sellRows) ext.sellRows(body, row, sellShop);
+      ITEMS.forEach((it, id) => { if (me.items[id] > 0 && id !== 22) { const r = row('📦 ' + nm(it) + ' ×' + me.items[id] + ' <small>' + egp(it.sell) + T(' each', ' للواحدة') + '</small>', T('SELL 1', 'بيع 1'), () => { me.items[id]--; me.money += it.sell; window.AW_SOLD && AW_SOLD(it.sell); save(); sellShop(); }); if (me.items[id] > 1) { const b = document.createElement('button'); b.type = 'button'; b.textContent = T('ALL', 'الكل'); b.onclick = () => { const v = it.sell * me.items[id]; me.money += v; me.items[id] = 0; window.AW_SOLD && AW_SOLD(v); save(); sellShop(); }; r.appendChild(b); } body.appendChild(r); } });
     });
   }
   const recTxt = r => { let s = ''; for (let k = 0; k + 1 < r.length; k += 2) s += '<span style="color:' + (me.items[r[k]] >= r[k + 1] ? '#9cff9c' : '#ff7070') + '">' + me.items[r[k]] + '/' + r[k + 1] + ' ' + nm(ITEMS[r[k]]) + '</span> '; return s || T('NO MATERIALS NEEDED', 'من غير خامات'); };
@@ -168,6 +168,7 @@ export function setupEco(ctx) {
         body.appendChild(row(T('YOU NEED A BETTER PICKAXE TO MINE HARDER ROCKS', 'محتاج بيكاكس أحسن عشان تكسر صخر أصعب')));
         PICKS.forEach((d, i) => { if (!i) return; const owned = me.pick >= i, next = i === me.pick + 1; body.appendChild(row('<b style="color:#' + new THREE.Color(d.c).getHexString() + '">' + nm(d) + '</b> · ' + T('MINES LEVEL ', 'بيكسر مستوى ') + i + ' · ' + egp(d.price) + '<br><small>' + recTxt(d.recipe) + '</small>', owned ? T('OWNED', 'معاك') : next ? T('MAKE', 'اعمل') : T('LOCKED', 'مقفول'), () => { if (me.money < d.price) return toast(T('YOU NEED ', 'محتاج ') + egp(d.price)); me.money -= d.price; payRec(d.recipe); me.pick = i; toast(T('YOU MADE THE ', 'عملت ') + nm(d) + T('! NOW YOU CAN MINE HARDER ROCKS', '! دلوقتي تقدر تكسر صخر أصعب')); beep(990, 0.2, 'triangle', 0.06); save(); drawBar(); forge(); }, owned || !next || me.money < d.price || !hasRec(d.recipe))); });
       } else {
+        if (ext.craftRows) ext.craftRows(body, row, forge);
         const ely = [23, 3, 20, 10, 1, 5];
         body.appendChild(row('🪽 <b>ELYTRA</b> · 50K EGP<br><small>' + recTxt(ely) + '</small>', T('MAKE', 'اعمل'), () => { me.money -= 50000; payRec(ely); me.items[22]++; toast(T('YOU MADE ELYTRA WINGS!', 'عملت جناحات ELYTRA!')); save(); forge(); }, me.money < 50000 || !hasRec(ely)));
         body.appendChild(row('<b>' + T('FREE FORGE', 'الحداد الحر') + '</b><br><small>' + T('Put 3–60 materials together: heavy = hammer, light = katana, in between = sword. Coal makes it stronger. Fee 200 EGP.', 'حط من 3 لـ 60 خامة مع بعض: تقيل = مطرقة، خفيف = كاتانا، في النص = سيف. الفحم بيقويه. الرسوم 200.') + '</small>'));
@@ -177,17 +178,23 @@ export function setupEco(ctx) {
       }
     });
   }
+  let bagTab = 0;
   function bag() {
     panel(T('BACKPACK', 'الشنطة'), body => {
+      const tabs = document.createElement('div'); tabs.className = 'tabs';
+      [['MY STUFF', 'حاجاتي'], ['ALL RESOURCES', 'كل الموارد']].forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = T(t[0], t[1]); b.className = i === bagTab ? 'on' : ''; b.onclick = () => { bagTab = i; bag(); }; tabs.appendChild(b); });
+      body.appendChild(tabs);
+      if (bagTab === 1 && ext.guide) { ext.guide(body, row); return; }
+      if (ext.bagUse) ext.bagUse(body, row, bag);
       body.appendChild(row('💰 ' + egp(me.money) + ' · ⛏️ ' + nm(PICKS[me.pick]) + ' · ⚔️ ' + nm(SWORDS[me.sword]) + (me.forged ? ' / ' + me.forged.name + ' (' + me.forged.dmg + ')' : '')));
       SEEDS.forEach((d, i) => { if (me.seeds[i]) body.appendChild(row('🌱 ' + nm(d) + ' ×' + me.seeds[i])); });
       ITEMS.forEach((d, i) => { if (me.items[i]) body.appendChild(row('📦 ' + nm(d) + ' ×' + me.items[i])); });
-      body.appendChild(row('🍎 ' + T('Fruits: ', 'فاكهة: ') + me.fruits.length + ' / 100'));
+      body.appendChild(row('🍎 ' + T('Fruits: ', 'فاكهة: ') + me.fruits.length + ' / ' + bagCap()));
     });
   }
 
   // ----- interaction (E / ✋) -----
-  let mineCd = 0, chopCd = 0;
+  let chopCd = 0;
   const near = (p, r) => Math.hypot(pos.x - p.x, pos.z - p.z) < r;
   function prompt() {
     if (ext.prompt) { const p = ext.prompt(); if (p) return p; }
@@ -198,12 +205,12 @@ export function setupEco(ctx) {
     const ripe = me.plants.find(p => progress(p) >= 1 && near(p, 1.8));
     if (ripe) return [T('E: HARVEST ', 'E: احصد ') + nm(SEEDS[ripe.s]), () => harvest(ripe)];
     const hs = heldSeed();
-    const grow = me.plants.find(p => near(p, 1.1)); if (grow) return [nm(SEEDS[grow.s]) + ' · ' + tm(SEEDS[grow.s].grow * (1 - progress(grow))), null];
+    const grow = me.plants.find(p => near(p, 1.1)); if (grow) { const a = ext.plantAction && ext.plantAction(grow, () => { refreshPlant(grow); save(); }); return a ? [a[0] + ' · ' + tm(growTime(grow) * (1 - progress(grow))), a[1]] : [nm(SEEDS[grow.s]) + ' · ' + tm(growTime(grow) * (1 - progress(grow))), null]; }
     if (hs !== undefined && inGarden(pos)) return [T('E: PLANT ', 'E: ازرع ') + nm(SEEDS[hs]), () => plant(hs)];
-    if (me.held === 4) { const r = rocks.find(r => !r.back && near(r, 2.4)); if (r) return [T('E: MINE ', 'E: اكسر ') + T(ROCKS[r.t][0], ROCKS[r.t][1]), () => mine(r)]; }
+    if (me.held === 4 && ext.mine) { const m = ext.mine(); if (m) return m; }
     if (me.held === 1) { const t = trees.find(t => near(t, 2)); if (t) return [T('E: CHOP WOOD', 'E: اقطع خشب'), chop]; }
-    const g = me.plants.find(p => near(p, 1.8)); if (g) return [nm(SEEDS[g.s]) + ' · ' + tm(SEEDS[g.s].grow * (1 - progress(g))), null];
-    if (inGarden(pos) && hs === undefined) return [T('Hold a seed (6–9) to plant', 'امسك بذرة (6–9) عشان تزرع'), null];
+    const g = me.plants.find(p => near(p, 1.8)); if (g) return [nm(SEEDS[g.s]) + ' · ' + tm(growTime(g) * (1 - progress(g))), null];
+    if (inGarden(pos) && hs === undefined) return [T('Hold a seed (5–9) to plant', 'امسك بذرة (5–9) عشان تزرع'), null];
     return null;
   }
   function plant(s) {
@@ -216,20 +223,12 @@ export function setupEco(ctx) {
   }
   function rollMut() { const r = Math.random(); return r < 0.001 ? 3 : r < 0.01 ? 2 : 0; }   // no weather yet: rainbow 0.1% · golden 1%
   function harvest(p) {
-    const d = SEEDS[p.s]; if (me.fruits.length + d.fruits > 100) return toast(T('YOUR BACKPACK IS FULL! SELL YOUR FRUITS', 'شنطتك اتملت! بيع الفاكهة'));
-    let v = 0; for (let i = 0; i < d.fruits; i++) { const m = rollMut(), f = { s: p.s, w: +(p.w * (0.9 + Math.random() * 0.2)).toFixed(2), m }; me.fruits.push(f); v += fruitValue(f); if (m >= 2) toast(T('You got a ', 'طلعلك ') + MUT[m][0].toUpperCase() + ' ' + nm(d) + '!'); }
+    const d = SEEDS[p.s]; if (!d.item && me.fruits.length + d.fruits > bagCap()) return toast(T('YOUR BACKPACK IS FULL! SELL YOUR FRUITS', 'شنطتك اتملت! بيع الفاكهة'));
+    if (d.item) { const n = d.fruits + (p.wet ? 1 : 0); me.items[d.item] = (me.items[d.item] || 0) + n; toast('+' + n + ' ' + nm(ITEMS[d.item])); }
+    let v = 0; for (let i = 0; i < (d.item ? 0 : d.fruits); i++) { const m = p.wet && Math.random() < 0.3 && !rollMut() ? 1 : rollMut(), f = { s: p.s, w: +(p.w * (0.9 + Math.random() * 0.2)).toFixed(2), m }; me.fruits.push(f); v += fruitValue(f); if (m >= 2) toast(T('You got a ', 'طلعلك ') + MUT[m][0].toUpperCase() + ' ' + nm(d) + '!'); }
     if (Math.random() < 0.2) { me.items[21]++; toast(T('YOU FOUND A WORM! (FISH BAIT • PET FOOD)', 'لقيت دودة! (طُعم للسمك • أكل للحيوانات)')); }
-    if (d.regrow) { p.t = Date.now(); p.w = 0.7 + Math.random() * 0.6; } else { me.plants.splice(me.plants.indexOf(p), 1); scene.remove(plantMeshes.get(p)); plantMeshes.delete(p); }
+    if (d.regrow) { p.t = Date.now(); p.w = 0.7 + Math.random() * 0.6; p.wet = 0; } else { me.plants.splice(me.plants.indexOf(p), 1); scene.remove(plantMeshes.get(p)); plantMeshes.delete(p); }
     beep(720, 0.1, 'triangle', 0.05); gainXp(5 + d.r * d.r * 6); window.AW_DAILY && AW_DAILY(0, d.fruits); save();
-  }
-  function mine(r) {
-    if (performance.now() < mineCd) return; mineCd = performance.now() + 380;
-    if (ROCKS[r.t][2] > me.pick) return toast(T('TOO HARD! MAKE A BETTER PICKAXE AT THE FORGE', 'صعب أوي! اعمل بيكاكس أحسن في الورشة'));
-    beep(180 + r.hp * 40, 0.06, 'square', 0.04); r.m.scale.setScalar(0.7 + r.hp * 0.1);
-    if (--r.hp > 0) return;
-    const drop = ROCKS[r.t][3], n = Math.ceil((1 + Math.floor(Math.random() * 2)) * (Math.random() < 0.25 ? 1.5 : 1));
-    me.items[drop] += n; if (Math.random() < 0.3) me.items[19]++; if (drop !== 18 && Math.random() < 0.5) me.items[18]++;
-    toast('+' + n + ' ' + nm(ITEMS[drop])); gainXp(3 + ROCKS[r.t][2] * 4); r.back = performance.now() + 60000; r.m.visible = false; window.AW_DAILY && AW_DAILY(3, 1); save();
   }
   function chop() { if (performance.now() < chopCd) return; chopCd = performance.now() + 600; me.items[20]++; beep(240, 0.06, 'square', 0.04); toast('+1 ' + nm(ITEMS[20])); save(); }
 
@@ -238,10 +237,9 @@ export function setupEco(ctx) {
   return {
     link(o) { Object.assign(ext, o); drawBar(); }, near,
     bag, hold, drawBar, seedShop, sellShop, forge,
-    keys(hit) { for (let n = 1; n <= 9; n++) if (hit('Digit' + n)) hold(n); },
+    keys(hit) { for (let n = 1; n <= 9; n++) if (hit('Digit' + n)) hold(n <= 4 ? n : n + 1); },
     use() { const p = prompt(); if (p && p[1]) p[1](); },
     update(dt) {
-      for (const r of rocks) if (r.back && performance.now() > r.back) { r.back = 0; r.hp = 3; r.m.visible = true; r.m.scale.setScalar(1); }
       if ((pT += dt) > 0.2) { pT = 0; me.plants.forEach(refreshPlant); const p = prompt(), txt = p ? p[0] : ''; if (txt !== last) { last = txt; const e = document.getElementById('prompt'); e.textContent = txt; e.hidden = !txt; } }
     }
   };

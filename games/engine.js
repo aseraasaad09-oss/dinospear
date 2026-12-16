@@ -177,16 +177,8 @@ export function makeChar(c) {
   // blob shadow keeps characters grounded on weak phones
   const sh = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.25, depthWrite: false }));
   sh.rotation.x = -Math.PI / 2; sh.position.y = 0.02; g.add(sh);
-  let t = 0;
-  g.userData.anim = (dt, speed, zombie) => {
-    t += dt * (3 + speed * 2.2);
-    const a = Math.sin(t) * Math.min(1, speed) * 0.7;
-    legL.rotation.x = a; legR.rotation.x = -a;
-    if (zombie) { armL.rotation.x = armR.rotation.x = -1.45 + Math.sin(t * 0.5) * 0.08; }
-    else { armL.rotation.x = -a; armR.rotation.x = a; }
-    body.position.y = 1.06 + Math.abs(Math.sin(t)) * 0.04 * Math.min(1, speed);
-  };
-  g.userData.head = head; g.userData.body = body;
+  g.userData.anim = animator(g, { armL, armR, legL, legR, body }, 1.06);
+  g.userData.head = head; g.userData.body = body; g.userData.armR = armR;
   return g;
 }
 
@@ -349,15 +341,32 @@ function charFromModel(c) {
   if (c.glow) m.traverse(o => { if (o.isMesh && o.material.name === 'Eye') o.material = new THREE.MeshBasicMaterial({ color: c.glow }); });
   const sh = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.25, depthWrite: false }));
   sh.rotation.x = -Math.PI / 2; sh.position.y = 0.02; g.add(sh);
-  const by = body ? body.position.y : 1.06; let t = 0;
-  g.userData.anim = (dt, speed, zombie) => {
-    t += dt * (3 + speed * 2.2);
-    const a = Math.sin(t) * Math.min(1, speed) * 0.7;
-    if (legL) legL.rotation.x = a; if (legR) legR.rotation.x = -a;
-    if (zombie) { if (armL) armL.rotation.x = armR.rotation.x = -1.45 + Math.sin(t * 0.5) * 0.08; }
-    else { if (armL) armL.rotation.x = -a; if (armR) armR.rotation.x = a; }
-    if (body) body.position.y = by + Math.abs(Math.sin(t)) * 0.04 * Math.min(1, speed);
-  };
-  g.userData.head = head || g; g.userData.body = body || g;
+  g.userData.anim = animator(g, { armL, armR, legL, legR, body }, body ? body.position.y : 1.06);
+  g.userData.head = head || g; g.userData.body = body || g; g.userData.armR = armR || null;
   return g;
+}
+// V09 animation fix: arms and legs ease in and out (they used to snap straight the moment you stopped), a short idle
+// breath, and the attack / mining swing really plays — g.userData.swing = seconds was set by the fight code but nothing
+// ever read it, so the arm never moved when you hit. Now: arm winds up over the head, then comes down hard.
+function animator(g, p, by) {
+  let t = 0, amp = 0, idle = 0, swLen = 0, swPrev = 0;
+  const ease = (o, v, k) => { if (o) o.rotation.x += (v - o.rotation.x) * k; };
+  return (dt, speed, zombie) => {
+    const k = Math.min(1, dt * 14);
+    amp += (Math.min(1, speed) - amp) * Math.min(1, dt * 8);
+    if (amp > 0.02) t += dt * (3 + speed * 2.2); idle += dt;
+    const a = Math.sin(t) * amp * 0.7, br = Math.sin(idle * 2) * 0.03 * (1 - amp);
+    ease(p.legL, a, k); ease(p.legR, -a, k);
+    let sw = g.userData.swing || 0;
+    if (sw > swPrev + 1e-4) swLen = sw;            // a new swing started
+    if (sw > 0) { sw = Math.max(0, sw - dt); g.userData.swing = sw; }
+    swPrev = sw;
+    if (zombie) { const z = -1.45 + Math.sin(t * 0.5) * 0.08; ease(p.armL, z, k); ease(p.armR, z, k); }
+    else {
+      ease(p.armL, -a + br, k);
+      if (sw > 0 && p.armR) { const q = 1 - sw / (swLen || 0.3); p.armR.rotation.x = q < 0.45 ? -2.8 * (q / 0.45) : -2.8 + 2.3 * Math.min(1, (q - 0.45) / 0.3); }
+      else ease(p.armR, a + br, k);
+    }
+    if (p.body) p.body.position.y = by + Math.abs(Math.sin(t)) * 0.04 * amp + br * 0.3;
+  };
 }
