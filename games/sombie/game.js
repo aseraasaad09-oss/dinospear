@@ -1,4 +1,5 @@
-/* SOMBIE V01 — screens, the two wheels, controls, sound, the 2D view, online rooms and the game loop.
+/* SOMBIE V02 — works with no internet (three.js + models inside the game folder, everything saved on first visit), new motion: intro, wheel lights + confetti, hit sparks, heart shatter, low-health glow; new settings with sliders and switches.
+   SOMBIE V01 — screens, the two wheels, controls, sound, the 2D view, online rooms and the game loop.
    Views: 2D | flat hero + 3D world | full 3D — read from the site-wide setting ds_gfx_mode, so changing it here changes it everywhere.
    Online: every game is a room. Alone = a room only you are in (others can jump in if you allow it), friends = a room code,
    anyone = join a room that is already playing (that button only shows up when someone is playing). The host runs the rules. */
@@ -39,7 +40,7 @@
     q: function () { return g('ds_q', '0'); }
   };
   function applyLayout() {
-    document.body.className = document.body.className.replace(/\blay\d\b/g, '').trim() + ' lay' + PREF.lay() + (TOUCH ? ' touch' : ' desk');
+    document.body.className = document.body.className.replace(/\b(lay\d|touch|desk)\b/g, '').replace(/\s+/g, ' ').trim() + ' lay' + PREF.lay() + (TOUCH ? ' touch' : ' desk');
     document.documentElement.style.setProperty('--big', PREF.big());
   }
   function buzz(ms) { if (PREF.vib() && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
@@ -133,25 +134,60 @@
   var AR_KEYS = { 'ض': 'Q', 'ص': 'W', 'ث': 'E', 'ق': 'R', 'ف': 'T', 'غ': 'Y', 'ع': 'U', 'ه': 'I', 'خ': 'O', 'ح': 'P', 'ش': 'A', 'س': 'S', 'ي': 'D', 'ب': 'F', 'ل': 'G', 'ا': 'H', 'أ': 'H', 'إ': 'H', 'ت': 'J', 'ن': 'K', 'م': 'L', 'ئ': 'Z', 'ء': 'X', 'ؤ': 'C', 'ر': 'V', 'ى': 'N', 'ة': 'M' };
   function fixCode(v) { var o = ''; v = String(v || ''); for (var i = 0; i < v.length; i++) o += AR_KEYS[v[i]] || v[i]; return o.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); }
 
+  // ---------- offline: save every file of the game the first time it opens with internet ----------
+  var PACK_V = 'sombie-v2', MODELS = ['child'].concat(D.SAV.map(function (s) { return s.id; }), D.MON.map(function (m) { return m.id; }));
+  var R3D_V = 'V02';
+  var PACK = ['./', 'index.html', 'r3d.js?v=' + R3D_V, 'data.js', 'sim.js', 'sprites.js', 'game.js', 'r3d.js'].concat([].slice.call(document.scripts).map(function (s) { return s.getAttribute('src'); }).filter(function (u) { return u && !/^https?:/.test(u); })).concat([
+    'lib/three.module.min.js', 'lib/addons/loaders/GLTFLoader.js', 'lib/addons/utils/SkeletonUtils.js', 'lib/addons/utils/BufferGeometryUtils.js', '../../assets/img/favicon-64.png'])
+    .concat(MODELS.map(function (id) { return 'models/' + id + '.glb'; }));
+  var OFF = { done: 0, ok: 0, total: PACK.length, ready: g('sb_off_ready', '') === PACK_V };
+  function savePack() {
+    if (!window.caches || !navigator.onLine || NET.local) { offBadge(); return; }
+    OFF.done = 0; OFF.ok = 0;
+    caches.open(PACK_V).then(function (c) {
+      var i = 0;
+      function next() {
+        if (i >= PACK.length) return;
+        var u = PACK[i++];
+        c.match(u).then(function (hit) { return hit || c.add(u); }).then(function () { OFF.ok++; }, function () {}).then(function () {
+          OFF.done++; if (OFF.done % 4 === 0) offBadge();
+          if (OFF.done === PACK.length) { OFF.ready = OFF.ok === PACK.length; if (OFF.ready) sset('sb_off_ready', PACK_V); offBadge(); caches.keys().then(function (k) { k.forEach(function (x) { if (/^sombie-/.test(x) && x !== PACK_V) caches.delete(x); }); }); }
+          else next();
+        });
+      }
+      next(); next();
+    }).catch(function () {});
+  }
+  function offBadge() {
+    var b = document.getElementById('offl'); if (!b) return;
+    if (OFF.ready) { b.className = 'offl'; b.textContent = '✅ ' + TT('تشتغل من غير نت', 'Works offline'); }
+    else if (!navigator.onLine) { b.className = 'offl wait'; b.textContent = '📴 ' + TT('مفيش نت', 'Offline'); }
+    else { b.className = 'offl wait'; b.textContent = '📥 ' + TT('بتتحفظ للعب من غير نت ', 'Saving for offline ') + Math.min(100, Math.round(OFF.done / OFF.total * 100)) + '%'; }
+  }
+
   // ---------- screens ----------
   var UI = $('#ui'), HUD = $('#hud'), toastT = 0;
   function toast(msg, ms) { var t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, ms || 2200); }
   function screen(html, cls) { UI.innerHTML = '<div class="scr ' + (cls || '') + '">' + html + '</div>'; UI.hidden = false; UI.scrollTop = 0; }
   function hideUI() { UI.hidden = true; UI.innerHTML = ''; }
-  function sprURL(id) { try { return SPR.get(id, 0).toDataURL(); } catch (e) { return ''; } }
+  var SPRU = {};
+  function sprURL(id) { if (SPRU[id]) return SPRU[id]; try { return (SPRU[id] = SPR.get(id, 0).toDataURL()); } catch (e) { return ''; } }
   function coinsPill() { return '<span class="coins">🪙 ' + SAVE.coins + '</span>'; }
   function topbar(title, back) { return '<div class="tb"><button class="b ghost" data-act="' + (back || 'home') + '">' + (EN ? '←' : '→') + ' ' + T('back') + '</button><b>' + esc(title) + '</b>' + coinsPill() + '</div>'; }
 
+  function pickShow(a) { return a[Math.floor(Math.random() * a.length)]; }
   function home() {
     stopGame(); musicStop(); demoBg(true);
     screen('<div class="home">' +
       '<div class="logo"><span class="blu">SOM</span><span class="red">BIE</span></div>' +
+      '<div class="show"><img class="s" src="' + sprURL(pickShow(D.SAV).id) + '" alt=""><span class="vsx">VS</span><img class="n" src="' + sprURL(pickShow(D.MON).id) + '" alt=""></div>' +
       '<p class="tag"><span class="blu">' + esc(EN ? 'The blue picks your savior…' : 'الأزرق هيختار منقذك…') + '</span><br><span class="red">' + esc(EN ? '…the red picks your nightmare' : '…والأحمر هيختار كابوسك') + '</span></p>' +
       '<div class="menu">' +
       '<button class="b big play" data-act="mode">▶ ' + T('play') + '</button>' +
       '<div class="row2"><button class="b" data-act="shop">🛒 ' + T('shop') + '</button><button class="b" data-act="book">📖 ' + T('book') + '</button></div>' +
       '<div class="row2"><button class="b" data-act="how">🎬 ' + T('how') + '</button><button class="b" data-act="settings">⚙ ' + T('set') + '</button></div>' +
-      '</div><div class="foot">' + coinsPill() + ' <span class="stat">🏆 ' + SAVE.wins + ' · 💀 ' + SAVE.losses + '</span> <a class="b ghost sm" href="../../m/index.html" data-site>🏠 DINOSPEAR</a></div></div>', 'center');
+      '</div><div class="foot">' + coinsPill() + ' <span class="stat">🏆 ' + SAVE.wins + ' · 💀 ' + SAVE.losses + '</span> <a class="b ghost sm" href="../../m/index.html" data-site>🏠 DINOSPEAR</a></div><span class="offl wait" id="offl"></span></div>', 'center');
+    offBadge();
     var a = $('[data-site]'); if (a && !TOUCH) a.href = '../../t/index.html';
   }
 
@@ -170,7 +206,7 @@
   function modeScreen() {
     screen(topbar(T('play')) + '<div class="modes">' +
       '<button class="b big" data-act="alone">🧍 ' + T('alone') + ' <small>' + esc(T('aloneT')) + '</small></button>' +
-      (NET.online() ? '<button class="b big" data-act="friends">👥 ' + T('friends') + ' <small>' + esc(T('friendsT')) + '</small></button><div id="anyBox"></div>' : '<p class="note">📴 ' + esc(T('offline')) + '</p>') +
+      (NET.online() ? '<button class="b big" data-act="friends">👥 ' + T('friends') + ' <small>' + esc(T('friendsT')) + '</small></button><div id="anyBox"></div>' : '') +
       '</div>', 'center');
     openLobby().then(renderAny); renderAny();
   }
@@ -314,21 +350,56 @@
     var Rb = Sim.rng(spin.seed + 7);
     setTimeout(function () {
       wb.spin(savList.indexOf(mine.sav), 3.4 + Rb() * 0.4, function () {
-        var s = D.sav(mine.sav); $('#rb').innerHTML = '<img src="' + sprURL(s.id) + '" alt=""><b>' + esc(nm(s)) + '</b><small>' + T('lvl') + ' ' + mine.lvl + ' · ' + esc(abName(s.ab)) + '</small>'; SFX.heart();
+        var s = D.sav(mine.sav); $('#rb').classList.add('on'); $('#rb').innerHTML = '<img src="' + sprURL(s.id) + '" alt=""><b>' + esc(nm(s)) + '</b><small>' + T('lvl') + ' ' + mine.lvl + ' · ' + esc(abName(s.ab)) + '</small>'; SFX.heart();
         if (onlyMe) setTimeout(done, 1100);
       });
       if (wr) wr.spin(Math.max(0, monList.indexOf(spin.mon)), 4.4 + Rb() * 0.4, function () {
-        var m = D.mon(spin.mon);
+        var m = D.mon(spin.mon); $('#rr').classList.add('on');
         if (spin.allnight) { $('#rr').innerHTML = '<b class="red allnight">🌑 ' + T('allnight') + '</b><small>' + esc(T('allnightT')) + '</small>'; SFX.snatch(); flash('#ff1030'); }
         else { $('#rr').innerHTML = '<img src="' + sprURL(m.id) + '" alt=""><b>' + esc(nm(m)) + '</b><small>' + T('lvl') + ' ' + spin.lvl + ' · ' + esc(abName(m.ab)) + '</small>'; SFX.mab(); }
         setTimeout(done, 1500);
       });
     }, 350);
   }
+  // ---------- motion: sparks, heart shards, confetti (screen particles on the #fx canvas) ----------
+  var FX = (function () {
+    var cv = document.getElementById('fx'), cx = cv && cv.getContext('2d'), P = [], on = false, last = 0;
+    function size() { if (!cv) return; var d = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * d; cv.height = innerHeight * d; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; cx.setTransform(d, 0, 0, d, 0, 0); }
+    size(); addEventListener('resize', size);
+    function less() { return g('ds_motion', 'full') === 'less' || PREF.q() === '2'; }
+    function add(o) { if (P.length > 420) P.shift(); P.push(o); if (!on) { on = true; last = performance.now(); requestAnimationFrame(tick); } }
+    function tick(now) {
+      var dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; cx.clearRect(0, 0, innerWidth, innerHeight);
+      for (var i = P.length - 1; i >= 0; i--) {
+        var p = P[i]; p.t += dt; if (p.t >= p.life) { P.splice(i, 1); continue; }
+        p.vy += (p.g || 0) * dt; p.vx *= (1 - (p.drag || 0) * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.rot += (p.vr || 0) * dt;
+        var k = 1 - p.t / p.life; cx.globalAlpha = Math.min(1, k * 1.6); cx.fillStyle = p.col;
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
+        if (p.sh === 'shard') { cx.beginPath(); cx.moveTo(0, -p.s); cx.lineTo(p.s * 0.6, p.s * 0.5); cx.lineTo(-p.s * 0.5, p.s * 0.3); cx.closePath(); cx.fill(); }
+        else if (p.sh === 'conf') cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2 * (0.4 + Math.abs(Math.sin(p.t * 9))));
+        else if (p.sh === 'ring') { cx.strokeStyle = p.col; cx.lineWidth = 3 * k; cx.beginPath(); cx.arc(0, 0, p.s * (1 - k) * 3 + 4, 0, 7); cx.stroke(); }
+        else if (p.sh === 'txt') { cx.font = p.s + 'px system-ui'; cx.textAlign = 'center'; cx.fillText(p.txt, 0, 0); }
+        else { cx.beginPath(); cx.arc(0, 0, p.s * (0.4 + k * 0.6), 0, 7); cx.fill(); }
+        cx.restore();
+      }
+      cx.globalAlpha = 1;
+      if (P.length) requestAnimationFrame(tick); else { on = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+    }
+    function R(a, b) { return a + Math.random() * (b - a); }
+    return {
+      count: function () { return P.length; },
+      burst: function (x, y, cols, n, pow) { if (!cx) return; n = less() ? Math.ceil(n / 4) : n; pow = pow || 1; for (var i = 0; i < n; i++) { var a = R(0, 6.283), sp = R(80, 320) * pow; add({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, g: 380, drag: 1.5, s: R(2, 5), col: cols[i % cols.length], t: 0, life: R(0.45, 0.9), rot: 0 }); } },
+      shards: function (x, y) { if (!cx) return; var n = less() ? 4 : 14; for (var i = 0; i < n; i++) { var a = R(0, 6.283), sp = R(120, 300); add({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120, g: 700, drag: 0.6, s: R(5, 10), col: i % 3 ? '#ff2d55' : '#ff9db0', sh: 'shard', vr: R(-12, 12), t: 0, life: R(0.7, 1.1), rot: R(0, 6) }); } add({ x: x, y: y, vx: 0, vy: 0, s: 14, col: '#ff4a6a', sh: 'ring', t: 0, life: 0.5, rot: 0 }); },
+      ring: function (x, y, col, s) { if (cx) add({ x: x, y: y, vx: 0, vy: 0, s: s || 12, col: col, sh: 'ring', t: 0, life: 0.55, rot: 0 }); },
+      rise: function (x, y, txt, n) { if (!cx) return; n = less() ? 2 : (n || 6); for (var i = 0; i < n; i++) add({ x: x + R(-26, 26), y: y + R(-8, 8), vx: R(-10, 10), vy: R(-90, -50), s: R(14, 20), col: '#fff', sh: 'txt', txt: txt, t: 0, life: R(0.8, 1.3), rot: 0 }); },
+      confetti: function (cols) { if (!cx) return; var n = less() ? 30 : 140; for (var i = 0; i < n; i++) add({ x: R(0, innerWidth), y: R(-80, -10), vx: R(-60, 60), vy: R(80, 260), g: 60, drag: 0.3, s: R(7, 12), col: cols[i % cols.length], sh: 'conf', vr: R(-8, 8), t: 0, life: R(2.2, 3.6), rot: R(0, 6) }); }
+    };
+  })();
+  function fxAt(x, z, h) { if (!G.rend) return null; var q = G.rend.project(x, h == null ? 1.2 : h, z); return q && q.on !== false ? q : null; }
   function flash(col) { var f = $('#flash'); f.style.background = col; f.className = 'flash on'; setTimeout(function () { f.className = 'flash'; }, 450); }
   function Wheel(cv, items, kind) {
     var dpr = Math.min(2, devicePixelRatio || 1), size = cv.clientWidth || 260; cv.width = cv.height = size * dpr;
-    var ctx = cv.getContext('2d'), ang = 0, n = items.length;
+    var ctx = cv.getContext('2d'), ang = 0, n = items.length, blink = false;
     function draw() {
       var r = cv.width / 2; ctx.clearRect(0, 0, cv.width, cv.height); ctx.save(); ctx.translate(r, r);
       for (var i = 0; i < n; i++) {
@@ -343,13 +414,25 @@
       }
       ctx.beginPath(); ctx.arc(0, 0, r * 0.16, 0, 7); ctx.fillStyle = '#0b0b12'; ctx.fill(); ctx.lineWidth = 4 * dpr; ctx.strokeStyle = kind === 'blue' ? '#7fb4ff' : '#ff8a93'; ctx.stroke();
       ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, 7); ctx.lineWidth = 6 * dpr; ctx.strokeStyle = '#0b0b12'; ctx.stroke();
+      // rim bulbs: they chase while the wheel spins and all blink together when it lands
+      var NB = 18, ph = Math.floor(performance.now() / 90);
+      for (var b = 0; b < NB; b++) {
+        var ba = b / NB * Math.PI * 2, lit = blink ? (Math.floor(performance.now() / 180) % 2 === 0) : ((b + ph) % 3 === 0);
+        ctx.beginPath(); ctx.arc(Math.cos(ba) * r * 0.96, Math.sin(ba) * r * 0.96, 3.2 * dpr, 0, 7);
+        ctx.fillStyle = lit ? '#fff6c0' : (kind === 'blue' ? '#1b2d66' : '#5a1218'); ctx.shadowColor = lit ? '#ffe680' : 'transparent'; ctx.shadowBlur = lit ? 10 * dpr : 0; ctx.fill();
+      }
+      ctx.shadowBlur = 0;
       ctx.restore();
       ctx.beginPath(); ctx.moveTo(r - 14 * dpr, 2 * dpr); ctx.lineTo(r + 14 * dpr, 2 * dpr); ctx.lineTo(r, 30 * dpr); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3 * dpr; ctx.strokeStyle = '#0b0b12'; ctx.stroke();
     }
     draw();
     this.spin = function (idx, secs, cb) {
       var start = ang, turns = 5 + Math.floor(secs), target = -(idx / n) * Math.PI * 2 - turns * Math.PI * 2, t0 = performance.now(), lastSlice = -1, fired = false;
-      function fin() { if (fired) return; fired = true; ang = target; draw(); cb && cb(); }
+      function fin() {
+        if (fired) return; fired = true; ang = target; blink = true; draw(); cb && cb();
+        var t1 = performance.now(); (function bl() { if (!cv.isConnected || performance.now() - t1 > 1600) { blink = false; if (cv.isConnected) draw(); return; } draw(); requestAnimationFrame(bl); })();
+        var q = cv.getBoundingClientRect(); FX.burst(q.left + q.width / 2, q.top + q.height / 2, kind === 'blue' ? ['#7fb4ff', '#2b7bff', '#fff'] : ['#ff8a93', '#e8283a', '#fff'], 34, 1.4);
+      }
       setTimeout(fin, secs * 1000 + 300); // a hidden tab pauses animation frames: the wheel still lands on time
       (function step() {
         if (fired) return;
@@ -443,7 +526,7 @@
     if (R3D || r3dTried) return Promise.resolve(R3D);
     r3dTried = true;
     try { var c = document.createElement('canvas'); if (!(c.getContext('webgl2') || c.getContext('webgl'))) return Promise.resolve(null); } catch (e) { return Promise.resolve(null); }
-    return import('./r3d.js?v=V01').then(function (m) { R3D = m; return m; }).catch(function (e) { console.warn('[sombie] 3D off', e); return null; });
+    return import('./r3d.js?v=' + R3D_V).then(function (m) { R3D = m; return m; }).catch(function (e) { console.warn('[sombie] 3D off', e); return null; });
   }
   function makeRenderer(obs) {
     var host = $('#stage'), mode = PREF.view();
@@ -541,6 +624,19 @@
   function emptyView() { return { t: 0, c: { x: 0, z: 0, face: 0, hp: 100, anim: 'idle' }, p: [], m: [], s: [] }; }
   function onEvent(ev) {
     var k = ev[0];
+    var q = (k === 'hit' || k === 'heart' || k === 'chit' || k === 'phit' || k === 'heal' || k === 'freeze' || k === 'zap' || k === 'block' || k === 'mdie' || k === 'ab') ? fxAt(ev[1], ev[2], k === 'heart' || k === 'mdie' ? 2.4 : 1.2) : null;
+    if (q) {
+      if (k === 'hit') FX.burst(q.x, q.y, ['#ffe14d', '#fff', '#ffa040'], 10, 0.7);
+      else if (k === 'heart') FX.shards(q.x, q.y);
+      else if (k === 'mdie') { FX.burst(q.x, q.y, ['#a06bff', '#ff2d55', '#000', '#fff'], 46, 1.5); FX.ring(q.x, q.y, '#ff2d55', 26); }
+      else if (k === 'chit') FX.burst(q.x, q.y, ['#ff9d2e', '#ff3030'], 8, 0.6);
+      else if (k === 'phit') FX.burst(q.x, q.y, ['#ff5a5a', '#fff'], 7, 0.6);
+      else if (k === 'heal') FX.rise(q.x, q.y, '💚', 6);
+      else if (k === 'freeze') { FX.burst(q.x, q.y, ['#bfeaff', '#7fd4ff', '#fff'], 24, 1); FX.ring(q.x, q.y, '#bfeaff', 18); }
+      else if (k === 'zap') FX.burst(q.x, q.y, ['#fff7a0', '#7fd4ff'], 20, 1.3);
+      else if (k === 'block') FX.ring(q.x, q.y, '#7fb4ff', 14);
+      else if (k === 'ab') FX.ring(q.x, q.y, '#ffe680', ev[3] === 'smash' ? 30 : 18);
+    }
     if (k === 'hit') { SFX.hit(); G.hurtT['m' + ev[4]] = 0.15; num(ev[1], ev[2], ev[3], '#ffe14d'); }
     else if (k === 'phit') { SFX.phit(); G.hurtT['p' + ev[4]] = 0.2; num(ev[1], ev[2], ev[3], '#ff5a5a'); if (ev[4] === ME) { G.shake = 0.6; buzz(30); } }
     else if (k === 'chit') { SFX.chit(); num(ev[1], ev[2], ev[3], '#ff9d2e'); G.shake = Math.max(G.shake, 0.3); }
@@ -612,12 +708,14 @@
   function updateHUD(v) {
     $('#childBar').style.width = Math.max(0, v.c.hp) + '%'; $('#childBar').className = 'fill' + (v.c.hp < 35 ? ' low' : '');
     $('#childHp').textContent = Math.max(0, Math.round(v.c.hp));
+    HUD.classList.toggle('low', v.c.hp < 35 && v.c.hp > 0);
     var left = Math.max(0, Math.ceil((v.dw || 150) - v.t)); $('#dawn').textContent = (left > 20 ? '🌙 ' : '🌅 ') + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
     var alive = v.m.filter(function (m) { return !(m.fl & 16); });
-    if (v.an) $('#monName').textContent = '🌑 ' + T('allnight') + ' · ' + alive.length + '/' + D.MON.length;
+    if (v.an) G.monH = null, $('#monName').textContent = '🌑 ' + T('allnight') + ' · ' + alive.length + '/' + D.MON.length;
     else if (v.m[0]) {
       var m = v.m[0], md = D.mon(m.id), hs = m.hearts.filter(function (h) { return h[0] > 0; }).length;
-      $('#monName').innerHTML = esc(nm(md)) + ' <small>' + T('lvl') + ' ' + v.lv + '</small> <span class="hrow">' + m.hearts.map(function (h) { var k = h[0] / h[1]; return '<i class="' + (k <= 0 ? 'off' : '') + '" style="--k:' + k.toFixed(2) + '"></i>'; }).join('') + '</span>';
+      var mh = '<img class="mon-face" src="' + sprURL(md.id) + '" alt=""> ' + esc(nm(md)) + ' <small>' + T('lvl') + ' ' + v.lv + '</small> <span class="hrow">' + m.hearts.map(function (h) { var k = h[0] / h[1]; return '<i class="' + (k <= 0 ? 'off' : '') + '" style="--k:' + k.toFixed(2) + '"></i>'; }).join('') + '</span>';
+      if (G.monH !== mh) { G.monH = mh; $('#monName').innerHTML = mh; }
     }
     var me = v.p.filter(function (p) { return p.id === ME; })[0];
     if (me) {
@@ -627,6 +725,7 @@
       $('#dashBtn').style.setProperty('--cd', Math.min(1, (me.cdD || 0) / 2.2).toFixed(3));
       $('#atkBtn').style.setProperty('--cd', Math.min(1, (me.cdA || 0) / s.rate).toFixed(3));
       $('#meName').textContent = nm(s) + ' · ' + T('lvl') + ' ' + (me.lvl || 1);
+      var mf = $('#meFace'); if (mf && mf.getAttribute('data-id') !== s.id) { mf.setAttribute('data-id', s.id); mf.src = sprURL(s.id); }
     }
   }
   function showResult(v) {
@@ -634,7 +733,8 @@
     if (G.role === 'host' && G.sim) coins = G.sim.coins();
     else coins = r.win ? (r.why === 'dawn' ? 40 : 90) + (v.hb || 0) * 8 : 10 + (v.hb || 0) * 5;
     SAVE.coins += coins; SAVE.games++; if (r.win) SAVE.wins++; else SAVE.losses++; save();
-    musicStop(); HUD.hidden = true; r.win ? SFX.win() : SFX.lose();
+    musicStop(); HUD.hidden = true; r.win ? SFX.win() : SFX.lose(); HUD.classList.remove('low');
+    if (!v._again) setTimeout(function () { if (r.win) FX.confetti(['#ffd030', '#2b7bff', '#ff2d55', '#3bff8a', '#fff']); else FX.rise(innerWidth / 2, innerHeight * 0.3, '💀', 4); }, 250);
     if (G.role === 'host') { G.phase = 'end'; advertise(); }
     var why = r.win ? (r.why === 'dawn' ? T('winDawn') : '') : (r.why === 'taken' ? T('loseTaken') : T('loseHp'));
     screen('<div class="result ' + (r.win ? 'win' : 'lose') + '"><div class="trophy">' + (r.win ? '🏆' : '💀') + '</div><h1>' + (r.win ? T('win') : T('lose')) + '</h1>' + (why ? '<p>' + esc(why) + '</p>' : '') +
@@ -698,27 +798,41 @@
   // ---------- settings: quick ones and all of them ----------
   var setTab = 'quick';
   function opt(key, val, label, cur) { return '<button class="ch' + (String(cur) === String(val) ? ' on' : '') + '" data-act="opt" data-k="' + key + '" data-v="' + val + '">' + esc(label) + '</button>'; }
+  function tg(key, onV, offV, cur, label) { var on = String(cur) === String(onV); return '<div class="set row"><b>' + label + '</b><button class="tg' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(label.replace(/<[^>]+>/g, '')) + '" data-act="tg" data-k="' + key + '" data-v="' + (on ? offV : onV) + '"></button></div>'; }
+  function rng(key, min, max, step, cur, label, fmt) { return '<div class="set"><b>' + label + '</b><div class="rng"><input type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + cur + '" data-k="' + key + '" data-f="' + fmt + '" aria-label="' + esc(label.replace(/<[^>]+>/g, '')) + '"><b>' + rfmt(fmt, cur) + '</b></div></div>'; }
+  function rfmt(f, v) { v = +v; return f === 'pct' ? (v <= 0 ? T('off') : Math.round(v * 100) + '%') : f === 'x' ? '×' + v.toFixed(2) : String(v); }
   function settings(back) {
     G.setBack = back || G.setBack || 'home';
-    var rows = [];
+    var h = '';
     if (setTab === 'quick') {
-      rows.push(['🧊 ' + T('view'), opt('ds_gfx_mode', '2d', T('view2d'), PREF.view()) + opt('ds_gfx_mode', 'mix', T('viewMix'), PREF.view()) + opt('ds_gfx_mode', '3d', T('view3d'), PREF.view()), T('viewNote')]);
-      rows.push(['🔊 ' + T('sfx'), [0, 0.5, 1].map(function (x) { return opt('ds_vol_fx', x, x ? (x * 100 + '%') : T('off'), PREF.fx()); }).join('')]);
-      rows.push(['🎵 ' + T('music'), [0, 0.5, 1].map(function (x) { return opt('ds_vol_mu', x, x ? (x * 100 + '%') : T('off'), PREF.mu()); }).join('')]);
-      rows.push(['📳 ' + T('vib'), opt('ds_l_haptic', 'on', T('on'), g('ds_l_haptic', 'on')) + opt('ds_l_haptic', 'off', T('off'), g('ds_l_haptic', 'on'))]);
-      rows.push(['🕹 ' + T('btn'), opt('ds_big', 0.85, TT('صغير', 'Small'), PREF.big()) + opt('ds_big', 1, T('mid'), PREF.big()) + opt('ds_big', 1.2, T('big'), PREF.big()) + opt('ds_big', 1.4, TT('كبير جدًا', 'Huge'), PREF.big())]);
-      rows.push(['📐 ' + T('layout'), D.W.lay.map(function (l, i) { return opt('sb_lay', i, EN ? l[1] : l[0], PREF.lay()); }).join('')]);
+      var vw = PREF.view();
+      h += '<div class="set"><b>🧊 ' + T('view') + '</b><div class="vcards">' + [['2d', '🖼', T('view2d')], ['mix', '🧍', T('viewMix')], ['3d', '🧊', T('view3d')]].map(function (o) { return '<button class="vcard' + (vw === o[0] ? ' on' : '') + '" data-act="opt" data-k="ds_gfx_mode" data-v="' + o[0] + '"><i>' + o[1] + '</i>' + esc(o[2]) + '</button>'; }).join('') + '</div><small>' + esc(T('viewNote')) + '</small></div>';
+      h += rng('ds_vol_fx', 0, 1, 0.05, PREF.fx(), '🔊 ' + T('sfx'), 'pct');
+      h += rng('ds_vol_mu', 0, 1, 0.05, PREF.mu(), '🎵 ' + T('music'), 'pct');
+      h += tg('ds_l_haptic', 'on', 'off', g('ds_l_haptic', 'on'), '📳 ' + T('vib'));
+      h += rng('ds_big', 0.8, 1.5, 0.05, PREF.big(), '🕹 ' + T('btn'), 'x');
+      h += '<div class="set"><b>📐 ' + T('layout') + '</b><div class="lays">' + D.W.lay.map(function (l, i) { return '<button class="lay l' + i + (PREF.lay() === i ? ' on' : '') + '" data-act="opt" data-k="sb_lay" data-v="' + i + '" aria-label="' + esc(EN ? l[1] : l[0]) + '"><span class="j"></span><span class="k"></span><em>' + esc(EN ? l[1] : l[0]) + '</em></button>'; }).join('') + '</div></div>';
     } else {
-      rows.push(['🌐 ' + T('lang'), opt('aser_lang', 'ar', 'عربي', g('aser_lang', 'ar')) + opt('aser_lang', 'en', 'English', g('aser_lang', 'ar'))]);
-      rows.push(['📊 ' + T('quality'), opt('ds_q', 0, T('high'), PREF.q()) + opt('ds_q', 1, T('mid'), PREF.q()) + opt('ds_q', 2, T('low'), PREF.q())]);
-      rows.push(['🔢 ' + T('nums'), opt('sb_nums', 1, T('on'), g('sb_nums', '1')) + opt('sb_nums', 0, T('off'), g('sb_nums', '1'))]);
-      rows.push(['🎥 ' + T('cam'), opt('sb_cam', 0.8, T('near'), PREF.cam()) + opt('sb_cam', 1, T('mid'), PREF.cam()) + opt('sb_cam', 1.25, T('far'), PREF.cam())]);
-      rows.push(['🌍 ' + T('openGames'), opt('sb_open', 1, T('on'), g('sb_open', '1')) + opt('sb_open', 0, T('off'), g('sb_open', '1'))]);
-      rows.push(['⚙ DINOSPEAR', '<a class="ch" href="../../app/settings.html">' + TT('مركز الإعدادات', 'Settings center') + ' ↗</a>']);
-      rows.push(['🗑 ' + T('reset'), '<button class="ch bad" data-act="reset">' + T('reset') + '</button>']);
+      h += '<div class="set"><b>🌐 ' + T('lang') + '</b><div class="chs">' + opt('aser_lang', 'ar', 'عربي', g('aser_lang', 'ar')) + opt('aser_lang', 'en', 'English', g('aser_lang', 'ar')) + '</div></div>';
+      h += '<div class="set"><b>📊 ' + T('quality') + '</b><div class="chs">' + opt('ds_q', 0, T('high'), PREF.q()) + opt('ds_q', 1, T('mid'), PREF.q()) + opt('ds_q', 2, T('low'), PREF.q()) + '</div></div>';
+      h += rng('sb_cam', 0.7, 1.4, 0.05, PREF.cam(), '🎥 ' + T('cam'), 'x');
+      h += tg('sb_nums', '1', '0', g('sb_nums', '1'), '🔢 ' + T('nums'));
+      h += tg('ds_motion', 'full', 'less', g('ds_motion', 'full'), '✨ ' + TT('حركة وتأثيرات كاملة', 'Full motion & effects'));
+      if (NET.online()) h += tg('sb_open', '1', '0', g('sb_open', '1'), '🌍 ' + T('openGames'));
+      h += '<div class="set row"><b>⚙ DINOSPEAR</b><a class="ch" href="../../app/settings.html">' + TT('مركز الإعدادات', 'Settings center') + ' ↗</a></div>';
+      h += '<div class="set row"><b>↺ ' + TT('رجّع إعدادات سومبي', 'Default SOMBIE settings') + '</b><button class="ch" data-act="defaults">' + TT('رجّع', 'Reset') + '</button></div>';
+      h += '<div class="set row"><b>🗑 ' + T('reset') + '</b><button class="ch bad" data-act="reset">' + T('reset') + '</button></div>';
     }
     screen(topbar(T('set'), G.setBack) + '<div class="tabs"><button class="tab' + (setTab === 'quick' ? ' on' : '') + '" data-act="stab" data-t="quick">⚡ ' + T('quick') + '</button><button class="tab' + (setTab === 'full' ? ' on' : '') + '" data-act="stab" data-t="full">🧰 ' + T('full') + '</button></div>' +
-      '<div class="sets">' + rows.map(function (r) { return '<div class="set"><b>' + r[0] + '</b><div class="chs">' + r[1] + '</div>' + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</div>'; }).join('') + '</div>');
+      '<div class="sets">' + h + '</div>');
+    [].forEach.call(document.querySelectorAll('.rng input'), function (inp) {
+      inp.addEventListener('input', function () {
+        var k = inp.getAttribute('data-k'); sset(k, inp.value); inp.nextElementSibling.textContent = rfmt(inp.getAttribute('data-f'), inp.value);
+        if (k === 'ds_big') applyLayout();
+        if (k === 'ds_vol_fx') SFX.tick();
+      });
+      inp.addEventListener('change', function () { if (inp.getAttribute('data-k') === 'ds_vol_mu') { musicStop(); if (+inp.value > 0 && G.role && G.setBack === 'ingame') musicStart(); } });
+    });
   }
 
   // ---------- how-to video: the game plays itself with captions ----------
@@ -828,6 +942,8 @@
         if (k === 'ds_vol_mu') { musicStop(); if (+val > 0 && G.role && !HUD.hidden) musicStart(); }
         if (k === 'ds_gfx_mode' && G.rend && G.role && G.rend.mode !== val) { /* rebuilt when you go back to the game */ }
         applyLayout(); settings(); break;
+      case 'tg': sset(b.getAttribute('data-k'), b.getAttribute('data-v')); applyLayout(); settings(); break;
+      case 'defaults': ['sb_lay', 'sb_nums', 'sb_cam', 'sb_open'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); applyLayout(); toast('↺ ' + TT('رجعت', 'Done')); settings(); break;
       case 'reset': if (confirm(T('resetQ'))) { localStorage.removeItem('sombie_save'); location.reload(); } break;
     }
   });
@@ -848,6 +964,18 @@
   addEventListener('storage', function (e) { if (e.key === 'ds_gfx_mode' && G.rend && G.role && G.rend.mode !== PREF.view()) makeRenderer(G.obs); });
 
   applyLayout();
+  (function intro() {
+    var seen = false; try { seen = sessionStorage.getItem('sb_intro') === '1'; sessionStorage.setItem('sb_intro', '1'); } catch (e) {}
+    if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches || g('ds_motion', 'full') === 'less') return;
+    var d = document.createElement('div'); d.id = 'intro';
+    d.innerHTML = '<div><div class="logo"><span class="blu">SOM</span><span class="red">BIE</span></div><p><span class="blu">' + esc(EN ? 'The blue picks your savior…' : 'الأزرق هيختار منقذك…') + '</span><br><span class="red">' + esc(EN ? '…the red picks your nightmare' : '…والأحمر هيختار كابوسك') + '</span></p></div><div class="crack"></div>';
+    document.body.appendChild(d); d.addEventListener('click', function () { d.remove(); }); setTimeout(function () { d.remove(); }, 2700);
+    setTimeout(function () { tone(110, 0.6, 'sawtooth', 0.12, 0.5); noise(0.4, 0.15, 300); }, 850);
+  })();
+  // the site's service worker answers from the saved files when there is no internet (also when SOMBIE is opened first)
+  if ('serviceWorker' in navigator && !NET.local && /^https?:$/.test(location.protocol)) try { navigator.serviceWorker.register('../../sw.js', { scope: '../../', updateViaCache: 'none' }).catch(function () {}); } catch (e) {}
+  setTimeout(savePack, 1500);
+  addEventListener('online', function () { savePack(); }); addEventListener('offline', offBadge);
   var hm = /#room=([A-Z]{4})/i.exec(location.hash);
   if (hm) joinRoom(hm[1]); else home();
   window.SOMBIE = { G: G, SAVE: SAVE, NET: NET, ME: ME, start: hostStart, join: joinRoom, KEYS: KEYS, BTN: BTN };

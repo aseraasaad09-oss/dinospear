@@ -9,11 +9,12 @@
 <link rel="icon" href="../../assets/img/favicon-64.png" type="image/png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap">
 <script>
-/* SOMBIE V01 (V2.26.0) — «the blue will choose your savior, the red will choose your nightmare».
+/* SOMBIE V02 (V2.28.0): works fully offline, new motion and design · V01 (V2.27.0) — «the blue will choose your savior, the red will choose your nightmare».
    Copy guard (same rule as the rest of DINOSPEAR): this game only runs on the real site. */
 (function () { var ok = /^(aseraasaad09-oss\.github\.io|localhost|127\.0\.0\.1|\[::1\])$/i; if (location.protocol !== 'file:' && !ok.test(location.hostname)) location.replace('https://aseraasaad09-oss.github.io/dinospear/'); })();
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<!-- three.js lives inside the game folder (lib/) so the game opens with no internet -->
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
 [hidden]{display:none!important}
@@ -149,19 +150,65 @@ body.lay4 .monbox small,body.lay4 #meName,body.lay4 .childbox .lbl{display:none}
 #modal{position:fixed;inset:0;z-index:40;background:rgba(2,3,12,.7);display:grid;place-items:center;padding:16px}
 .mbox{background:#121845;border:2px solid #39448f;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;width:min(420px,100%);align-items:stretch;text-align:center}
 .pv{height:min(60vh,420px);border-radius:14px;background:radial-gradient(circle,#2a3378,#0c1030)}
+
+/* ---------- V02 motion & design ---------- */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:8}
+.scr{animation:scrIn .38s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes scrIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.menu>*,.modes>*,.cards>*,.sets>*{animation:itemIn .45s both cubic-bezier(.2,.9,.3,1.3)}
+.menu>*:nth-child(2),.modes>*:nth-child(2),.cards>*:nth-child(2),.sets>*:nth-child(2){animation-delay:.05s}.menu>*:nth-child(3),.modes>*:nth-child(3),.cards>*:nth-child(3),.sets>*:nth-child(3){animation-delay:.1s}
+.menu>*:nth-child(4),.modes>*:nth-child(4),.cards>*:nth-child(4),.sets>*:nth-child(4){animation-delay:.15s}.cards>*:nth-child(n+5),.sets>*:nth-child(n+5){animation-delay:.2s}
+@keyframes itemIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.b.play{position:relative;overflow:hidden;background-size:200% 100%;animation:grad 4s linear infinite}
+.b.play::before{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 2.6s infinite}
+@keyframes shine{60%,100%{left:130%}}@keyframes grad{to{background-position:200% 0}}
+@media (hover:hover){.b:hover{filter:brightness(1.15);transform:translateY(-2px)}}
+.logo span{display:inline-block}.logo .blu{animation:inL .9s cubic-bezier(.2,1.4,.4,1) both}.logo .red{animation:inR .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes inL{from{transform:translateX(-60vw) skewX(-20deg);opacity:0}}@keyframes inR{from{transform:translateX(60vw) skewX(20deg);opacity:0}}
+.show{position:relative;width:100%;height:clamp(110px,22vh,190px);margin:-6px 0 -10px}
+.show img{position:absolute;bottom:0;height:100%;animation:bob 3s ease-in-out infinite}
+.show .s{left:8%;filter:drop-shadow(0 0 18px #2b7bff)}.show .n{right:8%;filter:drop-shadow(0 0 18px #ff2d45);animation-delay:-1.5s;transform-origin:bottom}
+.show .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(26px,7vw,44px);text-shadow:0 0 18px #a06bff;animation:pulse 1s infinite alternate}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.offl{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:#0e2a1a;border:1px solid #22c55e66;color:#86efac}.offl.wait{background:#1c2350;border-color:#39448f;color:#c7d2fe}
+#intro{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,#1a1450,#04040c 70%);animation:introOut .5s 2.1s forwards}
+#intro .logo{font-size:clamp(64px,20vw,140px)}#intro p{text-align:center;font-weight:800;font-size:clamp(15px,4vw,22px);opacity:0;animation:fadeUp .6s 1s forwards}
+#intro .crack{position:absolute;inset:0;background:#fff;opacity:0;animation:fl .5s .85s}
+@keyframes introOut{to{opacity:0;visibility:hidden}}@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes fl{0%{opacity:.8}100%{opacity:0}}
+.vs{animation:slam .6s cubic-bezier(.3,1.6,.4,1) both .2s}@keyframes slam{from{transform:scale(4);opacity:0}}
+.wres{transition:.3s}.wres.on{animation:pop .45s cubic-bezier(.3,1.6,.4,1)}
+.wcol h2{animation:fadeUp .5s both}
+#hud.low::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px rgba(255,0,30,.55);animation:pulse .5s infinite alternate}
+.me-face{width:30px;height:46px;object-fit:contain;filter:drop-shadow(0 0 6px #2b7bff)}.mebox{flex-direction:row;gap:6px;align-items:flex-end}.mebox .mcol{display:flex;flex-direction:column;align-items:center;flex:1;gap:2px;min-width:0}
+.mon-face{height:26px;vertical-align:middle;filter:drop-shadow(0 0 5px #ff2d45)}
+.childbox,.monbox,.ib,#dawn{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#abBtn.ready{animation:rdy 1s infinite alternate}@keyframes rdy{to{box-shadow:0 0 28px #4d9bff,0 4px 0 #0008}}
+/* settings V02 */
+.vcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.vcard{border-radius:14px;background:#0f1438;border:2px solid #2a3378;padding:8px 4px;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff}
+.vcard i{font-style:normal;font-size:28px}.vcard.on{border-color:#7fb4ff;background:#1d4ed8;box-shadow:0 0 16px #2b7bff88}
+.rng{display:flex;align-items:center;gap:10px;width:100%;direction:ltr}.rng input{flex:1;accent-color:#5aa2ff;height:28px}.rng b{min-width:44px;text-align:center}
+.tg{width:56px;height:32px;border-radius:99px;background:#2a3378;position:relative;flex:none;transition:.2s}.tg::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.tg.on{background:#22c55e}.tg.on::after{left:28px}
+.set.row{flex-direction:row;align-items:center;justify-content:space-between}
+.lays{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%}.lay{border-radius:10px;background:#0f1438;border:2px solid #2a3378;aspect-ratio:.62;position:relative;overflow:hidden}
+.lay.on{border-color:#7fb4ff;box-shadow:0 0 12px #2b7bff88}.lay em{position:absolute;bottom:2px;left:0;right:0;font-size:9px;font-style:normal;font-weight:800;text-align:center}
+.lay .j,.lay .k{position:absolute;border-radius:50%;background:#ffffff44}.lay .j{width:30%;aspect-ratio:1;left:8%;bottom:22%}.lay .k{width:26%;aspect-ratio:1;right:8%;bottom:22%;background:#ff2d4588}
+.lay.l1 .j{left:auto;right:8%}.lay.l1 .k{right:auto;left:8%}.lay.l2 .k{width:18%}.lay.l3 .k{width:38%}.lay.l3 .j{width:40%}.lay.l4 .k,.lay.l4 .j{opacity:.35}
 </style>
 </head>
 <body>
 <div id="bg"></div>
 <div id="stage"></div>
 <canvas id="ov"></canvas>
+<canvas id="fx"></canvas>
 <div id="hud" hidden>
   <div class="top">
     <div class="childbox"><span class="lbl">👶 <span id="childLbl"></span></span><div class="hpbar"><div class="fill" id="childBar"></div></div><b id="childHp">100</b></div>
     <div class="btns"><div id="dawn">🌙 2:30</div><button class="ib" id="pauseBtn" aria-label="pause">⏸</button></div>
     <div class="monbox" id="monName"></div>
   </div>
-  <div class="mebox"><div class="hpbar"><div class="fill" id="meHp"></div></div><span id="meName"></span></div>
+  <div class="mebox"><img class="me-face" id="meFace" alt=""><div class="mcol"><div class="hpbar"><div class="fill" id="meHp"></div></div><span id="meName"></span></div></div>
   <div id="keys"></div>
   <div id="joyZone"></div><div id="joy"><div id="knob"></div></div>
   <div class="pad">
@@ -177,7 +224,7 @@ body.lay4 .monbox small,body.lay4 #meName,body.lay4 .childbox .lbl{display:none}
 <div id="toast" hidden></div>
 <script src="data.js?v=V01"></script>
 <script src="sim.js?v=V01"></script>
-<script src="sprites.js?v=V01"></script>
-<script src="game.js?v=V02"></script>
+<script src="sprites.js?v=V02"></script>
+<script src="game.js?v=V04"></script>
 </body>
 </html>

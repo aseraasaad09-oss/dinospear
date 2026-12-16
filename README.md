@@ -14,7 +14,7 @@ DINOSPEAR is a web game world by Aser Asaad. It has a 3D world and city, DINO WA
 | `world/` | Classic 3D world |
 | `app/` | Site pages: profile, friends, guide, ideas, City Wars (`city.html`), **Settings center** (`settings.html`) |
 | `games/`, `forgotten/`, `war/`, `town/`, `zone/`, `demo/` | Games |
-| `games/sombie/` | SOMBIE: the blue wheel picks your savior, the red wheel your nightmare. Rules in `sim.js`, views in `game.js` (2D) and `r3d.js` (3D), Blender models in `models/` (built by `tools/sombie/*.py`) |
+| `games/sombie/` | SOMBIE: the blue wheel picks your savior, the red wheel your nightmare. Rules in `sim.js`, views in `game.js` (2D) and `r3d.js` (3D), Blender models in `models/` (built by `tools/sombie/*.py`), three.js r169 kept in `lib/` so the game plays with no internet |
 | `studio/` | Creator tools |
 | `assets/js/` | Shared scripts (see below) |
 | `assets/img/`, `assets/models/` | Pictures, 3D icons and models |

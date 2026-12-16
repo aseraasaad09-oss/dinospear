@@ -1,5 +1,25 @@
 [
  {
+  "v": "V110",
+  "ver": "V2.27.0",
+  "date": "2026-12-16",
+  "ar": [
+   "🔵🔴 لعبة جديدة «سومبي»: العجلة الزرقا بتختار منقذك والحمرا بتختار كابوسك، واحمي الطفل",
+   "👹 13 كابوس من الأساطير: الغول، النداهة، أبو رجل مسلوخة، العفريت، الرخ، ميدوسا، الكراكن وغيرهم — كل كابوس ليه قلوب وكل قلب ليه صحة",
+   "🧿 حماية للطفل: الخرزة الزرقا بتجمّد الكابوس 5 ثواني، والكف بيضربه برق — وليلة نادرة فيها كل الكوابيس مرة واحدة",
+   "🧊 شكل الألعاب في الإعدادات: 2D، أو شخصيتك مسطحة في عالم 3D، أو 3D كامل بموديلات بلندر",
+   "🌍 العب لوحدك، أو مع صحابك برقم أوضة، أو «مع أي حد» لما يكون فيه حد بيلعب"
+  ],
+  "en": [
+   "🔵🔴 New game «SOMBIE»: the blue wheel picks your savior, the red picks your nightmare — guard the child",
+   "👹 13 legendary nightmares: the Ghoul, the Naddaha, Abu Rigl Maslukha, the Ifrit, the Rukh, Medusa, the Kraken and more — each with hearts, each heart with its own health",
+   "🧿 Child charms: the blue bead freezes the nightmare for 5 s, the khamsa strikes it with lightning — and a rare night with every nightmare at once",
+   "🧊 Game view in settings: 2D, a flat hero in a 3D world, or full 3D with Blender models",
+   "🌍 Play alone, with friends by room code, or «with anyone» when someone is playing"
+  ],
+  "features": 5
+ },
+ {
   "v": "V109",
   "ver": "V2.26.0",
   "date": "2026-12-16",
