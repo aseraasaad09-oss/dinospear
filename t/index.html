@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html translate="no" lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DINOSPEAR — آيباد ولابتوب</title>
 <meta name="theme-color" content="#0b0f24">
@@ -9,7 +9,7 @@
 <link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<script src="../assets/js/ds_look.js?v=V02"></script>
+<script src="../assets/js/ds_look.js?v=V03"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Lalezar&display=swap">
 <style>
 /* DINOSPEAR iPad + laptop version V03 (V2.22.0: 4 layouts + your own settings + fallback links) · V02 (V2.18.3): the phone look the owner likes (dark, big 3D icons), made for big screens:
@@ -113,6 +113,13 @@ body.lay-big aside.nav{position:fixed;z-index:20;left:50%;transform:translateX(-
 body.lay-big aside.nav .brand,body.lay-big aside.nav .foot{display:none}body.lay-big aside.nav .list{display:flex;justify-content:space-around}
 body.lay-big .nav button{width:auto;flex:1;flex-direction:column;font-size:11.5px;gap:2px;padding:6px 2px}
 body.lay-big aside.side{grid-column:1;position:static;display:grid;grid-template-columns:1fr 1fr}body.lay-big .banners{grid-template-columns:1fr}body.lay-big .footP{display:block;grid-column:1/-1}
+/* V2.26.0: 5th layout «Light» (text only) + a search box in every section */
+body.lay-mini main img{display:none}
+body.lay-mini main .grid,body.lay-mini main .cards{display:flex!important;flex-direction:column;gap:6px}
+body.lay-mini main button[data-id]{min-height:0!important;padding:12px 14px!important;text-align:start}
+.vsearch{display:block;width:100%;margin:0 0 12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;border-radius:14px;padding:10px 14px;font:700 14.5px var(--f);outline:none}
+.vsearch:focus{border-color:var(--acc,#a78bfa)}
+.hid{display:none!important}
 /* settings panel */
 .lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .lays button{padding:14px 10px;border-radius:18px;background:var(--card);border:2px solid var(--line);font-weight:900;text-align:center}
@@ -138,7 +145,7 @@ body.ok:not(.simple) #fb{display:none}body.simple .app{display:none}
     <div class="list" id="nav"></div>
     <div class="foot">
       <div class="seg" id="lang"><button data-lang="ar">العربي</button><button data-lang="en">English</button></div>
-      <div class="seg" id="ui"><button data-ui="t">💻</button><button data-ui="m">📱</button><button data-ui="classic">🌍</button></div>
+      <div class="seg" id="ui"><button data-ui="t">💻</button><button data-ui="m">📱</button></div>
     </div>
   </aside>
   <main id="main"></main>
@@ -148,7 +155,7 @@ body.ok:not(.simple) #fb{display:none}body.simple .app{display:none}
     <div class="box"><h3 id="recH"></h3><div id="rec"></div></div>
   </aside>
 </div>
-<script src="../assets/js/ds_hub.js?v=V10"></script><script src="../assets/js/ds_feel.js?v=V01" async></script><script src="../assets/js/ds_ai.js?v=V01" defer></script><script src="../assets/js/ds_chat.js?v=V01" defer></script>
+<script src="../assets/js/ds_hub.js?v=V11"></script><script src="../assets/js/ds_feel.js?v=V01" async></script><script src="../assets/js/ds_ai.js?v=V01" defer></script><script src="../assets/js/ds_chat.js?v=V01" defer></script>
 <script>
 (function () {
   var H = DSHub, T = H.T, $ = function (i) { return document.getElementById(i); }, R = '../';
@@ -174,7 +181,7 @@ body.ok:not(.simple) #fb{display:none}body.simple .app{display:none}
     [['rail', '🧭', T('شريط جانبي', 'Side rail'), T('القايمة على الجنب والأخبار على الناحية التانية', 'Menu on the side, news on the other')],
      ['grid', '🧱', T('شبكة كبيرة', 'Big grid'), T('القايمة فوق وكل حاجة مربعات كبيرة', 'Menu on top, big tiles')],
      ['list', '📋', T('قايمة سريعة', 'Fast list'), T('صفوف صغيرة، تلاقي أي حاجة بسرعة', 'Small rows, find anything fast')],
-     ['big', '📱', T('تليفون كبير', 'Big phone'), T('شكل التليفون في النص وشريط تحت', 'The phone look in the middle, bottom bar')]].map(function (l) { return '<button type="button" data-lay="' + l[0] + '"><span style="font-size:30px">' + l[1] + '</span><br>' + l[2] + '<small>' + l[3] + '</small></button>'; }).join('') + '</div>' +
+     ['big', '📱', T('تليفون كبير', 'Big phone'), T('شكل التليفون في النص وشريط تحت', 'The phone look in the middle, bottom bar')], ['mini', '≡', T('خفيفة', 'Light'), T('كلام بس من غير صور — أسرع وأوضح', 'Text only, no pictures — faster and clearer')]].map(function (l) { return '<button type="button" data-lay="' + l[0] + '"><span style="font-size:30px">' + l[1] + '</span><br>' + l[2] + '<small>' + l[3] + '</small></button>'; }).join('') + '</div>' +
     '<label class="setr">🔲 ' + T('حجم المربعات', 'Tile size') + '<input type="range" id="sTile" min="120" max="280" step="10"></label>' +
     '<label class="setr">🔠 ' + T('حجم الكلام', 'Text size') + '<input type="range" id="sFs" min="13" max="21" step="1"></label>' +
     '<label class="setr">🎨 ' + T('اللون', 'Colour') + '<input type="color" id="sAcc"></label>' +
@@ -187,6 +194,13 @@ body.ok:not(.simple) #fb{display:none}body.simple .app{display:none}
     try { sessionStorage.setItem('ds_t_view', id); } catch (e) {}
   }
   var st = 'home'; try { st = sessionStorage.getItem('ds_t_view') || 'home'; } catch (e) {} show($('v-' + st) ? st : 'home');
+  document.querySelectorAll('section.v').forEach(function (v) {   // V2.26.0: search in every section
+    if (v.id === 'v-look') return;
+    var inp = document.createElement('input'); inp.type = 'search'; inp.className = 'vsearch'; inp.placeholder = '🔎 ' + T('دوّر هنا…', 'Search here…'); inp.setAttribute('aria-label', inp.placeholder);
+    var h = v.querySelector('h1,h2'); if (h) h.after(inp); else v.insertBefore(inp, v.firstChild);
+    var norm = function (x) { return String(x || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); };
+    inp.addEventListener('input', function () { var q = norm(inp.value.trim()); v.querySelectorAll('[data-id]').forEach(function (b) { b.classList.toggle('hid', !!q && norm(b.textContent).indexOf(q) < 0); }); });
+  });
   var rec = H.recent().map(H.byId).filter(Boolean);
   $('rec').innerHTML = rec.length ? rec.map(function (it) { return '<button class="mini" data-id="' + it.id + '"><img src="' + R + it.icon + '" alt="">' + esc(it.name) + '</button>'; }).join('') : '<small style="color:var(--mute)">' + T('لسه ما فتحتش حاجة', 'Nothing yet') + '</small>';
   document.querySelectorAll('#lang button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === (H.EN ? 'en' : 'ar')); });
@@ -205,7 +219,7 @@ body.ok:not(.simple) #fb{display:none}body.simple .app{display:none}
   var SET = { lay: 'rail', tile: 178, fs: 16, acc: '#a78bfa', side: true };
   try { var sv = JSON.parse(localStorage.getItem('ds_tset') || '{}'); for (var k in sv) SET[k] = sv[k]; } catch (e) {}
   function apply() {
-    var bd = document.body; bd.classList.remove('lay-rail', 'lay-grid', 'lay-list', 'lay-big'); bd.classList.add('lay-' + SET.lay); bd.classList.toggle('noside', !SET.side);
+    var bd = document.body; bd.classList.remove('lay-rail', 'lay-grid', 'lay-list', 'lay-big', 'lay-mini'); bd.classList.add('lay-' + SET.lay); bd.classList.toggle('noside', !SET.side);
     var rs = document.documentElement.style; rs.setProperty('--tile', SET.tile + 'px'); rs.setProperty('--fs', SET.fs + 'px'); rs.setProperty('--acc', SET.acc);
     document.querySelectorAll('#lays button').forEach(function (x) { x.classList.toggle('on', x.dataset.lay === SET.lay); });
     $('sTile').value = SET.tile; $('sFs').value = SET.fs; $('sAcc').value = SET.acc; $('sSide').checked = !!SET.side;
