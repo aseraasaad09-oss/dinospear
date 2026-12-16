@@ -47,12 +47,24 @@ self.addEventListener('fetch', e => {
   if (!same && !cdn) return;
   if (same && u.pathname.indexOf('/aserworld/build/') >= 0) return;   // the big game keeps its own cache (play.js)
   if (same && u.pathname.endsWith('/version.json')) return;     // update check always asks the internet                                   // Supabase and other sites: never cached
-  if (cdn) { e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => save(r, res)))); return; }   // libraries never change
+  if (cdn) { e.respondWith(caches.match(r).then(hit => hit || cdnGet(r))); return; }   // libraries never change · v169: slow or down jsdelivr → the same file from unpkg
   if (r.mode === 'navigate') {
     if (++navs === 2) e.waitUntil(warm());   // opened a 2nd page = staying, so save the offline pack
     e.respondWith(Promise.race([fetch(r, { cache: 'no-store' }), timeout(6000)]).then(res => save(r, res))
       .catch(() => caches.match(r, { ignoreSearch: true }).then(hit => hit || caches.match('offline.html'))));
     return;
   }
+  // v169: a picture or model that takes more than 5 s (busy server) shows the saved copy right away instead of a blank
+  if (r.destination === 'image' || /\.(png|jpe?g|webp|gif|svg|glb|gltf)$/i.test(u.pathname)) {
+    const net = fetch(r, { cache: 'no-cache' }).then(res => save(r, res));
+    e.respondWith(Promise.race([net, timeout(5000)]).catch(() => caches.match(r, { ignoreSearch: true }).then(hit => hit || net)));
+    return;
+  }
   e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => save(r, res)).catch(() => caches.match(r, { ignoreSearch: true })));
 });
+function cdnGet(r) {
+  const u = new URL(r.url);
+  const alt = u.hostname === 'cdn.jsdelivr.net' && /^\/npm\//.test(u.pathname) && !/\/\+esm$/.test(u.pathname) ? 'https://unpkg.com/' + u.pathname.slice(5) + u.search : null;
+  const main = Promise.race([fetch(r), timeout(alt ? 7000 : 20000)]).then(res => { if (!res.ok && res.type !== 'opaque') throw new Error('bad'); return res; });
+  return main.catch(() => alt ? fetch(alt, { mode: 'cors' }).then(res => { if (!res.ok) throw new Error('bad'); return res; }) : Promise.reject(new Error('cdn'))).then(res => save(r, res));
+}

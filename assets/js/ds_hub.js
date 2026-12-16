@@ -1,7 +1,7 @@
 /* DINOSPEAR hub V09 (V2.25.0: 🏰 ASER WORLD plays inside the site) · V08 (V2.24.0: ⚙ Settings center item + ds_look on the hub) · V06 (V2.22.0: 🎮 games zone server) · V05 (V2.18.2: «Zones» — the events zone and every games section of the program are back) · V04 (V2.17.1: sign in / sign up / forgot password back in «Me») · V03 (V2.17: DINO DEPTHS) · V02 (V2.16: DINO Chat) · V01 (V2.15): one list of every place in the site, shared by the phone version (/m/) and the iPad + laptop version (/t/).
    Each item: id, section, icon (Blender 3D icon in assets/img/ui3d), Arabic + English name and one-line text, path from the site root. */
 (function () {
-  try { var hs = document.currentScript && document.currentScript.src; if (hs && !window.DS_LOOK) { var hl = document.createElement('script'); hl.src = hs.replace(/ds_hub\.js(\?.*)?$/, 'ds_look.js?v=V02'); (document.head || document.documentElement).appendChild(hl); } } catch (e) {}   // V08: ⚙ Settings center look on the hub
+  try { var hs = document.currentScript && document.currentScript.src; if (hs && !window.DS_LOOK) { var hl = document.createElement('script'); hl.src = hs.replace(/ds_hub\.js(\?.*)?$/, 'ds_look.js?v=V03'); (document.head || document.documentElement).appendChild(hl); } } catch (e) {}   // V08: ⚙ Settings center look on the hub
   var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
   var I = function (n) { return 'assets/img/ui3d/' + n + '.png'; };
   var SEC = {
@@ -24,7 +24,6 @@
     ['world', 'world', 'globe', 'العالم 3D', 'World 3D', 'لف الكرة، ادخل قارة واشتري دولتك', 'Spin the Earth, pick a continent, buy your country', 'world/', 'hot'],
     ['town', 'world', 'city', 'المدينة 3D', 'City 3D', 'امشي، اسوق، ابني بيتك، واحكم المدينة', 'Walk, drive, build your home and run the city', 'town/index.html', 'hot'],
     ['hall', 'world', 'bank', 'مجلس المدينة', 'City hall', 'الخزينة والضرايب والانتخابات', 'Treasury, taxes and elections', 'app/cityhall.html'],
-    ['aser', 'world', 'castle', 'ASER WORLD القديمة', 'ASER WORLD classic', 'أول نسخة: بنك وشغل وزنازين', 'The first version: bank, jobs and dungeons', 'games/aserworld.html'],
     ['portal', 'play', 'gamepad', 'بوابة الألعاب', 'Games portal', 'كل الألعاب في مكان واحد', 'Every game in one place', 'portal/index.html', 'hot'],
     ['arcade', 'play', 'joystick', 'أركيد 150', 'Arcade 150', '150 لعبة صغيرة، ادخل والعب على طول', '150 quick games, jump right in', 'games/pack/index.html'],
     ['versus', 'play', 'target', 'تحدّي 1 ضد 1', '1 v 1', 'العب ضد صاحبك على نفس الجهاز أو أونلاين', 'Play a friend on one device or online', 'games/versus.html'],
@@ -51,8 +50,7 @@
     ['profile', 'me', 'person', 'بروفايلي', 'My profile', 'اسمك وشكلك وفلوسك', 'Your name, look and money', 'app/profile.html'],
     ['coll', 'me', 'star', 'مجموعتي', 'My collection', 'الكروت والكائنات اللي جمعتها', 'Cards and creatures you collected', 'app/collection.html'],
     ['guide', 'me', 'key2', 'الشرح', 'Guide', 'إزاي تلعب كل حاجة', 'How everything works', 'app/guide.html'],
-    ['versions', 'me', 'hourglass', 'كل التحديثات', 'All updates', 'إيه الجديد، وارجع لأي نسخة قديمة', 'What is new, and open any old version', 'versions.html'],
-    ['classic', 'me', 'refresh', 'الموقع الأصلي', 'Classic site', 'ارجع للشكل القديم للموقع', 'Back to the classic look', '#classic']
+    ['versions', 'me', 'hourglass', 'كل التحديثات', 'All updates', 'إيه الجديد، وارجع لأي نسخة قديمة', 'What is new, and open any old version', 'versions.html']
   ];
   var items = L.map(function (r) { return { id: r[0], sec: r[1], icon: I(r[2]), name: EN ? r[4] : r[3], text: EN ? r[6] : r[5], href: r[7], tag: r[8] || '' }; });
   function T(a, b) { return EN ? b : a; }
@@ -65,6 +63,7 @@
   function visit(id) { var r = recent().filter(function (x) { return x !== id; }); r.unshift(id); try { localStorage.setItem('ds_hub_recent', JSON.stringify(r.slice(0, 6))); } catch (e) {} }
   function go(it, root) {
     if (it.href === '#classic') { try { localStorage.setItem('ds_ui', 'classic'); sessionStorage.setItem('ds_home', ''); } catch (e) {} location.href = root + 'world/'; return; }
+    if (!go.asked && (it.sec === 'play' || it.sec === 'zones') && !/^https?:/.test(it.href) && window.DS_LOOK && window.DS_LOOK.playWith) { return window.DS_LOOK.playWith(it, function () { go.asked = true; go(it, root); go.asked = false; }); }   // V09: alone / near / anyone / friends
     visit(it.id); if (/^https?:/.test(it.href)) { window.open(it.href, '_blank', 'noopener'); return; } location.href = root + it.href;
   }
   window.DSHub = { EN: EN, T: T, SEC: SEC, items: items, me: me, signed: signed, guest: guest, recent: recent, go: go,
