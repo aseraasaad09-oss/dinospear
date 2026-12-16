@@ -1,4 +1,4 @@
-/* DINOSPEAR ds_look V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
+/* DINOSPEAR ds_look V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
    Saved on this device (and synced with the account by ds_sync), keys start with ds_l_. The page app/settings.html changes them.
    • Look: text size, font, letter spacing, underline links, strong focus ring, contrast, colours (vivid/soft), colour-blind filters,
      grey mode, screen dimmer, eye comfort (warm screen, also by night), accent colour, plain background, no glass blur, big mouse cursor, scrollbars
@@ -57,6 +57,8 @@
     if (acc) c.push(':root{--gold:' + acc + '!important;--acc:' + acc + '!important;--accent:' + acc + '!important}');
     if (HUB && g('ds_l_bg', 'fancy') === 'plain') c.push('body{background:var(--bg,#0b0f24)!important}');
     if (g('ds_l_chat', 'show') === 'hide') c.push('#dsChatB{display:none!important}');
+    if (g('ds_l_ai', 'show') === 'hide') c.push('#dsAiB{display:none!important}');
+    if (!GAME && g('ds_l_sel', 'off') === 'on') c.push('body,body *{-webkit-user-select:text!important;user-select:text!important}');
     if (g('ds_l_tap', 'def') === 'big' && !GAME) c.push('button,a[href],[role=button],input,select{min-height:44px}');
     // filters on the whole page
     if (g('ds_l_contrast', 'off') === 'on') f.push('contrast(1.3)');
@@ -87,7 +89,11 @@
     var st = document.getElementById('dsLook');
     if (!st) { st = document.createElement('style'); st.id = 'dsLook'; (document.head || document.documentElement).appendChild(st); }
     if (g('ds_l_cb', 'none') in CB && !document.body) document.addEventListener('DOMContentLoaded', apply, { once: true });
-    st.textContent = css(); font(); eye(); clock();
+    st.textContent = css(); font(); eye(); clock(); pinch();
+  }
+  function pinch() {   // V02: allow two-finger zoom on site pages (some pages turn it off)
+    if (GAME || g('ds_l_pinch', 'off') !== 'on') return;
+    var m = document.querySelector('meta[name=viewport]'); if (m && /user-scalable=no|maximum-scale=1(?!\d)/.test(m.content)) m.content = m.content.replace(/,?\s*user-scalable=no/, '').replace(/,?\s*maximum-scale=[\d.]+/, '') + ',user-scalable=yes,maximum-scale=5';
   }
 
   // ---------- feel ----------
@@ -128,7 +134,8 @@
     if (!document.body) return;
     if (!el) { el = document.createElement('div'); el.id = 'dsClock'; el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:fixed;bottom:max(4px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2147483590;pointer-events:none;background:rgba(15,23,42,.6);color:#fff;border-radius:99px;padding:1px 9px;font:800 11px system-ui,sans-serif;direction:ltr;white-space:nowrap;opacity:.85'; document.body.appendChild(el); }
     var n = new Date(), m = Math.floor(today() / 60);
-    el.textContent = ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2) + '  ·  🎮 ' + m + T(' د', ' min');
+    var hh = n.getHours(); if (g('ds_l_h12', 'off') === 'on') hh = hh % 12 || 12;
+    el.textContent = ('0' + hh).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2) + '  ·  🎮 ' + m + T(' د', ' min');
   }
 
   // ---------- healthy play ----------
@@ -186,6 +193,49 @@
     }).catch(function () {});
   }
 
+  // ---------- V02: full screen in games, read text aloud, update by itself ----------
+  var fsTried = false;
+  addEventListener('pointerdown', function () {
+    var m = g('ds_l_full', 'off'); if (!GAME || inFrame || m === 'off' || fsTried || document.fullscreenElement) return; fsTried = true;
+    var de = document.documentElement, rq = de.requestFullscreen || de.webkitRequestFullscreen; if (!rq) return;
+    try { var pr = rq.call(de); if (pr && pr.then) pr.then(function () { if (m === 'land' && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {}); } catch (e) {}
+  }, true);
+  function say(txt) {
+    if (!window.speechSynthesis || !txt) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(txt.slice(0, 3000)); u.lang = /[\u0600-\u06FF]/.test(txt) ? 'ar-EG' : 'en-US'; u.rate = parseFloat(g('ds_l_tts_rate', '1')) || 1;
+    var v = speechSynthesis.getVoices().filter(function (x) { return x.lang && x.lang.indexOf(u.lang.slice(0, 2)) === 0; })[0]; if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }
+  var ttsB = null, ttsT = null;
+  document.addEventListener('selectionchange', function () {
+    if (g('ds_l_tts', 'off') !== 'on' || inFrame || !window.speechSynthesis) return;
+    clearTimeout(ttsT); ttsT = setTimeout(function () {
+      var t = String(window.getSelection() || '').trim();
+      if (t.length < 2) { if (ttsB) ttsB.style.display = 'none'; return; }
+      if (!ttsB) { ttsB = document.createElement('button'); ttsB.type = 'button'; ttsB.id = 'dsTts'; ttsB.style.cssText = 'position:fixed;inset-inline-end:14px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:2147483642;border:0;border-radius:99px;padding:10px 16px;background:#facc15;color:#111;font:900 14px Cairo,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4);cursor:pointer'; ttsB.addEventListener('pointerdown', function (e) { e.preventDefault(); }); ttsB.onclick = function () { if (speechSynthesis.speaking) { speechSynthesis.cancel(); ttsB.textContent = T('🔊 اقرا', '🔊 Read'); return; } say(String(window.getSelection() || '')); ttsB.textContent = T('⏹ وقّف', '⏹ Stop'); }; document.body.appendChild(ttsB); }
+      ttsB.textContent = T('🔊 اقرا', '🔊 Read'); ttsB.style.display = 'block';
+    }, 250);
+  });
+  function wipe() {
+    var p = [];
+    try { if ('serviceWorker' in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) {}
+    try { if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })); } catch (e) {}
+    return Promise.all(p).catch(function () {});
+  }
+  function liveV() { return fetch(ROOT + 'version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }); }
+  function autoUpd() {
+    if (inFrame || g('ds_l_autoupd', 'off') !== 'on' || !navigator.onLine) return;
+    var last = +g('ds_l_upd_chk', '0'); if (Date.now() - last < 10 * 60000) return; s('ds_l_upd_chk', String(Date.now()));
+    liveV().then(function (v) {
+      if (!v || !v.v) return; var seen = g('ds_l_seen_v', '');
+      s('ds_l_seen_v', v.v); if (!seen || seen === v.v) return;
+      toast(T('🔄 فيه تحديث جديد ' + (v.ver || v.v) + ' — بيتحمّل دلوقتي…', '🔄 New update ' + (v.ver || v.v) + ' — loading now…'), null, 0);
+      window.__dsLeaveOk = true; wipe().then(function () { location.reload(); });
+    }).catch(function () {});
+  }
+  function updateNow() { s('ds_l_upd_chk', '0'); return liveV().then(function (v) { if (v && v.v) s('ds_l_seen_v', v.v); return wipe(); }).catch(wipe).then(function () { window.__dsLeaveOk = true; location.reload(); }); }
+
   // ---------- quick search (Ctrl+K or /) ----------
   var CMDS = function () { return [
     ['⚙', T('مركز الإعدادات', 'Settings center'), function () { location.href = ROOT + 'app/settings.html'; }],
@@ -195,6 +245,9 @@
     ['🔎', T('صغّر الكلام', 'Smaller text'), function () { var v = Math.max(0.8, (parseFloat(g('ds_l_text', '1')) || 1) - 0.1); s('ds_l_text', v.toFixed(1)); apply(); }],
     ['🕒', T('الساعة الصغيرة فوق شغّل/اقفل', 'Small clock on/off'), function () { s('ds_l_clock', g('ds_l_clock', 'off') === 'on' ? 'off' : 'on'); apply(); }],
     ['📊', T('وقت لعبي النهارده', 'My play time today'), function () { toast(T('🎮 لعبت النهارده ' + Math.round(today() / 60) + ' دقيقة', '🎮 You played ' + Math.round(today() / 60) + ' minutes today')); }],
+    ['🔄', T('حدّث الموقع دلوقتي (آخر نسخة)', 'Update the site now (newest version)'), function () { updateNow(); }],
+    ['📖', T('اقرا الصفحة بصوت عالي', 'Read this page aloud'), function () { if (window.speechSynthesis && speechSynthesis.speaking) return speechSynthesis.cancel(); say((document.querySelector('main') || document.body).innerText); }],
+    ['⛶', T('شاشة كاملة', 'Full screen'), function () { var de = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else (de.requestFullscreen || de.webkitRequestFullscreen || function () {}).call(de); }],
     ['🏠', T('الصفحة الرئيسية', 'Home'), function () { location.href = ROOT; }]
   ]; };
   function mute() {
@@ -251,11 +304,11 @@
   });
 
   // ---------- start ----------
-  window.DS_LOOK = { apply: apply, palette: palette, toast: toast, mute: mute, isQuiet: isQuiet, today: today, use: useAll, day: day, ROOT: ROOT, GAME: function () { return GAME; } };
+  window.DS_LOOK = { say: say, update: updateNow, live: liveV, apply: apply, palette: palette, toast: toast, mute: mute, isQuiet: isQuiet, today: today, use: useAll, day: day, ROOT: ROOT, GAME: function () { return GAME; } };
   apply();
   function ready() {
     if (!GAME && document.querySelector('script[src*="rotate.js"]:not([data-noask])')) GAME = true;
-    apply(); battery(); count(); limit();
+    apply(); battery(); count(); limit(); autoUpd();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();   // guard.js adds this file late, sometimes after the page is ready
   addEventListener('storage', function (e) { if (!e.key || /^(ds_l_|aser_lang)/.test(e.key)) apply(); });

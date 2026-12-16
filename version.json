@@ -1,24 +1,20 @@
 {
- "v": "V106",
- "ver": "V2.24.0",
+ "v": "V107",
+ "ver": "V2.24.1",
  "date": "2026-12-16",
  "ar": [
-  "⚙ مركز الإعدادات الجديد: أكتر من 40 إعداد في صفحة واحدة (الشكل، العين، الصوت، الألعاب، وقت اللعب، أدوات) — من «أنا» أو ⚙ فوق",
-  "👁 راحة العين: شاشة دافية (ممكن بالليل بس)، تعتيم، تباين عالي، فلاتر عمى الألوان، خط أكبر ومسافات أوسع",
-  "🎨 اختار لون الموقع والخط وحجم الكلام، وخلفية سادة، وماوس كبير",
-  "💚 وقت اللعب الصحي: عداد دقايق كل يوم + رسم للأسبوع، فكّرني أستريح، حد للعب في اليوم (+5 دقايق)، ووقت هدوء",
-  "🔍 بحث سريع: Ctrl+K أو / أو زرار 🔍 يفتح أي لعبة أو مكان أو أمر في ثانية",
-  "🎮 للألعاب: الشاشة متطفيش، اسألني قبل ما أخرج، توفير البطارية، ساعة صغيرة، صوت ضغطة، وتقفل الاهتزاز",
-  "💾 احفظ نسخة من إعداداتك في ملف ورجّعها على أي جهاز، أو رجّع كل حاجة للأصل"
+  "🔄 «حدّث لوحده» في الإعدادات: أول ما ينزل تحديث الموقع يجيبه من غير ما يسألك، وزرار «حدّث دلوقتي» بيوريك آخر نسخة",
+  "🔧 الصفحة الأصلية كانت بتفضل تقول «فيه تحديث» حتى بعد ما تحدّث — اتصلحت",
+  "⛶ شاشة كاملة في الألعاب (وممكن بالعرض) من أول لمسة",
+  "🗣 اقرالي الكلام: حدد أي كلام ودوس «🔊 اقرا»، وفيه «اقرا الصفحة» في البحث السريع",
+  "🤏 تكبير بصباعين، تحديد ونسخ الكلام، ساعة 12 ساعة، وإخفاء زرار المساعد — بقوا 51 إعداد"
  ],
  "en": [
-  "⚙ New Settings center: over 40 settings on one page (look, eyes, sound, games, play time, tools) — from «Me» or ⚙ at the top",
-  "👁 Eye comfort: warm screen (or only at night), dimmer, high contrast, colour-blind filters, bigger text and wider spacing",
-  "🎨 Pick the site colour, font and text size, a plain background and a big mouse pointer",
-  "💚 Healthy play: minutes per day + a week chart, break reminder, daily limit (+5 minutes), and quiet hours",
-  "🔍 Quick search: Ctrl+K, / or the 🔍 button opens any game, place or command in a second",
-  "🎮 For games: keep the screen on, ask before leaving, battery saver, small clock, click sound, and vibration off",
-  "💾 Save your settings to a file and load them on any device, or reset everything"
+  "🔄 «Update by itself» in settings: new updates load without asking, and «Update now» shows the newest version",
+  "🔧 The classic page kept saying «update available» even after updating — fixed",
+  "⛶ Full screen in games (and sideways if you want) from the first tap",
+  "🗣 Read text aloud: select any text and tap «🔊 Read», plus «Read this page» in quick search",
+  "🤏 Pinch zoom, select & copy text, 12-hour clock, hide the helper button — 51 settings now"
  ],
  "features": 18
 }
