@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V11"></script><script src="../assets/js/ds_look.js?v=V01"></script><script src="../assets/js/ds_prefs.js?v=V02"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="../assets/js/guard.js?v=V11"></script><script src="../assets/js/ds_look.js?v=V02"></script><script src="../assets/js/ds_prefs.js?v=V02"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0b0f24">
 <title>DINOSPEAR · مركز الإعدادات · Settings center</title><link rel="icon" href="../favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap">
@@ -104,6 +104,8 @@ h2 small{font-size:12px;color:var(--mute);font-weight:700}
       ['ds_l_bg', '🌌', 'خلفية الرئيسية', 'Home background', 'ألوان متدرجة أو لون واحد هادي', 'Colour glow or one calm colour', [['fancy', 'ملوّنة', 'Glow'], ['plain', 'سادة', 'Plain']], 'fancy', look],
       ['ds_l_blur', '🪟', 'الزجاج المغبّش', 'Glass blur', 'اقفله لو الموبايل تقيل', 'Turn it off if your phone is slow', 'switch', 'on', look],
       ['ds_l_scroll', '↕️', 'شريط التمرير', 'Scrollbars', 'شكل شريط النزول في الصفحات', 'How scrollbars look', [['def', 'عادي', 'Normal'], ['thin', 'رفيع', 'Thin'], ['hide', 'مخفي', 'Hidden']], 'def', look],
+      ['ds_l_pinch', '🤏', 'تكبير بصباعين', 'Pinch to zoom', 'كبّر أي صفحة بصباعين حتى لو كانت قافلاه', 'Zoom any page with two fingers, even if it was locked', 'switch', 'off', reload],
+      ['ds_l_sel', '✂️', 'تحديد ونسخ الكلام', 'Select & copy text', 'تقدر تحدد أي كلام في الصفحات وتنسخه', 'Select and copy any text on site pages', 'switch', 'off', look],
       ['ds_dev', '📱', 'نوع جهازك', 'Your device', 'لو الموقع اختار غلط، اختار انت', 'If the site guessed wrong, pick it', [['', 'تلقائي', 'Auto'], ['phone', 'موبايل', 'Phone'], ['tablet', 'آيباد', 'Tablet'], ['desktop', 'لابتوب', 'Laptop']], '']
     ]],
     ['eyes', '👁', 'العين والقراءة', 'Eyes & reading', 'أريح لعينك وأسهل في القراءة', 'Easier on the eyes and easier to read', [
@@ -116,7 +118,9 @@ h2 small{font-size:12px;color:var(--mute);font-weight:700}
       ['ds_l_uline', '🔗', 'خط تحت اللينكات', 'Underline links', 'تعرف اللينك من الكلام العادي', 'Tell links apart from text', 'switch', 'off', look],
       ['ds_l_focus', '🎯', 'إطار واضح للكيبورد', 'Clear keyboard focus', 'لما تمشي بـ Tab تشوف انت فين', 'See where you are when you press Tab', 'switch', 'off', look],
       ['ds_l_cursor', '🖱', 'ماوس كبير', 'Big mouse pointer', 'للابتوب والكمبيوتر', 'For laptops and computers', [['def', 'عادي', 'Normal'], ['big', 'كبير', 'Big']], 'def', look],
-      ['ds_l_tap', '👆', 'زراير أسهل في اللمس', 'Easier taps', 'كل زرار في الصفحات ياخد مساحة أكبر', 'Every button on site pages gets more room', [['def', 'عادي', 'Normal'], ['big', 'أكبر', 'Bigger']], 'def', look]
+      ['ds_l_tap', '👆', 'زراير أسهل في اللمس', 'Easier taps', 'كل زرار في الصفحات ياخد مساحة أكبر', 'Every button on site pages gets more room', [['def', 'عادي', 'Normal'], ['big', 'أكبر', 'Bigger']], 'def', look],
+      ['ds_l_tts', '🗣', 'اقرالي الكلام', 'Read text aloud', 'حدد أي كلام ويطلعلك زرار «🔊 اقرا» يقراه بصوت', 'Select any text and a «🔊 Read» button reads it out', 'switch', 'off', look],
+      ['ds_l_tts_rate', '⏩', 'سرعة القراية', 'Reading speed', 'سرعة الصوت اللي بيقرا', 'How fast the voice reads', [['0.8', 'بطيء', 'Slow'], ['1', 'عادي', 'Normal'], ['1.25', 'سريع', 'Fast'], ['1.5', 'سريع جدًا', 'Very fast']], '1', look],
     ]],
     ['sound', '🔊', 'الصوت والإحساس', 'Sound & feel', 'الصوت والاهتزاز', 'Sound and vibration', [
       ['ds_vol_fx', '🔊', 'صوت المؤثرات', 'Sound effects', 'ضرب وانفجارات وزراير الألعاب', 'Hits, booms and game buttons', VOL, '1', snd],
@@ -139,7 +143,9 @@ h2 small{font-size:12px;color:var(--mute);font-weight:700}
       ['ds_l_wake', '☀️', 'الشاشة متطفيش', 'Keep screen on', 'وانت بتلعب الشاشة متقفلش لوحدها', 'The screen will not sleep while you play', 'switch', 'off', look],
       ['ds_l_leave', '🚪', 'اسألني قبل ما أقفل اللعبة', 'Ask before leaving a game', 'علشان متخرجش بالغلط وتضيّع الجيم', 'So you never leave by mistake and lose the round', 'switch', 'off', look],
       ['ds_l_batt', '🔋', 'توفير البطارية', 'Battery saver', 'لما البطارية تقل عن 20% الحركة تقل والجودة تخف لوحدها', 'Under 20% battery: less motion and lighter quality by itself', 'switch', 'off', look],
-      ['ds_l_clock', '🕒', 'ساعة صغيرة فوق', 'Small clock on top', 'الساعة ووقت لعبك النهارده، حتى في الشاشة الكاملة', 'The time and today\'s play time, even in full screen', 'switch', 'off', look]
+      ['ds_l_clock', '🕒', 'ساعة صغيرة فوق', 'Small clock on top', 'الساعة ووقت لعبك النهارده، حتى في الشاشة الكاملة', 'The time and today\'s play time, even in full screen', 'switch', 'off', look],
+      ['ds_l_h12', '🕐', 'الساعة 12 ساعة', '12-hour clock', 'الساعة الصغيرة تبقى 3:00 بدل 15:00', 'The small clock shows 3:00 instead of 15:00', 'switch', 'off', look],
+      ['ds_l_full', '⛶', 'شاشة كاملة في الألعاب', 'Full screen in games', 'أول ما تلمس اللعبة تبقى شاشة كاملة (وممكن بالعرض)', 'The first tap in a game makes it full screen (and sideways if you want)', [['off', 'لأ', 'No'], ['on', 'أيوه', 'Yes'], ['land', 'أيوه + بالعرض', 'Yes + sideways']], 'off', look],
     ]],
     ['health', '💚', 'وقت اللعب الصحي', 'Healthy play time', 'إنت اللي بتتحكم في وقتك', 'You control your time', [
       ['ds_l_break', '👀', 'فكّرني أستريح', 'Break reminder', 'رسالة تقولك تبص بعيد وتشرب مية', 'A note to look away and drink water', [['0', 'لأ', 'No'], ['20', 'كل 20 د', 'Every 20 min'], ['40', 'كل 40 د', 'Every 40 min'], ['60', 'كل ساعة', 'Every hour']], '0', look],
@@ -148,7 +154,9 @@ h2 small{font-size:12px;color:var(--mute);font-weight:700}
     ]],
     ['tools', '🧰', 'أدوات', 'Tools', 'بحث، شات، ونسخة من إعداداتك', 'Search, chat and a copy of your settings', [
       ['ds_l_search', '🔍', 'البحث السريع', 'Quick search', 'Ctrl+K أو / تفتح بحث لأي لعبة أو مكان أو أمر', 'Ctrl+K or / opens a search for any game, place or command', 'switch', 'on', look],
-      ['ds_l_chat', '💬', 'زرار الشات العام', 'Global chat button', 'اخفيه لو مش عايزه على الشاشة', 'Hide it if you do not want it on screen', [['show', 'ظاهر', 'Shown'], ['hide', 'مخفي', 'Hidden']], 'show', look]
+      ['ds_l_chat', '💬', 'زرار الشات العام', 'Global chat button', 'اخفيه لو مش عايزه على الشاشة', 'Hide it if you do not want it on screen', [['show', 'ظاهر', 'Shown'], ['hide', 'مخفي', 'Hidden']], 'show', look],
+      ['ds_l_ai', '🤖', 'زرار المساعد', 'Helper button', 'زرار المساعد الذكي العايم على الشاشة', 'The floating smart helper button', [['show', 'ظاهر', 'Shown'], ['hide', 'مخفي', 'Hidden']], 'show', look],
+      ['ds_l_autoupd', '🔄', 'حدّث لوحده', 'Update by itself', 'أول ما ينزل تحديث جديد الموقع يجيبه لوحده من غير ما يسألك', 'When a new update is out, the site loads it by itself without asking', 'switch', 'off', look],
     ]]
   ];
   var KEYS = {}; SEC.forEach(function (sc) { sc[6].forEach(function (r) { KEYS[r[0]] = r; }); });
@@ -184,12 +192,20 @@ h2 small{font-size:12px;color:var(--mute);font-weight:700}
       h += '<div class="grid">' + sc[6].map(card).join('');
       if (sc[0] === 'health') h += '<div class="st" data-s="quiet hours وقت الهدوء from to من لحد"><div class="tp"><i>🕙</i><div><b>' + esc(T('مواعيد وقت الهدوء', 'Quiet hours time')) + '</b><small>' + esc(T('من الساعة كام لحد الساعة كام', 'From what time to what time')) + '</small></div></div><div class="tm">' + esc(T('من', 'From')) + ' <input type="time" id="qhF" value="' + esc(g('ds_l_qh_from', '22:00')) + '"> ' + esc(T('لحد', 'to')) + ' <input type="time" id="qhT" value="' + esc(g('ds_l_qh_to', '07:00')) + '"></div></div>';
       if (sc[0] === 'sound') h += '<div class="st" data-s="mute كتم صوت sound"><div class="tp"><i>🔇</i><div><b>' + esc(T('كتم كل حاجة', 'Mute everything')) + '</b><small>' + esc(T('بدوسة واحدة، ودوسة تانية ترجّع الصوت زي ما كان', 'One tap, and another tap brings the sound back as it was')) + '</small></div></div><div class="btns"><button type="button" class="bt y" data-a="mute">' + esc(g('ds_vol_fx', '1') === '0' && g('ds_vol_mu', '1') === '0' ? T('🔊 رجّع الصوت', '🔊 Unmute') : T('🔇 اكتم', '🔇 Mute')) + '</button></div></div>';
+      if (sc[0] === 'tools') h += '<div class="st" data-s="update تحديث version نسخة حدث"><div class="tp"><i>⬆️</i><div><b>' + esc(T('حدّث الموقع دلوقتي', 'Update the site now')) + '</b><small id="vInfo">' + esc(T('بشوف آخر نسخة…', 'Checking the newest version…')) + '</small></div></div><div class="btns"><button type="button" class="bt y" data-a="upd">🔄 ' + esc(T('حدّث', 'Update')) + '</button></div></div>';
       if (sc[0] === 'tools') h += '<div class="st" data-s="search بحث palette"><div class="tp"><i>⚡</i><div><b>' + esc(T('افتح البحث السريع', 'Open quick search')) + '</b><small>' + esc(T('أي لعبة أو مكان في الموقع في ثانية', 'Any game or place in the site in a second')) + '</small></div></div><div class="btns"><button type="button" class="bt y" data-a="pal">🔍 ' + esc(T('افتح', 'Open')) + '</button></div></div>' +
         '<div class="st" data-s="backup export import نسخة احفظ ملف copy"><div class="tp"><i>💾</i><div><b>' + esc(T('نسخة من إعداداتي', 'Backup my settings')) + '</b><small>' + esc(T('احفظ ملف، أو رجّعه على أي جهاز', 'Save a file, or load it on any device')) + '</small></div></div><div class="btns"><button type="button" class="bt" data-a="exp">⬇️ ' + esc(T('احفظ', 'Save')) + '</button><button type="button" class="bt" data-a="imp">⬆️ ' + esc(T('رجّع', 'Load')) + '</button><button type="button" class="bt" data-a="copy">📋 ' + esc(T('انسخ', 'Copy')) + '</button></div></div>' +
         '<div class="st" data-s="reset ارجع الأصل default restart ريستارت"><div class="tp"><i>♻️</i><div><b>' + esc(T('رجّع كل حاجة للأصل', 'Reset everything')) + '</b><small>' + esc(T('كل إعدادات الصفحة دي ترجع زي الأول (لعبك وفلوسك مش هيتمسحوا)', 'All settings on this page go back to default (your games and coins stay)')) + '</small></div></div><div class="btns"><button type="button" class="bt r" data-a="reset">♻️ ' + esc(T('رجّع الأصل', 'Reset')) + '</button><button type="button" class="bt" data-a="fresh">🔄 ' + esc(T('ريستارت الموقع', 'Restart site')) + '</button></div></div>';
       h += '</div></section>';
     });
-    $('main').innerHTML = h; filter();
+    $('main').innerHTML = h; filter(); vinfo();
+  }
+  var LIVE = null;
+  function vinfo() {
+    var el = $('vInfo'); if (!el) return;
+    var show = function () { var e = $('vInfo'); if (!e) return; e.textContent = LIVE ? T('آخر نسخة على الموقع: ', 'Newest on the site: ') + (LIVE.ver || LIVE.v) + ' · ' + T('بتمسح النسخة القديمة اللي على الجهاز وتجيب الجديدة', 'clears the old saved copy and loads the new one') : T('مش قادر أوصل للموقع دلوقتي', 'Cannot reach the site now'); };
+    if (LIVE) return show();
+    fetch('../version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) { LIVE = v; show(); }).catch(show);
   }
   function filter() {
     var q = $('q').value.trim().toLowerCase(), any = false;
@@ -220,6 +236,7 @@ h2 small{font-size:12px;color:var(--mute);font-weight:700}
     var a = b.dataset.a;
     if (a === 'mute') { if (window.DS_LOOK) DS_LOOK.mute(); snd(); var y = scrollY; draw(); scrollTo(0, y); }
     if (a === 'pal' && window.DS_LOOK) DS_LOOK.palette();
+    if (a === 'upd') { b.textContent = T('بيحدّث…', 'Updating…'); if (window.DS_LOOK) DS_LOOK.update(); else location.reload(); }
     if (a === 'exp') { var bl = new Blob([JSON.stringify({ app: 'DINOSPEAR', kind: 'settings', v: 1, date: new Date().toISOString(), data: allKeys() }, null, 1)], { type: 'application/json' }); var l = document.createElement('a'); l.href = URL.createObjectURL(bl); l.download = 'dinospear_settings.json'; document.body.appendChild(l); l.click(); l.remove(); toast(T('✓ الملف اتحفظ', '✓ File saved')); }
     if (a === 'copy') { var tx = JSON.stringify({ app: 'DINOSPEAR', kind: 'settings', v: 1, data: allKeys() }); (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(function () { toast(T('✓ اتنسخت — الصقها في «رجّع» على جهاز تاني', '✓ Copied — paste it into «Load» on another device')); }).catch(function () { prompt(T('انسخ ده:', 'Copy this:'), tx); }); }
     if (a === 'imp') {

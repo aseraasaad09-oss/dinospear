@@ -1,7 +1,7 @@
 /* DINOSPEAR hub V08 (V2.24.0: ⚙ Settings center item + ds_look on the hub) · V06 (V2.22.0: 🎮 games zone server) · V05 (V2.18.2: «Zones» — the events zone and every games section of the program are back) · V04 (V2.17.1: sign in / sign up / forgot password back in «Me») · V03 (V2.17: DINO DEPTHS) · V02 (V2.16: DINO Chat) · V01 (V2.15): one list of every place in the site, shared by the phone version (/m/) and the iPad + laptop version (/t/).
    Each item: id, section, icon (Blender 3D icon in assets/img/ui3d), Arabic + English name and one-line text, path from the site root. */
 (function () {
-  try { var hs = document.currentScript && document.currentScript.src; if (hs && !window.DS_LOOK) { var hl = document.createElement('script'); hl.src = hs.replace(/ds_hub\.js(\?.*)?$/, 'ds_look.js?v=V01'); (document.head || document.documentElement).appendChild(hl); } } catch (e) {}   // V08: ⚙ Settings center look on the hub
+  try { var hs = document.currentScript && document.currentScript.src; if (hs && !window.DS_LOOK) { var hl = document.createElement('script'); hl.src = hs.replace(/ds_hub\.js(\?.*)?$/, 'ds_look.js?v=V02'); (document.head || document.documentElement).appendChild(hl); } } catch (e) {}   // V08: ⚙ Settings center look on the hub
   var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
   var I = function (n) { return 'assets/img/ui3d/' + n + '.png'; };
   var SEC = {
@@ -43,7 +43,7 @@
     ['friend', 'people', 'heart', 'صحابي', 'Friends', 'صحابك واللي بعتولك', 'Your friends and requests', 'app/friend.html'],
     ['ideas', 'people', 'sparkles', 'لوحة الأفكار', 'Ideas board', 'اقترح فكرة أو بلّغ عن مشكلة', 'Suggest an idea or report a bug', 'app/ideas.html'],
     ['discord', 'people', 'signal', 'ديسكورد', 'Discord', 'سيرفر DINOSPEAR', 'The DINOSPEAR server', 'https://discord.gg/zyqsh6mMw'],
-    ['settings', 'me', 'gear', 'مركز الإعدادات', 'Settings center', 'أكتر من 40 إعداد: الشكل، الصوت، راحة العين، وقت اللعب، والبحث السريع', 'Over 40 settings: look, sound, eye comfort, play time and quick search', 'app/settings.html', 'new'],
+    ['settings', 'me', 'gear', 'مركز الإعدادات', 'Settings center', 'أكتر من 50 إعداد: الشكل، الصوت، راحة العين، وقت اللعب، والبحث السريع', 'Over 50 settings: look, sound, eye comfort, play time and quick search', 'app/settings.html', 'new'],
     ['login', 'me', 'key2', 'الدخول وحسابي', 'Sign in & my account', 'ادخل، أو اعمل حساب جديد، أو غيّر اسمك والباسورد', 'Log in, sign up, or change your name and password', 'index.html?home=1'],
     ['signup', 'me', 'plus', 'حساب جديد', 'Sign up', 'اعمل حساب في دقيقة: اسم وباسورد بس', 'Make an account in a minute: a name and a password', 'index.html?home=1#signup'],
     ['forgot', 'me', 'lock', 'نسيت الباسورد', 'Forgot password', 'رجّع حسابك بالإيميل أو التليفون', 'Get your account back by email or phone', 'index.html?home=1#forgot'],

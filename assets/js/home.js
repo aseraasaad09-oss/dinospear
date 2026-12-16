@@ -472,7 +472,7 @@
     setTimeout(function () { t && t.remove(); }, 12000);
   }, 600000);
   // V10: in-app updates — the app checks by itself, shows "new update" with what changed, one tap updates
-  var APP_V = 'V104';
+  var APP_V = 'V107';
   var UPD = { box: null, shown: '' };
   function wipeAndReload() {
     var p = [];
@@ -534,6 +534,7 @@
       var done = ''; try { done = sessionStorage.getItem('ds_upd_done') || ''; if (localStorage.getItem('ds_upd_ok') === info.v) done = info.v; } catch (e) {}
       if (done === info.v) return;                       // already updated to this one in this visit: never loop
       UPD.target = info.v; UPD.info = info;
+      try { if (localStorage.getItem('ds_l_autoupd') === 'on') { UPD.target = info.v; wipeAndReload(); return; } } catch (e) {}   // V2.24.1: ⚙ «update by itself»
       if (UPD.no === info.v) { updPill(info); return; }   // V63: pressed "No" → a small 🔄 button stays; updates ONLY when tapped
       if (UPD.shown !== info.v || !UPD.box) { UPD.shown = info.v; updBox(info, false); notify(info); }
     }).catch(function () { if (manual) manual(null); });
