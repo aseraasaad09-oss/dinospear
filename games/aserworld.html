@@ -139,6 +139,8 @@
  </div>
 </div>
 
+<script src="../assets/vendor/supabase-2.45.4.js"></script>
+<script src="../key.js"></script>
 <script type="module">
 import { THREE, makeWorld, mat, walls, model, makeChar, moveCircle, readInput, hit, endFrame, setupJoystick, bindButton, beep, follow, T, setLang, L, store, view, preload } from './engine.js';
 import { setupEco, xpFor, egp } from './aw_eco.js?v=V65';
@@ -319,6 +321,27 @@ flush();
 
 // ================= PLAYER =================
 const me = store.get('aw_web', { lvl: 1, xp: 0, hp: 100, money: 0, seen: [] });
+// V09 cloud save (Supabase, sql/aserworld_save_v01.sql): signed in = your progress follows your account to any device.
+// The newest save wins; offline or not signed in, it keeps saving on this device like before.
+const CLOUD = await (async () => {
+  try {
+    if (!navigator.onLine || /[?&]offline=1/.test(location.search) || !window.supabase || !window.ASER_KEY) return null;
+    const sb = window.supabase.createClient('https://djpgranztcqxyfehynux.supabase.co', window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+    const ses = await Promise.race([sb.auth.getSession(), new Promise(r => setTimeout(() => r(null), 3000))]);
+    if (!ses || !ses.data || !ses.data.session) return null;
+    const got = await Promise.race([sb.rpc('aw_save_get'), new Promise(r => setTimeout(() => r({ error: 'slow' }), 4000))]);
+    if (got.error) return got.error.code === 'PGRST202' ? null : { sb };   // PGRST202 = the SQL was not run yet
+    const c = got.data;
+    if (c && c.data && +c.at > (me.savedAt || 0)) { for (const k of Object.keys(me)) delete me[k]; Object.assign(me, c.data); store.set('aw_web', me); }
+    return { sb };
+  } catch (e) { return null; }
+})();
+let cloudT = 0, cloudDirty = false;
+function cloudPush(now) {
+  if (!CLOUD || !cloudDirty) return; if (!now && Date.now() - cloudT < 15000) return;
+  cloudT = Date.now(); cloudDirty = false; CLOUD.sb.rpc('aw_save_put', { p_data: me, p_at: me.savedAt || Date.now() }).then(r => { if (r.error) cloudDirty = true; }, () => { cloudDirty = true; });
+}
+if (CLOUD) { setInterval(() => cloudPush(false), 5000); addEventListener('visibilitychange', () => { if (document.hidden) cloudPush(true); }); addEventListener('pagehide', () => cloudPush(true)); }
 const player = makeChar({ shirt: 0x2563eb }); scene.add(player);
 const pos = player.position; let vy = 0, onGround = true;
 function spawn() { pos.set(0, 0, 30); vy = 0; }
@@ -333,7 +356,7 @@ function maxHp() { return 100 + Math.min(me.lvl, 100) * 5 + Math.max(0, me.lvl -
 // Unity FarmData.XpForLevel: total XP to reach a level = 30 · level^1.7 (max level 3400)
 if (!me.xpV) { me.xpV = 1; me.xp = xpFor(me.lvl); }
 function gainXp(n) { me.xp += n; while (me.lvl < 3400 && me.xp >= xpFor(me.lvl + 1)) { me.lvl++; me.hp = maxHp(); toast(T('LEVEL UP! ', 'مستوى جديد! ') + me.lvl); beep(880, 0.2, 'triangle', 0.06); } save(); }
-const save = () => store.set('aw_web', me);
+const save = () => { me.savedAt = Date.now(); store.set('aw_web', me); cloudDirty = true; };
 
 // ================= HUD =================
 let tT = 0; function toast(m) { const e = $('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => e.classList.remove('on'), 2200); }
@@ -497,8 +520,6 @@ function frame() {
 window.DS_GAME = { name: 'ASER WORLD', cmds: [['town', 'Back to ASER TOWN', 'ارجع ASER TOWN'], ['ranch', 'Go to my ranch', 'روح مزرعتي'], ['lake', 'Go fishing at the Big Lake', 'روح اصطاد في البحيرة الكبيرة'], ['farm', 'Go to the Animal Farm', 'روح مزرعة الحيوانات']], run: c => { if (c === 'town') spawn(); if (c === 'lake') { pos.set(PLACES.lake.x, 0, PLACES.lake.z + 6); vy = 0; onGround = true; } if (c === 'farm') { pos.set(-36, 0, 50); vy = 0; onGround = true; } if (c === 'ranch') { pos.set((RANCH.x0 + RANCH.x1) / 2, 0, RANCH.z1 + 2); vy = 0; onGround = true; } } };
 requestAnimationFrame(frame);
 </script>
-<script src="../assets/vendor/supabase-2.45.4.js"></script>
-<script src="../key.js"></script>
 <script src="../assets/js/game_admin.js?v=V02" defer></script>
 </body>
 </html>
