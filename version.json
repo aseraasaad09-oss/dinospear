@@ -1,13 +1,15 @@
 {
- "v": "V104",
- "ver": "V2.23.2",
+ "v": "V105",
+ "ver": "V2.23.3",
  "date": "2026-12-16",
  "ar": [
+  "حرب المدن: بتفتح وتشتغل حتى على جهاز مش بيشغّل 3D",
   "ستوري فورج: الحيوانات والبطل بيمشوا لقدام مش بضهرهم، ومحدش بيمشي في الهوا",
   "ستوري فورج 3D: كاميرا ورا البطل، اسحب عشان تبص حواليك",
   "حرب الدينو: الديناصور وشه ناحية ما بيمشي ويضرب"
  ],
  "en": [
+  "City Wars: opens and works even on a device without 3D",
   "Story Forge: animals and the hero walk forward, and nobody walks in the air",
   "Story Forge 3D: camera behind the hero, drag to look around",
   "DINO WAR: the dino faces where it walks and shoots"

@@ -61,8 +61,11 @@ function mats() {
 }
 
 export function init(el, pick) {
-  host = el; onPick = pick; geos(); mats();
-  R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  host = el; onPick = pick;
+  // no WebGL on this device or browser: say so and let the rest of City Wars work
+  try { R = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { R = null; const h = document.getElementById('mapHint'); if (h) { h.textContent = document.documentElement.lang === 'en' ? 'The 3D map needs WebGL, which is off here. Everything below still works.' : 'الخريطة الـ3D مش شغالة على المتصفح ده (WebGL مقفول). كل اللي تحت شغال عادي.'; } return; }
+  geos(); mats();
+  R.setPixelRatio(Math.min(2, devicePixelRatio)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; host.appendChild(R.domElement);
   scene = new THREE.Scene(); scene.background = new THREE.Color('#9fd3f0'); scene.fog = new THREE.Fog('#9fd3f0', 170, 470);   // V03: wider world, fog pushed back
   cam = new THREE.PerspectiveCamera(42, 1, 0.5, 900); cam.position.set(0, 120, 150);
@@ -172,6 +175,7 @@ function label(c) {
 }
 
 export function setCities(list) {
+  if (!scene) return;
   const keep = {};
   // V03: rebuild the continents (positions depend on the whole list, so redraw cities when the layout changes)
   const lkey = list.map(c => c.id + ':' + (c.terrain || 'land')).sort().join(',');
@@ -192,7 +196,7 @@ export function setCities(list) {
 }
 function dispose(o) { o.traverse(x => { if (x.geometry && !Object.values(GEO).includes(x.geometry)) x.geometry.dispose(); if (x.material && x.material.map && x.material.map !== WT) x.material.map.dispose(); }); }
 export function focus(id) { const c = cities[id]; if (!c) return; ctl.target.copy(c.g.position); cam.position.set(c.g.position.x, 26, c.g.position.z + 26); }
-export function overview() { ctl.target.set(0, 0, 0); cam.position.set(0, 120, 150); }
+export function overview() { if (!ctl) return; ctl.target.set(0, 0, 0); cam.position.set(0, 120, 150); }
 
 // ---------- effects ----------
 function add(kind, obj, life, upd) { scene.add(obj); fx.push({ kind, obj, t: 0, life, upd }); }
