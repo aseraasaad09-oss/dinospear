@@ -1,18 +1,24 @@
 {
- "v": "V105",
- "ver": "V2.23.3",
+ "v": "V106",
+ "ver": "V2.24.0",
  "date": "2026-12-16",
  "ar": [
-  "حرب المدن: بتفتح وتشتغل حتى على جهاز مش بيشغّل 3D",
-  "ستوري فورج: الحيوانات والبطل بيمشوا لقدام مش بضهرهم، ومحدش بيمشي في الهوا",
-  "ستوري فورج 3D: كاميرا ورا البطل، اسحب عشان تبص حواليك",
-  "حرب الدينو: الديناصور وشه ناحية ما بيمشي ويضرب"
+  "⚙ مركز الإعدادات الجديد: أكتر من 40 إعداد في صفحة واحدة (الشكل، العين، الصوت، الألعاب، وقت اللعب، أدوات) — من «أنا» أو ⚙ فوق",
+  "👁 راحة العين: شاشة دافية (ممكن بالليل بس)، تعتيم، تباين عالي، فلاتر عمى الألوان، خط أكبر ومسافات أوسع",
+  "🎨 اختار لون الموقع والخط وحجم الكلام، وخلفية سادة، وماوس كبير",
+  "💚 وقت اللعب الصحي: عداد دقايق كل يوم + رسم للأسبوع، فكّرني أستريح، حد للعب في اليوم (+5 دقايق)، ووقت هدوء",
+  "🔍 بحث سريع: Ctrl+K أو / أو زرار 🔍 يفتح أي لعبة أو مكان أو أمر في ثانية",
+  "🎮 للألعاب: الشاشة متطفيش، اسألني قبل ما أخرج، توفير البطارية، ساعة صغيرة، صوت ضغطة، وتقفل الاهتزاز",
+  "💾 احفظ نسخة من إعداداتك في ملف ورجّعها على أي جهاز، أو رجّع كل حاجة للأصل"
  ],
  "en": [
-  "City Wars: opens and works even on a device without 3D",
-  "Story Forge: animals and the hero walk forward, and nobody walks in the air",
-  "Story Forge 3D: camera behind the hero, drag to look around",
-  "DINO WAR: the dino faces where it walks and shoots"
+  "⚙ New Settings center: over 40 settings on one page (look, eyes, sound, games, play time, tools) — from «Me» or ⚙ at the top",
+  "👁 Eye comfort: warm screen (or only at night), dimmer, high contrast, colour-blind filters, bigger text and wider spacing",
+  "🎨 Pick the site colour, font and text size, a plain background and a big mouse pointer",
+  "💚 Healthy play: minutes per day + a week chart, break reminder, daily limit (+5 minutes), and quiet hours",
+  "🔍 Quick search: Ctrl+K, / or the 🔍 button opens any game, place or command in a second",
+  "🎮 For games: keep the screen on, ask before leaving, battery saver, small clock, click sound, and vibration off",
+  "💾 Save your settings to a file and load them on any device, or reset everything"
  ],
  "features": 18
 }

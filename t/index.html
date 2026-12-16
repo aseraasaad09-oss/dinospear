@@ -9,6 +9,7 @@
 <link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
+<script src="../assets/js/ds_look.js?v=V01"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Lalezar&display=swap">
 <style>
 /* DINOSPEAR iPad + laptop version V03 (V2.22.0: 4 layouts + your own settings + fallback links) · V02 (V2.18.3): the phone look the owner likes (dark, big 3D icons), made for big screens:
@@ -146,7 +147,7 @@ body.ok:not(.simple) #fb{display:none}body.simple .app{display:none}
     <div class="box"><h3 id="recH"></h3><div id="rec"></div></div>
   </aside>
 </div>
-<script src="../assets/js/ds_hub.js?v=V07"></script><script src="../assets/js/ds_feel.js?v=V01" async></script><script src="../assets/js/ds_ai.js?v=V01" defer></script><script src="../assets/js/ds_chat.js?v=V01" defer></script>
+<script src="../assets/js/ds_hub.js?v=V08"></script><script src="../assets/js/ds_feel.js?v=V01" async></script><script src="../assets/js/ds_ai.js?v=V01" defer></script><script src="../assets/js/ds_chat.js?v=V01" defer></script>
 <script>
 (function () {
   var H = DSHub, T = H.T, $ = function (i) { return document.getElementById(i); }, R = '../';
@@ -190,6 +191,15 @@ body.ok:not(.simple) #fb{display:none}body.simple .app{display:none}
   document.querySelectorAll('#lang button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === (H.EN ? 'en' : 'ar')); });
   document.querySelector('#ui [data-ui="t"]').classList.add('on');
   (function () { var fp = document.querySelector('.nav .foot').cloneNode(true); fp.className = 'box footP'; fp.querySelectorAll('[id]').forEach(function (e) { e.removeAttribute('id'); }); document.querySelector('aside.side').appendChild(fp); })();   // V02: language + look switch stay reachable when the side menu becomes a bottom bar
+  (function () {   // V2.24.0: 🔍 quick search + ⚙ settings center under the logo
+    var d = document.createElement('div'); d.className = 'qbar'; d.style.cssText = 'display:flex;gap:6px;padding:0 4px 10px;flex-wrap:wrap';
+    [['🔍', T('بحث', 'Search'), function () { window.DS_LOOK && DS_LOOK.palette(); }, T('بحث سريع (Ctrl+K)', 'Quick search (Ctrl+K)')], ['⚙', T('الإعدادات', 'Settings'), function () { location.href = R + 'app/settings.html'; }, T('مركز الإعدادات', 'Settings center')]].forEach(function (x) {
+      var b = document.createElement('button'); b.type = 'button'; b.title = x[3]; b.setAttribute('aria-label', x[3]); b.innerHTML = x[0] + ' <span>' + x[1] + '</span>'; b.onclick = x[2];
+      b.style.cssText = 'flex:1;min-width:40px;border:1px solid var(--line);border-radius:12px;padding:8px 6px;background:rgba(255,255,255,.05);font:800 12.5px var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; d.appendChild(b);
+    });
+    var br = document.querySelector('.nav .brand'); br.parentNode.insertBefore(d, br.nextSibling);
+    var st = document.createElement('style'); st.textContent = '@media (max-width:1260px){.qbar{flex-direction:column}.qbar span{display:none}}'; document.head.appendChild(st);
+  })();
   // ---- layout settings (ds_tset) ----
   var SET = { lay: 'rail', tile: 178, fs: 16, acc: '#a78bfa', side: true };
   try { var sv = JSON.parse(localStorage.getItem('ds_tset') || '{}'); for (var k in sv) SET[k] = sv[k]; } catch (e) {}

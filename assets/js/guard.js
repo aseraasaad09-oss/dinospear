@@ -85,6 +85,11 @@
     var gs2 = document.currentScript && document.currentScript.src;
     if (gs2 && !/[?&]embed/.test(location.search)) { var sd = document.createElement('script'); sd.src = gs2.replace(/guard\.js(\?.*)?$/, 'ds_studio.js?v=V01'); sd.defer = true; (document.head || document.documentElement).appendChild(sd); }
   } catch (e) {}
+  // V2.24.0: the «⚙ Settings center» look + healthy-play settings on every page (ds_look.js)
+  try {
+    var gl = document.currentScript && document.currentScript.src;
+    if (gl && !window.DS_LOOK && !/[?&]embed/.test(location.search)) { var sl = document.createElement('script'); sl.src = gl.replace(/guard\.js(\?.*)?$/, 'ds_look.js?v=V01'); (document.head || document.documentElement).appendChild(sl); }
+  } catch (e) {}
   // V2.17 (14/12): button feel + game-controller support on every page (ds_feel.js)
   try {
     var gf = document.currentScript && document.currentScript.src;
