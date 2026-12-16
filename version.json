@@ -1,28 +1,20 @@
 {
- "v": "V109",
- "ver": "V2.26.0",
+ "v": "V110",
+ "ver": "V2.27.0",
  "date": "2026-12-16",
  "ar": [
-  "📱 الموبايل: الزراير العايمة (المساعد والشات ومستواك) بقت في زرار ⋯ واحد في الركن، فمابقتش بتغطي الصفحة، وشريط فوق بقى مظبوط على الموبايلات الصغيرة",
-  "▦ 5 ترتيبات للصفحة الرئيسية: كروت، قايمة، صغيرة، كبيرة، أو خفيفة من غير صور (من «أنا» أو ⚙)",
-  "🔎 خانة بحث في كل قسم، و🔍 للبحث في الموقع كله",
-  "⚡ الإعدادات اتقسمت: «السريعة» اللي بتحتاجها كل شوية، و«كل الإعدادات»، بشكل أنضف",
-  "🤝 قبل أي لعبة: تلعب لوحدك، مع اللي جنبك، مع أصحابك، أو «مع أي حد» (بيظهر بس لما يكون فيه حد فاتح)",
-  "🧘 ركن الراحة: بعد لعبة طويلة يظهرلك ريست 20 ثانية لعينك ونصايح",
-  "🌐 العربي مابقاش يرعش مع الإنجليزي ومحدش بيغيّر الكلمات (قفلنا الترجمة الأوتوماتيك بتاعة المتصفح)",
-  "🖼 الصور والمكتبات مابقتش تختفي لما السيرفر يبقى بطيء، وفيه سيرفر احتياطي",
-  "🕰 الأشكال القديمة بقت في «الرجوع بالزمن» بس (صفحة كل النسخ)"
+  "🔵🔴 لعبة جديدة «سومبي»: العجلة الزرقا بتختار منقذك والحمرا بتختار كابوسك، واحمي الطفل",
+  "👹 13 كابوس من الأساطير: الغول، النداهة، أبو رجل مسلوخة، العفريت، الرخ، ميدوسا، الكراكن وغيرهم — كل كابوس ليه قلوب وكل قلب ليه صحة",
+  "🧿 حماية للطفل: الخرزة الزرقا بتجمّد الكابوس 5 ثواني، والكف بيضربه برق — وليلة نادرة فيها كل الكوابيس مرة واحدة",
+  "🧊 شكل الألعاب في الإعدادات: 2D، أو شخصيتك مسطحة في عالم 3D، أو 3D كامل بموديلات بلندر",
+  "🌍 العب لوحدك، أو مع صحابك برقم أوضة، أو «مع أي حد» لما يكون فيه حد بيلعب"
  ],
  "en": [
-  "📱 Phones: the floating buttons (helper, chat, level) are now one ⋯ corner button so they never cover the page, and the top bar fits small phones",
-  "▦ 5 home layouts: cards, list, small, big, or light without pictures (from «Me» or ⚙)",
-  "🔎 A search box in every section, and 🔍 to search the whole site",
-  "⚡ Settings split into «Quick» and «All settings», with a cleaner look",
-  "🤝 Before any game: play alone, near you, with friends, or «with anyone» (shown only when someone is online)",
-  "🧘 Rest corner: after a long game, a 20-second eye break and tips",
-  "🌐 Arabic no longer flickers with English and words are not changed (the browser's auto-translate is off)",
-  "🖼 Pictures and libraries no longer vanish when the server is slow, with a backup server",
-  "🕰 The old looks are only in «Back in time» (All versions page)"
+  "🔵🔴 New game «SOMBIE»: the blue wheel picks your savior, the red picks your nightmare — guard the child",
+  "👹 13 legendary nightmares: the Ghoul, the Naddaha, Abu Rigl Maslukha, the Ifrit, the Rukh, Medusa, the Kraken and more — each with hearts, each heart with its own health",
+  "🧿 Child charms: the blue bead freezes the nightmare for 5 s, the khamsa strikes it with lightning — and a rare night with every nightmare at once",
+  "🧊 Game view in settings: 2D, a flat hero in a 3D world, or full 3D with Blender models",
+  "🌍 Play alone, with friends by room code, or «with anyone» when someone is playing"
  ],
  "features": 5
 }
