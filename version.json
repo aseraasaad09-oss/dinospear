@@ -1,20 +1,20 @@
 {
- "v": "V110",
- "ver": "V2.27.0",
+ "v": "V111",
+ "ver": "V2.28.0",
  "date": "2026-12-16",
  "ar": [
-  "🔵🔴 لعبة جديدة «سومبي»: العجلة الزرقا بتختار منقذك والحمرا بتختار كابوسك، واحمي الطفل",
-  "👹 13 كابوس من الأساطير: الغول، النداهة، أبو رجل مسلوخة، العفريت، الرخ، ميدوسا، الكراكن وغيرهم — كل كابوس ليه قلوب وكل قلب ليه صحة",
-  "🧿 حماية للطفل: الخرزة الزرقا بتجمّد الكابوس 5 ثواني، والكف بيضربه برق — وليلة نادرة فيها كل الكوابيس مرة واحدة",
-  "🧊 شكل الألعاب في الإعدادات: 2D، أو شخصيتك مسطحة في عالم 3D، أو 3D كامل بموديلات بلندر",
-  "🌍 العب لوحدك، أو مع صحابك برقم أوضة، أو «مع أي حد» لما يكون فيه حد بيلعب"
+  "🔵🔴 «سومبي» اتعملت من جديد: شكل جديد، حركة أحلى، وإعدادات أوضح",
+  "📴 سومبي بتشتغل من غير نت: أول ما تفتحها بالنت بتتحفظ كلها (الرسوم التلاتية الأبعاد و23 شخصية)، ومن غير نت مفيش أي زرار أونلاين",
+  "✨ حركة: شاشة بداية، لمبات بتجري حوالين العجلة، شرارات مع كل ضربة، القلب بيتكسر حتت، كونفيتي لما تكسب، والشاشة بتحمر لما الطفل يضعف",
+  "🖼 صورة منقذك وصورة الكابوس في شريط اللعب، ومنقذ وكابوس بيتحركوا في الصفحة الرئيسية",
+  "⚙ إعدادات جديدة: كروت لشكل اللعبة، مؤشرات للصوت وحجم الزراير والكاميرا، مفاتيح تشغيل، صور لترتيبات الشاشة، وزرار يرجّع الإعدادات"
  ],
  "en": [
-  "🔵🔴 New game «SOMBIE»: the blue wheel picks your savior, the red picks your nightmare — guard the child",
-  "👹 13 legendary nightmares: the Ghoul, the Naddaha, Abu Rigl Maslukha, the Ifrit, the Rukh, Medusa, the Kraken and more — each with hearts, each heart with its own health",
-  "🧿 Child charms: the blue bead freezes the nightmare for 5 s, the khamsa strikes it with lightning — and a rare night with every nightmare at once",
-  "🧊 Game view in settings: 2D, a flat hero in a 3D world, or full 3D with Blender models",
-  "🌍 Play alone, with friends by room code, or «with anyone» when someone is playing"
+  "🔵🔴 SOMBIE rebuilt: new look, smoother motion, clearer settings",
+  "📴 SOMBIE plays with no internet: the first time it opens online it saves everything (3D engine and all 23 characters); offline there is no online button at all",
+  "✨ Motion: intro, chasing lights around the wheels, sparks on every hit, hearts shatter, confetti when you win, red glow when the child is weak",
+  "🖼 Your savior's and the nightmare's portraits in the game bar, and a moving savior vs nightmare on the home screen",
+  "⚙ New settings: view cards, sliders for sound, button size and camera, switches, layout pictures, and a reset button"
  ],
  "features": 5
 }
