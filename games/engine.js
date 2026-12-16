@@ -47,12 +47,12 @@ export const store = {
 // phones draw fewer pixels and cheaper shadows; every game then watches its own FPS and steps quality down if it lags.
 // levels: 0 full · 1 fewer pixels + shadows every 2nd frame · 2 no shadows · 3 lowest pixels. ?q=0..3 forces a level.
 export const IS_PHONE = matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 600;
-const PR_CAP = [1.5, 1.25, 1, 0.85];   // was 2 — a 3× phone screen then drew 4× the pixels of a 1× one
+const PR_CAP = [2, 1.75, 1.5, 1.25];   // V2.22.1: was 1.5 … 0.85 — on a 3× phone that is ~40% of the screen's pixels, so everything looked blocky like an old screen
 export const quality = { level: 0, forced: false };
 {
   const q = new URLSearchParams(location.search).get('q');
   if (q !== null && /^[0-3]$/.test(q)) { quality.level = +q; quality.forced = true; }
-  else quality.level = Math.min(2, store.get('ds_q', IS_PHONE ? 1 : 0));   // remember what this device could handle last time
+  else quality.level = Math.min(2, store.get('ds_gq', IS_PHONE ? 1 : 0));   // remember what this device could handle last time
 }
 export function autoQuality(renderer, scene, sun) {
   const apply = () => {
@@ -88,20 +88,20 @@ export function autoQuality(renderer, scene, sun) {
     acc += dt; n++;
     if (acc < 2500) return;
     const fps = 1000 * n / acc; acc = 0; n = 0;
-    if (fps < 42 && quality.level < 3) { quality.level++; apply(); warm = now + 1500; store.set('ds_q', Math.min(2, quality.level)); }
-    else if (fps > 58 && quality.level > 0 && ups < 1 && now > 15000) { ups++; quality.level--; apply(); warm = now + 1500; store.set('ds_q', quality.level); }
+    if (fps < 42 && quality.level < 3) { quality.level++; apply(); warm = now + 1500; store.set('ds_gq', Math.min(2, quality.level)); }
+    else if (fps > 58 && quality.level > 0 && ups < 1 && now > 15000) { ups++; quality.level--; apply(); warm = now + 1500; store.set('ds_gq', quality.level); }
   };
   quality.set = l => { quality.level = Math.max(0, Math.min(3, l)); quality.forced = true; apply(); };
   quality.scene = scene; quality.renderer = renderer; window.DS_QUALITY = quality;
   renderer.dsInner = render;
-  import('./ds_gfx3d.js?v=V04').then(m => m.install(renderer, scene, sun, quality)).catch(e => console.warn('ds_gfx3d', e));
+  import('./ds_gfx3d.js?v=V05').then(m => m.install(renderer, scene, sun, quality)).catch(e => console.warn('ds_gfx3d', e));
   return quality;
 }
 
 // ---------- scene ----------
 export function makeWorld(opts) {
   const o = Object.assign({ sky: 0x0b1020, fog: 0x0b1020, fogNear: 18, fogFar: 60, ambient: 0.55, sun: 1.1 }, opts || {});
-  const renderer = new THREE.WebGLRenderer({ antialias: !IS_PHONE, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, PR_CAP[quality.level]));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;   // PCF soft = 4× the shadow cost, barely visible on blocky worlds
   renderer.outputColorSpace = THREE.SRGBColorSpace;

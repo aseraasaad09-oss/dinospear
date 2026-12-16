@@ -62,7 +62,7 @@ async function load() {
 
 // ---------- 3D ----------
 const cv = $('cv');
-const R = new THREE.WebGLRenderer({ canvas: cv, antialias: devicePixelRatio < 2, powerPreference: 'high-performance' });
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
 R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050816);
 const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 400); cam.position.set(0, 1.5, 17);

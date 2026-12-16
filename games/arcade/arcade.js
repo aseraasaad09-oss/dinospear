@@ -116,7 +116,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
     DSHowTo.once('arc-' + cfg.id, { icon: cfg.icon || '🕹️', name: cfg.title, goal: cfg.help, keys: ks.join(' · '), touch: ts.join(' · '),
       tips: ['Your best score is saved — try to beat it! You can also race your friends online from the room button.', 'أحسن رقم ليك بيتحفظ — حاول تكسره! وتقدر تتسابق مع صحابك أونلاين من زرار الأوضة.'] });
   };
-  try { if (window.DSHowTo) howto(); else { const hs = document.createElement('script'); hs.src = new URL('../../assets/js/ds_howto.js?v=V68', import.meta.url).href; hs.onload = howto; document.head.appendChild(hs); } } catch (e) {}
+  try { if (window.DSHowTo) howto(); else { const hs = document.createElement('script'); hs.src = new URL('../../assets/js/ds_howto.js?v=V69', import.meta.url).href; hs.onload = howto; document.head.appendChild(hs); } } catch (e) {}
   // ONLINE V01: race your friends in the same arcade game (room code, live score board) — ../../assets/js/ds_net.js
   const netReady = (n) => { if (window.DSNet) DSNet.race({ game: 'arc-' + cfg.id, title: T(cfg.title[0], cfg.title[1]), onGo: () => start() }); else if ((n || 0) < 40) setTimeout(() => netReady((n || 0) + 1), 300); };
   try { if (!window.DSNet) { const s = document.createElement('script'); s.src = new URL('../../assets/js/ds_net.js?v=V12', import.meta.url).href; document.head.appendChild(s); } netReady(0); } catch (e) {}

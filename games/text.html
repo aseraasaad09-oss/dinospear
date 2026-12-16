@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1020">
 <title>صانع الحكايات · STORY FORGE — DINOSPEAR V10</title>
 <meta property="og:title" content="THE TEXT — DINOSPEAR V08"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
-<script src="../assets/js/ds_howto.js?v=V68" defer></script>
+<script src="../assets/js/ds_howto.js?v=V69" defer></script>
 <link rel="stylesheet" href="ui.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 <script src="../assets/js/rotate.js?v=V912g" data-noask defer></script>
@@ -245,7 +245,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     { k: 'w_extra1', t: 1, en: 'One more thing in the world', ar: 'حاجة كمان في العالم' }, { k: 'w_extra2', t: 1, en: 'Another thing', ar: 'حاجة تانية' }, { k: 'w_extra3', t: 1, en: 'Another thing', ar: 'حاجة تالتة' }, { k: 'w_goal', t: 1, en: 'What must the hero do in the end?', ar: 'البطل لازم يعمل إيه في الآخر؟' }
   ];
   var draft = null, qOpen = { 'Hero': false }, sqCache = null;
-  import('./tt_world.js?v=V2182').then(function (m) { window.TT_SQ = m.storyQuestions; window.TT_IV = m.interview; window.TT_KIND = m.storyKind; window.TT_AN = m.analyse; window.TT_MN = m.MODE_NAMES; window.TT_BRAIN = m.brain; window.TT_TRAITS = m.TRAITS; if (!$('pAsk').hidden) renderQs(); }).catch(function (e) { console.error(e); });
+  import('./tt_world.js?v=V2221').then(function (m) { window.TT_SQ = m.storyQuestions; window.TT_IV = m.interview; window.TT_KIND = m.storyKind; window.TT_AN = m.analyse; window.TT_MN = m.MODE_NAMES; window.TT_BRAIN = m.brain; window.TT_TRAITS = m.TRAITS; if (!$('pAsk').hidden) renderQs(); }).catch(function (e) { console.error(e); });
   function newDraft() { return { id: 'g' + Date.now(), title: '', story: '', ans: { genre: 'story', view: '3d', type: 'adv', shape: 'circle', color: '#22c55e', attack: 'sword', enemy: 'auto', map: 'auto', time: 'auto', weather: 'auto', cam: '3rd', level: '2', goal: 'stars', hand: 'r', joy: 'm', keys: 'both', dash: 'yes', djump: 'no', about: '' }, v: 1, remote: null }; }
   // ---------- V07: the interview — "found in your story" (no question) · basic (must) · optional (more exact) ----------
   var ivCache = null;
@@ -603,7 +603,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
     // V2.18.2: the kind of game (your answer, or what your story says) picks the player. Before, every one-player game was the same platform world.
     var kind = a0.g_kind && a0.g_kind !== 'auto' ? a0.g_kind : (window.TT_KIND ? window.TT_KIND(g.story || '') : null), special = kind && kind !== 'explore';
     if (a0.players !== '2' && !special) { $('pHome').hidden = $('pWrite').hidden = $('pAsk').hidden = true; import('./forge_play.js?v=V02').then(function (m) { m.playForge(Object.assign({}, g, { ans: a0 }), g.spec || readStory(g.story || '', g.title), { mode: a0.view === '2d' ? '2d' : a0.view === '25d' ? '25d' : '3d', onExit: function () { home(); } }); }).catch(function (e) { alertMsg(String(e && e.message || e)); home(); }); return; }
-    if (a0.view !== '2d' || special) { $('pHome').hidden = $('pWrite').hidden = $('pAsk').hidden = true; import('./tt_world.js?v=V2182').then(function (m) { m.playWorld(Object.assign({}, g, { ans: a0 }), { onExit: function () { home(); } }); }).catch(function (e) { alertMsg(T('Could not load the 3D game. Check the internet.', 'اللعبة 3D ما اتحملتش. اتأكد من النت.')); home(); }); return; }
+    if (a0.view !== '2d' || special) { $('pHome').hidden = $('pWrite').hidden = $('pAsk').hidden = true; import('./tt_world.js?v=V2221').then(function (m) { m.playWorld(Object.assign({}, g, { ans: a0 }), { onExit: function () { home(); } }); }).catch(function (e) { alertMsg(T('Could not load the 3D game. Check the internet.', 'اللعبة 3D ما اتحملتش. اتأكد من النت.')); home(); }); return; }
     var spec = g.spec || readStory(g.story, g.title), ans = Object.assign(newDraft().ans, g.ans || {});
     ans.type = 'plat';  // 2D is always seen from the side, never from the top
     G = { g: g, spec: spec, ans: ans, ch: 0, hp: 3, L: null, hero: null, inv: 0, cool: 0, shots: [], key: false, got: 0, shake: 0 };
@@ -753,7 +753,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
   import('three').then(function (m) { THREE = m; }).catch(function () {});
   function initGL() {
     if (R || !THREE) return;
-    var r = new THREE.WebGLRenderer({ antialias: devicePixelRatio < 2 }); r.setPixelRatio(Math.min(devicePixelRatio, 1.5));   /* less lag (⭐ #15) */ r.shadowMap.enabled = true; r.outputColorSpace = THREE.SRGBColorSpace;
+    var r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 1.75));   /* less lag (⭐ #15) */ r.shadowMap.enabled = true; r.outputColorSpace = THREE.SRGBColorSpace;
     r.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; $('play').insertBefore(r.domElement, $('play').firstChild);
     var sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, 0.1, 400);
     var hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.9), sun = new THREE.DirectionalLight(0xffffff, 1.6);

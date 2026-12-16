@@ -73,12 +73,12 @@
   // V2.19.0: 🤖 DINO helper on every page (ds_ai.js) — knows the whole program + the page; optional real AI in the browser
   try {
     var ga = document.currentScript && document.currentScript.src;
-    if (ga && !SAFE && !/[?&]embed/.test(location.search)) addEventListener('load', function () { if (window.DS_AI) return; var sa = document.createElement('script'); sa.src = ga.replace(/guard\.js(\?.*)?$/, 'ds_ai.js?v=V01'); (document.head || document.documentElement).appendChild(sa); });
+    if (ga && !SAFE && !/[?&]embed/.test(location.search)) addEventListener('load', function () { if (window.DS_AI) return; var sa = document.createElement('script'); sa.src = ga.replace(/guard\.js(\?.*)?$/, 'ds_ai.js?v=V02'); (document.head || document.documentElement).appendChild(sa); });
   } catch (e) {}
   // V2.22.0: 💬 global chat on every page (ds_chat.js) — what you write is seen live by everyone who has the program open
   try {
     var gc = document.currentScript && document.currentScript.src;
-    if (gc && !/[?&]embed/.test(location.search) && !/offline\.html/.test(location.pathname)) addEventListener('load', function () { if (window.DSChat) return; var sc = document.createElement('script'); sc.src = gc.replace(/guard\.js(\?.*)?$/, 'ds_chat.js?v=V01'); (document.head || document.documentElement).appendChild(sc); });
+    if (gc && !/[?&]embed/.test(location.search) && !/offline\.html/.test(location.pathname)) addEventListener('load', function () { if (window.DSChat) return; var sc = document.createElement('script'); sc.src = gc.replace(/guard\.js(\?.*)?$/, 'ds_chat.js?v=V02'); (document.head || document.documentElement).appendChild(sc); });
   } catch (e) {}
   // V2.21.0: 🎬 the way back to the Studio zone for tools opened from it (ds_studio.js)
   try {
@@ -117,7 +117,7 @@
   // V2.12.0: the fun layer (motion, gift chests, levels, badges, weekly top players) on every page that has this guard
   try {
     if (!SAFE && !/\/versions\//.test(location.pathname) && !document.getElementById('dsFunJs')) {
-      var fs = document.currentScript, fsrc = fs && fs.src ? fs.src.replace(/guard\.js(\?.*)?$/, 'ds_fun.js?v=V08') : null;
+      var fs = document.currentScript, fsrc = fs && fs.src ? fs.src.replace(/guard\.js(\?.*)?$/, 'ds_fun.js?v=V09') : null;
       if (fsrc) { var f = document.createElement('script'); f.id = 'dsFunJs'; f.src = fsrc; f.async = true; (document.head || document.documentElement).appendChild(f); }
     }
   } catch (e) {}

@@ -122,7 +122,8 @@ window.DS_TOWN_PERF = { run, unmerge, stats: () => stats, merged: () => merged.l
     const capped30 = Math.abs(f - 30) < 1.5;   // a screen locked at 30 Hz (battery saver) is steady, not lagging
     low = f < 40 && !capped30 ? low + 1 : 0; high = f > 58 ? high + 1 : 0;
     const pr = R.getPixelRatio();
-    if (low >= 4 && pr > .75) { R.setPixelRatio(Math.max(.75, pr - .25)); if (R.shadowMap.type !== THREE.PCFShadowMap) { R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.needsUpdate = true; } low = 0; window.DS_AUTOFPS = R.getPixelRatio(); }
+    const floor = Math.min(devicePixelRatio || 1, 1.25);   // V2.22.1: never below this (0.75 looked like an old pixel screen)
+    if (low >= 4 && pr > floor) { R.setPixelRatio(Math.max(floor, pr - .25)); if (R.shadowMap.type !== THREE.PCFShadowMap) { R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.needsUpdate = true; } low = 0; window.DS_AUTOFPS = R.getPixelRatio(); }
     else if (high >= 15 && pr < top) { R.setPixelRatio(Math.min(top, pr + .25)); high = 0; window.DS_AUTOFPS = R.getPixelRatio(); }
   })(t0);
 })();

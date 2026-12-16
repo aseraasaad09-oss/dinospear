@@ -365,7 +365,7 @@ body.playing .lang{display:none}
   function load3D(cb) {
     import('three').then(function (THREE) {
       var gl = $('gl'); gl.style.display = 'block'; cv.style.pointerEvents = 'none';
-      var ren = new THREE.WebGLRenderer({ canvas: gl, antialias: !isTouch, alpha: false }); ren.setPixelRatio(Math.min(isTouch ? 1.5 : 2, devicePixelRatio || 1)); ren.outputColorSpace = THREE.SRGBColorSpace; ren.shadowMap.enabled = !isTouch;
+      var ren = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: false }); ren.setPixelRatio(Math.min(isTouch ? 1.75 : 2, devicePixelRatio || 1)); ren.outputColorSpace = THREE.SRGBColorSpace; ren.shadowMap.enabled = !isTouch;
       var sc3 = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 1, 4000), col = new THREE.Color(hsl(HUE, 40, 14)); sc3.background = col; sc3.fog = new THREE.Fog(col, 900, 2200);
       sc3.add(new THREE.HemisphereLight(0xffffff, new THREE.Color(hsl(HUE, 40, 20)), 1.5)); var sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(300, 800, 400); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -800, right: 800, top: 800, bottom: -800, far: 2000 }); sc3.add(sun);
       var M = function (c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.7 }, o || {})); };

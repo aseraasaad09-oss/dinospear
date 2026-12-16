@@ -150,6 +150,7 @@
   // ---------- the window ----------
   var css = document.createElement('style');
   css.textContent = '#dsAiB{position:fixed;z-index:2147483000;left:10px;top:46%;width:46px;height:46px;border-radius:16px;border:0;cursor:pointer;font-size:24px;background:linear-gradient(135deg,#7c3aed,#db2777);box-shadow:0 8px 20px rgba(124,58,237,.45);color:#fff;touch-action:manipulation}' +
+    '@media (max-height:480px){#dsAiB{width:32px;height:32px;top:28%;left:6px;font-size:17px;border-radius:11px;opacity:.75}}' +
     '#dsAiB:active{transform:scale(.92)}' +
     '#dsAi{position:fixed;z-index:2147483646;right:10px;bottom:10px;width:min(380px,calc(100vw - 20px));height:min(560px,calc(100vh - 20px));display:none;flex-direction:column;background:#0f1430;color:#f1f5ff;border:1px solid rgba(255,255,255,.12);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.55);font:15px "Cairo",system-ui,sans-serif;overflow:hidden}' +
     '#dsAi.on{display:flex}#dsAi header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#4c1d95,#831843)}#dsAi header b{flex:1;font-size:16px}' +

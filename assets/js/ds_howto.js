@@ -26,7 +26,10 @@
     '#dsHow .hd{display:flex;gap:6px;justify-content:center;margin:14px 0 10px}#dsHow .hd i{width:9px;height:9px;border-radius:50%;background:#ffffff33;transition:.2s}#dsHow .hd i.on{background:#fbbf24;width:24px;border-radius:9px}' +
     '#dsHow .hr{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}' +
     '#dsHow button{border:0;border-radius:14px;padding:12px 22px;font:900 16px system-ui,Segoe UI,Tahoma,sans-serif;cursor:pointer;min-width:110px}' +
-    '#dsHow .hn{background:#86efac;color:#052e16}#dsHow .hx{background:#334155;color:#fff}#dsHow .hk{background:transparent;color:#cbd5e1;min-width:0;padding:12px 10px;text-decoration:underline}';
+    '#dsHow .hn{background:#86efac;color:#052e16}#dsHow .hx{background:#334155;color:#fff}#dsHow .hk{background:transparent;color:#cbd5e1;min-width:0;padding:12px 10px;text-decoration:underline}' +
+    // V69: the buttons always stay on screen; on a phone held sideways the card was taller than the screen and 'Next' was cut off
+    '#dsHow .hr{position:sticky;bottom:-16px;margin:0 -20px -16px;padding:10px 20px 14px;background:#0b1022}' +
+    '@media (max-height:480px){#dsHow{padding:8px}#dsHow .hc{max-width:640px;max-height:calc(100dvh - 16px);padding:10px 18px}#dsHow .hi{font-size:30px;margin:0;animation:none}#dsHow h2{font-size:19px;margin:2px 0}#dsHow .hp{font-size:14.5px;line-height:1.5}#dsHow .hs{margin-top:4px;padding-top:4px;font-size:12px}#dsHow .hd{margin:6px 0}#dsHow .hr{bottom:-10px;margin:0 -18px -10px;padding:6px 18px 10px}#dsHow button{padding:9px 20px;font-size:15px}}';
 
   var box = null, cur = null;
   function close(done) {

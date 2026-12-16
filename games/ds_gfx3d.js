@@ -231,11 +231,11 @@ const TM = { [THREE.NoToneMapping]: 0, [THREE.LinearToneMapping]: 1, [THREE.Rein
 export function install(renderer, scene, sun, quality, opts = {}) {
   if (!renderer || renderer.dsGfx) return renderer && renderer.dsGfx;
   // no quality object given → follow the lag-fix level other engines keep in localStorage (ds_q / ds_gfx_lvl)
-  const lsQ = () => { try { const v = localStorage.getItem('ds_q') ?? localStorage.getItem('ds_gfx_lvl'); return v == null ? (PHONE ? 1 : 0) : Math.max(0, Math.min(3, +v | 0)); } catch (e) { return PHONE ? 1 : 0; } };
+  const lsQ = () => { try { const v = localStorage.getItem('ds_gq') ?? localStorage.getItem('ds_gfx_lvl'); return v == null ? (PHONE ? 1 : 0) : Math.max(0, Math.min(3, +v | 0)); } catch (e) { return PHONE ? 1 : 0; } };
   const Q = quality || { level: lsQ(), auto: true };
   const G = { ver: 'V04', on: !OFF, frames: 0, calls: 0, sky: opts.sky !== false, dbg: 0,
     bloom: 0.42,            // kept from V01–V03 (g3d_kit sets it): ×0.12 = how much soft glow covers the picture, ×1.1 = glow on bright things
-    sat: 1.14, contrast: 0.18, vig: 0.26, warm: 1, grain: PHONE ? 0.018 : 0.026, sharp: 0.6, fringe: 0.010,
+    sat: 1.14, contrast: 0.18, vig: 0.26, warm: 1, grain: 0, sharp: 0.6, fringe: 0.010,
     ao: Q0('ao') ? 0 : 0.9, aoRadius: opts.aoRadius || 0.9, aoPower: opts.aoPower || 2.4,
     rays: Q0('rays') ? 0 : 0.55, clouds: 0.85, haze: Q0('haze') ? 0 : 0.32, adapt: Q0('adapt') ? 0 : 1, key: 0.34,
     env: /[?&]env=1/.test(location.search) };   // sky light stays opt-in: in hide.html a full sky light turned warm walls greenish
@@ -289,7 +289,7 @@ export function install(renderer, scene, sun, quality, opts = {}) {
   const hdr = (w, h) => new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), { type: THREE.HalfFloatType, depthBuffer: false });
   const disposeAll = () => { [rt.main, rt.ao, rt.ao2, rt.g, rt.h, rt.ldr].concat(rt.mips, rt.exp).forEach(r => r && r.dispose()); rt.mips = []; rt.exp = []; };
   function ensure(w, h, L) {
-    const msaa = L === 0 && !PHONE ? 4 : 0;
+    const msaa = PHONE ? (L === 0 ? 2 : 0) : 4;   // V05: no film grain (looked like an old TV), real anti-aliasing on every computer level
     const k = w + 'x' + h + ':' + msaa + ':' + L;
     if (k === key) return; key = k;
     disposeAll();

@@ -27,6 +27,7 @@
   // ---------- UI ----------
   var css = document.createElement('style');
   css.textContent = '#dsChatB{position:fixed;z-index:2147482999;left:10px;top:calc(46% + 56px);width:46px;height:46px;border-radius:16px;border:0;cursor:pointer;font-size:22px;background:linear-gradient(135deg,#0ea5e9,#22c55e);color:#fff;box-shadow:0 6px 18px #0006}' +
+    '@media (max-height:480px){#dsChatB{width:32px;height:32px;top:calc(28% + 36px);left:6px;font-size:16px;border-radius:11px;opacity:.75}}' +
     '#dsChatB i{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#ef4444;color:#fff;font:700 12px/20px system-ui;font-style:normal;padding:0 5px}' +
     '#dsChatP{position:fixed;z-index:2147483645;left:10px;bottom:10px;width:min(360px,calc(100vw - 20px));height:min(520px,calc(100vh - 20px));display:none;flex-direction:column;background:#0f172af2;border:1px solid #ffffff26;border-radius:18px;color:#e2e8f0;font:14px system-ui,Tahoma,sans-serif;box-shadow:0 20px 60px #000a;overflow:hidden}' +
     '#dsChatP header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#1e293b;font-weight:800}#dsChatP header small{font-weight:500;color:#94a3b8;flex:1}' +

@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0f172a;color:#fff;fon
 .tb.hl{background:linear-gradient(135deg,#f59e0b,#ef4444)}
 #coins{margin-inline-start:auto}
 #cityName{font-weight:900}
-#card{position:fixed;z-index:6;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,150%);width:min(460px,calc(100% - 24px));box-sizing:border-box;border-radius:22px;padding:14px 16px;transition:transform .3s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#card:not(.on){opacity:0;visibility:hidden;pointer-events:none}#card{position:fixed;z-index:6;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,150%);width:min(460px,calc(100% - 24px));box-sizing:border-box;border-radius:22px;padding:14px 16px;transition:transform .3s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #card.on{transform:translate(-50%,0)}
 #card h3{margin:0 0 4px;font-size:19px}#card p{margin:2px 0 10px;opacity:.85;font-size:13.5px;line-height:1.5}
 .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -32,6 +32,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0f172a;color:#fff;fon
 #joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.55)}
 #help{position:fixed;z-index:4;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:12px;padding:5px 12px;border-radius:999px;opacity:.85;white-space:nowrap}
 @media (pointer:coarse){#joy{display:block}#help{display:none}#card{bottom:max(186px,calc(env(safe-area-inset-bottom) + 176px))}}
+@media (pointer:coarse) and (max-height:480px){#card{bottom:12px}}
 #bg{position:fixed;inset:0;z-index:40;background:rgba(2,6,23,.7);display:none;align-items:center;justify-content:center;padding:12px}
 #bg.on{display:flex}
 #pn{width:min(500px,100%);box-sizing:border-box;max-height:min(88vh,760px);overflow:auto;border-radius:22px;padding:14px 16px}
@@ -192,8 +193,8 @@ async function loadCoins() { try { COINS = await rpc('city_land_coins'); } catch
 
 // ---------- scene ----------
 const cv = $('cv'), low = matchMedia('(pointer:coarse)').matches && innerWidth < 1000;
-const R = new THREE.WebGLRenderer({ canvas: cv, antialias: !low });
-R.setPixelRatio(Math.min(devicePixelRatio, low ? 1.5 : 2)); R.setSize(innerWidth, innerHeight, false);
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+R.setPixelRatio(Math.min(devicePixelRatio, low ? 1.75 : 2)); R.setSize(innerWidth, innerHeight, false);
 R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = !low; R.shadowMap.type = THREE.PCFSoftShadowMap;
 const S = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 70 : 55, innerWidth / innerHeight, .1, 500);
@@ -549,5 +550,5 @@ addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); ca
 })();
 window.DS_LAND = { me, rpc, enterCity, design: openDesigner, lay: () => LAY, cities: () => CITIES, plots: () => PLOTS, view: (d, p) => { dist = d; pitch = p; } };
 </script>
-<script src="../assets/js/ds_ver.js?v=V14"></script>
+<script src="../assets/js/ds_ver.js?v=V15"></script>
 </body></html>

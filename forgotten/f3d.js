@@ -27,7 +27,7 @@ export const IS_PHONE = matchMedia('(pointer:coarse)').matches || Math.min(scree
 export function qualityLevel(hd) {
   const q = new URLSearchParams(location.search).get('q');
   if (q !== null && /^[0-3]$/.test(q)) return +q;
-  const saved = Math.min(2, +store.get('ds_q', IS_PHONE ? 1 : 0) || 0);
+  const saved = Math.min(2, +store.get('ds_gq', IS_PHONE ? 1 : 0) || 0);
   return hd ? Math.min(saved, IS_PHONE ? 1 : 0) : saved;
 }
 
@@ -56,8 +56,8 @@ export function noise(d = 0.25, vol = 0.12) {
 export function createWorld(opt = {}) {
   const Q = qualityLevel(!!opt.hd);
   const canvas = document.createElement('canvas'); canvas.id = 'gl'; document.body.prepend(canvas);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: Q <= 1, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, [2, 1.5, 1.15, 0.85][Q]));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, [2, 1.75, 1.5, 1.25][Q]));
   renderer.setSize(innerWidth, innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = opt.exposure || 1.05;
@@ -84,7 +84,7 @@ export function createWorld(opt = {}) {
   // If it cannot load, fall back to the old bloom.
   let composer = null, bloom = null;
   const oldBloom = () => { if (opt.bloom && Q <= 1) buildBloom(); };
-  if (Q <= 2) import('../games/ds_gfx3d.js?v=V04').then(m => { if (!m.install(renderer, scene, sun, { level: Q })) oldBloom(); }).catch(oldBloom); else oldBloom();
+  if (Q <= 2) import('../games/ds_gfx3d.js?v=V05').then(m => { if (!m.install(renderer, scene, sun, { level: Q })) oldBloom(); }).catch(oldBloom); else oldBloom();
   function buildBloom() {
     Promise.all([
       import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'),

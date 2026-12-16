@@ -341,7 +341,7 @@ export async function playWorld(g, opts) {
 
   await preload(ALL_MODELS);
   // less lag (⭐ #15): no MSAA on phones, cheaper shadows, and the shared auto-quality (fewer pixels / no shadows when it lags)
-  const renderer = new THREE.WebGLRenderer({ antialias: !IS_PHONE, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   root.insertBefore(renderer.domElement, root.firstChild);

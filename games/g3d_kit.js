@@ -23,7 +23,7 @@ export const store = {
 };
 export const IS_PHONE = matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 600;
 const qParam = new URLSearchParams(location.search).get('q');
-export const QUALITY = qParam !== null && /^[0-3]$/.test(qParam) ? +qParam : store.get('ds_q', IS_PHONE ? 1 : 0);
+export const QUALITY = qParam !== null && /^[0-3]$/.test(qParam) ? +qParam : store.get('ds_gq', IS_PHONE ? 1 : 0);
 
 // ---------- sound (tiny synth, no files) ----------
 let ac = null;
@@ -39,8 +39,8 @@ export function beep(f, d, type, vol) {
 
 // ---------- renderer ----------
 export function makeRenderer(canvas, opts = {}) {
-  const r = new THREE.WebGLRenderer({ canvas, antialias: QUALITY < 2, alpha: !!opts.alpha, powerPreference: 'high-performance' });
-  r.setPixelRatio(Math.min(devicePixelRatio || 1, [1.5, 1.25, 1, 0.85][QUALITY] || 1));
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: !!opts.alpha, powerPreference: 'high-performance' });
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, [2, 1.75, 1.5, 1.25][QUALITY] || 1.5));
   r.outputColorSpace = THREE.SRGBColorSpace;
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = opts.exposure || 1.05;
   r.shadowMap.enabled = QUALITY < 2; r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -102,7 +102,7 @@ export function followSun(sun, x, y, z) {
 export function makePost(renderer, scene, camera, o = {}) {
   if (QUALITY < 3 && o.bloom !== false) {
     let sun = null; scene.traverse(x => { if (!sun && x.isDirectionalLight && x.castShadow) sun = x; });
-    import('./ds_gfx3d.js?v=V04').then(m => {
+    import('./ds_gfx3d.js?v=V05').then(m => {
       const G = m.install(renderer, scene, sun, { level: QUALITY }, { sky: false, rim: false, aoRadius: o.aoRadius || 1.1 });
       if (G && o.strength) G.bloom = Math.min(0.75, 0.25 + o.strength * 0.4);
     }).catch(e => console.warn('ds_gfx3d', e));
