@@ -1,5 +1,25 @@
 [
  {
+  "v": "V111",
+  "ver": "V2.28.0",
+  "date": "2026-12-16",
+  "ar": [
+   "🔵🔴 «سومبي» اتعملت من جديد: شكل جديد، حركة أحلى، وإعدادات أوضح",
+   "📴 سومبي بتشتغل من غير نت: أول ما تفتحها بالنت بتتحفظ كلها (الرسوم التلاتية الأبعاد و23 شخصية)، ومن غير نت مفيش أي زرار أونلاين",
+   "✨ حركة: شاشة بداية، لمبات بتجري حوالين العجلة، شرارات مع كل ضربة، القلب بيتكسر حتت، كونفيتي لما تكسب، والشاشة بتحمر لما الطفل يضعف",
+   "🖼 صورة منقذك وصورة الكابوس في شريط اللعب، ومنقذ وكابوس بيتحركوا في الصفحة الرئيسية",
+   "⚙ إعدادات جديدة: كروت لشكل اللعبة، مؤشرات للصوت وحجم الزراير والكاميرا، مفاتيح تشغيل، صور لترتيبات الشاشة، وزرار يرجّع الإعدادات"
+  ],
+  "en": [
+   "🔵🔴 SOMBIE rebuilt: new look, smoother motion, clearer settings",
+   "📴 SOMBIE plays with no internet: the first time it opens online it saves everything (3D engine and all 23 characters); offline there is no online button at all",
+   "✨ Motion: intro, chasing lights around the wheels, sparks on every hit, hearts shatter, confetti when you win, red glow when the child is weak",
+   "🖼 Your savior's and the nightmare's portraits in the game bar, and a moving savior vs nightmare on the home screen",
+   "⚙ New settings: view cards, sliders for sound, button size and camera, switches, layout pictures, and a reset button"
+  ],
+  "features": 5
+ },
+ {
   "v": "V110",
   "ver": "V2.27.0",
   "date": "2026-12-16",
