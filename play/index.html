@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حمّل ASER WORLD — نسخة تجريبية | داينوسبير</title>
+<meta name="description" content="حمّل النسخة التجريبية من ASER WORLD للكمبيوتر ببلاش، والعب أونلاين مع أصحابك.">
+<meta property="og:title" content="ASER WORLD V22 — نسخة تجريبية للتحميل"><meta property="og:description" content="للكمبيوتر، ببلاش. دي مش اللعبة الأصلية، جرّبها وقول لنا الغلطات."><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/play/cover.jpg">
+<link rel="icon" href="../favicon.svg">
+<style>
+:root{--ink:#10243a;--bg:#eaf4ff;--blue:#1c6bd0;--go:#1f7a2e}
+*{box-sizing:border-box}body{margin:0;font:18px/1.7 "Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:20px 16px 56px}img{display:block;width:100%;height:auto;border-radius:12px}
+h1{font-size:clamp(28px,7vw,42px);line-height:1.25;margin:22px 0 6px}h2{font-size:22px;margin:34px 0 6px}
+.test{background:#ffe9a8;border-radius:10px;padding:12px 16px;margin:14px 0;font-weight:600}
+button,.alt a{font:inherit}button{width:100%;min-height:64px;border:0;border-radius:12px;background:var(--go);color:#fff;font-size:22px;font-weight:700;cursor:pointer;margin-top:10px}
+button:hover{background:#17621f}button:disabled{background:#5d7186;cursor:default}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffb300;outline-offset:3px}
+progress{width:100%;height:16px;margin-top:14px;accent-color:var(--blue)}#msg{min-height:30px;margin:6px 0 0}
+ol{padding-inline-start:24px;margin:6px 0}a{color:#0b4ea2}summary{cursor:pointer;padding:10px 0}code{direction:ltr;unicode-bidi:isolate;background:#fff;padding:2px 6px;border-radius:5px;word-break:break-all}
+</style>
+</head>
+<body><main>
+<img src="cover.jpg" width="1280" height="720" alt="صورة من لعبة ASER WORLD">
+<h1>حمّل ASER WORLD V22</h1>
+<p class="test">دي نسخة تجريبية، مش اللعبة الأصلية. لو لقيت غلطة أو عندك فكرة، اكتبها في <a href="https://discord.gg/zyqsh6mMw">سيرفر الديسكورد</a>.</p>
+<p>للكمبيوتر (ويندوز 64‑بت). حجم الملف 181 ميجا، وببلاش.</p>
+<button id="go">حمّل اللعبة</button>
+<progress id="bar" max="100" value="0" hidden></progress>
+<p id="msg" role="status"></p>
+<h2>بعد ما يتحمّل</h2>
+<ol>
+<li>دوس كليك يمين على الملف واختار Extract All عشان تفك الضغط.</li>
+<li>افتح الفولدر ودوس على <code>Aser World.exe</code>.</li>
+<li>ويندوز ممكن يطلّع رسالة إن البرنامج مش معروف، لأن اللعبة جديدة ومفيهاش توقيع شركة. القرار ليك: لو مش مطمّن، ما تشغّلهاش.</li>
+</ol>
+<h2>العب مع صاحبك</h2>
+<p>صاحبك يدخل اللعبة، وهيلاقي كود أوضة من 6 أرقام تحت على الشمال. إنت دوس PLAY WITH FRIENDS واكتب الكود. ولو عايز أي حد فاتح أوضة، دوس PLAY ONLINE.</p>
+<p>الأونلاين لسه بيتجرّب، وممكن ما يشتغلش على بعض شبكات الموبايل.</p>
+<details><summary>التحميل ما اشتغلش؟</summary>
+<p>حمّل الأربع أجزاء دول في فولدر واحد، وبعدين افتح CMD في نفس الفولدر واكتب السطر اللي تحت.</p>
+<ol id="parts"></ol>
+<p><code>copy /b aserworld_v22.part00+aserworld_v22.part01+aserworld_v22.part02+aserworld_v22.part03 ASER_WORLD_V22.zip</code></p>
+</details>
+</main>
+<script>
+const BASE='https://raw.githubusercontent.com/aseraasaad09-oss/dinospear/game-files/aserworld_v22.part0', N=4, SIZE=190290673,
+ SHA='430dffbdd2168528bc042fd40078a5e404b365809712f29514ae670aa3c5f0a4', $=id=>document.getElementById(id);
+for(let i=0;i<N;i++){const li=document.createElement('li'),a=document.createElement('a');a.href=BASE+i;a.textContent='الجزء '+(i+1);li.append(a);$('parts').append(li)}
+const phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+if(phone)$('msg').textContent='إنت على موبايل، والنسخة دي للكمبيوتر بس. افتح الصفحة دي من الكمبيوتر.';
+let url=null;
+function save(){const a=document.createElement('a');a.href=url;a.download='ASER_WORLD_V22_TEST_Windows.zip';document.body.append(a);a.click();a.remove()}
+async function part(i,got,tick){
+ for(let t=0;;t++){got[i]=0;try{
+  const r=await fetch(BASE+i);if(!r.ok)throw Error(r.status);const rd=r.body.getReader(),c=[];
+  for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);got[i]+=value.length;tick()}
+  return new Blob(c)}catch(e){if(t>=2)throw e;await new Promise(s=>setTimeout(s,1500))}}}
+$('go').onclick=async()=>{
+ if(url){save();return}
+ const b=$('go'),bar=$('bar'),m=$('msg'),got=[];b.disabled=true;b.textContent='بيتحمّل…';bar.hidden=false;
+ const tick=()=>{const s=got.reduce((a,x)=>a+(x||0),0);bar.value=s/SIZE*100;m.textContent=Math.round(s/1048576)+' من 181 ميجا. سيب الصفحة مفتوحة.'};
+ try{const p=[];for(let i=0;i<N;i++)p.push(await part(i,got,tick));
+  const blob=new Blob(p,{type:'application/zip'});if(blob.size!==SIZE)throw Error('size');
+  m.textContent='بنتأكد إن الملف سليم…';
+  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(h!==SHA)throw Error('sha');
+  url=URL.createObjectURL(blob);save();m.textContent='اتحمّل. هتلاقيه في فولدر التنزيلات.';b.textContent='احفظ الملف تاني'
+ }catch(e){m.textContent='التحميل وقف. اتأكد من النت ودوس تاني، أو استخدم الأجزاء اللي تحت.';b.textContent='جرّب تاني'}
+ b.disabled=false};
+</script>
+</body></html>
