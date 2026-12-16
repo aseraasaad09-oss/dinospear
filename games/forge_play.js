@@ -96,10 +96,18 @@ export function playForge(game, spec, opts = {}) {
 
   // ----- state -----
   const st = { ch: 0, hp: 3, coins: 0, score: 0, paused: true, level: null };
-  const hero = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), ground: false, face: 1, atk: 0, inv: 0, obj: new THREE.Group() };
+  const hero = { yaw: 0, stride: 0, pos: new THREE.Vector3(), vel: new THREE.Vector3(), ground: false, face: 1, atk: 0, inv: 0, obj: new THREE.Group() };
   S.add(hero.obj);
   glb('dinospear_mascot.glb').then(g => { if (!g) { hero.obj.add(new THREE.Mesh(new THREE.CapsuleGeometry(.4, .8), new THREE.MeshStandardMaterial({ color: '#f97316' }))); return; }
-    const m = g.scene.clone(true), b = new THREE.Box3().setFromObject(m), s = 1.7 / (b.max.y - b.min.y); m.scale.setScalar(s); m.position.y = -b.min.y * s - .85; m.rotation.y = Math.PI / 2; hero.model = m; hero.obj.add(m); });
+    const m = g.scene.clone(true), b = new THREE.Box3().setFromObject(m), s = 1.7 / (b.max.y - b.min.y); m.scale.setScalar(s); m.position.y = -b.min.y * s - .85; m.rotation.y = Math.PI / 2; hero.model = m; hero.obj.add(m); hero.obj.rotation.y = hero.yaw; rigLegs(m, b); });
+  // the mascot is one static model: collect the parts of each leg under a hip pivot, so they can swing
+  function rigLegs(m, b) {
+    m.updateMatrixWorld(true); const h = b.max.y - b.min.y, cx = (b.min.x + b.max.x) / 2, parts = [[], []], inv = m.matrixWorld.clone().invert();
+    m.traverse(o => { if (!o.isMesh) return; const q = new THREE.Box3().setFromObject(o).applyMatrix4(inv), c = q.getCenter(new THREE.Vector3()), sz = q.getSize(new THREE.Vector3());
+      if (q.max.y < b.min.y + h * .36 && c.z > b.min.z + (b.max.z - b.min.z) * .4 && sz.y < h * .4) parts[c.x > cx ? 1 : 0].push([o, c]); });
+    if (!parts[0].length || !parts[1].length) return;
+    hero.legs = parts.map(ps => { const g = new THREE.Group(), n = ps.length; g.position.set(ps.reduce((a, q) => a + q[1].x, 0) / n, b.min.y + h * .34, ps.reduce((a, q) => a + q[1].z, 0) / n); m.add(g); g.updateMatrixWorld(true); ps.forEach(q => g.attach(q[0])); return g; });
+  }
 
   // ----- level from a chapter -----
   function buildLevel(i) {
@@ -124,7 +132,7 @@ export function playForge(game, spec, opts = {}) {
       else if (kind < .8) { const w = 3 + rr() * 2.5, y = 1.2 + rr() * 2.6; plat(x + w / 2, y, w, .7, deep, pm, kind > .7 ? 2 + rr() * 2 : 0); x += w; }
       else { for (let k = 0; k < 3; k++) { plat(x + 1, 1 + k * 1.3, 2, .6); x += 2.6; } }
       if (rr() < .7) coins.push({ p: new THREE.Vector3(x - 1.5, (plats[plats.length - 1].m.position.y + plats[plats.length - 1].h / 2) + 1.3, 0) });
-      if (rr() < .25 + i * .05) foes.push({ x: x - 2.5, y: plats[plats.length - 1].m.position.y + plats[plats.length - 1].h / 2, home: x - 2.5, dir: 1, alive: true });
+      if (rr() < .25 + i * .05) { const pl = plats[plats.length - 1]; if (pl.w >= 2.6) foes.push({ x: pl.m.position.x, y: pl.m.position.y + pl.h / 2, pl, off: 0, range: Math.min(3, pl.w / 2 - .8), dir: 1, alive: true }); }   // V03: walks on its own platform only, never in the air
     }
     x += 3; plat(x + 4, 0, 10, 4, deep, gm); const goal = new THREE.Vector3(x + 6, 0, 0);
     // props, coins, foes, goal (Blender models)
@@ -133,16 +141,22 @@ export function playForge(game, spec, opts = {}) {
     const coinGeo = new THREE.CylinderGeometry(.35, .35, .08, 24), coinMat = new THREE.MeshStandardMaterial({ color: '#facc15', metalness: 1, roughness: .2, emissive: '#7c5800', emissiveIntensity: .4 });
     coins.forEach(c => { c.m = new THREE.Mesh(coinGeo, coinMat); c.m.rotation.x = Math.PI / 2; c.m.position.copy(c.p); c.m.castShadow = true; g.add(c.m); });
     foes.forEach((f, k) => { f.g = new THREE.Group(); f.g.position.set(f.x, f.y, 0); g.add(f.g);
-      glb(theme.enemy[k % theme.enemy.length]).then(m => { if (!m) return; const o = m.scene.clone(true), b = new THREE.Box3().setFromObject(o), s = 1.2 / Math.max(.01, b.max.y - b.min.y); o.scale.setScalar(s); o.position.y = -b.min.y * s; o.rotation.y = -Math.PI / 2; f.g.add(o);
-        if (m.animations.length) { f.mix = new THREE.AnimationMixer(o); m.animations.forEach(a => f.mix.clipAction(a).play()); } }); });
+      glb(theme.enemy[k % theme.enemy.length]).then(m => { if (!m) return; const o = m.scene.clone(true), b = new THREE.Box3().setFromObject(o), s = 1.2 / Math.max(.01, b.max.y - b.min.y); o.scale.setScalar(s); o.position.y = -b.min.y * s; o.rotation.y = Math.PI / 2; f.g.add(o);   // V03: every kit model looks at +Z, so +90 makes it look where it walks (was -90 = walking backwards)
+        if (m.animations.length) { f.mix = new THREE.AnimationMixer(o); f.mix.timeScale = 1.9; m.animations.forEach(a => f.mix.clipAction(a).play()); } }); });
     glb('objects/o151.glb').then(m => { if (!m) return; const o = m.scene.clone(true); o.scale.setScalar(1.8); o.position.copy(goal); g.add(o); });
     glb('../forge/backdrop_' + theme.kit + '.glb').then(gl => { if (!gl || st.level.g !== g) return; const b = gl.scene.clone(true); b.traverse(o => { if (o.isMesh) o.castShadow = false; }); b.position.set(len / 2, -2, mode === '2d' ? -12 : 0); if (mode === '2d') b.scale.setScalar(.5); g.add(b); st.level.back = b; });
     S.add(g);
     st.level = { g, plats, coins, foes, movers, goal, len, deep };
-    hero.pos.set(0, 1, 0); hero.vel.set(0, 0, 0); hero.inv = 1;
+    hero.pos.set(0, 1, 0); hero.vel.set(0, 0, 0); hero.inv = 1; hero.yaw = 0; hero.face = 1;
   }
 
   // ----- input -----
+  const view = { yaw: -.35, pitch: .42, dist: innerWidth < innerHeight ? 11 : 8.5 };   // 3D: camera behind the hero, drag to look around
+  const turn = (a, b, k, dt) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * (1 - Math.exp(-k * dt));   // shortest way round
+  let vid = null, vx = 0, vy = 0;
+  cv.addEventListener('pointerdown', e => { if (mode !== '3d') return; vid = e.pointerId; vx = e.clientX; vy = e.clientY; cv.setPointerCapture(vid); });
+  cv.addEventListener('pointermove', e => { if (e.pointerId !== vid) return; view.yaw += (e.clientX - vx) * .006; view.pitch = Math.min(1.1, Math.max(.08, view.pitch + (e.clientY - vy) * .004)); vx = e.clientX; vy = e.clientY; });
+  cv.addEventListener('pointerup', () => { vid = null; }); cv.addEventListener('pointercancel', () => { vid = null; });
   const key = {}; const joy = { x: 0, y: 0 };
   const kd = e => { key[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); }, ku = e => { key[e.code] = false; };
   addEventListener('keydown', kd); addEventListener('keyup', ku);
@@ -206,9 +220,10 @@ export function playForge(game, spec, opts = {}) {
     L.movers.forEach(p => { p.t += dt; const nx = p.x0 + Math.sin(p.t) * p.move; p.dx = nx - p.m.position.x; p.m.position.x = nx; });
     let ix = (key.ArrowRight || key.KeyD ? 1 : 0) - (key.ArrowLeft || key.KeyA ? 1 : 0) + joy.x;
     let iz = mode === '3d' ? ((key.ArrowDown || key.KeyS ? 1 : 0) - (key.ArrowUp || key.KeyW ? 1 : 0) + joy.y) : 0;
-    if (EN === false && mode !== '3d') { /* arrows mean the same on screen in RTL too */ }
-    const sp = 7; hero.vel.x = THREE.MathUtils.damp(hero.vel.x, ix * sp, 12, dt); hero.vel.z = THREE.MathUtils.damp(hero.vel.z, iz * sp * .8, 12, dt);
+    if (mode === '3d') { const f = -iz, c = Math.cos(view.yaw), s = Math.sin(view.yaw), l = Math.max(1, Math.hypot(ix, f)), r = ix; ix = (f * c - r * s) / l; iz = (f * s + r * c) / l; }   // W = away from the camera, always
+    const sp = 7; hero.vel.x = THREE.MathUtils.damp(hero.vel.x, ix * sp, 12, dt); hero.vel.z = THREE.MathUtils.damp(hero.vel.z, iz * sp, 12, dt);
     if (Math.abs(ix) > .1) hero.face = Math.sign(ix);
+    hero.move = Math.hypot(ix, iz); if (hero.move > .15) hero.yaw = Math.atan2(-iz, ix);   // keeps the last direction when you stop
     if ((key.Space || key.KeyW && mode !== '3d' || key.ArrowUp && mode !== '3d' || jumpQ > 0) && hero.ground) { hero.vel.y = 11.5; hero.ground = false; jumpQ = 0; }
     jumpQ = Math.max(0, jumpQ - dt);
     hero.vel.y -= 30 * dt;
@@ -235,9 +250,9 @@ export function playForge(game, spec, opts = {}) {
     // coins
     L.coins.forEach(c => { if (!c.got) { c.m.rotation.z += dt * 3; if (c.m.position.distanceTo(p) < 1.1) { c.got = true; c.m.visible = false; st.coins++; st.score += 10; hud(); } } });
     // foes: patrol; stomp or spear them
-    L.foes.forEach(f => { if (!f.alive) return; f.mix && f.mix.update(dt); f.g.position.x += f.dir * 1.6 * dt; if (Math.abs(f.g.position.x - f.home) > 2) f.dir *= -1; f.g.rotation.y = f.dir > 0 ? 0 : Math.PI;
+    L.foes.forEach(f => { if (!f.alive) return; f.mix && f.mix.update(dt); f.off += f.dir * 1.6 * dt; if (Math.abs(f.off) > f.range) { f.off = f.range * Math.sign(f.off); f.dir *= -1; } f.g.position.x = f.pl.m.position.x + f.off; f.g.rotation.y = turn(f.g.rotation.y, f.dir > 0 ? 0 : Math.PI, 9, dt);
       const d = f.g.position.clone().add(new THREE.Vector3(0, .6, 0)).sub(p);
-      if (hero.atk > 0 && Math.abs(d.y) < 1.4 && Math.abs(d.z) < 1.5 && d.x * hero.face > -.3 && Math.abs(d.x) < 2.2) { f.alive = false; f.g.visible = false; st.score += 50; hud(); return; }
+      if (hero.atk > 0 && Math.abs(d.y) < 1.4 && Math.abs(d.z) < 1.5 && (mode === '3d' ? d.x * Math.cos(hero.yaw) - d.z * Math.sin(hero.yaw) : d.x * hero.face) > -.3 && Math.abs(d.x) < 2.2) { f.alive = false; f.g.visible = false; st.score += 50; hud(); return; }
       if (Math.abs(d.x) < .9 && Math.abs(d.z) < 1 && Math.abs(d.y) < 1.4) { if (hero.vel.y < -1 && d.y < -.3) { f.alive = false; f.g.visible = false; hero.vel.y = 9; st.score += 50; } else hurt(); } });
     // goal
     if (p.distanceTo(L.goal) < 2.2) { st.paused = true; st.score += 100; quiz(st.ch); }
@@ -245,12 +260,13 @@ export function playForge(game, spec, opts = {}) {
   // ----- camera + draw -----
   function frame(dt) {
     const p = hero.pos, o = hero.obj; o.position.copy(p);
-    const tgtRot = mode === '3d' && (Math.abs(hero.vel.x) + Math.abs(hero.vel.z) > .5) ? Math.atan2(hero.vel.x, hero.vel.z) - Math.PI / 2 : hero.face > 0 ? 0 : Math.PI;
-    o.rotation.y = THREE.MathUtils.damp(o.rotation.y, tgtRot, 14, dt);
-    const sq = hero.ground ? 1 + Math.sin(performance.now() / 90) * .03 * Math.min(1, Math.abs(hero.vel.x)) : 1 + THREE.MathUtils.clamp(hero.vel.y / 40, -.12, .15);
+    o.rotation.y = turn(o.rotation.y, hero.yaw, 14, dt);
+    const spd = Math.hypot(hero.vel.x, hero.vel.z), walk = hero.ground && !st.paused ? Math.min(1, spd / 5) : 0; hero.stride += spd * dt * 2.4; hero.walk = THREE.MathUtils.damp(hero.walk || 0, walk, 14, dt);
+    if (hero.legs) hero.legs.forEach((g, n) => { g.rotation.x = hero.ground ? Math.sin(hero.stride + n * Math.PI) * .75 * hero.walk : THREE.MathUtils.damp(g.rotation.x, n ? -.5 : .35, 10, dt); });
+    const sq = hero.ground ? 1 + Math.sin(hero.stride * 2) * .025 * hero.walk : 1 + THREE.MathUtils.clamp(hero.vel.y / 40, -.12, .15);
     o.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)); if (hero.model) hero.model.rotation.z = hero.atk > 0 ? -.5 : 0;
     o.visible = hero.inv <= 0 || Math.floor(performance.now() / 90) % 2 === 0;
-    if (mode === '3d') { persp.position.lerp(new THREE.Vector3(p.x - 7, p.y + 5, p.z + 9), 1 - Math.exp(-4 * dt)); persp.lookAt(p.x + 2, p.y + 1, p.z); }
+    if (mode === '3d') { const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), d = view.dist * Math.cos(view.pitch); persp.position.lerp(new THREE.Vector3(p.x - cy * d, p.y + 1 + view.dist * Math.sin(view.pitch), p.z - sy * d), 1 - Math.exp(-9 * dt)); persp.lookAt(p.x + cy * 1.5, p.y + .9, p.z + sy * 1.5); }
     else if (mode === '25d') { persp.position.lerp(new THREE.Vector3(p.x + 2, p.y + 3, 16), 1 - Math.exp(-5 * dt)); persp.lookAt(p.x + 2, p.y + 1.5, 0); }
     else { const cy = THREE.MathUtils.damp(ortho.position.y || 3, Math.max(3, p.y + 1), 5, dt); ortho.position.set(p.x + 3, cy, 30); ortho.lookAt(p.x + 3, cy, 0); }
     if (st.level && st.level.back) st.level.back.position.x = st.level.len / 2 + (p.x - st.level.len / 2) * (mode === '2d' ? .8 : .45);   // far layer moves slower = depth
@@ -261,5 +277,5 @@ export function playForge(game, spec, opts = {}) {
   R.setAnimationLoop(now => { if (!alive) return; const dt = Math.min(.04, (now - last) / 1000); last = now; if (!st.paused) step(dt); frame(dt); });
   function exit() { alive = false; R.setAnimationLoop(null); R.dispose(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', size); root.remove(); css.remove(); document.body.style.overflow = ''; opts.onExit && opts.onExit(); }
   setMode(mode); intro(0);
-  return { exit, st, hero };
+  return { exit, st, hero, view, setMode };
 }

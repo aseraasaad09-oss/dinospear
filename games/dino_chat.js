@@ -98,7 +98,7 @@
   }
   function play() {
     var g = cur && cur.game; if (!g) return;
-    import('./forge_play.js?v=V02').then(function (m) { m.playForge({ title: g.title, story: g.text }, null, { mode: g.mode || '3d', onExit: function () {} }); })
+    import('./forge_play.js?v=V03').then(function (m) { m.playForge({ title: g.title, story: g.text }, null, { mode: g.mode || '3d', onExit: function () {} }); })
       .catch(function (e) { bot(T('اللعبة ما اشتغلتش: ', 'The game did not start: ') + (e && e.message || e)); });
   }
   function modePills() { document.querySelectorAll('[data-mode]').forEach(function (b) { b.classList.toggle('on', !!(cur && cur.game && cur.game.mode === b.dataset.mode)); }); }

@@ -210,7 +210,7 @@ GATES.forEach((g) => { const p = copy('portal'); p.position.set(g.pos[0], 0, g.p
 
 // ---------- the player: the Blender dino ----------
 function dino(color) {
-  const g = new THREE.Group(), d = copy('hero_dino'); d.rotation.y = -Math.PI / 2; d.scale.setScalar(1.25); tint(d, 'Paint', color); g.add(d);
+  const g = new THREE.Group(), d = copy('hero_dino'); d.scale.setScalar(1.25); tint(d, 'Paint', color); g.add(d);
   g.userData.parts = ['legL', 'legR', 'armL', 'armR', 'tail'].reduce((o, n) => { o[n] = d.getObjectByName(n); return o; }, {}); return g;
 }
 const me = dino('#22c55e'); scene.add(me); me.position.copy(P.myBase).add(new THREE.Vector3(4, 0, -12));

@@ -1,16 +1,16 @@
 {
  "v": "V104",
- "ver": "V2.22.1",
+ "ver": "V2.23.2",
  "date": "2026-12-16",
  "ar": [
-  "ألعاب الـ3D بقت واضحة على الموبايل: دقة أعلى وحواف ناعمة ومن غير حبيبات",
-  "زراير شرح اللعبة بقت باينة والموبايل بالعرض",
-  "الزراير الجانبية صغرت ومابقتش تغطي الجويستيك"
+  "ستوري فورج: الحيوانات والبطل بيمشوا لقدام مش بضهرهم، ومحدش بيمشي في الهوا",
+  "ستوري فورج 3D: كاميرا ورا البطل، اسحب عشان تبص حواليك",
+  "حرب الدينو: الديناصور وشه ناحية ما بيمشي ويضرب"
  ],
  "en": [
-  "3D games are sharp on phones: higher resolution, smooth edges, no grain",
-  "Tutorial buttons stay visible in landscape",
-  "Side buttons are smaller and off the joystick"
+  "Story Forge: animals and the hero walk forward, and nobody walks in the air",
+  "Story Forge 3D: camera behind the hero, drag to look around",
+  "DINO WAR: the dino faces where it walks and shoots"
  ],
  "features": 18
 }
