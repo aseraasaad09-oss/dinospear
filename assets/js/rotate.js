@@ -4,6 +4,7 @@
 (function () {
   var touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   var me = document.currentScript, noAsk = me && me.hasAttribute('data-noask'), inFrame = window.top !== window;
+  try { if (me && me.src && !noAsk) window.DS_GAME = true; if (me && me.src && !window.DS_LOOK) { var lk = document.createElement('script'); lk.src = me.src.replace(/rotate\.js(\?.*)?$/, 'ds_look.js?v=V01'); (document.head || document.documentElement).appendChild(lk); } } catch (e) {}   // V2.24.0: ⚙ Settings center look
   // V04: every game also gets the ⚙ "move / resize controls" editor (touch_layout.js next to this file)
   try { if (me && me.src && !window.DS_TL) { var tl = document.createElement('script'); tl.src = me.src.replace(/rotate\.js(\?.*)?$/, 'touch_layout.js?v=V67'); tl.defer = true; document.head.appendChild(tl); } } catch (e) {}
   // V08: change any keyboard key in every game + ⚙ / F2 on computers (ds_keys.js next to this file)
@@ -74,6 +75,7 @@
     var kb = matchMedia('(pointer:fine)').matches || !touch;
     var nperm = ('Notification' in window) ? Notification.permission : 'none';
     var tiles = [];
+    tiles.push({ id: 'center', ic: '⚙', l: t('مركز الإعدادات', 'Settings center'), v: t('+40 إعداد: الشكل وراحة العين ووقت اللعب', '40+ settings: look, eyes, play time'), c: '#facc15', run: function () { goTop(BASE + 'app/settings.html'); } });   // V2.24.0
     // controls first
     if (window.DS_KEYS && kb) tiles.push({ id: 'keys', ic: '⌨', l: t('تحكم الكيبورد', 'Keyboard keys'), v: t('غيّر أي زرار', 'change any key'), c: '#38bdf8', run: function () { window.DS_KEYS.open(); } });
     if (window.DS_TL && window.DS_TL.open && (touch || location.search.indexOf('tl=1') >= 0)) tiles.push({ id: 'tl', ic: '✋', l: t('أماكن التحكم', 'Control layout'), v: t('حرّك وكبّر الزراير', 'move & resize buttons'), c: '#a78bfa', run: function () { window.DS_TL.open(); } });

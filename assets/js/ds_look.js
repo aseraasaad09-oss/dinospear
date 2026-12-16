@@ -1,0 +1,264 @@
+/* DINOSPEAR ds_look V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
+   Saved on this device (and synced with the account by ds_sync), keys start with ds_l_. The page app/settings.html changes them.
+   • Look: text size, font, letter spacing, underline links, strong focus ring, contrast, colours (vivid/soft), colour-blind filters,
+     grey mode, screen dimmer, eye comfort (warm screen, also by night), accent colour, plain background, no glass blur, big mouse cursor, scrollbars
+   • Feel: vibration off, click sound, keep the screen awake in games, ask before leaving a game, battery saver, small clock
+   • Healthy play: play-time counter (per day), break reminder, daily time limit (+5 min button), quiet hours (no notifications, warm screen)
+   • Quick search: Ctrl+K or / opens a box to jump to any place in the site or run a quick command
+   Loaded by guard.js (almost every page), ds_hub.js (phone + iPad/laptop versions) and rotate.js. Games never get the text zoom or font change. */
+(function () {
+  'use strict';
+  if (window.DS_LOOK) return;
+  var LS = null; try { LS = window.localStorage; } catch (e) {}
+  var g = function (k, d) { try { var v = LS.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+  var s = function (k, v) { try { LS.setItem(k, v); } catch (e) {} };
+  var gj = function (k, d) { try { var v = JSON.parse(LS.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  var me = document.currentScript, SRC = (me && me.src) || '';
+  var ROOT = SRC.indexOf('assets/js/') > 0 ? SRC.split('assets/js/')[0] : '/dinospear/';
+  var EN = g('aser_lang', 'ar') === 'en', T = function (a, e) { return EN ? e : a; };
+  var inFrame = false; try { inFrame = window.top !== window; } catch (e) { inFrame = true; }
+  var P = location.pathname;
+  var GAME = window.DS_GAME === true || /\/(games|forgotten|war|town|zone|world|demo|play|promo|portal|discord)\//.test(P) || /\/app\/(city|cityhall|stick|awham|live)\.html/.test(P);
+  var HUB = /\/(m|t)\/(index\.html)?$/.test(P);
+  var ACC = { def: '', gold: '#facc15', blue: '#3b82f6', green: '#22c55e', pink: '#ec4899', red: '#ef4444', purple: '#a78bfa', cyan: '#06b6d4', orange: '#f97316' };
+  var FONTS = { system: 'system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif', tajawal: '"Tajawal",system-ui,sans-serif', kufi: '"Noto Kufi Arabic",system-ui,sans-serif', naskh: '"Noto Naskh Arabic",serif', cairo: '"Cairo",system-ui,sans-serif' };
+  var FONT_URL = { tajawal: 'Tajawal:wght@400;700;800', kufi: 'Noto+Kufi+Arabic:wght@400;700;800', naskh: 'Noto+Naskh+Arabic:wght@400;700', cairo: 'Cairo:wght@400;700;800' };
+  var CB = { protan: '1 0 0 0 0 -0.255 1.255 0 0 0 0.303 -0.545 1.242 0 0 0 0 0 1 0', deutan: '1 0 0 0 0 -0.438 1.438 0 0 0 0.262 -0.562 1.3 0 0 0 0 0 1 0', tritan: '1 0 0 0 0 0.035 1.532 -0.567 0 0 0.035 -0.51 1.475 0 0 0 0 0 1 0' };
+
+  function day(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function mins(hm) { var m = /^(\d{1,2}):(\d{2})$/.exec(hm || ''); return m ? (+m[1]) * 60 + (+m[2]) : -1; }
+  function isQuiet() {
+    if (g('ds_l_qh', 'off') !== 'on') return false;
+    var a = mins(g('ds_l_qh_from', '22:00')), b = mins(g('ds_l_qh_to', '07:00')); if (a < 0 || b < 0 || a === b) return false;
+    var n = new Date(), x = n.getHours() * 60 + n.getMinutes();
+    return a < b ? (x >= a && x < b) : (x >= a || x < b);
+  }
+  function eyeLevel() {
+    var e = g('ds_l_eye', 'off'), h = new Date().getHours();
+    if (e === 'low') return 0.16; if (e === 'high') return 0.3;
+    if (e === 'auto' && (h >= 20 || h < 6)) return 0.2;
+    if (isQuiet()) return 0.22;
+    return 0;
+  }
+
+  // ---------- look ----------
+  function css() {
+    var c = [], f = [], acc = ACC[g('ds_l_acc', 'def')] || '';
+    var tz = parseFloat(g('ds_l_text', '1')); if (!GAME && tz && tz !== 1) c.push('html{zoom:' + tz + '}');
+    var fo = g('ds_l_font', 'def'); if (!GAME && FONTS[fo]) c.push('body,body :not(svg):not(svg *):not(i){font-family:' + FONTS[fo] + '!important}');
+    if (!GAME && g('ds_l_space', 'off') === 'on') c.push('p,li,small,label,td,dd,span,a{letter-spacing:.03em!important;word-spacing:.14em!important}p,li,dd{line-height:1.85!important}');
+    if (!GAME && g('ds_l_uline', 'off') === 'on') c.push('a[href]{text-decoration:underline!important;text-underline-offset:3px}');
+    if (g('ds_l_focus', 'off') === 'on') c.push(':focus-visible{outline:3px solid ' + (acc || '#facc15') + '!important;outline-offset:2px!important;border-radius:6px}');
+    if (g('ds_l_blur', 'on') === 'off') c.push('*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}');
+    if (g('ds_l_cursor', 'def') === 'big') c.push('@media (pointer:fine){html,body,body *{cursor:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2740%27 height=%2740%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M4 2l15 11-7 1 4 8-3 1-4-8-5 5z%27 fill=%27%23fff%27 stroke=%27%23000%27 stroke-width=%271.4%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") 6 3,auto!important}}');
+    var sb = g('ds_l_scroll', 'def');
+    if (sb === 'thin') c.push('*{scrollbar-width:thin}*::-webkit-scrollbar{width:6px;height:6px}*::-webkit-scrollbar-thumb{background:rgba(160,170,210,.45);border-radius:6px}');
+    if (sb === 'hide') c.push('*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important}');
+    if (acc) c.push(':root{--gold:' + acc + '!important;--acc:' + acc + '!important;--accent:' + acc + '!important}');
+    if (HUB && g('ds_l_bg', 'fancy') === 'plain') c.push('body{background:var(--bg,#0b0f24)!important}');
+    if (g('ds_l_chat', 'show') === 'hide') c.push('#dsChatB{display:none!important}');
+    if (g('ds_l_tap', 'def') === 'big' && !GAME) c.push('button,a[href],[role=button],input,select{min-height:44px}');
+    // filters on the whole page
+    if (g('ds_l_contrast', 'off') === 'on') f.push('contrast(1.3)');
+    var sat = g('ds_l_sat', 'def'); if (sat === 'vivid') f.push('saturate(1.35)'); if (sat === 'soft') f.push('saturate(.65)');
+    var dim = parseFloat(g('ds_l_dim', '1')); if (dim && dim < 1) f.push('brightness(' + dim + ')');
+    var cb = g('ds_l_cb', 'none'); if (cb === 'gray') f.push('grayscale(1)'); if (CB[cb]) { svg(cb); f.push('url(#dsCBf)'); }
+    if (f.length) c.push('html{filter:' + f.join(' ') + '!important}');
+    return c.join('\n');
+  }
+  function svg(cb) {
+    var el = document.getElementById('dsCBs');
+    if (!el) { el = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); el.id = 'dsCBs'; el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; el.innerHTML = '<filter id="dsCBf" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values=""/></filter>'; (document.body || document.documentElement).appendChild(el); }
+    el.querySelector('feColorMatrix').setAttribute('values', CB[cb]);
+  }
+  function font() {
+    var fo = g('ds_l_font', 'def'); if (GAME || !FONT_URL[fo] || document.getElementById('dsLookF' + fo)) return;
+    var l = document.createElement('link'); l.id = 'dsLookF' + fo; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + FONT_URL[fo] + '&display=swap'; (document.head || document.documentElement).appendChild(l);
+  }
+  function eye() {
+    var a = eyeLevel(), el = document.getElementById('dsEye');
+    if (!a) { if (el) el.remove(); return; }
+    if (!document.body) return;
+    if (!el) { el = document.createElement('div'); el.id = 'dsEye'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+    el.style.cssText = 'position:fixed;inset:0;z-index:2147483600;pointer-events:none;mix-blend-mode:multiply;background:rgba(255,140,40,' + a + ')';
+  }
+  function apply() {
+    if (inFrame) return;
+    var st = document.getElementById('dsLook');
+    if (!st) { st = document.createElement('style'); st.id = 'dsLook'; (document.head || document.documentElement).appendChild(st); }
+    if (g('ds_l_cb', 'none') in CB && !document.body) document.addEventListener('DOMContentLoaded', apply, { once: true });
+    st.textContent = css(); font(); eye(); clock();
+  }
+
+  // ---------- feel ----------
+  if (g('ds_l_haptic', 'on') === 'off') { try { Object.defineProperty(Navigator.prototype, 'vibrate', { configurable: true, value: function () { return true; } }); } catch (e) { try { navigator.vibrate = function () { return true; }; } catch (er) {} } }
+  var ac = null;
+  function tick() {
+    if (g('ds_l_click', 'off') !== 'on') return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      var o = ac.createOscillator(), v = ac.createGain(), t0 = ac.currentTime;
+      o.type = 'triangle'; o.frequency.setValueAtTime(1300, t0); o.frequency.exponentialRampToValueAtTime(600, t0 + 0.05);
+      v.gain.setValueAtTime(0.08, t0); v.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06); o.connect(v); v.connect(ac.destination); o.start(t0); o.stop(t0 + 0.07);
+    } catch (e) {}
+  }
+  document.addEventListener('pointerdown', function (e) { if (e.target && e.target.closest && e.target.closest('button,a[href],[role=button],summary,label')) tick(); }, true);
+  var wl = null;
+  function wake() {
+    if (!GAME || inFrame || g('ds_l_wake', 'off') !== 'on' || !navigator.wakeLock || document.visibilityState !== 'visible' || wl) return;
+    navigator.wakeLock.request('screen').then(function (l) { wl = l; l.addEventListener('release', function () { wl = null; }); }).catch(function () {});
+  }
+  var touched = false;
+  addEventListener('pointerdown', function () { touched = true; wake(); }, true);
+  addEventListener('beforeunload', function (e) { if (GAME && !inFrame && touched && g('ds_l_leave', 'off') === 'on' && !window.__dsLeaveOk) { e.preventDefault(); e.returnValue = ''; return ''; } });
+
+  // ---------- small things on screen ----------
+  function toast(msg, btns, ms) {
+    if (!document.body) { document.addEventListener('DOMContentLoaded', function () { toast(msg, btns, ms); }, { once: true }); return; }
+    var w = document.createElement('div'); w.className = 'dsLookToast'; w.dir = EN ? 'ltr' : 'rtl';
+    w.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:max(12px,env(safe-area-inset-top));z-index:2147483645;background:#0f172a;color:#fff;border:1px solid rgba(250,204,21,.6);border-radius:16px;padding:10px 14px;font:700 14px Cairo,system-ui,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:min(560px,94vw);text-align:center';
+    var sp = document.createElement('span'); sp.textContent = msg; w.appendChild(sp);
+    (btns || []).forEach(function (b) { var x = document.createElement('button'); x.type = 'button'; x.textContent = b[0]; x.style.cssText = 'border:0;border-radius:10px;padding:6px 12px;font:800 13px Cairo,system-ui,sans-serif;cursor:pointer;background:' + (b[2] || '#facc15') + ';color:#111'; x.onclick = function () { w.remove(); if (b[1]) b[1](); }; w.appendChild(x); });
+    document.body.appendChild(w); if (ms !== 0) setTimeout(function () { w.remove(); }, ms || 6000);
+    return w;
+  }
+  function clock() {
+    var el = document.getElementById('dsClock');
+    if (inFrame || g('ds_l_clock', 'off') !== 'on') { if (el) el.remove(); return; }
+    if (!document.body) return;
+    if (!el) { el = document.createElement('div'); el.id = 'dsClock'; el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:fixed;bottom:max(4px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2147483590;pointer-events:none;background:rgba(15,23,42,.6);color:#fff;border-radius:99px;padding:1px 9px;font:800 11px system-ui,sans-serif;direction:ltr;white-space:nowrap;opacity:.85'; document.body.appendChild(el); }
+    var n = new Date(), m = Math.floor(today() / 60);
+    el.textContent = ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2) + '  ·  🎮 ' + m + T(' د', ' min');
+  }
+
+  // ---------- healthy play ----------
+  function useAll() { return gj('ds_l_use', {}); }
+  function today() { return useAll()[day()] || 0; }
+  function extra() { var x = gj('ds_l_extra', {}); return x[day()] || 0; }
+  function count() {
+    if (inFrame || document.visibilityState !== 'visible') return;
+    var now = Date.now(), last = +g('ds_l_tick', '0');
+    if (now - last < 14000) return;                                  // another tab counted already
+    s('ds_l_tick', String(now));
+    var u = useAll(), k = day(); u[k] = (u[k] || 0) + 15;
+    var keep = {}, cut = day(new Date(now - 13 * 864e5)); Object.keys(u).forEach(function (d) { if (d >= cut) keep[d] = u[d]; }); s('ds_l_use', JSON.stringify(keep));
+    var run = gj('ds_l_run', null); if (!run || now - run.last > 5 * 60000) run = { start: now, last: now }; run.last = now; s('ds_l_run', JSON.stringify(run));
+    var br = +g('ds_l_break', '0');
+    if (br > 0 && now - run.start >= br * 60000 && !document.querySelector('.dsLookToast')) {
+      run.start = now; s('ds_l_run', JSON.stringify(run));
+      toast(T('👀 بقالك ' + br + ' دقيقة بتلعب — بص بعيد شوية، اشرب مية، وحرّك جسمك', '👀 You have played ' + br + ' minutes — look away, drink water, stretch'), [[T('تمام', 'OK')], [T('⚙ غيّر الوقت', '⚙ Change'), function () { location.href = ROOT + 'app/settings.html#health'; }, '#334155']], 15000);
+    }
+    limit(); clock();
+    if (isQuiet() && g('ds_l_qh_said', '') !== k) { s('ds_l_qh_said', k); toast(T('🌙 وقت الهدوء بدأ: الإشعارات ساكتة والشاشة أدفى', '🌙 Quiet hours: notifications are silent and the screen is warmer'), null, 7000); eye(); }
+  }
+  function limit() {
+    var lim = +g('ds_l_limit', '0'), ov = document.getElementById('dsLimit');
+    if (!lim || today() < (lim + extra()) * 60 || /\/app\/settings\.html/.test(P)) { if (ov) ov.remove(); return; }
+    if (ov || !document.body) return;
+    ov = document.createElement('div'); ov.id = 'dsLimit'; ov.dir = EN ? 'ltr' : 'rtl';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(5,8,20,.92);display:grid;place-items:center;padding:18px;color:#fff;font:700 15px Cairo,system-ui,sans-serif;text-align:center';
+    ov.innerHTML = '<div style="max-width:420px;background:#0f172a;border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:24px;display:grid;gap:12px"><div style="font-size:54px">⏰</div><b style="font-size:21px">' + T('خلص وقت اللعب النهارده', 'Play time is over for today') + '</b><p style="margin:0;opacity:.8;line-height:1.7">' + T('حطيت حد ' + lim + ' دقيقة في اليوم. كمّل بكرة، أو زوّد 5 دقايق بس.', 'You set ' + lim + ' minutes a day. Come back tomorrow, or add just 5 minutes.') + '</p><button type="button" data-a="5" style="border:0;border-radius:14px;padding:12px;font:800 15px Cairo,system-ui,sans-serif;background:#facc15;color:#111;cursor:pointer">' + T('➕ 5 دقايق كمان', '➕ 5 more minutes') + '</button><button type="button" data-a="set" style="border:0;border-radius:14px;padding:10px;font:800 14px Cairo,system-ui,sans-serif;background:#334155;color:#fff;cursor:pointer">' + T('⚙ الإعدادات', '⚙ Settings') + '</button></div>';
+    ov.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.a === '5') { var x = gj('ds_l_extra', {}), k = day(), o = {}; o[k] = (x[k] || 0) + 5; s('ds_l_extra', JSON.stringify(o)); ov.remove(); }
+      else { window.__dsLeaveOk = true; location.href = ROOT + 'app/settings.html#health'; }
+    });
+    document.body.appendChild(ov);
+  }
+  if (g('ds_l_qh', 'off') === 'on' && window.Notification && !inFrame) {
+    try {
+      var N0 = window.Notification, W = function (t, o) { if (isQuiet()) return { close: function () {}, addEventListener: function () {}, removeEventListener: function () {} }; return new N0(t, o); };
+      W.requestPermission = function () { return N0.requestPermission.apply(N0, arguments); };
+      Object.defineProperty(W, 'permission', { get: function () { return N0.permission; } }); W.prototype = N0.prototype; window.Notification = W;
+    } catch (e) {}
+  }
+  function battery() {
+    if (g('ds_l_batt', 'off') !== 'on' || !navigator.getBattery || inFrame) return;
+    navigator.getBattery().then(function (b) {
+      function chk() {
+        if (b.charging || b.level > 0.2 || window.__dsBattOn) return;
+        window.__dsBattOn = true; window.DS_LESS_MOTION = true;
+        var st = document.createElement('style'); st.textContent = '*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}'; document.head.appendChild(st);
+        try { if (window.DS_QUALITY) { window.DS_QUALITY.level = 2; window.DS_QUALITY.apply && window.DS_QUALITY.apply(); } } catch (e) {}
+        if (sessionStorage.getItem('ds_l_batt_said') !== '1') { sessionStorage.setItem('ds_l_batt_said', '1'); toast(T('🔋 البطارية قليلة: شغّلت توفير الطاقة (حركة أقل وجودة أخف)', '🔋 Low battery: saver is on (less motion, lighter quality)')); }
+      }
+      chk(); b.addEventListener('levelchange', chk); b.addEventListener('chargingchange', chk);
+    }).catch(function () {});
+  }
+
+  // ---------- quick search (Ctrl+K or /) ----------
+  var CMDS = function () { return [
+    ['⚙', T('مركز الإعدادات', 'Settings center'), function () { location.href = ROOT + 'app/settings.html'; }],
+    ['🌙', T('راحة العين (شاشة دافية) شغّل/اقفل', 'Eye comfort on/off'), function () { s('ds_l_eye', g('ds_l_eye', 'off') === 'off' ? 'low' : 'off'); apply(); }],
+    ['🔇', T('كتم كل الأصوات / رجّعها', 'Mute all sounds / unmute'), function () { mute(); }],
+    ['🔍', T('كبّر الكلام', 'Bigger text'), function () { var v = Math.min(1.4, (parseFloat(g('ds_l_text', '1')) || 1) + 0.1); s('ds_l_text', v.toFixed(1)); apply(); }],
+    ['🔎', T('صغّر الكلام', 'Smaller text'), function () { var v = Math.max(0.8, (parseFloat(g('ds_l_text', '1')) || 1) - 0.1); s('ds_l_text', v.toFixed(1)); apply(); }],
+    ['🕒', T('الساعة الصغيرة فوق شغّل/اقفل', 'Small clock on/off'), function () { s('ds_l_clock', g('ds_l_clock', 'off') === 'on' ? 'off' : 'on'); apply(); }],
+    ['📊', T('وقت لعبي النهارده', 'My play time today'), function () { toast(T('🎮 لعبت النهارده ' + Math.round(today() / 60) + ' دقيقة', '🎮 You played ' + Math.round(today() / 60) + ' minutes today')); }],
+    ['🏠', T('الصفحة الرئيسية', 'Home'), function () { location.href = ROOT; }]
+  ]; };
+  function mute() {
+    var fx = g('ds_vol_fx', '1'), mu = g('ds_vol_mu', '1');
+    if (fx === '0' && mu === '0') { var p = gj('ds_l_mute_prev', { fx: '1', mu: '1' }); s('ds_vol_fx', p.fx); s('ds_vol_mu', p.mu); toast(T('🔊 الصوت رجع', '🔊 Sound is back'), null, 2500); }
+    else { s('ds_l_mute_prev', JSON.stringify({ fx: fx, mu: mu })); s('ds_vol_fx', '0'); s('ds_vol_mu', '0'); toast(T('🔇 كل الأصوات اتكتمت', '🔇 All sounds muted'), null, 2500); }
+    try { window.DS_SND && window.DS_SND.apply(); } catch (e) {}
+  }
+  function norm(x) { return String(x || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, ''); }
+  function needHub(cb) {
+    if (window.DSHub) return cb();
+    var sc = document.createElement('script'); sc.src = ROOT + 'assets/js/ds_hub.js?v=V08'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
+  }
+  function palette() {
+    if (inFrame) return;
+    var old = document.getElementById('dsPal'); if (old) { old.remove(); return; }
+    needHub(function () {
+      var H = window.DSHub, rows = [];
+      CMDS().forEach(function (c) { rows.push({ ic: c[0], n: c[1], t: T('أمر سريع', 'Quick command'), run: c[2] }); });
+      if (H) {
+        var rec = H.recent().map(H.byId).filter(Boolean);
+        rec.concat(H.items.filter(function (x) { return rec.indexOf(x) < 0; })).forEach(function (it) { rows.push({ img: ROOT + it.icon, n: it.name, t: it.text, run: function () { H.go(it, ROOT); }, r: rec.indexOf(it) >= 0 }); });
+      }
+      var w = document.createElement('div'); w.id = 'dsPal'; w.dir = EN ? 'ltr' : 'rtl';
+      w.style.cssText = 'position:fixed;inset:0;z-index:2147483644;background:rgba(5,8,20,.7);display:flex;justify-content:center;align-items:flex-start;padding:max(8vh,20px) 12px 12px;font:700 14px Cairo,system-ui,sans-serif;color:#fff';
+      w.innerHTML = '<div style="width:min(560px,100%);background:#0f172a;border:1px solid rgba(255,255,255,.16);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden"><input id="dsPalI" autocomplete="off" placeholder="' + T('🔍 اكتب اسم لعبة أو مكان أو أمر…', '🔍 Type a game, a place or a command…') + '" style="width:100%;box-sizing:border-box;border:0;border-bottom:1px solid rgba(255,255,255,.12);background:transparent;color:#fff;font:700 17px Cairo,system-ui,sans-serif;padding:16px 18px;outline:none"><div id="dsPalL" style="max-height:min(60vh,460px);overflow:auto;padding:6px"></div><div style="padding:7px 14px;font-size:11.5px;opacity:.55;border-top:1px solid rgba(255,255,255,.08)">' + T('↑↓ اختار · Enter افتح · Esc اقفل · Ctrl+K أو / من أي صفحة', '↑↓ choose · Enter open · Esc close · Ctrl+K or / on any page') + '</div></div>';
+      document.body.appendChild(w);
+      var inp = w.querySelector('#dsPalI'), list = w.querySelector('#dsPalL'), sel = 0, shown = [];
+      function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      function draw() {
+        var q = norm(inp.value.trim());
+        shown = rows.filter(function (r) { return !q || norm(r.n + ' ' + r.t).indexOf(q) >= 0; }).slice(0, 40);
+        if (sel >= shown.length) sel = Math.max(0, shown.length - 1);
+        list.innerHTML = shown.length ? shown.map(function (r, i) { return '<button type="button" data-i="' + i + '" style="display:flex;width:100%;gap:10px;align-items:center;text-align:start;border:0;border-radius:12px;padding:8px 10px;color:#fff;cursor:pointer;font:inherit;background:' + (i === sel ? 'rgba(250,204,21,.18)' : 'transparent') + '">' + (r.img ? '<img src="' + esc(r.img) + '" alt="" style="width:34px;height:34px;flex:none">' : '<span style="width:34px;font-size:22px;text-align:center;flex:none">' + r.ic + '</span>') + '<span style="min-width:0;flex:1"><b style="display:block">' + esc(r.n) + (r.r ? ' <small style="color:#facc15">· ' + T('آخر حاجة فتحتها', 'recent') + '</small>' : '') + '</b><small style="display:block;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.t) + '</small></span></button>'; }).join('') : '<p style="opacity:.6;text-align:center;padding:16px;margin:0">' + T('مفيش حاجة بالاسم ده', 'Nothing with that name') + '</p>';
+        var b = list.querySelector('[data-i="' + sel + '"]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' });
+      }
+      function run(i) { var r = shown[i]; if (!r) return; w.remove(); r.run(); }
+      inp.addEventListener('input', function () { sel = 0; draw(); });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { sel = Math.min(shown.length - 1, sel + 1); draw(); e.preventDefault(); }
+        else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); draw(); e.preventDefault(); }
+        else if (e.key === 'Enter') { run(sel); e.preventDefault(); }
+        else if (e.key === 'Escape') w.remove();
+      });
+      w.addEventListener('click', function (e) { if (e.target === w) return w.remove(); var b = e.target.closest('[data-i]'); if (b) run(+b.dataset.i); });
+      draw(); setTimeout(function () { inp.focus(); }, 30);
+    });
+  }
+  addEventListener('keydown', function (e) {
+    if (inFrame || g('ds_l_search', 'on') === 'off') return;
+    var typing = e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable);
+    if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); palette(); }
+    else if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !GAME) { e.preventDefault(); palette(); }
+  });
+
+  // ---------- start ----------
+  window.DS_LOOK = { apply: apply, palette: palette, toast: toast, mute: mute, isQuiet: isQuiet, today: today, use: useAll, day: day, ROOT: ROOT, GAME: function () { return GAME; } };
+  apply();
+  function ready() {
+    if (!GAME && document.querySelector('script[src*="rotate.js"]:not([data-noask])')) GAME = true;
+    apply(); battery(); count(); limit();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();   // guard.js adds this file late, sometimes after the page is ready
+  addEventListener('storage', function (e) { if (!e.key || /^(ds_l_|aser_lang)/.test(e.key)) apply(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { wake(); count(); eye(); } });
+  setInterval(function () { count(); eye(); }, 15000);
+})();
