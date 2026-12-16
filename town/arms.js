@@ -1,4 +1,4 @@
-// TOWN DINOSPEAR — arsenal + online fights (V15 16/12: weapons shop + prices, upgrades, skins, charms, 52 muzzles, 4-slot hotbar with a switch move, muzzle smoke, blood + hit marker, eye hits, 10 s respawn + 10 s protection, PvP for coins; V14 16/12: timers on real time (slow phones), name outline back; V12 13/12: the others always animate — packet-based speed, real jump detection, jointed stand-in body; V11 13/12: 📶 Nearby — the same chat + 3 servers over a direct phone-to-phone link, no internet; V09 10/12: the others walk/jump/dance, looks sent on change, rejoin after a drop, builds redraw for everyone; V01; V08 10/12: pooled blast lights, no freeze with many molotovs; aim with the camera, mouse fire, fire button keeps firing)
+// TOWN DINOSPEAR — arsenal + online fights (V16 16/12: a PvP match ends for both when one side drops; V15 16/12: weapons shop + prices, upgrades, skins, charms, 52 muzzles, 4-slot hotbar with a switch move, muzzle smoke, blood + hit marker, eye hits, 10 s respawn + 10 s protection, PvP for coins; V14 16/12: timers on real time (slow phones), name outline back; V12 13/12: the others always animate — packet-based speed, real jump detection, jointed stand-in body; V11 13/12: 📶 Nearby — the same chat + 3 servers over a direct phone-to-phone link, no internet; V09 10/12: the others walk/jump/dance, looks sent on change, rejoin after a drop, builds redraw for everyone; V01; V08 10/12: pooled blast lights, no freeze with many molotovs; aim with the camera, mouse fire, fire button keeps firing)
 // Weapons: fists, blades, pistols, rifles, RPG, grenades, molotov, mines, flamethrower, nuke.
 // Online: every player in the town sees the others, their shots, explosions and hits (Supabase realtime broadcast).
 // The shooter decides who was hit; the victim owns their own HP.
@@ -179,7 +179,7 @@ function getRemote(id, name) {
   r.root = new THREE.Group(); r.root.add(r.g); r.root.add(r.sp); r.root.userData.arms = true;
   buildRemote(r, null); label(r); scene().add(r.root); remotes.set(id, r); lastAv = -99; return r;
 }
-function dropRemote(id) { const r = remotes.get(id); if (!r) return; if (duel && duel.foe === id) { TA.toast('⚔️ ' + r.name + L(' خرج من المباراة', ' left the match')); cancelDuel(false); } killObj(r.root); r.tex.dispose(); if (r.bubTex) r.bubTex.dispose(); remotes.delete(id); }
+function dropRemote(id) { const r = remotes.get(id); if (!r) return; if (duel && duel.foe === id) { TA.toast('⚔️ ' + r.name + L(' خرج من المباراة', ' left the match')); cancelDuel(true); } killObj(r.root); r.tex.dispose(); if (r.bubTex) r.bubTex.dispose(); remotes.delete(id); }
 function remoteHurt(r, kx, kz, hs) { r.hurt = .3; r.kx = (kx || 0) * .6; r.kz = (kz || 0) * .6; tmp.copy(r.root.position).y += hs ? 2.2 : 1.5; blood(tmp, hs ? 14 : 8); }
 
 // ---------- combat ----------
@@ -930,7 +930,7 @@ function card(g, w) {
   if (!own) { sBtn(c, '🪙 ' + PRICE[w.id] + ' · ' + L('اشتري', 'Buy'), () => buy('w:' + w.id, () => { const j = INV.slots.indexOf(null); if (j >= 0) { INV.slots[j] = w.id; saveInv(); drawBar(); } shopPanel(); })); return; }
   const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:4px'; c.appendChild(row);
   for (let i = 0; i < 4; i++) sBtn(row, String(i + 1), () => { const j = INV.slots.indexOf(w.id); if (j >= 0) INV.slots[j] = null; INV.slots[i] = w.id; saveInv(); drawBar(); TA.toast(w.ic + ' ' + nm(w) + ' → ' + (i + 1)); shopPanel(); }, INV.slots[i] !== w.id, 'flex:1;padding:6px 0');
-  if (lv < MAXLV) sBtn(c, '⬆️ ' + L('قوّي لـ ⭐', 'Upgrade to ⭐') + (lv + 1) + ' · 🪙 ' + upCost(w.id, lv + 1), () => buy('u:' + w.id + ':' + (lv + 1), shopPanel), true);
+  if (lv < MAXLV) sBtn(c, '⬆️ ⭐' + (lv + 1) + ' · 🪙 ' + upCost(w.id, lv + 1), () => buy('u:' + w.id + ':' + (lv + 1), shopPanel), true);
   else sP(c, '⭐ ' + L('أعلى مستوى', 'Max level'));
   if (w.id !== 'fist') sBtn(c, '🎨 ' + L('سكن وميدالية', 'Skin + charm'), () => looksPanel(w), true);
   if (w.k === 'gun') { const z = INV.mzOn[w.id]; sBtn(c, '🔩 ' + (z != null && MZ[z] ? (AR ? MZ[z].n[0] : MZ[z].n[1]) : L('فوهة', 'Muzzle')), () => mzPanel(w), true); }
