@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-16T21:42:27.451Z",
+  "mode": "local",
+  "scenario": "serverdown",
+  "room": "loadtest-mxqnoe7x",
+  "bots": 24,
+  "hz": 5,
+  "seconds": 30,
+  "joined": 24,
+  "joinErrors": 0,
+  "joinP95ms": 9,
+  "sent": 3620,
+  "received": 82944,
+  "expected": 82944,
+  "lossPct": 0,
+  "latencyP50ms": 2,
+  "latencyP95ms": 4,
+  "latencyMaxms": 8,
+  "reconnects": 24,
+  "recoverMs": 1501,
+  "phases": [],
+  "pass": true
+}

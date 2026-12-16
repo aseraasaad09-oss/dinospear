@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DINOSPEAR · شاشة مشاهدة تجربة السيرفر</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e2e8f0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+header{padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #1e293b}
+h1{font-size:18px;margin:0;flex:1}
+.pill{background:#1e293b;border-radius:999px;padding:4px 12px;font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;padding:12px}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+canvas{width:100%;max-width:calc(100vh - 90px);aspect-ratio:1;justify-self:center;background:#0f172a;border-radius:12px;border:1px solid #1e293b}
+.panel{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.m{background:#111c33;border-radius:10px;padding:8px}.m b{display:block;font-size:22px;direction:ltr;text-align:right}.m span{font-size:12px;color:#94a3b8}
+.ok{color:#4ade80}.bad{color:#f87171}
+#feed{height:300px;overflow:auto;font-size:13px;line-height:1.7;margin-top:10px}
+#feed div{border-bottom:1px solid #1e293b}
+label{font-size:13px}input{background:#111c33;border:1px solid #334155;color:#e2e8f0;border-radius:6px;padding:4px 6px;width:180px;direction:ltr}
+button{background:#0f766e;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer}
+</style></head><body>
+<header>
+  <h1>شاشة مشاهدة تجربة السيرفر</h1>
+  <label>الغرفة <input id="room" placeholder="loadtest-..."></label>
+  <button id="go">تابع</button>
+  <span class="pill" id="mode">—</span><span class="pill" id="clock">0 ث</span><span class="pill" id="online">0 في الغرفة</span>
+</header>
+<main>
+  <canvas id="map" width="900" height="900"></canvas>
+  <div>
+    <div class="panel grid">
+      <div class="m"><b id="live">0</b><span>لاعب متصل</span></div>
+      <div class="m"><b id="p95">0</b><span>p95 وقت الرد (ms)</span></div>
+      <div class="m"><b id="p50">0</b><span>p50 وقت الرد (ms)</span></div>
+      <div class="m"><b id="loss">0%</b><span>رسايل ضاعت</span></div>
+      <div class="m"><b id="sent">0</b><span>رسايل اتبعتت</span></div>
+      <div class="m"><b id="rec">0</b><span>إعادة اتصال</span></div>
+    </div>
+    <div class="panel" style="margin-top:12px"><b>اللي بيحصل دلوقتي</b><div id="feed"></div></div>
+  </div>
+</main>
+<script src="../../assets/vendor/supabase-2.45.4.js"></script>
+<script>
+// Opens the same room as the bots and draws everything they do.
+// Local test server: open http://localhost:8787/?room=<room>
+// Real Supabase:     spectator.html?mode=supabase&url=<SB_URL>&key=<anon key>&room=<room>
+const q = new URLSearchParams(location.search);
+const mode = q.get('mode') || 'local';
+const players = new Map();
+const NAMES = { farm: 'زرع أرض', harvest: 'حصد محصول', buy: 'اشترى من السوق', sell: 'باع في السوق', chat: 'كتب في الشات', enter_room: 'دخل غرفة أونلاين', fight: 'دخل خناقة' };
+const $ = (id) => document.getElementById(id);
+$('room').value = q.get('room') || '';
+$('mode').textContent = mode === 'supabase' ? 'Supabase الحقيقي' : 'سيرفر التجربة المحلي';
+function feed(txt, cls) { const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString('ar-EG') + ' · ' + txt; if (cls) d.className = cls; $('feed').prepend(d); while ($('feed').children.length > 200) $('feed').lastChild.remove(); }
+function onPos(p) { const o = players.get(p.id) || {}; players.set(p.id, Object.assign(o, p, { seen: Date.now() })); }
+function onEv(p) { feed(`${p.id} ${NAMES[p.action] || p.action}`); const o = players.get(p.id); if (o) o.flash = Date.now(); }
+function onStats(s) {
+  $('live').textContent = s.live + ' / ' + s.total; $('p95').textContent = s.p95; $('p50').textContent = s.p50;
+  $('loss').textContent = s.loss + '%'; $('sent').textContent = s.sent; $('rec').textContent = s.reconnects; $('clock').textContent = s.t + ' ث';
+  $('p95').className = s.p95 < 150 ? 'ok' : 'bad'; $('loss').className = s.loss < 1 ? 'ok' : 'bad';
+}
+let lastCount = -1;
+function onPresence(ids) { const n = ids.filter((i) => i.startsWith('bot')).length; $('online').textContent = n + ' في الغرفة'; if (n === 0 && lastCount > 0) feed('كل اللاعبين خرجوا', 'bad'); lastCount = n; }
+function start(room) {
+  if (!room) return;
+  history.replaceState(null, '', '?' + new URLSearchParams(Object.assign(Object.fromEntries(q), { room })));
+  if (mode === 'supabase') {
+    const sb = supabase.createClient(q.get('url'), q.get('key'));
+    const ch = sb.channel(room, { config: { broadcast: { self: false }, presence: { key: 'spectator' } } });
+    ch.on('broadcast', { event: 'pos' }, (m) => onPos(m.payload)).on('broadcast', { event: 'ev' }, (m) => onEv(m.payload))
+      .on('broadcast', { event: 'stats' }, (m) => onStats(m.payload)).on('presence', { event: 'sync' }, () => onPresence(Object.keys(ch.presenceState())))
+      .subscribe((s) => feed('الاتصال: ' + s));
+  } else {
+    const ws = new WebSocket(`ws://${location.host || 'localhost:8787'}`);
+    ws.onopen = () => ws.send(JSON.stringify({ t: 'join', room, id: 'spectator' }));
+    ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.t === 'presence') onPresence(m.ids); if (m.t !== 'bc') return; ({ pos: onPos, ev: onEv, stats: onStats })[m.event]?.(m.payload); };
+    ws.onclose = () => { feed('السيرفر قفل الاتصال، برجع تاني…', 'bad'); setTimeout(() => start(room), 1000); };
+  }
+  feed('بتابع الغرفة ' + room);
+}
+$('go').onclick = () => start($('room').value.trim());
+start($('room').value.trim());
+const cv = $('map'), cx = cv.getContext('2d');
+(function draw() {
+  cx.clearRect(0, 0, 900, 900); cx.strokeStyle = '#1e293b';
+  for (let i = 0; i <= 10; i++) { cx.beginPath(); cx.moveTo(i * 90, 0); cx.lineTo(i * 90, 900); cx.moveTo(0, i * 90); cx.lineTo(900, i * 90); cx.stroke(); }
+  const now = Date.now();
+  for (const p of players.values()) {
+    const stale = now - p.seen > 2000;
+    cx.fillStyle = stale ? '#475569' : p.slow ? '#fbbf24' : '#5eead4';
+    cx.beginPath(); cx.arc(p.x * 9, p.y * 9, p.flash && now - p.flash < 600 ? 14 : 8, 0, 7); cx.fill();
+    cx.fillStyle = '#94a3b8'; cx.font = '12px sans-serif'; cx.textAlign = p.x > 85 ? 'right' : 'left'; cx.fillText(p.id, p.x * 9 + (p.x > 85 ? -12 : 12), p.y * 9 + 4);
+  }
+  requestAnimationFrame(draw);
+})();
+</script></body></html>
