@@ -19,7 +19,7 @@
   // ---------- the map of the whole program (ds_hub.js) ----------
   function hub(cb) {
     if (window.DSHub) return cb(window.DSHub);
-    var s = document.createElement('script'); s.src = ROOT + 'assets/js/ds_hub.js?v=V13';
+    var s = document.createElement('script'); s.src = ROOT + 'assets/js/ds_hub.js?v=V14';
     s.onload = function () { cb(window.DSHub || null); }; s.onerror = function () { cb(null); }; document.head.appendChild(s);
   }
   var STOP = /^(ال|في|من|علي|على|عايز|عاوز|انا|أنا|فين|ازاي|إزاي|ايه|إيه|لعبه|لعبة|العب|و|يا|the|a|to|i|want|play|where|game|is|how)$/;

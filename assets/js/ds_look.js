@@ -374,7 +374,7 @@
     ['🎮', 'الجرافيك', 'Graphics', 'جرافيك جوده quality graphics 3d 2d'], ['🌐', 'أونلاين', 'Online', 'اونلاين نت online offline'], ['📱', 'نوع جهازك', 'Your device', 'جهاز موبايل ايباد device phone ipad'], ['🧘', 'ركن الراحة', 'Rest corner', 'استراحه راحه break rest']];
   function needHub(cb) {
     if (window.DSHub) return cb();
-    var sc = document.createElement('script'); sc.src = ROOT + 'assets/js/ds_hub.js?v=V13'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = ROOT + 'assets/js/ds_hub.js?v=V14'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
   }
   function palette() {
     if (inFrame) return;
@@ -467,7 +467,7 @@
     var r = gj('ds_guest', null); if (!r || !(r.exp > Date.now())) return false;
     try { return !Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k) && localStorage.getItem(k); }); } catch (e) { return true; }
   }
-  var GUEST_NO = /\/(app\/(people|live|friend|cityhall|profile|stick|awham|city)\.html|games\/chat\.html)/;
+  var GUEST_NO = /\/(app\/(people|live|friend|cityhall|profile|stick|awham|city|souq)\.html|games\/chat\.html)/;
   function guestGate() {
     if (!guest() || inFrame) return;
     var st = document.getElementById('dsGuestCss'); if (!st) { st = document.createElement('style'); st.id = 'dsGuestCss'; st.textContent = '#dsChatB,#dsChatP{display:none!important}'; document.head.appendChild(st); }
