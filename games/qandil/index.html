@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="google" content="notranslate">
+<meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<title>ليالي قنديل · QANDIL NIGHTS</title>
+<meta name="theme-color" content="#0b0706">
+<link rel="icon" href="../../assets/img/favicon-64.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap">
+<script>
+/* QANDIL NIGHTS V01 (V2.40.0) — an original DINOSPEAR night-watch horror series in five parts, told in story order.
+   Copy guard (same rule as the rest of DINOSPEAR): this game only runs on the real site. */
+(function () { var ok = /^(aseraasaad09-oss\.github\.io|localhost|127\.0\.0\.1|\[::1\])$/i; if (location.protocol !== 'file:' && !ok.test(location.hostname)) location.replace('https://aseraasaad09-oss.github.io/dinospear/'); })();
+</script>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:root{--gold:#e0a458;--ink:#0b0706;--card:rgba(30,20,14,.82);--top:max(10px,env(safe-area-inset-top));--bot:max(12px,env(safe-area-inset-bottom));--pad:max(12px,env(safe-area-inset-left))}
+html,body{height:100%;background:var(--ink);color:#f6ead6;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#cv{position:fixed;inset:0;display:block;touch-action:none;z-index:5;background:#000}
+#bg{position:fixed;inset:0;z-index:0;opacity:.55}
+#ui{position:fixed;inset:0;z-index:10;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.scr{max-width:980px;margin:0 auto;padding:calc(var(--top) + 8px) var(--pad) calc(var(--bot) + 20px);display:flex;flex-direction:column;gap:14px;min-height:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 18px;border-radius:14px;background:linear-gradient(#3a2a1e,#1d140e);border:2px solid #7a5a3a;font-weight:800;font-size:17px;box-shadow:0 4px 0 #050302;transition:transform .08s}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 #050302}
+.b.gold{background:linear-gradient(#f2c66d,#b8801c);color:#1a1008;border-color:#fff1c4}
+.b.ghost{background:transparent;box-shadow:none;border-color:#ffffff30}
+.b.sm{min-height:40px;padding:6px 12px;font-size:14px;border-radius:12px}
+.b[disabled]{opacity:.4;pointer-events:none}
+.top{display:flex;align-items:center;gap:10px}
+.top h2{flex:1;text-align:center;font-size:clamp(20px,5vw,28px);font-weight:900}
+.hero{text-align:center;padding:18px 0 4px}
+.logo{font-size:clamp(46px,12vw,92px);font-weight:900;line-height:1.05;color:#ffd58a;text-shadow:0 0 30px rgba(255,170,80,.45),0 5px 0 #000}
+.logo small{display:block;font-size:.32em;letter-spacing:6px;color:#c9a27a;direction:ltr}
+.tag{font-size:clamp(15px,4vw,19px);font-weight:700;opacity:.9;margin-top:8px}
+.line{position:relative;display:flex;flex-direction:column;gap:12px;padding-inline-start:26px}
+.line:before{content:"";position:absolute;inset-inline-start:9px;top:8px;bottom:8px;width:3px;background:linear-gradient(#e0a458,#4fb3bf,#e8673c,#c9a227);border-radius:3px}
+.part{position:relative;display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;text-align:start;background:var(--card);border:2px solid #4a3424;border-radius:18px;padding:10px 12px;min-height:96px;transition:transform .12s,border-color .12s}
+.part:hover{transform:translateY(-2px);border-color:var(--c)}
+.part:before{content:"";position:absolute;inset-inline-start:-24px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.part canvas{width:96px;height:96px;border-radius:12px;background:#120b08}
+.part .yr{font-size:13px;font-weight:800;color:var(--c)}
+.part b{display:block;font-size:20px;font-weight:900}
+.part small{display:block;opacity:.8;font-weight:600;line-height:1.5}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:1px 9px;border-radius:999px;background:#ffffff1a;margin-inline-start:6px;vertical-align:middle}
+.pill.new{background:#2f7d3a}.pill.soon{background:#5a4a3a}.pill.star{background:#8a6a10}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.card{background:var(--card);border:2px solid #4a3424;border-radius:18px;padding:14px 16px;line-height:1.75;font-weight:600}
+.card h3{font-size:18px;font-weight:900;color:var(--gold);margin-bottom:4px}
+.nights{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.night{min-height:84px;border-radius:16px;background:linear-gradient(#2c1f16,#140d09);border:2px solid #6a4a2e;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+.night small{font-size:12px;font-weight:700;opacity:.8}
+.night.done{border-color:#c9a227}.night.lock{opacity:.35;pointer-events:none}
+.mem{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}
+.mem canvas{width:120px;height:150px;border-radius:12px;background:#120b08}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.pup{background:var(--card);border:2px solid #4a3424;border-radius:16px;padding:10px;text-align:center}
+.pup canvas{width:100%;height:220px;border-radius:12px;background:radial-gradient(#2a1a10,#0b0706)}
+.pup b{display:block;font-size:17px;font-weight:900}.pup small{display:block;font-weight:600;opacity:.85;line-height:1.6}
+.big{font-size:clamp(34px,9vw,64px);font-weight:900;text-align:center}
+.lose{color:#ff7b6b}.win{color:#ffd58a}
+label.set{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800}
+input[type=range]{width:55%;accent-color:#e0a458}
+.sl{display:grid;grid-template-columns:1fr 54px;gap:8px;align-items:center;font-weight:800}
+.foot{opacity:.6;text-align:center;font-size:13px;font-weight:600;margin-top:auto;padding-top:10px}
+.rot{display:none}
+@media (orientation:portrait) and (max-width:700px){.rot{display:block}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="ui"></div>
+<canvas id="cv" hidden></canvas>
+<script src="data.js?v=V01"></script>
+<script src="art.js?v=V01"></script>
+<script src="audio.js?v=V01"></script>
+<script src="engine.js?v=V01"></script>
+<script src="sys12.js?v=V01"></script>
+<script src="sys345.js?v=V01"></script>
+<script src="nights.js?v=V01"></script>
+<script src="menu.js?v=V01"></script>
+</body>
+</html>
