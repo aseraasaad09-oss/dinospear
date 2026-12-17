@@ -1,12 +1,16 @@
 {
- "v": "V126",
- "ver": "V2.34.1",
+ "v": "V127",
+ "ver": "V2.35.0",
  "date": "2026-12-17",
  "ar": [
-  "🛠️ تصليح: عدّاد وقت اللعب اليومي والحد اليومي والساعة الصغيرة رجعوا يشتغلوا صح بعد تحديث «الاستراحة»"
+  "🔍 البحث بقى أذكى: «اللغه» زي «اللغة» و«اعدادات» زي «إعدادات»، وأنسب نتيجة بتطلع الأول (جرّبناه بـ 30 كلمة وكلهم طلعوا صح)",
+  "⚙ البحث بيلاقي الإعدادات كمان (الصوت، الخط، حركة أقل…) ويفتحها على طول، وبيلاقي الـ 24 لعبة اللي بتلعبها لوحدك",
+  "📱 زرار 🔍 بقى في الشريط اللي فوق في صفحات الشكل الجديد، فتقدر تدوّر من الموبايل من غير كيبورد"
  ],
  "en": [
-  "🛠️ Fix: the daily play-time counter, the daily limit and the small clock work right again after the «Break» update"
+  "🔍 Search is smarter: «اللغه» matches «اللغة» and «اعدادات» matches «إعدادات», and the best match comes first (tested with 30 words, all right)",
+  "⚙ Search also finds settings (sound, font, less motion…) and opens them right away, and it finds the 24 solo games",
+  "📱 A 🔍 button sits in the top bar of new-look pages, so you can search on a phone with no keyboard"
  ],
- "features": 1
+ "features": 3
 }

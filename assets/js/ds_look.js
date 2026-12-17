@@ -1,4 +1,4 @@
-/* DINOSPEAR ds_look V08 (V2.34.1: daily-time counter fixed) · V07 (V2.34.0: a break screen after every game, with the round's summary and today's offer) · V06 (V2.31.2: tiny buttons get finger-sized on phones and tablets) · V05 (V2.30.0: html.dsLess for less motion) · V04 (V2.28.0: the installed app downloads the whole program for offline, friends → server) · V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
+/* DINOSPEAR ds_look V09 (V2.35.0: ranked search, Arabic letters match, settings + solo games, 🔍 in V3 top bars) · V08 (V2.34.1: daily-time counter fixed) · V07 (V2.34.0: a break screen after every game, with the round's summary and today's offer) · V06 (V2.31.2: tiny buttons get finger-sized on phones and tablets) · V05 (V2.30.0: html.dsLess for less motion) · V04 (V2.28.0: the installed app downloads the whole program for offline, friends → server) · V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
    Saved on this device (and synced with the account by ds_sync), keys start with ds_l_. The page app/settings.html changes them.
    • Look: text size, font, letter spacing, underline links, strong focus ring, contrast, colours (vivid/soft), colour-blind filters,
      grey mode, screen dimmer, eye comfort (warm screen, also by night), accent colour, plain background, no glass blur, big mouse cursor, scrollbars
@@ -355,7 +355,23 @@
     else { s('ds_l_mute_prev', JSON.stringify({ fx: fx, mu: mu })); s('ds_vol_fx', '0'); s('ds_vol_mu', '0'); toast(T('🔇 كل الأصوات اتكتمت', '🔇 All sounds muted'), null, 2500); }
     try { window.DS_SND && window.DS_SND.apply(); } catch (e) {}
   }
-  function norm(x) { return String(x || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, ''); }
+  // V09 (V2.35.0, plan 1.8): أ/إ/آ/ا, ة/ه, ى/ي, ؤ/و, ئ/ي, ـ and harakat count as the same letter; results are ranked (name start > word start > name > text)
+  function norm(x) { return String(x || '').toLowerCase().replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[ـً-ْٰ]/g, '').replace(/\s+/g, ' ').trim(); }
+  function score(r, q) {
+    if (!q) return 1;
+    var n = norm(r.n), all = norm(r.n + ' ' + (r.k || '') + ' ' + r.t), toks = q.split(' '), sc = 0;
+    for (var i = 0; i < toks.length; i++) { if (all.indexOf(toks[i]) < 0) return 0; }
+    if (n === q) sc += 100; else if (n.indexOf(q) === 0) sc += 60; else if ((' ' + n).indexOf(' ' + q) >= 0) sc += 45; else if (n.indexOf(q) >= 0) sc += 30;
+    else if ((' ' + norm(r.k || '')).indexOf(' ' + q) >= 0) sc += 25; else if (norm(r.k || '').indexOf(q) >= 0) sc += 18; else sc += 5;
+    if (r.r) sc += 3; if (r.cmd) sc -= 2;
+    return sc;
+  }
+  function rank(rows, q) { q = norm(q); var out = []; rows.forEach(function (r, i) { var v = score(r, q); if (v > 0) out.push([v, i, r]); }); out.sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; }); return out.map(function (x) { return x[2]; }); }
+  // settings the box can jump to (opens ⚙ with the word filled in)
+  var SETS = [['🔊', 'الصوت', 'Sound', 'صوت مزيكا اصوات volume music'], ['🌐', 'اللغة', 'Language', 'لغه عربي انجليزي english arabic'], ['✍️', 'الخط', 'Font', 'خط كتابه font cairo'], ['🔠', 'حجم الكلام', 'Text size', 'تكبير تصغير text size zoom'],
+    ['🖌', 'لون الموقع', 'Accent colour', 'لون الوان color colour'], ['🌙', 'راحة العين', 'Eye comfort', 'عين ليل شاشه دافيه night eye'], ['🌀', 'حركة أقل', 'Less motion', 'حركه انيميشن motion animation'], ['▦', 'ترتيب الصفحة الرئيسية', 'Home layout', 'ترتيب layout شكل'],
+    ['⏱', 'الحد اليومي', 'Daily limit', 'وقت حد limit time'], ['🔕', 'الساعات الهادية', 'Quiet hours', 'هادي اشعارات notifications quiet'], ['📳', 'الاهتزاز', 'Vibration', 'هزاز vibration'], ['🔋', 'توفير البطارية', 'Battery saver', 'بطاريه battery'],
+    ['🎮', 'الجرافيك', 'Graphics', 'جرافيك جوده quality graphics 3d 2d'], ['🌐', 'أونلاين', 'Online', 'اونلاين نت online offline'], ['📱', 'نوع جهازك', 'Your device', 'جهاز موبايل ايباد device phone ipad'], ['🧘', 'ركن الراحة', 'Rest corner', 'استراحه راحه break rest']];
   function needHub(cb) {
     if (window.DSHub) return cb();
     var sc = document.createElement('script'); sc.src = ROOT + 'assets/js/ds_hub.js?v=V13'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
@@ -365,22 +381,24 @@
     var old = document.getElementById('dsPal'); if (old) { old.remove(); return; }
     needHub(function () {
       var H = window.DSHub, rows = [];
-      CMDS().forEach(function (c) { rows.push({ ic: c[0], n: c[1], t: T('أمر سريع', 'Quick command'), run: c[2] }); });
+      CMDS().forEach(function (c) { rows.push({ ic: c[0], n: c[1], t: T('أمر سريع', 'Quick command'), run: c[2], cmd: 1 }); });
+      SETS.forEach(function (c) { rows.push({ ic: c[0], n: T(c[1], c[2]), k: c[1] + ' ' + c[2] + ' ' + c[3] + ' اعدادات settings', t: T('⚙ إعداد', '⚙ Setting'), run: function () { location.href = ROOT + 'app/settings.html?q=' + encodeURIComponent(T(c[1], c[2])); } }); });
+      DAILY.forEach(function (c) { rows.push({ ic: '🎭', n: EN ? c[1] : c[2], k: c[1] + ' ' + c[2] + ' لعبه game solo', t: T('لعبة لوحدك', 'Solo game'), run: function () { location.href = ROOT + 'games/solo/' + c[0] + '.html'; } }); });
       if (H) {
         var rec = H.recent().map(H.byId).filter(Boolean);
         rec.concat(H.items.filter(function (x) { return rec.indexOf(x) < 0; })).forEach(function (it) { rows.push({ img: ROOT + it.icon, n: it.name, t: it.text, run: function () { H.go(it, ROOT); }, r: rec.indexOf(it) >= 0 }); });
       }
       var w = document.createElement('div'); w.id = 'dsPal'; w.dir = EN ? 'ltr' : 'rtl';
       w.style.cssText = 'position:fixed;inset:0;z-index:2147483644;background:rgba(5,8,20,.7);display:flex;justify-content:center;align-items:flex-start;padding:max(8vh,20px) 12px 12px;font:700 14px Cairo,system-ui,sans-serif;color:#fff';
-      w.innerHTML = '<div style="width:min(560px,100%);background:#0f172a;border:1px solid rgba(255,255,255,.16);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden"><input id="dsPalI" autocomplete="off" placeholder="' + T('🔍 اكتب اسم لعبة أو مكان أو أمر…', '🔍 Type a game, a place or a command…') + '" style="width:100%;box-sizing:border-box;border:0;border-bottom:1px solid rgba(255,255,255,.12);background:transparent;color:#fff;font:700 17px Cairo,system-ui,sans-serif;padding:16px 18px;outline:none"><div id="dsPalL" style="max-height:min(60vh,460px);overflow:auto;padding:6px"></div><div style="padding:7px 14px;font-size:11.5px;opacity:.55;border-top:1px solid rgba(255,255,255,.08)">' + T('↑↓ اختار · Enter افتح · Esc اقفل · Ctrl+K أو / من أي صفحة', '↑↓ choose · Enter open · Esc close · Ctrl+K or / on any page') + '</div></div>';
+      w.innerHTML = '<div style="width:min(560px,100%);background:linear-gradient(160deg,rgba(22,29,66,.96),rgba(13,19,48,.97));border:1px solid rgba(255,255,255,.14);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 0 1px rgba(139,92,246,.18);overflow:hidden;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)"><input id="dsPalI" autocomplete="off" placeholder="' + T('🔍 اكتب اسم لعبة أو مكان أو أمر…', '🔍 Type a game, a place or a command…') + '" style="width:100%;box-sizing:border-box;border:0;border-bottom:1px solid rgba(255,255,255,.12);background:transparent;color:#fff;font:700 17px Cairo,system-ui,sans-serif;padding:16px 18px;outline:none"><div id="dsPalL" style="max-height:min(60vh,460px);overflow:auto;padding:6px"></div><div style="padding:7px 14px;font-size:11.5px;opacity:.55;border-top:1px solid rgba(255,255,255,.08)">' + T('↑↓ اختار · Enter افتح · Esc اقفل · Ctrl+K أو / من أي صفحة', '↑↓ choose · Enter open · Esc close · Ctrl+K or / on any page') + '</div></div>';
       document.body.appendChild(w);
       var inp = w.querySelector('#dsPalI'), list = w.querySelector('#dsPalL'), sel = 0, shown = [];
       function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
       function draw() {
         var q = norm(inp.value.trim());
-        shown = rows.filter(function (r) { return !q || norm(r.n + ' ' + r.t).indexOf(q) >= 0; }).slice(0, 40);
+        shown = q ? rank(rows, q).slice(0, 40) : rows.slice(0, 40);
         if (sel >= shown.length) sel = Math.max(0, shown.length - 1);
-        list.innerHTML = shown.length ? shown.map(function (r, i) { return '<button type="button" data-i="' + i + '" style="display:flex;width:100%;gap:10px;align-items:center;text-align:start;border:0;border-radius:12px;padding:8px 10px;color:#fff;cursor:pointer;font:inherit;background:' + (i === sel ? 'rgba(250,204,21,.18)' : 'transparent') + '">' + (r.img ? '<img src="' + esc(r.img) + '" alt="" style="width:34px;height:34px;flex:none">' : '<span style="width:34px;font-size:22px;text-align:center;flex:none">' + r.ic + '</span>') + '<span style="min-width:0;flex:1"><b style="display:block">' + esc(r.n) + (r.r ? ' <small style="color:#facc15">· ' + T('آخر حاجة فتحتها', 'recent') + '</small>' : '') + '</b><small style="display:block;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.t) + '</small></span></button>'; }).join('') : '<p style="opacity:.6;text-align:center;padding:16px;margin:0">' + T('مفيش حاجة بالاسم ده', 'Nothing with that name') + '</p>';
+        list.innerHTML = shown.length ? shown.map(function (r, i) { return '<button type="button" data-i="' + i + '" style="display:flex;width:100%;gap:10px;align-items:center;text-align:start;border:0;border-radius:12px;padding:8px 10px;color:#fff;cursor:pointer;font:inherit;background:' + (i === sel ? 'linear-gradient(135deg,rgba(139,92,246,.35),rgba(34,211,238,.22))' : 'transparent') + '">' + (r.img ? '<img src="' + esc(r.img) + '" alt="" style="width:34px;height:34px;flex:none">' : '<span style="width:34px;font-size:22px;text-align:center;flex:none">' + r.ic + '</span>') + '<span style="min-width:0;flex:1"><b style="display:block">' + esc(r.n) + (r.r ? ' <small style="color:#facc15">· ' + T('آخر حاجة فتحتها', 'recent') + '</small>' : '') + '</b><small style="display:block;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.t) + '</small></span></button>'; }).join('') : '<p style="opacity:.6;text-align:center;padding:16px;margin:0">' + T('مفيش حاجة بالاسم ده', 'Nothing with that name') + '</p>';
         var b = list.querySelector('[data-i="' + sel + '"]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' });
       }
       function run(i) { var r = shown[i]; if (!r) return; w.remove(); r.run(); }
@@ -395,6 +413,15 @@
       draw(); setTimeout(function () { inp.focus(); }, 30);
     });
   }
+  // V09: the same 🔍 in every V3 top bar (pages built on ds_v3.css), so phones without a keyboard can search from anywhere
+  function srchBtn() {
+    if (inFrame || GAME || g('ds_l_search', 'on') === 'off') return;
+    var bars = document.querySelectorAll('.v3-top'); for (var i = 0; i < bars.length; i++) {
+      var bar = bars[i]; if (bar.querySelector('[data-srch]')) continue;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'v3-ic'; b.setAttribute('data-srch', '1'); b.setAttribute('aria-label', T('بحث', 'Search')); b.title = T('بحث في كل الموقع', 'Search the whole site'); b.textContent = '🔍';
+      b.addEventListener('click', palette); bar.appendChild(b);
+    }
+  }
   addEventListener('keydown', function (e) {
     if (inFrame || g('ds_l_search', 'on') === 'off') return;
     var typing = e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable);
@@ -403,7 +430,7 @@
   });
 
   // ---------- start ----------
-  window.DS_LOOK = { playWith: playWith, say: say, update: updateNow, live: liveV, apply: apply, palette: palette, toast: toast, mute: mute, isQuiet: isQuiet, today: today, use: useAll, day: day, ROOT: ROOT, GAME: function () { return GAME; } };
+  window.DS_LOOK = { rank: rank, norm: norm, playWith: playWith, say: say, update: updateNow, live: liveV, apply: apply, palette: palette, toast: toast, mute: mute, isQuiet: isQuiet, today: today, use: useAll, day: day, ROOT: ROOT, GAME: function () { return GAME; } };
   apply();
   // ---------- V04: the whole program offline. Installed app (or the setting on) → download everything in the background, once a day at most,
   // only on Wi-Fi / no data saver, never during a game. Uses ds_offline.js (cache 'dsfull-pack', kept by sw.js across updates). ----------
@@ -466,7 +493,7 @@
   }
   function ready() {
     if (!GAME && document.querySelector('script[src*="rotate.js"]:not([data-noask])')) GAME = true;
-    apply(); battery(); count(); limit(); autoUpd(); rest(); offAuto(); guestGate(); if (!GAME || g('ds_l_tapsize', 'auto') !== 'off') tapSize();
+    apply(); battery(); count(); limit(); autoUpd(); rest(); srchBtn(); offAuto(); guestGate(); if (!GAME || g('ds_l_tapsize', 'auto') !== 'off') tapSize();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();   // guard.js adds this file late, sometimes after the page is ready
   addEventListener('storage', function (e) { if (!e.key || /^(ds_l_|aser_lang)/.test(e.key)) apply(); });
