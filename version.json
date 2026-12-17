@@ -1,18 +1,18 @@
 {
- "v": "V130",
- "ver": "V2.38.0",
+ "v": "V131",
+ "ver": "V2.39.0",
  "date": "2026-12-17",
  "ar": [
-  "🌱 المزرعة والسوق (صفحة جديدة): 4 أراضي تزرع فيها قمح وطماطم وقطن وبطيخ ومانجا، والزرع بيكبر حتى لو قفلت البرنامج",
-  "🏪 السوق: اعرض محصولك بالسعر اللي تحبه وأي لاعب يشتريه، و5% من البيعة بتروح لخزنة مدينتك",
-  "📈 الأسعار بتتغير مع الناس: بتغلى لما يزرعوا ويشتروا، وبترخص لما يبيعوا للمدينة، وبترجع لطبيعتها مع الوقت",
-  "🔍 المزرعة والسوق موجودين في الصفحة الرئيسية وفي البحث"
+  "🏮 ليالي قنديل (لعبة رعب جديدة): انت الحارس الليلي وعرايس نحاس بخيوط بتتحرك لوحدها بالليل، اصمد لحد 6 الصبح",
+  "🔧 الجزء 1 «الورشة» (1979): اقفل الشيش، نوّر الكشافات، وراقب الكاميرات وخلّي بالك من القطة اللي بتسمع كل حركة",
+  "🎭 الجزء 2 «المسرح الكبير» (1983): ارفع العرايس على حبال المسرح، رد على الملقّن بالسطر الصح، وخلّي بالك من التوأم شمس وقمر",
+  "📖 كل ليلة بتكسبها بتفتحلك ذكرى من القصة، وبعد الليلة 5 تفتح ليلتك انت، والأجزاء 3 و4 و5 جايين بالترتيب"
  ],
  "en": [
-  "🌱 Farm & souq (new page): 4 plots for wheat, tomato, cotton, melon and mango, and crops grow even when the app is closed",
-  "🏪 The souq: offer your harvest at your own price and any player can buy it, 5% goes to your city's treasury",
-  "📈 Prices move with everyone: they rise when people plant and buy, drop when they sell to the city, and drift back over time",
-  "🔍 Farm & souq is on the home page and in search"
+  "🏮 Qandil Nights (new horror game): you are the night guard and brass string puppets move on their own at night, last until 6 AM",
+  "🔧 Part 1 «The Workshop» (1979): drop the shutters, flash the lamps, watch the cameras and mind the cat that hears every move",
+  "🎭 Part 2 «The Grand Stage» (1983): hoist puppets on the stage ropes, feed the prompter the right line and mind the sun and moon twins",
+  "📖 Every night you win opens a memory of the story, night 5 unlocks your own night, and parts 3, 4 and 5 come next in order"
  ],
  "features": 4
 }

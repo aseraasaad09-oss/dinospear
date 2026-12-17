@@ -18,6 +18,24 @@
   "features": 4
  },
  {
+  "v": "V130",
+  "ver": "V2.38.0",
+  "date": "2026-12-17",
+  "ar": [
+   "🌱 المزرعة والسوق (صفحة جديدة): 4 أراضي تزرع فيها قمح وطماطم وقطن وبطيخ ومانجا، والزرع بيكبر حتى لو قفلت البرنامج",
+   "🏪 السوق: اعرض محصولك بالسعر اللي تحبه وأي لاعب يشتريه، و5% من البيعة بتروح لخزنة مدينتك",
+   "📈 الأسعار بتتغير مع الناس: بتغلى لما يزرعوا ويشتروا، وبترخص لما يبيعوا للمدينة، وبترجع لطبيعتها مع الوقت",
+   "🔍 المزرعة والسوق موجودين في الصفحة الرئيسية وفي البحث"
+  ],
+  "en": [
+   "🌱 Farm & souq (new page): 4 plots for wheat, tomato, cotton, melon and mango, and crops grow even when the app is closed",
+   "🏪 The souq: offer your harvest at your own price and any player can buy it, 5% goes to your city's treasury",
+   "📈 Prices move with everyone: they rise when people plant and buy, drop when they sell to the city, and drift back over time",
+   "🔍 Farm & souq is on the home page and in search"
+  ],
+  "features": 4
+ },
+ {
   "v": "V129",
   "ver": "V2.37.0",
   "date": "2026-12-17",
