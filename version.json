@@ -1,22 +1,22 @@
 {
- "v": "V114",
- "ver": "V2.30.0",
+ "v": "V115",
+ "ver": "V2.31.0",
  "date": "2026-12-17",
  "ar": [
-  "🔵🔴 «سومبي» اتعملت من جديد تاني: قبل كل قتال مشهد منقذك قصاد الكابوس (VS) بيتقفل على الشاشة",
-  "🏆 شاشة النتيجة الجديدة: المنقذ والكابوس، الفلوس بتتعد قدامك، وكروت للقلوب والوقت وعدد مرات الفوز",
-  "⏸ وقفة جديدة: صورة منقذك وصحة الطفل، وزراير سريعة للصوت والمزيكا والاهتزاز",
-  "✨ حركة أكتر: موجة على كل زرار، عدّاد كومبو للضربات، وثانية بطيئة لما قلب الكابوس يتكسر",
-  "⚙ الإعدادات: اختيار بضغطة (ناعمة / متوازنة / أجمل شكل)، بحث في الإعدادات، حجم الكلام، وألوان واضحة جدًا",
-  "👥 اللي بيدخل لعبة شغالة وقت العجلة بيدخل اللعب على طول بدل ما يفضل مستني"
+  "📐 قسم «الأبعاد» في الإعدادات: اختار 2D مسطح، أو «ورقي 2.5D» (شخصيتك مسطحة زي الورق في عالم 3D زي سومبي)، أو 3D كامل — بيتغير في كل الألعاب",
+  "🎨 شكل جديد للموقع كله: ألوان وحركة واحدة في الرئيسية والإعدادات والتسجيل والأونلاين والتنزيل والفيديوهات، وبتمشي مع «لون الموقع» في الإعدادات",
+  "✨ الكروت بتدخل ورا بعض، والزراير بتتداس بنعومة، و«حركة أقل» في الإعدادات بتوقف كل ده",
+  "🗼 برج الألعاب: لما تدخل لعبة الباب بيتفتح والكاميرا بتدخل جواه، وبيطلع تراب وانت ماشي",
+  "👤 حساب الزائر بقى أقل: 3 أيام بدل 5، ساعة لعب في اليوم، ولوحده أو مع اللي جنبه بس — من غير شات ولا أونلاين ولا أصحاب ولا بروفايل",
+  "📥 صفحة التنزيل للأوفلاين بقت فيها دايرة بتتملي وانت بتنزّل"
  ],
  "en": [
-  "🔵🔴 SOMBIE rebuilt again: a savior vs nightmare VS scene before every fight",
-  "🏆 New result screen: both fighters, coins count up, cards for hearts, time and wins",
-  "⏸ New pause card: your savior, the child's health, quick sound / music / vibration buttons",
-  "✨ More motion: ripple on every button, hit combo counter, a slow-motion beat when a heart breaks",
-  "⚙ Settings: one-tap setups (smooth / balanced / beautiful), search, text size, high contrast",
-  "👥 Someone who joins a running game while the wheels spin now gets into the fight instead of waiting"
+  "📐 «Dimensions» in settings: pick 2D flat, «Paper 2.5D» (your hero flat like paper in a 3D world, like SOMBIE), or full 3D — changes every game",
+  "🎨 A new look for the whole site: one colour and motion style on the home, settings, sign-up, online, download and videos, following «site colour» in settings",
+  "✨ Cards arrive one after another, buttons press in softly, and «less motion» in settings turns it all off",
+  "🗼 Games tower: entering a game opens the door and the camera flies in, and you kick up dust as you walk",
+  "👤 Fewer visitor features: 3 days instead of 5, one hour of play a day, alone or with someone next to you only — no chat, online, friends or profile",
+  "📥 The offline download page has a ring that fills as it downloads"
  ],
  "features": 6
 }

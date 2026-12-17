@@ -62,7 +62,7 @@
   try {
     if (!/[?&]embed/.test(location.search)) {
       var gs = document.currentScript, base = gs && gs.src ? gs.src.replace(/guard\.js.*$/, '') : 'assets/js/';
-      ['ds_shield.js?v=V01', 'ds_zone.js?v=V01', 'ds_guest.js?v=V01', 'ds_sync.js?v=V02', 'ds_wallet.js?v=V03', 'ds_perks.js?v=V01'].forEach(function (f) { var s = document.createElement('script'); s.src = base + f; s.defer = true; s.async = true; document.head.appendChild(s); });
+      ['ds_shield.js?v=V01', 'ds_zone.js?v=V01', 'ds_guest.js?v=V02', 'ds_sync.js?v=V02', 'ds_wallet.js?v=V03', 'ds_perks.js?v=V01'].forEach(function (f) { var s = document.createElement('script'); s.src = base + f; s.defer = true; s.async = true; document.head.appendChild(s); });
     }
   } catch (e) {}
   // V2.18.2: every game page gets the ⚙ «move any button anywhere» editor (touch_layout.js), also games without rotate.js
@@ -88,7 +88,7 @@
   // V2.24.0: the «⚙ Settings center» look + healthy-play settings on every page (ds_look.js)
   try {
     var gl = document.currentScript && document.currentScript.src;
-    if (gl && !window.DS_LOOK && !/[?&]embed/.test(location.search)) { var sl = document.createElement('script'); sl.src = gl.replace(/guard\.js(\?.*)?$/, 'ds_look.js?v=V04'); (document.head || document.documentElement).appendChild(sl); }
+    if (gl && !window.DS_LOOK && !/[?&]embed/.test(location.search)) { var sl = document.createElement('script'); sl.src = gl.replace(/guard\.js(\?.*)?$/, 'ds_look.js?v=V05'); (document.head || document.documentElement).appendChild(sl); }
   } catch (e) {}
   // V2.17 (14/12): button feel + game-controller support on every page (ds_feel.js)
   try {
@@ -102,7 +102,7 @@
       addEventListener('load', function () { setTimeout(function () {
         if (window.DSNet || document.querySelector('script[src*="ds_net.js"]') || window.DS_NO_RACE) return;   // games with their own online (hide, mm, killer, duel, the 3D town) skip it
         var pg = (location.pathname.split('/').pop() || '').replace(/\.html$/, ''); if (/^(hide|mm|killer|duel)$/.test(pg) || /\/town\//.test(location.pathname)) return;
-        var dn = document.createElement('script'); dn.src = gb.replace(/guard\.js.*$/, 'ds_net.js?v=V12');
+        var dn = document.createElement('script'); dn.src = gb.replace(/guard\.js.*$/, 'ds_net.js?v=V13');
         dn.onload = function () { if (window.DSNet && !window.DS_NO_RACE) DSNet.race({ game: 'g-' + pg, title: document.title, autoTime: true }); };
         document.head.appendChild(dn);
       }, 1500); });

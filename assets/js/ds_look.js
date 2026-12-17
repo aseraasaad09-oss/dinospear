@@ -1,4 +1,4 @@
-/* DINOSPEAR ds_look V04 (V2.28.0: the installed app downloads the whole program for offline, friends → server) · V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
+/* DINOSPEAR ds_look V05 (V2.30.0: html.dsLess for less motion) · V04 (V2.28.0: the installed app downloads the whole program for offline, friends → server) · V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
    Saved on this device (and synced with the account by ds_sync), keys start with ds_l_. The page app/settings.html changes them.
    • Look: text size, font, letter spacing, underline links, strong focus ring, contrast, colours (vivid/soft), colour-blind filters,
      grey mode, screen dimmer, eye comfort (warm screen, also by night), accent colour, plain background, no glass blur, big mouse cursor, scrollbars
@@ -86,6 +86,7 @@
   }
   try { document.documentElement.setAttribute('translate', 'no'); if (!document.querySelector('meta[name=google]')) { var mt = document.createElement('meta'); mt.name = 'google'; mt.content = 'notranslate'; (document.head || document.documentElement).appendChild(mt); } } catch (e) {}   // V03: Chrome's auto-translate was flipping Arabic ↔ English and changing words
   function apply() {
+    try { document.documentElement.classList.toggle('dsLess', g('ds_motion', 'full') === 'less'); } catch (e) {}   // V05: pages (ds_v3.css) turn their motion off
     if (inFrame) return;
     var st = document.getElementById('dsLook');
     if (!st) { st = document.createElement('style'); st.id = 'dsLook'; (document.head || document.documentElement).appendChild(st); }
@@ -161,14 +162,17 @@
     if (isQuiet() && g('ds_l_qh_said', '') !== k) { s('ds_l_qh_said', k); toast(T('🌙 وقت الهدوء بدأ: الإشعارات ساكتة والشاشة أدفى', '🌙 Quiet hours: notifications are silent and the screen is warmer'), null, 7000); eye(); }
   }
   function limit() {
-    var lim = +g('ds_l_limit', '0'), ov = document.getElementById('dsLimit');
-    if (!lim || today() < (lim + extra()) * 60 || /\/app\/settings\.html/.test(P)) { if (ov) ov.remove(); return; }
+    var lim = +g('ds_l_limit', '0'), ov = document.getElementById('dsLimit'), gst = guest();
+    if (gst) lim = lim ? Math.min(lim, 60) : 60;   // V05: a visitor plays 60 minutes a day at most
+    if (!lim || today() < (lim + (gst ? 0 : extra())) * 60 || /\/app\/settings\.html/.test(P)) { if (ov) ov.remove(); return; }
     if (ov || !document.body) return;
     ov = document.createElement('div'); ov.id = 'dsLimit'; ov.dir = EN ? 'ltr' : 'rtl';
     ov.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(5,8,20,.92);display:grid;place-items:center;padding:18px;color:#fff;font:700 15px Cairo,system-ui,sans-serif;text-align:center';
     ov.innerHTML = '<div style="max-width:420px;background:#0f172a;border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:24px;display:grid;gap:12px"><div style="font-size:54px">⏰</div><b style="font-size:21px">' + T('خلص وقت اللعب النهارده', 'Play time is over for today') + '</b><p style="margin:0;opacity:.8;line-height:1.7">' + T('حطيت حد ' + lim + ' دقيقة في اليوم. كمّل بكرة، أو زوّد 5 دقايق بس.', 'You set ' + lim + ' minutes a day. Come back tomorrow, or add just 5 minutes.') + '</p><button type="button" data-a="5" style="border:0;border-radius:14px;padding:12px;font:800 15px Cairo,system-ui,sans-serif;background:#facc15;color:#111;cursor:pointer">' + T('➕ 5 دقايق كمان', '➕ 5 more minutes') + '</button><button type="button" data-a="set" style="border:0;border-radius:14px;padding:10px;font:800 14px Cairo,system-ui,sans-serif;background:#334155;color:#fff;cursor:pointer">' + T('⚙ الإعدادات', '⚙ Settings') + '</button></div>';
+    if (gst) ov.innerHTML = '<div style="max-width:420px;background:#0f172a;border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:24px;display:grid;gap:12px"><div style="font-size:54px">⏰</div><b style="font-size:21px">' + T('خلصت الـ 60 دقيقة بتوع الزائر النهارده', 'Your 60 visitor minutes are over for today') + '</b><p style="margin:0;opacity:.8;line-height:1.7">' + T('اعمل حساب حقيقي ببلاش والعب براحتك، ومعاه الجوايز والأونلاين والشات.', 'Make a free real account to play as much as you like, with prizes, online play and chat.') + '</p><button type="button" data-a="su" style="border:0;border-radius:14px;padding:12px;font:800 15px Cairo,system-ui,sans-serif;background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#fff;cursor:pointer">' + T('🆕 اعمل حساب', '🆕 Make an account') + '</button></div>';
     ov.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.a === 'su') { window.__dsLeaveOk = true; location.href = ROOT + 'app/signup.html'; return; }
       if (b.dataset.a === '5') { var x = gj('ds_l_extra', {}), k = day(), o = {}; o[k] = (x[k] || 0) + 5; s('ds_l_extra', JSON.stringify(o)); ov.remove(); }
       else { window.__dsLeaveOk = true; location.href = ROOT + 'app/settings.html#health'; }
     });
@@ -280,7 +284,8 @@
     if (mem && mem !== 'friends') return pick(mem);
     var n = +(window.DS_ONLINE || 0);
     var opts = [['solo', '🎮', T('العب لوحدي', 'Play alone'), T('من غير نت ومن غير ناس', 'No internet, no people')], ['near', '📶', T('مع اللي جنبي', 'With people near me'), T('نفس الواي فاي أو قريبين منك', 'Same Wi-Fi or close to you')], ['friends', '👫', T('مع أصحابي', 'With my friends'), T('اعمل سيرفر وادخلوا سوا', 'Make a server and go in together')]];
-    if (n > 1) opts.splice(1, 0, ['any', '🌍', T('مع أي حد', 'With anyone'), T('فيه ' + (n - 1) + ' فاتحين دلوقتي — هتدخل معاهم على طول', (n - 1) + ' online now — you join them right away')]);
+    if (guest()) opts = opts.filter(function (o) { return o[0] === 'solo' || o[0] === 'near'; });   // V05: visitors play alone or with someone next to them
+    if (n > 1 && !guest()) opts.splice(1, 0, ['any', '🌍', T('مع أي حد', 'With anyone'), T('فيه ' + (n - 1) + ' فاتحين دلوقتي — هتدخل معاهم على طول', (n - 1) + ' online now — you join them right away')]);
     var w = sheet('<b style="font-size:17px">' + esc(it.name) + '</b><small style="opacity:.7;margin-top:-4px">' + T('هتلعب مع مين؟', 'Who do you play with?') + '</small>' +
       opts.map(function (o) { return '<button type="button" data-m="' + o[0] + '" style="' + BTN + '"><span style="font-size:24px">' + o[1] + '</span><span><b style="display:block">' + o[2] + '</b><small style="opacity:.65;font-weight:700">' + o[3] + '</small></span></button>'; }).join('') +
       '<label style="display:flex;gap:8px;align-items:center;font-size:13px;opacity:.8;padding:2px 4px"><input type="checkbox" id="dsPwRem"> ' + T('افتكر اختياري (تغيّره من ⚙ الإعدادات)', 'Remember my choice (change it in ⚙ settings)') + '</label>');
@@ -399,9 +404,25 @@
       document.head.appendChild(sc);
     }, 8000);
   }
+  // ---------- V05: a visitor (guest account) gets fewer features: no chat, comments, friends, live, profile, city wars or online servers ----------
+  function guest() {
+    var r = gj('ds_guest', null); if (!r || !(r.exp > Date.now())) return false;
+    try { return !Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k) && localStorage.getItem(k); }); } catch (e) { return true; }
+  }
+  var GUEST_NO = /\/(app\/(people|live|friend|cityhall|profile|stick|awham|city)\.html|games\/chat\.html)/;
+  function guestGate() {
+    if (!guest() || inFrame) return;
+    var st = document.getElementById('dsGuestCss'); if (!st) { st = document.createElement('style'); st.id = 'dsGuestCss'; st.textContent = '#dsChatB,#dsChatP{display:none!important}'; document.head.appendChild(st); }
+    if (!GUEST_NO.test(P) || document.getElementById('dsGuestNo') || !document.body) return;
+    var ov = document.createElement('div'); ov.id = 'dsGuestNo'; ov.dir = EN ? 'ltr' : 'rtl';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(5,8,20,.94);display:grid;place-items:center;padding:18px;color:#fff;font:700 15px Cairo,system-ui,sans-serif;text-align:center';
+    ov.innerHTML = '<div style="max-width:420px;background:#0f172a;border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:24px;display:grid;gap:12px"><div style="font-size:54px">🔒</div><b style="font-size:21px">' + T('المكان ده للحسابات الحقيقية بس', 'This place is for real accounts only') + '</b><p style="margin:0;opacity:.8;line-height:1.7">' + T('حساب الزائر بيلعب الألعاب بس (لوحده أو مع اللي جنبه). الشات والتعليقات والأصحاب والأونلاين والجوايز محتاجين حساب، وهو ببلاش.', 'A visitor account only plays the games (alone or with someone next to you). Chat, comments, friends, online and prizes need an account, and it is free.') + '</p>' +
+      '<a href="' + ROOT + 'app/signup.html" style="text-decoration:none;border-radius:14px;padding:12px;font-weight:900;background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#fff">' + T('🆕 اعمل حساب', '🆕 Make an account') + '</a><a href="' + ROOT + 'index.html" style="text-decoration:none;border-radius:14px;padding:10px;font-weight:800;background:#334155;color:#fff">' + T('رجوع', 'Back') + '</a></div>';
+    document.body.appendChild(ov);
+  }
   function ready() {
     if (!GAME && document.querySelector('script[src*="rotate.js"]:not([data-noask])')) GAME = true;
-    apply(); battery(); count(); limit(); autoUpd(); rest(); offAuto();
+    apply(); battery(); count(); limit(); autoUpd(); rest(); offAuto(); guestGate();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();   // guard.js adds this file late, sometimes after the page is ready
   addEventListener('storage', function (e) { if (!e.key || /^(ds_l_|aser_lang)/.test(e.key)) apply(); });

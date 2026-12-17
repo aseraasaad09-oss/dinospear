@@ -3,7 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>برج الألعاب — DINOSPEAR</title>
 <link rel="icon" href="../favicon.svg"><meta name="theme-color" content="#0b1026">
-<!-- GAMES TOWER (portal V02, V2.28.0): every game in one 3D tower. Your character is flat (a 2D paper figure) walking
+<!-- GAMES TOWER V03 (V2.30.0 «ry»): door opens + camera flies in when you enter, dust when you walk, new look on ds_v3.
+     (portal V02, V2.28.0): every game in one 3D tower. Your character is flat (a 2D paper figure) walking
      in a 3D building. The ground hall holds the 3 games played most today (live from Supabase: top_games_today,
      counted by count_play), then every 10 games a staircase takes you up to the next floor.
      ◀ ▶ / A D / arrows walk · tap a door to walk to it · E / Enter opens it · 🔍 finds any game · ⬆⬇ jump floors.
@@ -74,8 +75,9 @@ html.dsLess #card{transition:none}
   <div id="lst"></div>
 </div></div>
 <div id="toast" class="gl"></div>
+<div id="fade" style="position:fixed;inset:0;z-index:45;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s"></div>
 <script src="../games/indie/data.js?v=V01"></script>
-<script src="../assets/js/ds_net.js?v=V12"></script>
+<script src="../assets/js/ds_net.js?v=V13"></script>
 <script type="module">
 const EN = (() => { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })();
 const T = (a, e) => EN ? e : a;
@@ -153,7 +155,7 @@ function loadTop(cb) {
 // ---------- play ----------
 function play(g) {
   count(g.id);
-  const go = () => { location.href = '../' + g.href; };
+  const go = () => { if (W.enter) W.enter(g, () => { location.href = '../' + g.href; }); else location.href = '../' + g.href; };
   if (window.DS_LOOK && DS_LOOK.playWith && !/^(text|could|forgotten|indie)$/.test(g.id)) {
     try { return DS_LOOK.playWith({ id: g.id, href: g.href, sec: 'play', name: name(g) }, go); } catch (e) {}
   }
@@ -182,6 +184,7 @@ $('ls').addEventListener('click', e => { if (e.target.id === 'ls') closeList(); 
 addEventListener('keydown', e => { if ((e.key === '/' || (e.key === 'k' && (e.ctrlKey || e.metaKey))) && !$('ls').classList.contains('on')) { e.preventDefault(); openList(); } if (e.key === 'Escape') closeList(); });
 
 const W = { ok: false };
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   // back from a game: start fresh, door closed
 const intro = () => setTimeout(() => $('intro').classList.add('out'), 900);
 
 // ---------- the 3D tower ----------
@@ -360,7 +363,16 @@ function build(R) {
   function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < innerHeight ? 68 : 50; cam.updateProjectionMatrix(); }
   addEventListener('resize', resize); resize();
 
-  let last = performance.now(), saveT = 0;
+  // V03 (V2.30.0): walking kicks up little dust puffs; entering a game opens its door, the camera flies in and the screen flashes
+  const DUST = [], dustG = new THREE.CircleGeometry(.12, 10);
+  function puff(x, y) { if (LESS || DUST.length > 40) return; const m = new THREE.Mesh(dustG, new THREE.MeshBasicMaterial({ color: '#c7d2fe', transparent: true, opacity: .55, depthWrite: false })); m.position.set(x, y + .08, .15 + Math.random() * .3); m.userData.t = 0; S.add(m); DUST.push(m); }
+  let entering = null;
+  W.enter = (g, cb) => {
+    const d = (near && near.g === g) ? near : DOORS.find(o => o.g === g);
+    if (!d || LESS) { $('fade').style.opacity = 1; return setTimeout(cb, LESS ? 0 : 300); }
+    entering = { d, t: 0, cb }; $('card').classList.remove('on'); target = d.x;
+  };
+  let last = performance.now(), saveT = 0, stepT = 0;
   function tick(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     let dir = (keyR || padR ? 1 : 0) - (keyL || padL ? 1 : 0);
@@ -382,11 +394,21 @@ function build(R) {
     const portrait = innerWidth < innerHeight;
     camP.lerp(new THREE.Vector3(px + vx * .25, py + (portrait ? 3.6 : 3), portrait ? 19 : 13), Math.min(1, dt * (LESS ? 20 : 4)));
     look.lerp(new THREE.Vector3(px + vx * .3, py + (portrait ? .6 : 1.7), -1.5), Math.min(1, dt * (LESS ? 20 : 5)));
-    cam.position.copy(camP); cam.lookAt(look);
+    if (!entering) { cam.position.copy(camP); cam.lookAt(look); }
     if (!LESS) stars.rotation.z = Math.sin(now / 9000) * .01;
     const f = floorAt(px); const ft = f ? T('الدور ', 'Floor ') + f + ' / ' + floors : '🏆 ' + T('الصالة', 'Hall');
     if ($('fl').textContent !== ft) $('fl').textContent = ft;
     if (now - saveT > 1000) { saveT = now; try { sessionStorage.setItem('ds_tower_x', px.toFixed(1)); } catch (e) {} }
+    if (moving && (stepT += dt) > .16) { stepT = 0; puff(px - face * .35, py); }
+    for (let i = DUST.length - 1; i >= 0; i--) { const m = DUST[i]; m.userData.t += dt; m.position.y += dt * .6; m.scale.setScalar(1 + m.userData.t * 3); m.material.opacity = .55 * (1 - m.userData.t / .6); if (m.userData.t > .6) { S.remove(m); m.material.dispose(); DUST.splice(i, 1); } }
+    if (entering) {
+      const e = entering; e.t += dt; const k = Math.min(1, e.t / .9);
+      e.d.m.rotation.y = -k * 1.25; e.d.m.position.x = -Math.sin(k * 1.25) * 1.2 * (e.d.big ? 1.08 : 1);
+      e.d.glow.material.opacity = .9; e.d.glow.scale.setScalar(1 + k * .6);
+      cam.position.lerp(new THREE.Vector3(e.d.x, e.d.y + 1.8, -1), k * .12); cam.lookAt(e.d.x, e.d.y + 1.8, -4);
+      if (k > .55) $('fade').style.opacity = 1;
+      if (e.t > 1.05 && !e.done) { e.done = 1; e.cb(); }
+    }
     R.render(S, cam); requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick); intro();

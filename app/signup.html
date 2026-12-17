@@ -1,8 +1,8 @@
 <!doctype html>
-<html translate="no" lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V12"></script><script src="../assets/js/ds_look.js?v=V04"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<html translate="no" lang="ar" dir="rtl" class="v3"><head><meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V12"></script><script src="../assets/js/ds_look.js?v=V05"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0f24">
 <title>DINOSPEAR · حساب جديد · Sign up</title><link rel="icon" href="../favicon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap"><link rel="stylesheet" href="../assets/css/ds_v3.css?v=V01">
 <style>
 /* DINOSPEAR sign-up V01 (V2.27.0): a separate, step-by-step sign-up: name → password → birthday → done. Each step checks itself before you go on. */
 :root{color-scheme:dark;--bg:#0b0f24;--card:#151b3a;--card2:#1c2450;--ink:#f1f5ff;--mute:#9aa6d6;--gold:#facc15;--ok:#22c55e;--bad:#f87171;--line:rgba(255,255,255,.1);--f:"Cairo",system-ui,sans-serif}
@@ -38,6 +38,21 @@ input:focus,select:focus{border-color:var(--gold)}
 .hide{display:none!important}
 .alt{width:min(460px,100%);text-align:center;margin-top:14px;font-size:14px;color:var(--mute)}
 .alt a{color:#7dd3fc;font-weight:800}
+/* V02 (V2.30.0, «ry»): same 4 steps on ds_v3.css — gradient steps bar, glass card, every step slides in */
+:root{--bg:var(--v3-bg);--card:var(--v3-card);--card2:rgba(255,255,255,.07);--ink:var(--v3-ink);--mute:var(--v3-mute);--gold:var(--v3-acc1);--line:var(--v3-line);--f:var(--v3-f)}
+body{background:none!important}
+.card{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:26px}
+.card>*{animation:v3in .45s var(--v3-spring) both}.card>*:nth-child(2){animation-delay:.04s}.card>*:nth-child(3){animation-delay:.08s}.card>*:nth-child(4){animation-delay:.12s}.card>*:nth-child(n+5){animation-delay:.16s}
+.big{font-size:56px;animation:v3in .5s var(--v3-spring) both,bob 3s ease-in-out .6s infinite!important}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.dots i{height:8px;background:rgba(255,255,255,.12)}
+.dots i.on{background:linear-gradient(90deg,var(--v3-acc1),var(--v3-acc2));box-shadow:0 0 12px rgba(34,211,238,.4)}
+input:focus,select:focus{border-color:var(--v3-acc2);box-shadow:0 0 0 4px rgba(34,211,238,.18)}
+.btn{background:linear-gradient(135deg,var(--v3-acc1),var(--v3-acc2));color:#fff;box-shadow:var(--v3-glow);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.g{box-shadow:none;background:rgba(255,255,255,.08)}
+.top a{border:1px solid var(--line);background:var(--v3-card);border-radius:14px;width:42px;height:42px}
+html.dsLess .card>*,html.dsLess .big{animation:none!important}
 </style></head>
 <body>
 <div class="top"><a id="back" href="../index.html?home=1" aria-label="back">›</a><b id="ttl"></b><img src="../assets/img/ssy_128.png" alt=""></div>

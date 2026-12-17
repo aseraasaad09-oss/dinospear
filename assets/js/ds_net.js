@@ -20,7 +20,8 @@
   try { if (me && me.src) ROOT = me.src.replace(/assets\/js\/ds_net\.js.*$/, ''); } catch (e) {}
   var en = function () { try { return (localStorage.getItem('aser_lang') || localStorage.getItem('ds_lang')) === 'en'; } catch (e) { return false; } };
   var T = function (a, b) { return en() ? a : b; };
-  function offline() { try { return window.DS_OFFLINE === true || /[?&]offline=1/.test(location.search) || (sessionStorage.getItem('ds_offline') === '1' || localStorage.getItem('ds_play_mode') === 'off') || !navigator.onLine; } catch (e) { return !navigator.onLine; } }
+  function guest() { try { var r = JSON.parse(localStorage.getItem('ds_guest') || 'null'); if (!r || !(r.exp > Date.now())) return false; return !Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k) && localStorage.getItem(k); }); } catch (e) { return false; } }
+  function offline() { try { return window.DS_OFFLINE === true || guest() || /[?&]offline=1/.test(location.search) || (sessionStorage.getItem('ds_offline') === '1' || localStorage.getItem('ds_play_mode') === 'off') || !navigator.onLine; } catch (e) { return !navigator.onLine; } }
   var myId = (function () { try { var v = sessionStorage.getItem('ds_net_id'); if (!v) { v = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('ds_net_id', v); } return v; } catch (e) { return Math.random().toString(36).slice(2, 10); } })();
   function myName() {
     try {
@@ -373,7 +374,7 @@
   }, 2500);
 
   window.DSNet = {
-    ver: 'V12', hub: HUB, id: myId, servers: servers, nearest: nearest, mode: playMode, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
+    ver: 'V13', guest: guest, hub: HUB, id: myId, servers: servers, nearest: nearest, mode: playMode, room: null, offline: offline, name: myName, T: T, esc: esc, toast: toast, modal: modal, colors: COLS,
     lobby: lobby, waiting: waiting, join: makeRoom, race: race, rng: rng, client: client,
     score: function (n) { if (!R.on) return; R.score = n; push(false); },
     status: function (s) { if (!R.on) return; R.st = s; push(true); },
