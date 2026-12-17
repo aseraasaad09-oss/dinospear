@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<title>Wild World Zombie</title>
+<meta name="theme-color" content="#1d2a1a">
+<link rel="icon" href="../../assets/img/favicon-64.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap">
+<script>
+/* WILD WORLD ZOMBIE V01 — an original zombie survival game in the paper 2.5D style.
+   Copy guard (same rule as the rest of DINOSPEAR): this game only runs on the real site. */
+(function () { var ok = /^(aseraasaad09-oss\.github\.io|localhost|127\.0\.0\.1|\[::1\])$/i; if (location.protocol !== 'file:' && !ok.test(location.hostname)) location.replace('https://aseraasaad09-oss.github.io/dinospear/'); })();
+</script>
+<!-- three.js comes from the SOMBIE folder next door, so it plays with no internet and is not stored twice -->
+<script type="importmap">{"imports":{"three":"../sombie/lib/three.module.min.js","three/addons/":"../sombie/lib/addons/"}}</script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
+[hidden]{display:none!important}
+:root{--ink:#1b140c;--paper:#f3ead3;--paper2:#e6d8b4;--moss:#2f4a2a;--moss2:#3e6236;--amber:#f0b33a;--rust:#b4542e;--green:#8fd14f;--pad:max(10px,env(safe-area-inset-left));--padr:max(10px,env(safe-area-inset-right));--top:max(8px,env(safe-area-inset-top));--bot:max(10px,env(safe-area-inset-bottom))}
+html,body{height:100%;width:100%;overflow:hidden;background:#1d2a1a;color:var(--paper);font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+#stage{position:fixed;inset:0}
+#stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+#ov{position:fixed;inset:0;pointer-events:none;z-index:2}
+/* ---------- paper buttons ---------- */
+.pb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 18px;border-radius:14px;background:var(--paper);color:var(--ink);font-weight:900;font-size:18px;box-shadow:0 4px 0 #8a7650,0 6px 14px rgba(0,0,0,.35);border:2px solid #fff8;transition:transform .08s}
+.pb:active{transform:translateY(3px);box-shadow:0 1px 0 #8a7650}
+.pb.go{background:linear-gradient(#a8e060,#6fae3a);color:#13200c;box-shadow:0 4px 0 #3f6a22,0 6px 14px rgba(0,0,0,.35)}
+.pb.dark{background:#2a3624;color:var(--paper);box-shadow:0 4px 0 #11180e;border-color:#ffffff22}
+.pb.sm{min-height:40px;font-size:15px;padding:6px 12px;border-radius:11px}
+.pb[disabled]{opacity:.45;pointer-events:none}
+/* ---------- screens ---------- */
+.scr{position:fixed;inset:0;z-index:30;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;padding:calc(var(--top) + 10px) var(--padr) calc(var(--bot) + 14px) var(--pad);gap:14px}
+#home{justify-content:center;background:radial-gradient(ellipse at 50% 120%,#5a7a32 0%,#2a3a1e 40%,#121a10 80%)}
+#home:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 12px,transparent 12px 26px);pointer-events:none}
+.logo{font-weight:900;line-height:.95;text-align:center;direction:ltr;filter:drop-shadow(0 5px 0 #0008)}
+.logo .w1{display:block;font-size:clamp(34px,10vw,64px);color:var(--paper);letter-spacing:3px}
+.logo .w2{display:block;font-size:clamp(46px,14vw,92px);color:var(--green);letter-spacing:4px;text-shadow:0 0 30px #8fd14f66}
+.sub{font-size:clamp(16px,4.6vw,22px);font-weight:900;color:var(--amber)}
+.tag{max-width:460px;text-align:center;font-weight:700;opacity:.92;line-height:1.6}
+.paperstrip{display:flex;gap:6px;justify-content:center;align-items:flex-end;height:min(26vh,190px)}
+.paperstrip img{height:100%;filter:drop-shadow(0 6px 6px #0007);transform-origin:bottom center;animation:sway 2.6s ease-in-out infinite alternate}
+.paperstrip img:nth-child(2n){animation-delay:-1.3s}
+.paperstrip img.z{height:92%;filter:drop-shadow(0 6px 6px #0007) saturate(1.1)}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.menu{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px;z-index:1}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.best{font-weight:800;opacity:.9}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:14px;box-shadow:0 6px 0 #8a7650,0 10px 24px rgba(0,0,0,.4)}
+#pick{background:#16200f}
+.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%;max-width:820px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;cursor:pointer;border:4px solid transparent;transition:transform .1s}
+.hero.on{border-color:var(--green);transform:translateY(-4px)}
+.hero img{height:130px}
+.hero b{font-size:22px}.hero .role{font-weight:800;color:var(--rust)}
+.hero ul{list-style:none;padding:0;font-size:13px;font-weight:700;line-height:1.5}
+.hero li.good:before{content:"✓ ";color:#2f8a2f}.hero li.bad:before{content:"✗ ";color:#b4342e}
+.story{max-width:640px;text-align:center;font-weight:700;line-height:1.7;opacity:.9}
+h2{font-size:24px;font-weight:900;color:var(--amber)}
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none}
+#hud>*{pointer-events:auto}
+.stats{position:absolute;top:var(--top);left:var(--pad);display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.st{display:flex;align-items:center;gap:6px;direction:ltr}
+.st i{font-style:normal;width:22px;text-align:center;font-size:15px;filter:drop-shadow(0 1px 1px #000)}
+.st .bar{width:min(30vw,130px);height:12px;border-radius:7px;background:#0008;border:2px solid #f3ead355;overflow:hidden}
+.st .fill{height:100%;border-radius:5px;transition:width .25s}
+.st.low .bar{animation:blink .7s infinite alternate}
+@keyframes blink{to{border-color:#ff5040}}
+.clock{position:absolute;top:var(--top);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;text-shadow:0 2px 3px #000}
+.clock b{font-size:20px;font-weight:900;background:#0007;border-radius:999px;padding:0 14px}
+.clock small{font-weight:800;font-size:13px;background:#0006;border-radius:999px;padding:0 10px}
+.clock small.warn{color:#c6ff7a;animation:blink2 .8s infinite alternate}
+@keyframes blink2{to{color:#fff}}
+.tr{position:absolute;top:var(--top);right:var(--padr);display:flex;gap:8px;align-items:flex-start}
+#mini{width:min(30vw,128px);height:min(30vw,128px);border-radius:50%;border:3px solid var(--paper);box-shadow:0 4px 10px #0009;background:#223}
+.ib{width:46px;height:46px;border-radius:50%;background:#0008;border:2px solid #f3ead366;font-size:20px;display:flex;align-items:center;justify-content:center}
+/* controls */
+#joy{position:absolute;left:0;bottom:0;width:50%;height:58%;touch-action:none}
+#joyBase{position:absolute;width:130px;height:130px;border-radius:50%;background:radial-gradient(#f3ead322,#f3ead30a);border:3px solid #f3ead355;pointer-events:none;display:none}
+#joyKnob{position:absolute;width:58px;height:58px;border-radius:50%;background:var(--paper);box-shadow:0 3px 8px #0008;left:36px;top:36px}
+.acts{position:absolute;right:calc(var(--padr) + 4px);bottom:calc(var(--bot) + 6px);width:210px;height:210px;direction:ltr}
+.ab{position:absolute;border-radius:50%;background:#000a;border:3px solid #f3ead377;color:var(--paper);font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-size:12px;gap:2px;touch-action:none}
+.ab i{font-style:normal;font-size:24px}
+.ab.on{background:var(--moss2);border-color:var(--green)}
+.ab:active,.ab.pr{transform:scale(.93);background:#3a4a30}
+#bHit{right:0;bottom:0;width:96px;height:96px;background:#4a1e12cc;border-color:#ffb08a}
+#bHit i{font-size:34px}
+#bShove{right:104px;bottom:0;width:68px;height:68px}
+#bUse{right:0;bottom:104px;width:68px;height:68px}
+#bRun{right:80px;bottom:80px;width:58px;height:58px}
+#bHawk{right:150px;bottom:110px;width:58px;height:58px}
+#bHawk .cd{position:absolute;inset:-3px;border-radius:50%;pointer-events:none}
+.bottombar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bot) + 4px);display:flex;gap:8px}
+.bottombar .pb{min-height:44px;padding:6px 12px;font-size:15px}
+#useTip{position:absolute;left:50%;bottom:calc(var(--bot) + 64px);transform:translateX(-50%);background:#000a;border:2px solid var(--amber);color:var(--amber);font-weight:900;border-radius:999px;padding:4px 14px;white-space:nowrap;pointer-events:none}
+#toasts{position:absolute;top:calc(var(--top) + 60px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:90%}
+.toast{background:var(--paper);color:var(--ink);font-weight:900;border-radius:12px;padding:5px 14px;box-shadow:0 3px 0 #8a7650;animation:tin .25s;max-width:100%;text-align:center}
+.toast.big{background:#2a3a14;color:#c6ff7a;border:2px solid #8fd14f;font-size:19px;box-shadow:0 0 20px #8fd14f66}
+@keyframes tin{from{transform:translateY(-10px);opacity:0}}
+/* panels */
+.panel{position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,560px);max-height:min(86vh,640px);display:flex;flex-direction:column;gap:10px;background:var(--paper);color:var(--ink);border-radius:20px;padding:12px;box-shadow:0 8px 0 #8a7650,0 20px 50px #000a;background-image:repeating-linear-gradient(0deg,transparent 0 27px,#d8c8a044 27px 28px)}
+.ph{display:flex;align-items:center;gap:8px}
+.ph b{flex:1;font-size:20px;font-weight:900}
+.ph .w{font-weight:800;font-size:14px;background:#0001;border-radius:999px;padding:2px 10px}
+.x{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:18px;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;overflow-y:auto;padding:2px;touch-action:pan-y}
+.it{position:relative;aspect-ratio:1;border-radius:12px;background:#fffaf0;border:2px solid #c8b890;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer}
+.it.sel{border-color:var(--rust);box-shadow:0 0 0 3px #b4542e55}
+.it.held{background:#e8f6d4;border-color:#6fae3a}
+.it .n{position:absolute;bottom:1px;right:5px;font-size:13px;font-weight:900}
+.it .d{position:absolute;left:5px;right:5px;bottom:3px;height:4px;border-radius:2px;background:#0002;overflow:hidden}
+.it .d i{display:block;height:100%;background:#4a9a3a}
+.info{min-height:64px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;background:#0000000a;border-radius:12px;padding:8px}
+.info .nm{flex:1;min-width:120px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0;flex:1}
+.cols>div{display:flex;flex-direction:column;gap:6px;min-height:0}
+.cols h3{font-size:15px;font-weight:900;opacity:.75}
+.rc{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:#fffaf0;border:2px solid #c8b890}
+.rc.no{opacity:.55}
+.rc .ic{font-size:30px;width:40px;text-align:center}
+.rc .tx{flex:1;font-weight:800;line-height:1.35}
+.rc .tx small{display:block;font-weight:700;font-size:12px;opacity:.8}
+.rc .tx small .miss{color:#b4342e}
+.list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;touch-action:pan-y}
+#buildBar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bot) + 60px);display:flex;gap:10px}
+#search{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:70px;height:70px;pointer-events:none}
+.over{background:radial-gradient(ellipse at 50% 40%,#3a1a10ee,#0a0604f2);justify-content:center;text-align:center}
+.over h1{font-size:clamp(30px,9vw,54px);font-weight:900;color:#ff9a6a}
+.over .big{font-size:clamp(40px,12vw,80px);font-weight:900;color:var(--green)}
+@media (max-height:520px){.acts{transform:scale(.82);transform-origin:bottom right}.stats .bar{height:9px}#mini{width:96px;height:96px}}
+@media (hover:hover) and (pointer:fine){#joy,.acts{display:none}.keys{display:block!important}}
+.keys{display:none;position:absolute;right:var(--padr);bottom:var(--bot);font-size:12px;font-weight:700;opacity:.7;background:#0007;border-radius:10px;padding:6px 10px;direction:ltr;text-align:left;pointer-events:none;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<canvas id="ov"></canvas>
+
+<!-- home -->
+<div id="home" class="scr">
+  <div class="paperstrip" id="strip"></div>
+  <div class="logo"><span class="w1">WILD WORLD</span><span class="w2">ZOMBIE</span></div>
+  <div class="sub" data-t="sub"></div>
+  <div class="tag" data-t="tag"></div>
+  <div class="menu">
+    <button class="pb go" id="hCont" hidden></button>
+    <button class="pb go" id="hNew" data-t="newg"></button>
+    <button class="pb" id="hDaily" data-t="daily"></button>
+    <div class="row"><button class="pb sm dark" id="hHow" data-t="how"></button><button class="pb sm dark" id="hSet" data-t="settings"></button><button class="pb sm dark" id="hLang" data-t="lang"></button></div>
+    <div class="row"><a class="pb sm dark" href="../../index.html" style="text-decoration:none">DINOSPEAR</a></div>
+  </div>
+  <div class="best" id="hBest"></div>
+</div>
+
+<!-- pick a wanderer -->
+<div id="pick" class="scr" hidden>
+  <h2 data-t="pick"></h2>
+  <div class="story" data-t="story"></div>
+  <div class="heroes" id="heroes"></div>
+  <div class="row"><button class="pb dark" id="pBack" data-t="back"></button><button class="pb go" id="pGo" data-t="start"></button></div>
+</div>
+
+<!-- how / settings -->
+<div id="how" class="scr" hidden style="background:#16200f;justify-content:center">
+  <div class="card" style="max-width:560px;width:100%">
+    <h2 style="color:var(--rust)" data-t="how"></h2>
+    <ol id="howList" style="padding-inline-start:22px;line-height:1.9;font-weight:800"></ol>
+  </div>
+  <button class="pb" data-back data-t="back"></button>
+</div>
+<div id="sett" class="scr" hidden style="background:#16200f;justify-content:center">
+  <div class="card" style="max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px">
+    <h2 style="color:var(--rust)" data-t="settings"></h2>
+    <div><b data-t="quality"></b><div class="row" style="justify-content:flex-start;margin-top:6px" id="qRow"></div></div>
+    <div><b data-t="sound"></b><div class="row" style="justify-content:flex-start;margin-top:6px"><button class="pb sm" id="sOn" data-t="on"></button><button class="pb sm" id="sOff" data-t="off"></button></div></div>
+  </div>
+  <button class="pb" data-back data-t="back"></button>
+</div>
+
+<!-- in game -->
+<div id="hud" hidden>
+  <div class="stats" id="stats"></div>
+  <div class="clock"><b id="cDay"></b><small id="cStorm"></small></div>
+  <div class="tr"><canvas id="mini" width="200" height="200"></canvas><button class="ib" id="bPause">⏸</button></div>
+  <div id="toasts"></div>
+  <div id="useTip" hidden></div>
+  <svg id="search" hidden viewBox="0 0 70 70"><circle cx="35" cy="35" r="28" fill="#0008" stroke="#ffffff33" stroke-width="6"/><circle id="searchArc" cx="35" cy="35" r="28" fill="none" stroke="#f0b33a" stroke-width="6" stroke-dasharray="176" stroke-dashoffset="176" transform="rotate(-90 35 35)"/></svg>
+  <div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
+  <div class="acts">
+    <button class="ab" id="bHit"><i>✊</i><span data-t="hit"></span></button>
+    <button class="ab" id="bShove"><i>🤚</i><span data-t="shove"></span></button>
+    <button class="ab" id="bUse"><i>✋</i><span data-t="use"></span></button>
+    <button class="ab" id="bRun"><i>🏃</i><span data-t="run"></span></button>
+    <button class="ab" id="bHawk"><svg class="cd" viewBox="0 0 64 64"><circle id="hawkArc" cx="32" cy="32" r="29" fill="none" stroke="#f0b33a" stroke-width="5" stroke-dasharray="182" stroke-dashoffset="0" transform="rotate(-90 32 32)"/></svg><i>🦅</i><span data-t="hawk"></span></button>
+  </div>
+  <div class="bottombar" id="bbar"><button class="pb" id="bBag">🎒 <span data-t="bag"></span></button><button class="pb" id="bCraft">🔨 <span data-t="craft"></span></button></div>
+  <div id="buildBar" hidden><button class="pb dark" id="bbRot" hidden data-t="rotate"></button><button class="pb dark" id="bbCancel" data-t="cancel"></button><button class="pb go" id="bbPlace" data-t="place"></button></div>
+  <div class="keys">WASD move · Shift run · J / click hit · K / Space shove · E use · Q hawk · I bag · C craft · Esc pause</div>
+</div>
+
+<div id="pnl" class="panel" hidden></div>
+
+<div id="pause" class="scr" hidden style="background:#000c;justify-content:center">
+  <h2 data-t="paused"></h2>
+  <div class="menu"><button class="pb go" id="uRes" data-t="resume"></button><button class="pb" id="uSet" data-t="settings"></button><button class="pb dark" id="uQuit" data-t="quit"></button></div>
+</div>
+
+<div id="over" class="scr over" hidden>
+  <h1 id="oT"></h1>
+  <div class="sub" data-t="survived"></div>
+  <div class="big" id="oDays"></div>
+  <div class="best" id="oBest"></div>
+  <div class="menu"><button class="pb go" id="oAgain" data-t="again"></button><button class="pb dark" id="oHome" data-t="home"></button></div>
+</div>
+
+<script src="data.js"></script>
+<script src="world.js"></script>
+<script src="sim.js"></script>
+<script src="art.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

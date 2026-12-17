@@ -1,18 +1,20 @@
 {
- "v": "V132",
- "ver": "V2.40.0",
+ "v": "V133",
+ "ver": "V2.41.0",
  "date": "2026-12-17",
  "ar": [
-  "🏮 ليالي قنديل (لعبة رعب جديدة): انت الحارس الليلي وعرايس نحاس بخيوط بتتحرك لوحدها بالليل، اصمد لحد 6 الصبح",
-  "🔧 الجزء 1 «الورشة» (1979): اقفل الشيش، نوّر الكشافات، وراقب الكاميرات وخلّي بالك من القطة اللي بتسمع كل حركة",
-  "🎭 الجزء 2 «المسرح الكبير» (1983): ارفع العرايس على حبال المسرح، رد على الملقّن بالسطر الصح، وخلّي بالك من التوأم شمس وقمر",
-  "📖 كل ليلة بتكسبها بتفتحلك ذكرى من القصة، وبعد الليلة 5 تفتح ليلتك انت، والأجزاء 3 و4 و5 جايين بالترتيب"
+  "🧟 وايلد وورلد زومبي (لعبة جديدة): عيش في وادي الريح بعد ما النيزك الأخضر حوّل الناس للخُضر، بشكل الورق 2.5D",
+  "🦅 4 رحّالة ليهم مميزات وعيب، وصقر بيكشف اللوت والخُضر حواليك وصوته بيشدهم بعيد",
+  "🎒 دوّر في المزارع والأكواخ ومحطات الوقود، وكُل واشرب وعالج العدوى، واصنع 18 حاجة من سلاح لضمادة",
+  "⚡ ابني حيطان وبوابة ونار وصندوق، وكل ليلة خامسة العاصفة الخضرا بتهجم على مخيمك",
+  "📱 شغالة على الموبايل والآيباد واللابتوب، بالعربي والإنجليزي، ومن غير نت"
  ],
  "en": [
-  "🏮 Qandil Nights (new horror game): you are the night guard and brass string puppets move on their own at night, last until 6 AM",
-  "🔧 Part 1 «The Workshop» (1979): drop the shutters, flash the lamps, watch the cameras and mind the cat that hears every move",
-  "🎭 Part 2 «The Grand Stage» (1983): hoist puppets on the stage ropes, feed the prompter the right line and mind the sun and moon twins",
-  "📖 Every night you win opens a memory of the story, night 5 unlocks your own night, and parts 3, 4 and 5 come next in order"
+  "🧟 Wild World Zombie (new game): survive the Wind Valley after a green meteor turned people into the Greens, in the paper 2.5D look",
+  "🦅 4 wanderers with strengths and a flaw, and a hawk that shows loot and Greens near you and pulls them away with its cry",
+  "🎒 Search farms, huts and fuel stops, eat, drink, treat the infection and craft 18 things from weapons to bandages",
+  "⚡ Build walls, a gate, a fire and a chest, and every fifth night the Green Storm attacks your camp",
+  "📱 Plays on phone, iPad and laptop, in Arabic and English, and with no internet"
  ],
- "features": 4
+ "features": 5
 }
