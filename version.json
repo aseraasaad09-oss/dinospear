@@ -1,22 +1,20 @@
 {
- "v": "V116",
- "ver": "V2.31.1",
+ "v": "V117",
+ "ver": "V2.32.0",
  "date": "2026-12-17",
  "ar": [
-  "🎮 مناطق الألعاب بتفتح على طول من غير ما ترجّعك لصفحة الدخول",
-  "📐 قسم «الأبعاد» في الإعدادات: اختار 2D مسطح، أو «ورقي 2.5D» (شخصيتك مسطحة زي الورق في عالم 3D زي سومبي)، أو 3D كامل — بيتغير في كل الألعاب",
-  "🎨 شكل جديد للموقع كله: ألوان وحركة واحدة في الرئيسية والإعدادات والتسجيل والأونلاين والتنزيل والفيديوهات، وبتمشي مع «لون الموقع» في الإعدادات",
-  "✨ الكروت بتدخل ورا بعض، والزراير بتتداس بنعومة، و«حركة أقل» في الإعدادات بتوقف كل ده",
-  "🗼 برج الألعاب: لما تدخل لعبة الباب بيتفتح والكاميرا بتدخل جواه، وبيطلع تراب وانت ماشي",
-  "👤 حساب الزائر بقى أقل: 3 أيام بدل 5، ساعة لعب في اليوم، ولوحده أو مع اللي جنبه بس — من غير شات ولا أونلاين ولا أصحاب ولا بروفايل"
+  "🧊 سومبي: زرار 3D بقى يخلي الشخصيات فلات (زي الورق) واقفة في عالم 3D، والكاميرا أوطى عشان تبان أحسن",
+  "🗿 الموديلات الـ3D الكاملة لسه موجودة كاختيار لوحدها «موديلات 3D» للأجهزة القوية",
+  "🃏 الشخصيات بتلف زي كارت الورق لما تغيّر اتجاهها، وبتنط وهي ماشية",
+  "🌴 البيوت والنخل والعواميد بتبقى شفافة لما تقف قدامك أو قدام الطفل، في 3D و2D",
+  "🖼 2D اتظبطت: الشخصيات أكبر، نور حواليك، وحواف الشاشة أهدى"
  ],
  "en": [
-  "🎮 Game zones open right away, with no bounce back to the sign-in page",
-  "📐 «Dimensions» in settings: pick 2D flat, «Paper 2.5D» (your hero flat like paper in a 3D world, like SOMBIE), or full 3D — changes every game",
-  "🎨 A new look for the whole site: one colour and motion style on the home, settings, sign-up, online, download and videos, following «site colour» in settings",
-  "✨ Cards arrive one after another, buttons press in softly, and «less motion» in settings turns it all off",
-  "🗼 Games tower: entering a game opens the door and the camera flies in, and you kick up dust as you walk",
-  "👤 Fewer visitor features: 3 days instead of 5, one hour of play a day, alone or with someone next to you only — no chat, online, friends or profile"
+  "🧊 SOMBIE: the 3D button now shows flat (paper) characters standing in a 3D world, with a lower camera so they read better",
+  "🗿 The full 3D models are still there as their own choice, \"3D models\", for strong devices",
+  "🃏 Characters turn over like paper cards when they change direction, and bounce as they walk",
+  "🌴 Houses, palms and pillars turn see-through when they stand in front of you or the child, in 3D and 2D",
+  "🖼 2D fixed up: bigger characters, light around you, softer screen edges"
  ],
  "features": 6
 }
