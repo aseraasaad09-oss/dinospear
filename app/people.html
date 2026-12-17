@@ -1,48 +1,42 @@
 <!doctype html>
-<html translate="no" lang="ar" dir="rtl">
+<html translate="no" lang="ar" dir="rtl" class="v3">
 <head>
 <meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V13"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DINO CLIPS — Profiles V01</title>
+<title>DINOSPEAR · البروفايلات · Profiles</title>
 <meta property="og:title" content="DINO CLIPS — Profiles V01"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
 <link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/css/ds_v3.css?v=V01">
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--acc:#16a34a;--chip:#eef2f7;--sh:0 6px 20px rgba(15,23,42,.08)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#141b2f;--ink:#f1f5f9;--mut:#94a3b8;--line:#233049;--chip:#1c2640;--sh:0 6px 20px rgba(0,0,0,.4)}}
-:root[data-theme="dark"]{--bg:#0b1020;--card:#141b2f;--ink:#f1f5f9;--mut:#94a3b8;--line:#233049;--chip:#1c2640;--sh:0 6px 20px rgba(0,0,0,.4)}
-*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;background:var(--bg);color:var(--ink);font:500 15px system-ui,"Segoe UI",Tahoma,sans-serif}
-button,input{font:inherit;color:inherit}
-.wrap{max-width:860px;margin:0 auto;padding:12px 16px 90px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.top a{color:var(--ink);text-decoration:none;font-weight:800;background:var(--chip);padding:8px 12px;border-radius:12px}
-h1{font-size:24px;margin:18px 0 4px}
-.sub{color:var(--mut);margin:0 0 14px;line-height:1.7}
-.search{display:flex;gap:8px;margin-bottom:14px}
-.search input{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font-weight:700}
-.search input:focus{outline:0;border-color:var(--acc)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
-.card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:var(--card);border-radius:18px;padding:16px 12px;box-shadow:var(--sh);text-decoration:none;color:var(--ink);border:2px solid transparent;transition:.15s}
-.card:hover,.card:focus-visible{border-color:var(--acc);transform:translateY(-2px);outline:0}
-.av{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#0ea5e9) center/cover;display:flex;align-items:center;justify-content:center;color:#fff;font:900 30px system-ui}
-.nm{font-weight:900;font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hd{color:var(--mut);font-size:13px}
-.bio{color:var(--mut);font-size:13px;line-height:1.6;max-height:3.2em;overflow:hidden}
-.n{font-size:12px;font-weight:800;background:var(--chip);border-radius:9px;padding:3px 9px}
-.empty{text-align:center;color:var(--mut);padding:40px 10px;line-height:1.8}
-.me{background:var(--chip);border-radius:16px;padding:12px 14px;margin-bottom:14px;line-height:1.7;font-size:14px}
-.me a{color:var(--acc);font-weight:800}
+/* RY V02: the profiles page in the V3 look (night arcade, glass cards, stagger) */
+[hidden]{display:none!important}
+.sub{color:var(--v3-mute)}
+.search{position:relative;margin:6px 0 16px}
+.search input{padding-inline-start:44px}
+.search::before{content:"🔍";position:absolute;inset-inline-start:15px;top:50%;transform:translateY(-50%);opacity:.7;pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 12px 14px;text-decoration:none;color:var(--v3-ink);transition:transform .25s var(--v3-spring),border-color .2s,box-shadow .2s}
+.card:hover,.card:focus-visible{transform:translateY(-4px);border-color:color-mix(in srgb,var(--v3-acc1) 60%,transparent);box-shadow:var(--v3-glow);outline:0}
+.card:active{transform:scale(.97)}
+.av{width:78px;height:78px;border-radius:50%;background:linear-gradient(135deg,var(--v3-acc1),var(--v3-acc2)) center/cover;display:grid;place-items:center;color:#fff;font:900 30px var(--v3-f);box-shadow:0 0 0 3px var(--v3-bg),0 0 0 5px color-mix(in srgb,var(--v3-acc2) 70%,transparent),0 10px 24px rgba(0,0,0,.35)}
+.nm{font-weight:900;font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px}
+.hd{color:var(--v3-mute);font-size:13px;direction:ltr}
+.bio{color:var(--v3-mute);font-size:13px;line-height:1.6;max-height:3.2em;overflow:hidden}
+.n{font-size:12px;font-weight:800;margin-top:2px}
+.empty{text-align:center;color:var(--v3-mute);padding:40px 10px;line-height:1.8}
+.me{padding:12px 14px;margin:4px 0 6px;line-height:1.7;font-size:14px;font-weight:700}
+.me a{color:var(--v3-acc2);font-weight:900}
 </style>
 </head>
-<body>
-<div class="wrap">
-  <div class="top"><a href="profile.html" id="back"></a><a href="../demo/index.html" id="home">🦖</a></div>
-  <h1 id="ti"></h1>
-  <p class="sub" id="sub"></p>
-  <div class="me" id="me" hidden></div>
-  <div class="search"><input type="search" id="q" maxlength="30" autocomplete="off" spellcheck="false"></div>
+<body class="v3">
+<header class="v3-top"><a class="v3-ic" href="profile.html" id="back"></a><h1><span id="ti"></span><small id="sub" class="sub"></small></h1><a class="v3-ic" href="../demo/index.html" id="home">🦖</a></header>
+<main class="v3-wrap">
+  <div class="me v3-card" id="me" hidden></div>
+  <div class="search"><input class="v3-in" type="search" id="q" maxlength="30" autocomplete="off" spellcheck="false"></div>
   <div class="grid" id="grid" aria-live="polite"></div>
   <div class="empty" id="empty" hidden></div>
-</div>
+</main>
 <script src="../key.js"></script>
 <script src="../assets/vendor/supabase-2.45.4.js"></script>
 <script>
@@ -52,10 +46,10 @@ h1{font-size:24px;margin:18px 0 4px}
   var T = function (ar, en) { return L === 'ar' ? ar : en; };
   try { var th = localStorage.getItem('ds_theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
   if (L === 'en') { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
-  $('#back').textContent = (L === 'ar' ? '→ ' : '← ') + T('البروفايل بتاعي', 'My profile');
+  $('#back').textContent = L === 'ar' ? '→' : '←'; $('#back').title = T('البروفايل بتاعي', 'My profile'); $('#back').setAttribute('aria-label', $('#back').title);
   $('#ti').textContent = '👥 ' + T('البروفايلات', 'Profiles');
   $('#sub').textContent = T('كل البروفايلات العامة. البروفايل الخاص 🔒 مش بيظهر هنا ومحدش يقدر يفتحه غير صاحبه.', 'Every public profile. Private 🔒 profiles are not listed and only their owner can open them.');
-  $('#q').placeholder = '🔍 ' + T('دوّر باسم اللاعب…', 'Search a player name…');
+  $('#q').placeholder = T('دوّر باسم اللاعب…', 'Search a player name…');
   var sb = null; try { sb = window.supabase.createClient('https://djpgranztcqxyfehynux.supabase.co', window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } }); } catch (e) {}
   function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var PUB = 'https://djpgranztcqxyfehynux.supabase.co/storage/v1/object/public/';
@@ -65,7 +59,7 @@ h1{font-size:24px;margin:18px 0 4px}
     $('#empty').hidden = !!rows.length;
     $('#empty').innerHTML = $('#q').value.trim() ? T('مفيش حد بالاسم ده (أو البروفايل بتاعه خاص 🔒).', 'Nobody with this name (or their profile is private 🔒).') : T('لسه مفيش بروفايلات عامة.', 'No public profiles yet.');
     rows.forEach(function (r) {
-      var a = document.createElement('a'); a.className = 'card'; a.href = 'profile.html?u=' + encodeURIComponent(r.username);
+      var a = document.createElement('a'); a.className = 'card v3-card'; a.setAttribute('data-in', ''); a.style.setProperty('--i', Math.min(g.children.length, 14)); a.href = 'profile.html?u=' + encodeURIComponent(r.username);
       var u = avUrl(r.avatar_path), nm = r.nickname || r.username;
       a.innerHTML = '<div class="av"' + (u ? ' style="background-image:url(&quot;' + esc(u) + '&quot;)"' : '') + '>' + (u ? '' : esc(Array.from(nm || '🦖')[0].toUpperCase())) + '</div>' +
         '<div class="nm">' + esc(nm) + '</div><div class="hd">@' + esc(String(r.username).toLowerCase()) + '</div>' +
