@@ -1,5 +1,19 @@
 [
  {
+  "v": "V121",
+  "ver": "V2.32.4",
+  "date": "2026-12-17",
+  "ar": [
+   "🧱 المدينة 3D: مابقتش تعدّي من الحيطان الرفيعة (حيطان البيوت). لما تخبط في حيطة بتتزحلق جنبها بدل ما تخش فيها، والأبواب المفتوحة لسه بتدخّلك عادي",
+   "🫨 الشخصية مابقتش بترعش جنب الحيطة: الدفعة بقت واحدة كل مرة"
+  ],
+  "en": [
+   "🧱 3D town: you no longer walk through thin walls (house walls). Bump into a wall and you slide along it instead of going in, and open doors still let you in",
+   "🫨 No more shaking next to a wall: the push is the same every frame"
+  ],
+  "features": 2
+ },
+ {
   "v": "V120",
   "ver": "V2.32.3",
   "date": "2026-12-17",
