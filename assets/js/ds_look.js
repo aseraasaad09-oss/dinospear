@@ -1,4 +1,4 @@
-/* DINOSPEAR ds_look V09 (V2.35.0: ranked search, Arabic letters match, settings + solo games, 🔍 in V3 top bars) · V08 (V2.34.1: daily-time counter fixed) · V07 (V2.34.0: a break screen after every game, with the round's summary and today's offer) · V06 (V2.31.2: tiny buttons get finger-sized on phones and tablets) · V05 (V2.30.0: html.dsLess for less motion) · V04 (V2.28.0: the installed app downloads the whole program for offline, friends → server) · V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
+/* DINOSPEAR ds_look V10 (V2.36.0: weak / no internet note) · V09 (V2.35.0: ranked search, Arabic letters match, settings + solo games, 🔍 in V3 top bars) · V08 (V2.34.1: daily-time counter fixed) · V07 (V2.34.0: a break screen after every game, with the round's summary and today's offer) · V06 (V2.31.2: tiny buttons get finger-sized on phones and tablets) · V05 (V2.30.0: html.dsLess for less motion) · V04 (V2.28.0: the installed app downloads the whole program for offline, friends → server) · V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
    Saved on this device (and synced with the account by ds_sync), keys start with ds_l_. The page app/settings.html changes them.
    • Look: text size, font, letter spacing, underline links, strong focus ring, contrast, colours (vivid/soft), colour-blind filters,
      grey mode, screen dimmer, eye comfort (warm screen, also by night), accent colour, plain background, no glass blur, big mouse cursor, scrollbars
@@ -413,6 +413,16 @@
       draw(); setTimeout(function () { inp.focus(); }, 30);
     });
   }
+  // V10 (V2.36.0, plan 1.9.4): a small clear note when the net is weak or gone, instead of an empty page
+  var netAt = 0;
+  function netNote(kind) {
+    if (inFrame || !navigator.onLine) return; var now = Date.now(); if (now - netAt < 600000) return; netAt = now;
+    toast(T('🐢 النت ضعيف — بنوريك الصور المحفوظة لحد ما يتحسن', '🐢 Weak internet — showing saved pictures until it gets better'), null, 4000);
+  }
+  // (no internet / back online is already said by ds_zone.js on every page)
+  try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.ds === 'slownet') netNote('slow'); }); } catch (e) {}
+  try { var cn = navigator.connection; if (cn && cn.addEventListener) cn.addEventListener('change', function () { if (/(^|-)2g$/.test(cn.effectiveType || '') || (cn.downlink && cn.downlink < 0.3)) netNote('slow'); }); } catch (e) {}
+
   // V09: the same 🔍 in every V3 top bar (pages built on ds_v3.css), so phones without a keyboard can search from anywhere
   function srchBtn() {
     if (inFrame || GAME || g('ds_l_search', 'on') === 'off') return;

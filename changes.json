@@ -1,5 +1,21 @@
 [
  {
+  "v": "V128",
+  "ver": "V2.36.0",
+  "date": "2026-12-17",
+  "ar": [
+   "🖼️ الصور مابقتش بتختفي لما سيرفر الموقع يهنّج: لو الصورة اتأخرت ومش محفوظة عندك، بتيجي من نسخة احتياطية مجانية (jsDelivr) على طول",
+   "🧩 ولو الصورة مش موجودة خالص، بتظهر صورة بديلة هادية بدل مربع فاضي",
+   "🐢 لما النت يضعف بتظهر رسالة صغيرة بتقولك كده، بدل ما الصفحة تفضى"
+  ],
+  "en": [
+   "🖼️ Pictures no longer vanish when the site's server hangs: a late picture that isn't saved comes from a free backup copy (jsDelivr) right away",
+   "🧩 And if a picture can't be found at all, a calm placeholder shows instead of an empty box",
+   "🐢 When the internet gets weak, a small note says so instead of an empty page"
+  ],
+  "features": 3
+ },
+ {
   "v": "V127",
   "ver": "V2.35.0",
   "date": "2026-12-17",
