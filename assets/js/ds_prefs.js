@@ -2,8 +2,8 @@
 // Same keys as rotate.js: ds_vol_fx, ds_vol_mu (0–1), ds_motion ('less'), ds_fx ('0' = effects off). Load it early in <head>.
 (function () {
   'use strict';
-  try { var me = document.currentScript; if (me && me.src && !window.DS_GUEST_API) { var gu = document.createElement('script'); gu.src = me.src.split('ds_prefs.js')[0] + 'ds_guest.js?v=V01'; document.head.appendChild(gu); } } catch (e) {}   // 👤 visitor rules
-  try { var me2 = document.currentScript; if (me2 && me2.src && !window.DS_SYNC) { var sy = document.createElement('script'); sy.src = me2.src.split('ds_prefs.js')[0] + 'ds_sync.js?v=V01'; document.head.appendChild(sy); } } catch (e) {}   // 🔄 same account on every device
+  try { var me = document.currentScript; if (me && me.src && !window.DS_GUEST_API) { var gu = document.createElement('script'); gu.src = me.src.split('ds_prefs.js')[0] + 'ds_guest.js?v=V02'; document.head.appendChild(gu); } } catch (e) {}   // 👤 visitor rules
+  try { var me2 = document.currentScript; if (me2 && me2.src && !window.DS_SYNC) { var sy = document.createElement('script'); sy.src = me2.src.split('ds_prefs.js')[0] + 'ds_sync.js?v=V02'; document.head.appendChild(sy); } } catch (e) {}   // 🔄 same account on every device
   if (window.DS_SND) return;                                   // rotate.js already did it
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var val = function (k) { var v = parseFloat(get(k)); return isNaN(v) ? 1 : Math.max(0, Math.min(1, v)); };

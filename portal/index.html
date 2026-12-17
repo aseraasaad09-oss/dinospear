@@ -1,404 +1,418 @@
 <!DOCTYPE html>
-<html translate="no" lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V11"></script><meta name="copyright" content="© 2026 Aser World. All rights reserved.">
+<html translate="no" lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V12"></script><meta name="copyright" content="© 2026 Aser World. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>THE PORTAL — ASER WORLD</title>
-<link rel="icon" href="../favicon.svg"><meta name="theme-color" content="#050816">
-<!-- PORTAL V01 (10/12): the main gate to every game. You walk as your character between glowing gates (one per zone),
-     step up to one to play it or to see its servers, and the 🌐 Servers panel makes / finds public and private servers
-     (live list from DSNet.servers — every room any player made in any game). -->
+<title>برج الألعاب — DINOSPEAR</title>
+<link rel="icon" href="../favicon.svg"><meta name="theme-color" content="#0b1026">
+<!-- GAMES TOWER V03 (V2.30.0 «ry»): door opens + camera flies in when you enter, dust when you walk, new look on ds_v3.
+     (portal V02, V2.28.0): every game in one 3D tower. Your character is flat (a 2D paper figure) walking
+     in a 3D building. The ground hall holds the 3 games played most today (live from Supabase: top_games_today,
+     counted by count_play), then every 10 games a staircase takes you up to the next floor.
+     ◀ ▶ / A D / arrows walk · tap a door to walk to it · E / Enter opens it · 🔍 finds any game · ⬆⬇ jump floors.
+     The old portal (gates + servers) is portal/v01.html. -->
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#050816;color:#fff;font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+:root{--g1:#7c3aed;--g2:#06b6d4}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1026;color:#fff;font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.glass{background:rgba(10,16,40,.72);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-#top{position:fixed;z-index:5;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
-#top>*{pointer-events:auto}
-.tb{border:0;border-radius:14px;padding:9px 13px;color:#fff;font:800 14px inherit;font-family:inherit;cursor:pointer;display:flex;gap:6px;align-items:center;text-decoration:none}
-.tb.srv{background:linear-gradient(135deg,#22c55e,#0ea5e9);box-shadow:0 6px 20px rgba(14,165,233,.4)}
-#ttl{margin-inline-start:auto;font-weight:900;letter-spacing:1px;font-size:14px;padding:8px 12px;border-radius:14px}
+.gl{background:rgba(12,18,44,.74);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#top{position:fixed;z-index:5;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.tb{border:0;border-radius:14px;padding:9px 12px;color:#fff;font:800 14px inherit;font-family:inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-decoration:none;min-height:40px;box-sizing:border-box}
+.tb.hot{background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 6px 20px rgba(6,182,212,.35)}
+.tb:active{transform:scale(.95)}
+#fl{margin-inline-start:auto;font-weight:900;font-size:14px;padding:8px 12px;border-radius:14px;white-space:nowrap}
+#card{position:fixed;z-index:6;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,150%);width:min(430px,calc(100% - 24px));border-radius:22px;padding:14px 16px;transition:transform .4s cubic-bezier(.2,.9,.3,1.25),opacity .3s;opacity:0;box-sizing:border-box;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#card.on{transform:translate(-50%,0);opacity:1}
+#card h3{margin:0;font-size:21px;display:flex;align-items:center;gap:8px}
+#card p{margin:4px 0 10px;opacity:.85;font-size:13.5px;line-height:1.5}
+.bt{flex:1;border:0;border-radius:14px;padding:12px 14px;font:900 16px inherit;font-family:inherit;color:#fff;cursor:pointer;background:#334155;min-height:46px}
+.bt.go{background:linear-gradient(135deg,#f97316,#ef4444)}
+.bt:active{transform:scale(.97)}
+.row{display:flex;gap:8px}
+.pad{position:fixed;z-index:4;bottom:max(16px,env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-size:30px;display:none;touch-action:none;cursor:pointer}
+#pl{left:max(16px,env(safe-area-inset-left))}#pr{left:max(100px,calc(env(safe-area-inset-left) + 100px))}
+.pad.on{background:rgba(255,255,255,.35)}
+@media (pointer:coarse){.pad{display:block}#card{bottom:max(104px,calc(env(safe-area-inset-bottom) + 100px))}#help{display:none}}
 #help{position:fixed;z-index:4;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:12.5px;padding:6px 12px;border-radius:999px;opacity:.85;white-space:nowrap}
-#card{position:fixed;z-index:6;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,140%);width:min(440px,calc(100% - 24px));border-radius:22px;padding:14px 16px;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 20px 60px rgba(0,0,0,.5)}
-#card:not(.on){opacity:0;visibility:hidden;pointer-events:none}#card.on{transform:translate(-50%,0)}
-#card h3{margin:0;font-size:21px;display:flex;align-items:center;gap:8px}#card p{margin:4px 0 10px;opacity:.85;font-size:13.5px;line-height:1.5}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.bt{flex:1;border:0;border-radius:14px;padding:12px 14px;font:900 16px inherit;font-family:inherit;color:#fff;cursor:pointer;background:#334155}
-.bt.go{background:linear-gradient(135deg,#f97316,#ef4444)}.bt.sv{background:linear-gradient(135deg,#22c55e,#0ea5e9)}.bt.gh{background:rgba(255,255,255,.1)}
-.bt:active{transform:scale(.97)}.bt[disabled]{opacity:.45}
-#joy{position:fixed;z-index:4;left:max(18px,env(safe-area-inset-left));bottom:max(56px,calc(env(safe-area-inset-bottom) + 44px));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);display:none;touch-action:none}
-#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.55)}
-@media (pointer:coarse){#joy{display:block}#help{display:none}#card{bottom:max(186px,calc(env(safe-area-inset-bottom) + 176px))}}
-@media (pointer:coarse) and (max-height:480px){#card{bottom:12px}}
-@media (max-width:560px){#ttl{display:none}}
-#card,#sv,.in{box-sizing:border-box}
-#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#000;transition:opacity 1s;pointer-events:auto;cursor:pointer}
+#ls{position:fixed;inset:0;z-index:30;display:none;background:rgba(5,8,22,.72);align-items:center;justify-content:center;padding:12px}
+#ls.on{display:flex}
+#lsb{width:min(560px,100%);max-height:min(88vh,780px);display:flex;flex-direction:column;border-radius:22px;overflow:hidden}
+#lsb header{display:flex;gap:8px;align-items:center;padding:12px}
+#q{flex:1;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:11px 12px;font:700 15px inherit;font-family:inherit;min-width:0}
+#lst{overflow:auto;padding:0 12px 14px}
+.fh{font-size:12px;font-weight:900;opacity:.65;margin:12px 4px 6px}
+.it{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:0;border-radius:14px;padding:10px;margin:4px 0;background:rgba(255,255,255,.06);color:#fff;font:700 15px inherit;font-family:inherit;cursor:pointer}
+.it .ic{font-size:24px;width:34px;text-align:center}.it small{opacity:.6;margin-inline-start:auto;font-size:12px}
+#intro{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#0b1026;transition:opacity .9s}
 #intro.out{opacity:0;pointer-events:none}
-#intro h1{margin:0;font-size:clamp(38px,9vw,92px);letter-spacing:.18em;font-weight:900;background:linear-gradient(90deg,#60a5fa,#a78bfa,#f472b6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(167,139,250,.6));animation:rise 1.4s cubic-bezier(.2,.9,.3,1) both}
-#intro p{text-align:center;opacity:0;animation:fade .9s .9s forwards;font-size:clamp(15px,3.4vw,22px);letter-spacing:.06em}
-#intro small{display:block;text-align:center;margin-top:18px;opacity:0;animation:fade .6s 1.8s forwards;font-size:12px;opacity:.0}
-@keyframes rise{from{opacity:0;transform:scale(1.6);filter:blur(14px)}to{opacity:1;transform:none}}
+#intro h1{margin:0;font-size:clamp(34px,8vw,80px);font-weight:900;background:linear-gradient(90deg,#a78bfa,#22d3ee,#f472b6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise 1s cubic-bezier(.2,.9,.3,1.2) both}
+#intro p{text-align:center;opacity:0;animation:fade .8s .6s forwards}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.9);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
 @keyframes fade{to{opacity:.85}}
-#flash{position:fixed;inset:0;z-index:30;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s}
-#bg{position:fixed;inset:0;z-index:40;background:rgba(2,6,23,.7);display:none;align-items:center;justify-content:center;padding:12px}
-#bg.on{display:flex}
-#sv{width:min(520px,100%);max-height:min(88vh,760px);display:flex;flex-direction:column;border-radius:22px;overflow:hidden}
-#sv header{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}#sv header b{font-size:19px;flex:1}
-.tabs{display:flex;gap:6px;padding:0 12px 8px}.tabs button{flex:1;border:0;border-radius:12px;padding:9px 6px;font:800 13.5px inherit;font-family:inherit;color:#cbd5e1;background:rgba(255,255,255,.07);cursor:pointer}
-.tabs button.on{background:#fff;color:#0f172a}
-#svb{overflow:auto;padding:4px 14px 14px}
-.in{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:11px 12px;font:700 15px inherit;font-family:inherit;margin:6px 0}
-.in::placeholder{color:rgba(255,255,255,.5)}select.in option{color:#000}
-.code{text-transform:uppercase;letter-spacing:6px;text-align:center;font-size:24px;font-weight:900}
-.srow{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);margin:6px 0}
-.srow .ic{font-size:26px}.srow .tx{flex:1;min-width:0}.srow .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.srow .tx small{opacity:.75;font-size:12px}.srow .bt{flex:none;padding:9px 14px;font-size:14px}
-.pill{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(34,197,94,.25);margin-inline-start:4px}
-.pill.pr{background:rgba(234,179,8,.25)}
-.chips{display:flex;gap:6px;overflow:auto;padding:4px 0}.chips button{flex:none;border:0;border-radius:999px;padding:6px 11px;font:800 12.5px inherit;font-family:inherit;color:#e2e8f0;background:rgba(255,255,255,.08);cursor:pointer}.chips button.on{background:#38bdf8;color:#0f172a}
-.note{font-size:12.5px;opacity:.75;line-height:1.55;margin:6px 0}
-.tg{display:flex;gap:6px;margin:6px 0}.tg button{flex:1;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px;font:800 14px inherit;font-family:inherit;color:#fff;background:transparent;cursor:pointer}.tg button.on{background:#22c55e;border-color:#22c55e}
-#toast{position:fixed;z-index:50;left:50%;top:22%;transform:translateX(-50%);padding:10px 16px;border-radius:14px;font-weight:800;display:none}
+#toast{position:fixed;z-index:50;left:50%;top:18%;transform:translateX(-50%);padding:10px 16px;border-radius:14px;font-weight:800;display:none}
+@media (max-width:520px){.tb .lb{display:none}#fl{font-size:12.5px}}
+html.dsLess #card{transition:none}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js"}}</script>
 </head><body>
 <canvas id="cv"></canvas>
-<div id="intro"><div><h1>ASER WORLD</h1><p id="introSub">البوابة · كل الألعاب في مكان واحد</p><small id="introSkip">اضغط في أي حتة</small></div></div>
-<div id="flash"></div>
+<div id="intro"><div><h1 id="iT">برج الألعاب</h1><p id="iS"></p></div></div>
 <div id="top">
-  <a class="tb glass" id="back" href="../index.html">← <span data-t="back">الموقع</span></a>
-  <button class="tb srv" id="svBtn" type="button">🌐 <span data-t="servers">السيرفرات</span></button>
-  <span id="ttl" class="glass">🌀 THE PORTAL</span>
+  <a class="tb gl" id="back" href="../index.html">←<span class="lb" id="backL"></span></a>
+  <button class="tb hot" id="find" type="button">🔍<span class="lb" id="findL"></span></button>
+  <button class="tb gl" id="up" type="button" aria-label="up">⬆</button>
+  <button class="tb gl" id="dn" type="button" aria-label="down">⬇</button>
+  <a class="tb gl" id="onl" href="../app/online.html">🌐<span class="lb" id="onlL"></span></a>
+  <span id="fl" class="gl"></span>
 </div>
-<div id="help" class="glass"></div>
-<div id="joy"><i></i></div>
-<div id="card" class="glass" role="dialog" aria-live="polite">
+<div id="help" class="gl"></div>
+<button class="pad" id="pl" type="button" aria-label="left">◀</button>
+<button class="pad" id="pr" type="button" aria-label="right">▶</button>
+<div id="card" class="gl" role="dialog" aria-live="polite">
   <h3 id="cT"></h3><p id="cD"></p>
-  <div class="row"><button class="bt go" id="cGo" type="button"></button><button class="bt sv" id="cSv" type="button"></button></div>
-  <div class="row"><button class="bt go" id="cQ" type="button" style="background:linear-gradient(135deg,#f59e0b,#ef4444)"></button></div>
+  <div class="row"><button class="bt go" id="cGo" type="button"></button></div>
 </div>
-<div id="bg"><div id="sv" class="glass" role="dialog" aria-modal="true">
-  <header><b>🌐 <span data-t="servers">السيرفرات</span></b><button class="bt gh" id="svX" type="button" style="flex:none;padding:8px 12px">✕</button></header>
-  <div class="tabs"><button type="button" data-tab="find" class="on"></button><button type="button" data-tab="code"></button><button type="button" data-tab="make"></button></div>
-  <div id="svb"></div>
+<div id="ls"><div id="lsb" class="gl" role="dialog" aria-modal="true">
+  <header><input id="q" type="search" autocomplete="off"><button class="bt" id="lsX" type="button" style="flex:none;padding:8px 14px">✕</button></header>
+  <div id="lst"></div>
 </div></div>
-<div id="toast" class="glass"></div>
-<script src="../assets/js/ds_net.js?v=V12"></script>
+<div id="toast" class="gl"></div>
+<div id="fade" style="position:fixed;inset:0;z-index:45;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s"></div>
+<script src="../games/indie/data.js?v=V01"></script>
+<script src="../assets/js/ds_net.js?v=V13"></script>
 <script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
 const EN = (() => { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })();
 const T = (a, e) => EN ? e : a;
-document.documentElement.lang = EN ? 'en' : 'ar'; document.documentElement.dir = EN ? 'ltr' : 'rtl';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-document.querySelectorAll('[data-t]').forEach(el => { const k = el.dataset.t; el.textContent = { back: T('الموقع', 'Site'), servers: T('السيرفرات', 'Servers') }[k] || el.textContent; });
-$('introSub').textContent = T('البوابة · كل الألعاب في مكان واحد', 'The Portal · every game in one place');
-$('introSkip').textContent = T('اضغط في أي حتة', 'Tap anywhere');
-$('help').textContent = T('WASD / الأسهم: امشي · اسحب: لف الكاميرا · E: ادخل البوابة · Tab: السيرفرات', 'WASD / arrows: walk · drag: turn camera · E: enter gate · Tab: servers');
+document.documentElement.lang = EN ? 'en' : 'ar'; document.documentElement.dir = EN ? 'ltr' : 'rtl';
+$('iT').textContent = T('برج الألعاب', 'Games Tower');
+$('iS').textContent = T('كل الألعاب · كل 10 ألعاب سلّمة لفوق', 'Every game · a staircase every 10 games');
+$('backL').textContent = T('الموقع', 'Site'); $('findL').textContent = T('دوّر', 'Find'); $('onlL').textContent = T('أونلاين', 'Online');
+$('help').textContent = T('◀ ▶ أو A D: امشي · دوس على باب: روحله · E: ادخل', '◀ ▶ or A D: walk · tap a door: go there · E: enter');
+$('q').placeholder = T('اكتب اسم اللعبة…', 'Type a game name…');
+$('cGo').textContent = T('▶ العب', '▶ Play');
+const toast = (t) => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2200); };
 
-// ---------- the gates (one per zone) ----------
-// srv: the online games of that zone (id used by DSNet, the page, how many players)
-const GATES = [
-  // V03 10/12: the secret city — the 3D town, Aser City, Legacy City, the new cities and ASER WORLD are ONE gate now: SPEAR TOWN
-  { id: 'town', ic: '🏙️', ar: 'سبير تاون', en: 'SPEAR TOWN', da: 'المدينة السرية: المدينة 3D، مدينة آسر، مدينة ليجاسي و ASER WORLD — كله من بوابة واحدة.', de: 'The secret city: the 3D town, Aser City, Legacy City and ASER WORLD — all from one gate.', url: '../town/index.html', col: '#3b82f6', pick: [
-    ['🏙️', 'المدينة السرية 3D', 'Secret city 3D', '../town/index.html'],
-    ['👑', 'مدينة آسر', 'Aser City', '../town/land.html?city=11'],
-    ['🏛️', 'مدينة ليجاسي', 'Legacy City', '../town/land.html?city=12'],
-    ['🌍', 'ASER WORLD', 'ASER WORLD', '../games/aserworld.html']] },
-  { id: 'arcade', ic: '🕹️', ar: 'ARCADE 150', en: 'ARCADE 150', da: '150 لعبة سريعة — 50 منهم سباق أونلاين مع صحابك.', de: '150 quick games — 50 of them online races with friends.', url: '../games/pack/index.html', col: '#f97316', srv: [['killer', 'g-killer', '../games/killer.html', 8, 'THE KILLER WINNER'], ['duo', 'g-duo', '../games/duo.html', 8, 'TWO PAGES']] },
-  { id: 'chess', ic: '♟️', ar: 'الشطرنج', en: 'Chess', da: 'شطرنج 500 بذكاء اصطناعي، أو العب أونلاين لحد 4.', de: 'Chess 500 with an AI, or play online up to 4.', url: '../games/chess/index.html', col: '#eab308', srv: [['chess', 'chess500', '../games/chess/index.html', 4, 'CHESS 500']] },
-  { id: 'boards', ic: '🎲', ar: 'ألعاب الترابيزة', en: 'Board games', da: 'دومينو وطاولة وألعاب ترابيزة اتنين ضد بعض.', de: 'Dominoes, backgammon and table games, one vs one.', url: '../games/boards/index.html', col: '#14b8a6', srv: [['boards', 'boards', '../games/boards/index.html', 2, 'BOARD GAMES']] },
-  { id: 'boss', ic: '👹', ar: 'الوحوش', en: 'Bosses', da: 'اتعاونوا لحد 5 ضد وحش واحد.', de: 'Team up (up to 5) against one boss.', url: '../games/boss/index.html', col: '#ef4444', srv: [['boss', 'boss', '../games/boss/index.html', 5, 'BOSS']] },
-  { id: 'duel', ic: '⚔️', ar: 'مبارزة الوحش', en: 'Boss Duel', da: 'واحد وحش وواحد بطل — اغلب صاحبك.', de: 'One is the boss, one the hero — beat your friend.', url: '../games/duel.html', col: '#ec4899', srv: [['duel', 'duel', '../games/duel.html', 2, 'BOSS DUEL']] },
-  { id: 'hue', ic: '🎨', ar: 'HUE HERO', en: 'HUE HERO', da: 'ألوان ووحوش — العب مع 3 من صحابك.', de: 'Colours and bosses — play with 3 friends.', url: '../games/colors.html', col: '#a855f7', srv: [['colors', 'colors', '../games/colors.html', 4, 'HUE HERO']] },
-  { id: 'moto', ic: '🏍️', ar: 'موتو', en: 'Moto', da: 'موتوسيكلات وتلال و100 مرحلة.', de: 'Bikes, hills and 100 levels.', url: '../games/moto_zone/index.html', col: '#64748b' },
-  { id: 'all', ic: '🎮', ar: 'كل الألعاب', en: 'All games', da: 'المكتبة كلها: كل ألعاب DINOSPEAR في صفحة واحدة.', de: 'The whole library: every DINOSPEAR game on one page.', url: '../demo/index.html', col: '#0ea5e9' }
+// ---------- every game ----------
+// [id, icon, ar, en, href (from the site root), hue, textAr, textEn]
+const MAIN = [
+  ['sombie', '🔵', 'سومبي: الأزرق والأحمر', 'SOMBIE', 'games/sombie/', 220, 'العجلة الزرقا تختار منقذك والحمرا كابوسك', 'Blue wheel: your savior. Red: your nightmare'],
+  ['pack', '🕹️', 'أركيد 150', 'Arcade 150', 'games/pack/index.html', 280, '150 لعبة سريعة', '150 quick games'],
+  ['chess', '♟️', 'الشطرنج 3D', 'Chess 3D', 'games/chess/index.html', 45, 'ضد الكمبيوتر أو صاحبك', 'Against the computer or a friend'],
+  ['boards', '🎲', 'ألعاب الطاولة', 'Board games', 'games/boards/index.html', 30, 'دومينو وطاولة وكوتشينة', 'Dominoes, backgammon, cards'],
+  ['war', '🛡️', 'DINO WAR', 'DINO WAR', 'war/index.html', 0, 'احمي قلعتك واركب الدبابة', 'Guard your castle, drive the tank'],
+  ['depths', '🗝️', 'DINO DEPTHS', 'DINO DEPTHS', 'games/depths.html', 260, 'بير ضلمة وفوانيس', 'A dark well and lanterns'],
+  ['zombie', '🧟', 'الزومبي', 'Zombie', 'games/zombie.html', 110, 'اهرب واجمع سلاحك', 'Run and gear up'],
+  ['moto3d', '🏍️', 'عالم الموتوسيكل 3D', 'Moto World 3D', 'games/moto3d.html', 15, 'عالم مفتوح', 'Open world'],
+  ['moto', '⛰️', 'موتوسيكل التلال', 'Hill Bike', 'games/moto.html', 35, '100 مرحلة', '100 levels'],
+  ['boss', '👹', 'الوحوش', 'Bosses', 'games/boss/index.html', 350, 'اتعاونوا ضد وحش واحد', 'Team up against one boss'],
+  ['dash', '⚔️', 'داش الضل', 'Shadow Dash', 'games/dash.html', 270, '104 زعيم', '104 bosses'],
+  ['dash3d', '🗡️', 'داش الضل 3D', 'Shadow Dash 3D', 'games/dash3d.html', 250, 'نفس الداش بس 3D', 'The dash in 3D'],
+  ['colors', '🎨', 'بطل الألوان', 'Hue Hero', 'games/colors.html', 300, 'سلّم الألوان والوحوش', 'Colour ladder and bosses'],
+  ['killer', '🩴', 'الشبشب الصامت', 'Silent Slipper', 'games/killer.html', 20, 'اتسحب من غير صوت', 'Sneak without a sound'],
+  ['mm', '🙈', 'حرب القتلة', 'Killer Wars', 'games/mm.html', 340, 'مين القاتل؟', 'Who is the killer?'],
+  ['text', '📝', 'صانع الحكايات', 'Story Forge', 'games/text.html', 190, 'اكتب حكايتك وتتعمل عالم', 'Write a story, get a world'],
+  ['duo', '👥', 'صفحتين', 'Two Pages', 'games/duo.html', 160, 'اتنين على نفس الشاشة', 'Two on one screen'],
+  ['versus', '🆚', '29 تحدي', 'Versus 29', 'games/versus.html', 200, 'اغلب صاحبك', 'Beat your friend'],
+  ['versus2', '🆕', '26 تحدي جديد', 'Versus 2', 'games/versus2.html', 210, 'تحديات جديدة', 'New challenges'],
+  ['versus3d', '🥊', '29 تحدي 3D', 'Versus 3D', 'games/versus3d.html', 230, 'التحدي في 3D', 'Versus in 3D'],
+  ['arcade', '👾', 'صالة الألعاب', 'Dino Arcade', 'games/arcade/index.html', 290, 'ألعاب قصيرة', 'Short games'],
+  ['arcade3d', '🎰', 'صالة الألعاب 3D', 'Dino Arcade 3D', 'games/arcade3d.html', 310, 'الأركيد في 3D', 'Arcade in 3D'],
+  ['rush3d', '🦖', 'جري الديناصور 3D', 'Dino Rush 3D', 'games/rush3d.html', 130, 'اجري ونط', 'Run and jump'],
+  ['ayyubid', '🏰', 'عصر الأيوبيين', 'Ayyubid Age', 'games/ayyubid.html', 40, 'تاريخ وحروب', 'History and battles'],
+  ['duel3d', '👑', 'مبارزة الزعما 3D', 'Boss Duel 3D', 'games/duel3d.html', 330, 'واحد وحش وواحد بطل', 'One boss, one hero'],
+  ['aserworld', '🏝️', 'عالم آسر', 'Aser World', 'games/aserworld.html', 150, 'زراعة وتعدين ومغامرات', 'Farming, mining, adventure'],
+  ['lightshadow', '🌗', 'النور والضل', 'Light & Shadow', 'games/lightshadow.html', 55, 'اتحكم في النور', 'Control the light'],
+  ['forgotten', '🕸️', 'الألعاب المنسية', 'Forgotten Games', 'forgotten/index.html', 240, 'ألعاب قديمة رجعت', 'Old games are back'],
+  ['town', '🏙️', 'مدينة دينو', 'Dino Town', 'town/index.html', 180, 'المدينة 3D أونلاين', 'The online 3D town'],
+  ['cityhall', '🏛️', 'حرب المدن', 'City Wars', 'app/cityhall.html', 10, 'احكم مدينتك', 'Run your city'],
+  ['could', '💡', 'ألعاب ممكن تتعمل', 'Could-be Games', 'games/could.html', 50, 'أفكار تلعبها', 'Ideas you can play'],
+  ['indie', '🎭', 'إندي 52', 'Indie 52', 'games/indie/index.html', 320, '52 لعبة × 50 زعيم', '52 games × 50 bosses']
 ];
-const ONLINE = GATES.flatMap(g => (g.srv || []).map(s => ({ key: s[0], game: s[1], url: s[2], max: s[3], title: s[4], gate: g })));
-const gateOf = game => { const o = ONLINE.find(x => x.game === game || (x.game === 'boss' && /^boss-/.test(game))); return o ? o.gate : null; };
+const VD = { '2d': '2D', '25d': '2.5D', '3d': '3D' };
+const G = MAIN.map(a => ({ id: a[0], ic: a[1], ar: a[2], en: a[3], href: a[4], hue: a[5], da: a[6], de: a[7] }))
+  .concat(((window.INDIE && INDIE.GAMES) || []).map(g => ({ id: 'indie_' + g.id, ic: g.icon, ar: g.n[1], en: g.n[0], href: 'games/indie/play.html?g=' + g.id, hue: g.hue || 0, da: (g.story || [])[1] || '', de: (g.story || [])[0] || '', tag: VD[g.view] || '' })));
+const byId = {}; G.forEach(g => byId[g.id] = g);
+const name = g => T(g.ar, g.en);
 
-// ---------- scene ----------
-const cv = $('cv');
-const low = matchMedia('(pointer:coarse)').matches && innerWidth < 1000;
-const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
-R.setPixelRatio(Math.min(devicePixelRatio, low ? 1.75 : 2)); R.setSize(innerWidth, innerHeight, false);
-R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
-const S = new THREE.Scene(); S.background = new THREE.Color('#050816'); S.fog = new THREE.FogExp2('#0b1030', .022);
-const cam = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 72 : 58, innerWidth / innerHeight, .1, 400);
-S.add(new THREE.HemisphereLight('#a5b4fc', '#1e1b4b', 1.4));
-const sun = new THREE.DirectionalLight('#ffffff', 1.6); sun.position.set(12, 30, 10); S.add(sun);
+// ---------- today's top 3 (server, then this device, then picks) ----------
+const day = (() => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); })();
+const LK = 'ds_tower_plays';
+const localPlays = () => { try { const o = JSON.parse(localStorage.getItem(LK) || '{}'); return o.d === day ? o.c || {} : {}; } catch (e) { return {}; } };
+let TOP = (() => { const c = localPlays(); const ids = Object.keys(c).filter(k => byId[k]).sort((a, b) => c[b] - c[a]); ['sombie', 'pack', 'chess', 'war'].forEach(k => { if (ids.indexOf(k) < 0) ids.push(k); }); return ids.slice(0, 3); })();
+function count(id) {
+  try { const c = localPlays(); c[id] = (c[id] || 0) + 1; localStorage.setItem(LK, JSON.stringify({ d: day, c })); } catch (e) {}
+  try { if (window.DSNet && navigator.onLine) DSNet.client().then(c => c.rpc('count_play', { g: id })).catch(() => {}); } catch (e) {}
+}
+function loadTop(cb) {
+  try {
+    if (!window.DSNet || !navigator.onLine) return;
+    DSNet.client().then(c => c.rpc('top_games_today', { k: 6 })).then(r => {
+      const ids = ((r && r.data) || []).map(x => x.game).filter(k => byId[k]);
+      if (!ids.length) return; TOP.forEach(k => { if (ids.indexOf(k) < 0) ids.push(k); }); TOP = ids.slice(0, 3); cb && cb(); }).catch(() => {});
+  } catch (e) {}
+}
 
-function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
-// floor: a glowing circular plaza
-const floorT = tex(1024, 1024, (x, w, h) => {
-  const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#1e293b'); g.addColorStop(.75, '#0f172a'); g.addColorStop(1, '#020617'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-  x.strokeStyle = 'rgba(96,165,250,.35)'; x.lineWidth = 3; for (let r = 60; r < 512; r += 70) { x.beginPath(); x.arc(w / 2, h / 2, r, 0, 7); x.stroke(); }
-  x.strokeStyle = 'rgba(167,139,250,.22)'; for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; x.beginPath(); x.moveTo(w / 2 + Math.cos(a) * 60, h / 2 + Math.sin(a) * 60); x.lineTo(w / 2 + Math.cos(a) * 500, h / 2 + Math.sin(a) * 500); x.stroke(); }
-});
-const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 72), new THREE.MeshStandardMaterial({ map: floorT, roughness: .55, metalness: .3, emissive: '#1e1b4b', emissiveIntensity: .35 }));
-floor.rotation.x = -Math.PI / 2; S.add(floor);
-const rim = new THREE.Mesh(new THREE.TorusGeometry(30, .18, 8, 120), new THREE.MeshBasicMaterial({ color: '#60a5fa' })); rim.rotation.x = Math.PI / 2; rim.position.y = .05; S.add(rim);
-// stars
-{ const n = low ? 700 : 1600, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, b = Math.random() * 1.3, r = 120 + Math.random() * 120; p[i * 3] = Math.cos(a) * Math.cos(b) * r; p[i * 3 + 1] = Math.sin(b) * r + 5; p[i * 3 + 2] = Math.sin(a) * Math.cos(b) * r; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); S.add(new THREE.Points(g, new THREE.PointsMaterial({ color: '#e0e7ff', size: .9, sizeAttenuation: true, fog: false }))); }
-// centre: a slowly turning hologram of the world
-const holo = new THREE.Group(); S.add(holo);
-const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 1), new THREE.MeshBasicMaterial({ color: '#a78bfa', wireframe: true, transparent: true, opacity: .7 })); orb.position.y = 3.2; holo.add(orb);
-const orb2 = new THREE.Mesh(new THREE.SphereGeometry(1.05, 24, 16), new THREE.MeshBasicMaterial({ color: '#60a5fa', transparent: true, opacity: .35 })); orb2.position.y = 3.2; holo.add(orb2);
-const base = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.8, .5, 40), new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: .6, roughness: .3, emissive: '#312e81', emissiveIntensity: .6 })); base.position.y = .25; holo.add(base);
-const beam = new THREE.Mesh(new THREE.CylinderGeometry(.9, 1.6, 6, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#818cf8', transparent: true, opacity: .14, side: THREE.DoubleSide, depthWrite: false })); beam.position.y = 3.2; holo.add(beam);
+// ---------- play ----------
+function play(g) {
+  count(g.id);
+  const go = () => { if (W.enter) W.enter(g, () => { location.href = '../' + g.href; }); else location.href = '../' + g.href; };
+  if (window.DS_LOOK && DS_LOOK.playWith && !/^(text|could|forgotten|indie)$/.test(g.id)) {
+    try { return DS_LOOK.playWith({ id: g.id, href: g.href, sec: 'play', name: name(g) }, go); } catch (e) {}
+  }
+  go();
+}
 
-function label(text, sub, col) {
-  const t = tex(512, 170, (x, w, h) => {
-    x.fillStyle = 'rgba(8,12,32,.82)'; x.beginPath(); x.roundRect(6, 6, w - 12, h - 12, 30); x.fill(); x.lineWidth = 6; x.strokeStyle = col; x.stroke();
-    x.textAlign = 'center'; x.direction = /[\u0600-\u06FF]/.test(text + sub) ? 'rtl' : 'ltr'; x.fillStyle = '#fff'; let z = 64; do { x.font = '900 ' + z + 'px Cairo, system-ui, sans-serif'; } while (x.measureText(text).width > w - 50 && (z -= 4) > 22);
-    x.fillText(text, w / 2, sub ? 88 : 104); if (sub) { x.font = '700 32px Cairo, system-ui, sans-serif'; x.fillStyle = 'rgba(255,255,255,.75)'; x.fillText(sub, w / 2, 140); }
+// ---------- list (search + also the fallback when 3D can't run) ----------
+const PER = 10;
+function floorOf(i) { return Math.floor(i / PER) + 1; }
+function renderList() {
+  const q = $('q').value.trim().toLowerCase(); let h = '', lastF = -1;
+  if (!q) { h += '<div class="fh">🏆 ' + T('الأكتر لعبًا النهارده', 'Most played today') + '</div>'; TOP.forEach((id, k) => { const g = byId[id]; h += '<button class="it" data-i="' + id + '" data-top="' + k + '"><span class="ic">' + ['🥇', '🥈', '🥉'][k] + '</span>' + esc(name(g)) + '<small>' + g.ic + '</small></button>'; }); }
+  G.forEach((g, i) => {
+    if (q && (g.ar + ' ' + g.en + ' ' + g.id).toLowerCase().indexOf(q) < 0) return;
+    const f = floorOf(i); if (f !== lastF) { lastF = f; h += '<div class="fh">' + T('الدور ', 'Floor ') + f + '</div>'; }
+    h += '<button class="it" data-i="' + g.id + '"><span class="ic">' + g.ic + '</span>' + esc(name(g)) + '<small>' + esc(g.tag || '') + '</small></button>';
   });
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false })); s.scale.set(5.2, 1.73, 1); return s;
+  $('lst').innerHTML = h || '<p style="opacity:.7;text-align:center">' + T('مفيش لعبة بالاسم ده', 'No game with that name') + '</p>';
 }
-// gate swirl texture (one, tinted per gate)
-const swirlT = tex(256, 256, (x, w, h) => {
-  const g = x.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-  x.globalCompositeOperation = 'lighter'; x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 7;
-  for (let k = 0; k < 5; k++) { x.beginPath(); for (let i = 0; i < 90; i++) { const a = k / 5 * 6.28 + i * .07, r = i * 1.35; const px = w / 2 + Math.cos(a) * r, py = h / 2 + Math.sin(a) * r; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); }
-});
-const RING_R = 17, gates = [];
-GATES.forEach((g, i) => {
-  const a = i / GATES.length * Math.PI * 2 + Math.PI;    // the first gate is straight ahead of you
-  const gp = new THREE.Group(); gp.position.set(Math.sin(a) * RING_R, 0, Math.cos(a) * RING_R); gp.rotation.y = a + Math.PI; S.add(gp);
-  const col = new THREE.Color(g.col);
-  const arch = new THREE.Mesh(new THREE.TorusGeometry(2.1, .32, 14, 48), new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: .8, roughness: .25, emissive: col, emissiveIntensity: .9 })); arch.position.y = 2.45; gp.add(arch);
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.95, 48), new THREE.MeshBasicMaterial({ map: swirlT, color: col, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); disc.position.y = 2.45; gp.add(disc);
-  const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.6, .3, 40), new THREE.MeshStandardMaterial({ color: '#111827', metalness: .5, roughness: .4, emissive: col, emissiveIntensity: .25 })); ped.position.y = .15; gp.add(ped);
-  const lab = label(g.ic + ' ' + (EN ? g.en : g.ar), g.srv ? '🌐 ' + T('فيه سيرفرات أونلاين', 'online servers') : '', g.col); lab.position.y = 5.5; gp.add(lab); g.lab = lab; g.gp = gp;
-  const glow = new THREE.Mesh(new THREE.CircleGeometry(2.6, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .25, depthWrite: false })); glow.rotation.x = -Math.PI / 2; glow.position.y = .32; gp.add(glow);
-  gp.scale.setScalar(.001);
-  gates.push({ g, gp, disc, arch, glow, pos: gp.position, a, i });
-});
+$('lst').addEventListener('click', e => { const b = e.target.closest('.it'); if (!b) return; const g = byId[b.dataset.i]; closeList(); if (W.ok) W.walkTo(b.dataset.top != null ? 'top' + b.dataset.top : g.id, true); else play(g); });
+$('q').addEventListener('input', renderList);
+function openList() { renderList(); $('ls').classList.add('on'); if (matchMedia('(pointer:fine)').matches) setTimeout(() => $('q').focus(), 50); }
+function closeList() { if (!W.ok) return; $('ls').classList.remove('on'); }
+$('find').onclick = openList; $('lsX').onclick = () => { if (W.ok) closeList(); else location.href = '../index.html'; };
+$('ls').addEventListener('click', e => { if (e.target.id === 'ls') closeList(); });
+addEventListener('keydown', e => { if ((e.key === '/' || (e.key === 'k' && (e.ctrlKey || e.metaKey))) && !$('ls').classList.contains('on')) { e.preventDefault(); openList(); } if (e.key === 'Escape') closeList(); });
 
-// ---------- the player (the game character) ----------
-const me = new THREE.Group(); me.position.set(0, 0, -11); me.rotation.y = Math.PI; S.add(me);
-let limbs = [];
-{ // a simple stand-in until the model loads
-  const b = new THREE.Mesh(new THREE.CapsuleGeometry(.35, .9, 4, 10), new THREE.MeshStandardMaterial({ color: '#f97316' })); b.position.y = .85; me.add(b); me.userData.tmp = b; }
-new GLTFLoader().load('../games/models/person.glb', g => {
-  const m = g.scene; m.scale.setScalar(1.05);
-  // V02: your town avatar's colours (skin, hair, top, trousers, shoes) on the character
-  let shirt = '#f97316', av = null; try { const c = localStorage.getItem('ds_hero_col'); if (c) shirt = c; av = JSON.parse(localStorage.getItem('aser_av') || 'null'); } catch (e) {}
-  const ok = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
-  const AV = av ? { Shirt: av.topC, ShirtDark: av.topC, Skin: av.skin, Hair: av.hairC, Pants: av.botC, Shoe: av.shoeC, Collar: av.accC } : { Shirt: shirt };
-  m.traverse(o => { if (!o.isMesh || !o.material) return; const c = AV[o.material.name]; if (!ok(c)) return; o.material = o.material.clone(); o.material.color.set(c); if (o.material.name === 'ShirtDark') o.material.color.multiplyScalar(.7); });
-  if (me.userData.tmp) me.remove(me.userData.tmp);
-  me.add(m); limbs = ['ArmL', 'ArmR', 'LegL', 'LegR'].map(n => m.getObjectByName(n));
-}, undefined, () => {});
-const nameS = label(DSNet ? DSNet.name() : 'Player', '', '#fbbf24'); nameS.scale.set(1.5, .5, 1); nameS.position.y = 2.35; me.add(nameS);
+const W = { ok: false };
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   // back from a game: start fresh, door closed
+const intro = () => setTimeout(() => $('intro').classList.add('out'), 900);
 
-// ---------- input ----------
-const keys = {}; let yaw = 0, pitch = .32, dist = innerWidth < innerHeight ? 9.5 : 7.5, joy = { x: 0, y: 0 };
-addEventListener('keydown', e => {
-  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
-  keys[e.code] = true;
-  if ((e.code === 'KeyE' || e.code === 'Enter') && near && !$('bg').classList.contains('on')) enter(near.g);
-  if (e.code === 'Tab') { e.preventDefault(); $('bg').classList.contains('on') ? closeSv() : openSv(near && near.g.srv ? near.g : null); }
-  if (e.code === 'Escape') closeSv();
-});
-addEventListener('keyup', e => { keys[e.code] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-let drag = null;
-cv.addEventListener('pointerdown', e => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; skipIntro(); });
-addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; yaw -= (e.clientX - drag.x) * .006; pitch = Math.max(.08, Math.min(1.1, pitch + (e.clientY - drag.y) * .004)); drag.x = e.clientX; drag.y = e.clientY; });
-addEventListener('pointerup', e => { if (drag && drag.id === e.pointerId) drag = null; });
-cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(4, Math.min(14, dist + Math.max(-1, Math.min(1, e.deltaY * .01)))); }, { passive: false });
-{ const J = $('joy'), K = J.firstElementChild; let id = null;
-  const mv = e => { const r = J.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy = { x, y }; K.style.transform = 'translate(' + x * 34 + 'px,' + y * 34 + 'px)'; };
-  J.addEventListener('pointerdown', e => { id = e.pointerId; J.setPointerCapture(id); mv(e); skipIntro(); });
-  J.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
-  const up = () => { id = null; joy = { x: 0, y: 0 }; K.style.transform = ''; }; J.addEventListener('pointerup', up); J.addEventListener('pointercancel', up); }
-
-// ---------- intro: black → title → the camera flies down from the stars to you, the gates light up one by one ----------
-let introT = 0, introOn = true, seen = false;
-try { seen = !!localStorage.getItem('ds_portal_seen'); localStorage.setItem('ds_portal_seen', '1'); } catch (e) {}
-const INTRO = seen ? 2.2 : 4.6;
-setTimeout(() => $('intro').classList.add('out'), seen ? 500 : 1900);
-function skipIntro() { if (!introOn) return; introT = Math.max(introT, INTRO - .6); $('intro').classList.add('out'); }
-$('intro').addEventListener('pointerdown', skipIntro);
-
-// ---------- the card when you stand at a gate ----------
-let near = null, entering = null;
-function showCard(gt) {
-  if (gt === near) return; near = gt;
-  if (!gt) { $('card').classList.remove('on'); return; }
-  const g = gt.g;
-  $('cT').innerHTML = esc(g.ic + ' ' + (EN ? g.en : g.ar));
-  $('cD').textContent = EN ? g.de : g.da;
-  $('cGo').textContent = '▶ ' + T('ادخل', 'Enter') + (matchMedia('(pointer:coarse)').matches ? '' : ' (E)');
-  $('cSv').hidden = !g.srv; $('cSv').textContent = '🌐 ' + T('السيرفرات', 'Servers');
-  $('cQ').parentNode.hidden = !g.srv; $('cQ').textContent = '⚡ ' + T('العب أونلاين على طول', 'Play online now');
-  $('card').style.borderColor = g.col; $('card').classList.add('on'); sfxBlip(520);
-}
-$('cGo').onclick = () => near && enter(near.g);
-$('cSv').onclick = () => near && openSv(near.g);
-$('cQ').onclick = () => near && near.g.srv && enter(near.g, '#quick=1');   // V03: straight into a public room with friends
-function enter(g, hash) {
-  if (g && g.pick && !hash && !g._go) return pickIn(g);
-  if (entering) return; closeSv(); entering = { g, t: 0, url: g.url + (hash || '') };
-  const gt = gates.find(x => x.g === g); entering.gt = gt; $('card').classList.remove('on'); sfxWhoosh(true);
-}
-function goUrl(u) { location.href = u; }
-// SPEAR TOWN: one gate, then pick where inside
-function pickIn(g) {
-  let b = document.getElementById('spPick'); if (b) b.remove();
-  b = document.createElement('div'); b.id = 'spPick';
-  b.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(5,8,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit';
-  b.innerHTML = '<div style="background:#111833;border:1px solid #334;border-radius:18px;padding:16px;max-width:420px;width:100%;color:#fff;text-align:center"><h3 style="margin:4px 0 12px">' + g.ic + ' ' + (EN ? g.en : g.ar) + '</h3>' +
-    g.pick.map((x, i) => '<button data-i="' + i + '" style="display:block;width:100%;margin:8px 0;padding:14px;border-radius:14px;border:0;font:inherit;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,#3b82f6,#a855f7);cursor:pointer">' + x[0] + ' ' + (EN ? x[2] : x[1]) + '</button>').join('') +
-    '<button data-x style="margin-top:6px;background:none;border:0;color:#aab;font:inherit;cursor:pointer">' + T('رجوع', 'Back') + '</button></div>';
-  document.body.appendChild(b);
-  b.onclick = e => { const t = e.target.closest('button'); if (!t) { if (e.target === b) b.remove(); return; } b.remove(); if (t.hasAttribute('data-x')) return; const x = g.pick[+t.dataset.i], u0 = g.url; g._go = 1; g.url = x[3]; enter(g); g.url = u0; g._go = 0; };
+// ---------- the 3D tower ----------
+let THREE;
+try { THREE = await import('three'); } catch (e) { THREE = null; }
+function noGL() { W.ok = false; intro(); $('up').style.display = $('dn').style.display = 'none'; $('fl').textContent = T('القايمة', 'List'); openList(); }
+if (!THREE) noGL(); else {
+  let R;
+  try { R = new THREE.WebGLRenderer({ canvas: $('cv'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { R = null; }
+  if (!R) noGL(); else build(R);
 }
 
-// ---------- servers panel ----------
-let tab = 'find', list = [], stopList = null, filt = '';
-function openSv(g) {
-  $('bg').classList.add('on'); filt = g ? g.id : ''; tab = 'find';
-  if (!stopList && window.DSNet && !DSNet.offline()) stopList = DSNet.servers(l => { list = l; gateCounts(l); if (tab === 'find') drawSv(); });
-  drawSv();
-}
-// V02: live count of open servers above every gate (updates by itself)
-function gateCounts(l) {
-  GATES.forEach(g => {
-    if (!g.srv || !g.gp) return; const ids = (g.srv || []).map(x => x[1]);
-    const n = (l || []).filter(x => ids.indexOf(x.g) >= 0 && x.p !== false).length;
-    if (g.svN === n) return; g.svN = n;
-    const old = g.lab, lab = label(g.ic + ' ' + (EN ? g.en : g.ar), '🌐 ' + (n ? n + ' ' + T('سيرفر مفتوح دلوقتي', n === 1 ? 'server open now' : 'servers open now') : T('مفيش سيرفرات — اعمل واحد', 'no servers — make one')), g.col);
-    lab.position.copy(old.position); lab.scale.copy(old.scale); g.gp.remove(old); old.material.map && old.material.map.dispose(); old.material.dispose(); g.gp.add(lab); g.lab = lab;
-  });
-}
-setTimeout(() => { if (!stopList && window.DSNet && !DSNet.offline()) stopList = DSNet.servers(l => { list = l; gateCounts(l); if (tab === 'find' && $('bg').classList.contains('on')) drawSv(); }); }, 1200);
-function closeSv() { $('bg').classList.remove('on'); }
-$('svX').onclick = closeSv; $('svBtn').onclick = () => openSv(near && near.g.srv ? near.g : null);
-$('bg').addEventListener('pointerdown', e => { if (e.target === $('bg')) closeSv(); });
-document.querySelectorAll('.tabs button').forEach(b => { b.textContent = { find: '🔎 ' + T('دوّر', 'Browse'), code: '🔑 ' + T('سيرفر خاص', 'Private'), make: '➕ ' + T('اعمل سيرفر', 'Make one') }[b.dataset.tab]; b.onclick = () => { tab = b.dataset.tab; drawSv(); }; });
-function joinSrv(x) { const g = gateOf(x.g) || { url: '', id: '' }; const url = (x.u ? x.u : g.url) + '#join=' + x.c; toast('🌐 ' + T('داخل السيرفر ', 'Joining ') + (x.nm || x.c) + '…'); enter(g.url ? g : { url: '' }, ''); entering.url = url; }
-function drawSv() {
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  const B = $('svb'); const off = !window.DSNet || DSNet.offline();
-  if (off) { B.innerHTML = '<p class="note">📶 ' + T('مفيش نت دلوقتي — السيرفرات محتاجة إنترنت. تقدر تلعب مع صاحبك اللي جنبك من زرار «جنب بعض» جوه أي لعبة أونلاين.', 'No internet right now — servers need it. You can still play with a friend next to you from «Nearby» inside any online game.') + '</p>'; return; }
-  if (tab === 'find') {
-    const q = (B.querySelector('#q') || {}).value || '';
-    B.innerHTML = '<input class="in" id="q" placeholder="🔎 ' + T('اسم السيرفر أو اسم صاحبه أو الكود', 'Server name, host or code') + '" autocomplete="off">' +
-      '<div class="chips" id="chips"></div><div id="rows"></div>' +
-      '<p class="note">' + T('دي السيرفرات العامة اللي ناس عاملاها دلوقتي في كل الألعاب. السيرفر بيختفي لما صاحبه يخرج.', 'These are the public servers people have open right now, in every game. A server disappears when its host leaves.') + '</p>';
-    const qi = B.querySelector('#q'); qi.value = q; qi.oninput = rows;
-    const ch = B.querySelector('#chips'); const opts = [['', T('الكل', 'All')]].concat(GATES.filter(g => g.srv).map(g => [g.id, g.ic + ' ' + (EN ? g.en : g.ar)]));
-    opts.forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o[1]; b.className = filt === o[0] ? 'on' : ''; b.onclick = () => { filt = o[0]; drawSv(); }; ch.appendChild(b); });
-    rows(); if (q) { qi.focus(); qi.setSelectionRange(q.length, q.length); }
-    function rows() {
-      const R2 = B.querySelector('#rows'), s = qi.value.trim().toLowerCase();
-      if (list === null) { R2.innerHTML = '<p class="note">⚠️ ' + T('مش قادر أوصل للسيرفرات دلوقتي — جرّب تاني بعد شوية.', 'Can not reach the server list right now — try again soon.') + '</p>'; return; }
-      let L = list.filter(x => x.p !== false && (!filt || (gateOf(x.g) || {}).id === filt));
-      if (s) L = L.filter(x => [x.nm, x.h, x.c, x.t].some(v => String(v || '').toLowerCase().includes(s)));
-      if (!L.length) { R2.innerHTML = '<p class="note">' + (list.length || s ? T('مفيش سيرفر عام بالشكل ده دلوقتي.', 'No public server like that right now.') : T('مفيش سيرفرات عامة دلوقتي — اعمل انت أول واحد من «اعمل سيرفر»!', 'No public servers right now — make the first one from «Make one»!')) + '</p>'; return; }
-      R2.innerHTML = ''; L.slice(0, 60).forEach(x => {
-        const g = gateOf(x.g), full = x.m && x.n >= x.m, d = document.createElement('div'); d.className = 'srow';
-        d.innerHTML = '<span class="ic">' + (g ? g.ic : '🎮') + '</span><span class="tx"><b>' + esc(x.nm || (T('سيرفر ', 'Server of ') + x.h)) + '</b><small>' + esc(x.t || (g ? (EN ? g.en : g.ar) : x.g)) + ' · 👑 ' + esc(x.h) + ' · ' + (x.n || 1) + (x.m ? '/' + x.m : '') + ' 👤 · <b dir="ltr">' + esc(x.c) + '</b></small></span>';
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'bt sv'; b.textContent = full ? T('مليان', 'Full') : T('ادخل', 'Join'); b.disabled = full; b.onclick = () => joinSrv(x); d.appendChild(b); R2.appendChild(d);
-      });
+function build(R) {
+  W.ok = true;
+  const LESS = (() => { try { return localStorage.getItem('ds_motion') === 'less'; } catch (e) { return false; } })();
+  const low = matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) < 600;
+  R.setPixelRatio(Math.min(devicePixelRatio, low ? 1.6 : 2)); R.setSize(innerWidth, innerHeight, false);
+  R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping;
+  const S = new THREE.Scene(); S.background = new THREE.Color('#0b1026'); S.fog = new THREE.Fog('#0b1026', 26, 70);
+  const cam = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 200);
+  S.add(new THREE.HemisphereLight('#c7d2fe', '#1e1b4b', 1.5));
+  const sun = new THREE.DirectionalLight('#ffffff', 1.4); sun.position.set(-8, 20, 14); S.add(sun);
+
+  const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const cx = c.getContext('2d'); cx.direction = EN ? 'ltr' : 'rtl'; draw(cx, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const font = (px, w) => (w || 900) + ' ' + px + 'px Cairo, system-ui, "Segoe UI", Tahoma, sans-serif';
+  function fitText(x, s, maxW, px) { x.font = font(px); while (x.measureText(s).width > maxW && px > 14) { px -= 2; x.font = font(px); } return px; }
+
+  // path: x walks right forever; y rises on each staircase.  hall (top 3) → stair → floor 1 → stair → floor 2 …
+  const SP = 3.6, H = 5, STAIR = 7, HALL = 16, FLOOR = PER * SP + 4;
+  const floors = Math.ceil(G.length / PER);
+  const SEG = []; let x = 0, y = 0;
+  SEG.push({ k: 'hall', x0: x, x1: x + HALL, y }); x += HALL;
+  for (let f = 1; f <= floors; f++) { SEG.push({ k: 'stair', x0: x, x1: x + STAIR, y0: y, y1: y + H }); x += STAIR; y += H; SEG.push({ k: 'floor', f, x0: x, x1: x + FLOOR, y }); x += FLOOR; }
+  const XMIN = 1.2, XMAX = x - 1.5;
+  const yAt = (px) => { for (const s of SEG) if (px <= s.x1) return s.k === 'stair' ? s.y0 + (px - s.x0) / STAIR * H : s.y; return y; };
+  const floorAt = (px) => { let f = 0; for (const s of SEG) { if (s.k === 'floor' && px >= s.x0 - .1) f = s.f; } return f; };
+
+  const DOORS = [];   // {x, y, id, mesh, glow, g}
+  const wallM = new THREE.MeshStandardMaterial({ color: '#141a3a', roughness: .9 });
+  function slab(x0, x1, yy, f) {
+    const len = x1 - x0;
+    const fl = new THREE.Mesh(new THREE.BoxGeometry(len, .5, 6), new THREE.MeshStandardMaterial({ color: f % 2 ? '#1e2552' : '#22205a', roughness: .6, metalness: .2 }));
+    fl.position.set((x0 + x1) / 2, yy - .25, -.6); S.add(fl);
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(len, .06, .06), new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(((f * 47) % 360) / 360, .9, .6) }));
+    strip.position.set((x0 + x1) / 2, yy + .02, 2.4); S.add(strip);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(len, H - .5, .3), wallM); wall.position.set((x0 + x1) / 2, yy + (H - .5) / 2, -3.6); S.add(wall);
+  }
+  function sign(x0, yy, txt, col) {
+    const t = tex(1024, 160, (c, w, h) => { c.fillStyle = 'rgba(0,0,0,0)'; c.clearRect(0, 0, w, h); c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; fitText(c, txt, w - 40, 96); c.shadowColor = col; c.shadowBlur = 24; c.fillText(txt, w / 2, h / 2); });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+    m.position.set(x0, yy + H - .5, -3.4); S.add(m); return m;
+  }
+  function doorTex(g, rank) {
+    return tex(256, 360, (c, w, h) => {
+      const hue = g.hue || 0, gr = c.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, `hsl(${hue},80%,58%)`); gr.addColorStop(1, `hsl(${(hue + 40) % 360},75%,30%)`);
+      c.fillStyle = gr; c.beginPath(); c.roundRect(6, 6, w - 12, h - 12, [120, 120, 18, 18]); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 6; c.stroke();
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = '110px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.fillText(g.ic, w / 2, 135);
+      c.fillStyle = '#fff'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 8;
+      const nm = name(g); const words = nm.split(' '); let l1 = nm, l2 = '';
+      c.font = font(34); if (c.measureText(nm).width > w - 30 && words.length > 1) { const m = Math.ceil(words.length / 2); l1 = words.slice(0, m).join(' '); l2 = words.slice(m).join(' '); }
+      fitText(c, l1.length > l2.length ? l1 : l2, w - 28, 34); c.fillText(l1, w / 2, l2 ? 250 : 268); if (l2) c.fillText(l2, w / 2, 292);
+      if (rank != null) { c.font = '50px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.shadowBlur = 0; c.fillText(['🥇', '🥈', '🥉'][rank], w - 46, 62); }
+    });
+  }
+  const GLOW = tex(128, 160, (c, w, h) => { const r = c.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.6, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); c.save(); c.scale(1, h / w); c.translate(0, 0); c.fillStyle = r; c.fillRect(0, 0, w, w); c.restore(); });
+  function door(g, dx, dy, id, big, rank) {
+    const sc = big ? 1.08 : 1;
+    const grp = new THREE.Group(); grp.position.set(dx, dy, -3.3);
+    const mat = new THREE.MeshStandardMaterial({ map: doorTex(g, rank), roughness: .45, metalness: .1, emissive: '#ffffff', emissiveIntensity: .08, transparent: true });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5 * sc, 3.5 * sc), mat); m.position.y = 1.75 * sc; grp.add(m);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(4.2 * sc, 5.2 * sc), new THREE.MeshBasicMaterial({ map: GLOW, color: new THREE.Color().setHSL((g.hue || 0) / 360, .9, .65), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    glow.position.set(0, 1.75 * sc, -.05); grp.add(glow);
+    const mat2 = new THREE.Mesh(new THREE.CircleGeometry(1.1 * sc, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL((g.hue || 0) / 360, .9, .55), transparent: true, opacity: .25 }));
+    mat2.rotation.x = -Math.PI / 2; mat2.position.set(0, .02, 2.6); grp.add(mat2);
+    S.add(grp); const d = { x: dx, y: dy, id, g, grp, m, mat, glow, pad: mat2, big }; DOORS.push(d); m.userData.door = d; return d;
+  }
+
+  // hall
+  slab(SEG[0].x0 - 6, SEG[0].x1, 0, 0);
+  sign(SEG[0].x0 + HALL / 2, 0, '🏆 ' + T('الأكتر لعبًا النهارده', 'Most played today'), '#fde68a');
+  const topDoors = TOP.map((id, k) => door(byId[id], SEG[0].x0 + 4 + k * 4.4, 0, 'top' + k, true, k));
+  // podium lights
+  [0, 1, 2].forEach(k => { const l = new THREE.PointLight(['#fbbf24', '#e5e7eb', '#f59e0b'][k], 6, 9); l.position.set(SEG[0].x0 + 4 + k * 4.4, 4.2, -1); S.add(l); });
+  // floors + stairs
+  const stepM = new THREE.MeshStandardMaterial({ color: '#2a3170', roughness: .7 });
+  SEG.forEach(s => {
+    if (s.k === 'stair') {
+      const n = 10; for (let i = 0; i < n; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(STAIR / n + .02, .3 + (i + 1) * H / n, 5), stepM); st.position.set(s.x0 + (i + .5) * STAIR / n, s.y0 + ((i + 1) * H / n) / 2 - .3, -.9); S.add(st); }
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(STAIR, H), .08, .08), new THREE.MeshBasicMaterial({ color: '#67e8f9' }));
+      rail.position.set((s.x0 + s.x1) / 2, (s.y0 + s.y1) / 2 + 1, 1.7); rail.rotation.z = Math.atan2(H, STAIR); S.add(rail);
+    } else if (s.k === 'floor') {
+      slab(s.x0, s.x1, s.y, s.f);
+      const from = (s.f - 1) * PER, to = Math.min(G.length, from + PER);
+      sign(s.x0 + 6, s.y, T('الدور ', 'Floor ') + s.f + ' · ' + (from + 1) + '–' + to, `hsl(${(s.f * 47) % 360},90%,70%)`);
+      for (let i = from; i < to; i++) door(G[i], s.x0 + 2.6 + (i - from) * SP, s.y, G[i].id);
     }
-  } else if (tab === 'code') {
-    B.innerHTML = '<p class="note">' + T('السيرفر الخاص مش بيظهر في القايمة. اطلب من صاحبه الكود (4 حروف بيظهروا فوق في الأوضة بتاعته) واكتبه هنا.', 'A private server is not in the list. Ask its host for the code (4 letters shown at the top of their room) and type it here.') + '</p>' +
-      '<input class="in code" id="cd" maxlength="6" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false"><div id="cr"></div>';
-    const ci = B.querySelector('#cd'); ci.focus();
-    const AR = { 'ض': 'Q', 'ص': 'W', 'ث': 'E', 'ق': 'R', 'ف': 'T', 'غ': 'Y', 'ع': 'U', 'ه': 'I', 'خ': 'O', 'ح': 'P', 'ش': 'A', 'س': 'S', 'ي': 'D', 'ب': 'F', 'ل': 'G', 'ا': 'H', 'أ': 'H', 'ت': 'J', 'ن': 'K', 'م': 'L', 'ئ': 'Z', 'ء': 'X', 'ؤ': 'C', 'ر': 'V', 'ى': 'N', 'ة': 'M' };
-    ci.oninput = () => {
-      const v = [...ci.value.replace(/لا/g, 'B')].map(c => AR[c] || c).join('').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (ci.value !== v) ci.value = v;
-      const cr = B.querySelector('#cr'); if (v.length < 4) { cr.innerHTML = ''; return; }
-      const hits = (list || []).filter(x => x.c === v);
-      if (!hits.length) { cr.innerHTML = '<p class="note">❌ ' + T('مفيش سيرفر شغّال بالكود ده دلوقتي. اتأكد من الكود، وإن صاحبه لسه جوه.', 'No server with this code is open right now. Check the code and that the host is still in it.') + '</p>'; return; }
-      cr.innerHTML = ''; hits.forEach(x => { const g = gateOf(x.g), d = document.createElement('div'); d.className = 'srow'; d.innerHTML = '<span class="ic">' + (g ? g.ic : '🎮') + '</span><span class="tx"><b>' + esc(x.nm || x.t || x.g) + (x.p === false ? '<span class="pill pr">🔒 ' + T('خاص', 'private') + '</span>' : '') + '</b><small>👑 ' + esc(x.h) + ' · ' + (x.n || 1) + (x.m ? '/' + x.m : '') + ' 👤</small></span>'; const b = document.createElement('button'); b.type = 'button'; b.className = 'bt sv'; b.textContent = T('ادخل', 'Join'); b.onclick = () => joinSrv(x); d.appendChild(b); cr.appendChild(d); });
-    };
-  } else {
-    const pre = ONLINE.find(o => o.gate.id === filt) || ONLINE[0];
-    B.innerHTML = '<p class="note">' + T('اختار اللعبة واسم السيرفر. العام بيظهر لكل الناس في القايمة، والخاص بيدخله بس اللي معاه الكود.', 'Pick the game and a server name. Public shows in everyone\'s list; private is only for people with the code.') + '</p>' +
-      '<select class="in" id="mg">' + ONLINE.map(o => '<option value="' + o.key + '"' + (o === pre ? ' selected' : '') + '>' + o.gate.ic + ' ' + esc(o.title) + ' · ' + T('لحد ', 'up to ') + o.max + ' 👤</option>').join('') + '</select>' +
-      '<input class="in" id="mn" maxlength="30" placeholder="' + T('اسم السيرفر (مثلاً: شلة أسر)', 'Server name (e.g. Aser\'s squad)') + '">' +
-      '<div class="tg"><button type="button" data-p="1" class="on">🌍 ' + T('عام', 'Public') + '</button><button type="button" data-p="0">🔒 ' + T('خاص', 'Private') + '</button></div>' +
-      '<button class="bt go" id="mk" type="button" style="width:100%;margin-top:6px">🚀 ' + T('اعمل السيرفر وادخل', 'Make the server and go') + '</button>' +
-      '<p class="note">' + T('هتدخل اللعبة والسيرفر بيتعمل لوحده، وبيطلعلك كود من 4 حروف تبعته لصحابك.', 'The game opens and the server is made by itself, with a 4-letter code to send your friends.') + '</p>';
-    let pub = 1; B.querySelectorAll('.tg button').forEach(b => b.onclick = () => { pub = +b.dataset.p; B.querySelectorAll('.tg button').forEach(x => x.classList.toggle('on', x === b)); });
-    try { B.querySelector('#mn').value = localStorage.getItem('ds_srv_name') || ''; } catch (e) {}
-    B.querySelector('#mk').onclick = () => {
-      const o = ONLINE.find(x => x.key === B.querySelector('#mg').value); if (!o) return;
-      const nm = B.querySelector('#mn').value.trim().slice(0, 30) || (T('سيرفر ', 'Server of ') + DSNet.name()); try { localStorage.setItem('ds_srv_name', B.querySelector('#mn').value.trim()); } catch (e) {}
-      enter(o.gate, ''); entering.url = o.url + '#host=1&sn=' + encodeURIComponent(nm) + '&pub=' + pub;
-    };
-  }
-}
-function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2200); }
+  });
 
-// ---------- tiny synth sounds (no files) ----------
-let AC = null;
-function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
-function sfxBlip(f) { const a = ac(); if (!a || a.state !== 'running') return; const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, a.currentTime); o.frequency.exponentialRampToValueAtTime(f * 1.6, a.currentTime + .12); g.gain.setValueAtTime(.08, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .2); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + .22); }
-function sfxWhoosh(big) { const a = ac(); if (!a || a.state !== 'running') return; const n = a.sampleRate * (big ? 1.2 : .8), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.setValueAtTime(300, a.currentTime); f.frequency.exponentialRampToValueAtTime(2400, a.currentTime + n / a.sampleRate); g.gain.value = big ? .35 : .18; s.connect(f).connect(g).connect(a.destination); s.start(); }
-addEventListener('pointerdown', ac, { once: true }); addEventListener('keydown', ac, { once: true });
+  // sparkles
+  const PN = LESS ? 0 : (low ? 160 : 400), pg = new THREE.BufferGeometry(), pp = new Float32Array(PN * 3);
+  for (let i = 0; i < PN; i++) { pp[i * 3] = Math.random() * (XMAX + 20) - 10; pp[i * 3 + 1] = Math.random() * (y + 10); pp[i * 3 + 2] = -4 - Math.random() * 20; }
+  pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+  const stars = new THREE.Points(pg, new THREE.PointsMaterial({ color: '#a5b4fc', size: .12, transparent: true, opacity: .8 })); S.add(stars);
 
-// ---------- loop ----------
-const clock = new THREE.Clock(), v = new THREE.Vector3(), camGoal = new THREE.Vector3(), look = new THREE.Vector3();
-let walkT = 0;
-function frame() {
-  requestAnimationFrame(frame);
-  const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
-  // intro timeline
-  if (introOn) { introT += dt; if (introT >= INTRO) introOn = false; }
-  const k = Math.min(1, introT / INTRO), ease = 1 - Math.pow(1 - k, 3);
-  gates.forEach(gt => { const on = Math.max(0, Math.min(1, (introT - .5 - gt.i * (INTRO * .5 / GATES.length)) * 3)); const sc = on < 1 ? on * (1 + .25 * Math.sin(on * Math.PI)) : 1; gt.gp.scale.setScalar(Math.max(.001, sc)); gt.disc.rotation.z -= dt * (1.2 + (gt === near ? 2.5 : 0)); gt.glow.material.opacity = .18 + .12 * Math.sin(t * 2 + gt.i) + (gt === near ? .25 : 0); });
-  orb.rotation.y += dt * .4; orb.rotation.x += dt * .15; orb2.scale.setScalar(1 + .06 * Math.sin(t * 2)); holo.position.y = .02 * Math.sin(t);
-  // walking (relative to the camera)
-  let mx = 0, mz = 0;
-  if (!introOn && !entering && !$('bg').classList.contains('on')) {
-    if (keys.KeyW || keys.ArrowUp) mz += 1; if (keys.KeyS || keys.ArrowDown) mz -= 1; if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
-    mx += joy.x; mz -= joy.y;
+  // ---------- the flat hero (a paper figure in a 3D world) ----------
+  function heroFrame(step) {
+    return tex(256, 256, (c, w, h) => {
+      c.translate(128, 140); c.lineJoin = 'round'; c.lineCap = 'round';
+      const lg = step ? [18, -10] : [-10, 18];
+      c.fillStyle = '#16a34a'; c.strokeStyle = '#052e16'; c.lineWidth = 6;
+      c.beginPath(); c.moveTo(-40, 10); c.quadraticCurveTo(-95, 0, -112, -32); c.quadraticCurveTo(-80, 25, -30, 40); c.closePath(); c.fill(); c.stroke();          // tail
+      [[-14, lg[0]], [22, lg[1]]].forEach(([lx, o]) => { c.beginPath(); c.roundRect(lx - 11 + o * .4, 30, 22, 62, 10); c.fill(); c.stroke(); });                // legs
+      c.beginPath(); c.ellipse(0, 10, 56, 46, 0, 0, 7); c.fill(); c.stroke();                                                                                         // body
+      c.fillStyle = '#bbf7d0'; c.beginPath(); c.ellipse(14, 22, 32, 26, 0, 0, 7); c.fill();                                                                           // belly
+      c.fillStyle = '#16a34a'; c.beginPath(); c.ellipse(46, -58, 46, 36, -.2, 0, 7); c.fill(); c.stroke();                                                             // head
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(60, -68, 13, 0, 7); c.fill(); c.fillStyle = '#0f172a'; c.beginPath(); c.arc(64, -67, 6.5, 0, 7); c.fill();          // eye
+      c.strokeStyle = '#052e16'; c.lineWidth = 4; c.beginPath(); c.arc(70, -44, 14, .2, 1.6); c.stroke();                                                             // smile
+      c.fillStyle = '#facc15'; [[-30, -34], [-4, -46], [22, -88]].forEach(([sx, sy]) => { c.beginPath(); c.moveTo(sx - 10, sy + 6); c.lineTo(sx, sy - 14); c.lineTo(sx + 10, sy + 6); c.fill(); });  // spikes
+      c.fillStyle = '#16a34a'; c.strokeStyle = '#052e16'; c.lineWidth = 6; c.beginPath(); c.roundRect(30, -6, 34, 16, 8); c.fill(); c.stroke();                       // arm
+    });
   }
-  const mv = Math.min(1, Math.hypot(mx, mz)), run = keys.ShiftLeft || keys.ShiftRight || mv > .95;
-  if (mv > .08) {
-    const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = -fz, rz = fx;     // camera forward / right on the ground
-    v.set(fx * mz + rx * mx, 0, fz * mz + rz * mx).normalize();
-    const sp = (run ? 7 : 4.5) * mv; me.position.addScaledVector(v, sp * dt);
-    let dy = Math.atan2(v.x, v.z) - me.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); me.rotation.y += dy * Math.min(1, dt * 12);
-    walkT += dt * sp * 1.6;
-  } else walkT *= .9;
-  // stay on the plaza, don't walk through the centre or the gates
-  const r = Math.hypot(me.position.x, me.position.z); if (r > 28) me.position.multiplyScalar(28 / r); if (r < 3.2 && r > .01) me.position.multiplyScalar(3.2 / r);
-  const sw = Math.sin(walkT) * .7 * Math.min(1, mv * 3); if (limbs[0]) { limbs[0].rotation.x = sw; limbs[1].rotation.x = -sw; limbs[2].rotation.x = -sw; limbs[3].rotation.x = sw; }
-  me.position.y = Math.abs(Math.sin(walkT)) * .06 * Math.min(1, mv * 3);
-  // nearest gate
-  let best = null, bd = 4.2; for (const gt of gates) { const d = Math.hypot(gt.pos.x - me.position.x, gt.pos.z - me.position.z); if (d < bd) { bd = d; best = gt; } }
-  if (!introOn && !entering) showCard(best);
-  // entering a gate: walk into it, the camera dives in, white flash, go
-  if (entering) {
-    entering.t += dt; const gt = entering.gt;
-    if (gt) { v.set(gt.pos.x, 0, gt.pos.z).sub(me.position); if (v.length() > .3) { me.position.addScaledVector(v.normalize(), 6 * dt); me.rotation.y = Math.atan2(v.x, v.z); walkT += dt * 8; } gt.disc.rotation.z -= dt * 12; gt.disc.scale.setScalar(1 + entering.t * .6); }
-    if (entering.t > .55) $('flash').style.opacity = '1';
-    if (entering.t > 1.05 && !entering.gone) { entering.gone = true; goUrl(entering.url); }
+  const FR = [heroFrame(0), heroFrame(1)];
+  const heroM = new THREE.MeshBasicMaterial({ map: FR[0], transparent: true, alphaTest: .4, side: THREE.DoubleSide });
+  const hero = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), heroM); S.add(hero);
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(.7, 24), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .35, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; S.add(shadow);
+
+  // ---------- state ----------
+  let px = (() => { try { const v = +sessionStorage.getItem('ds_tower_x'); return v > XMIN && v < XMAX ? v : 3; } catch (e) { return 3; } })();
+  let vx = 0, face = 1, target = null, near = null, walkT = 0, keyL = 0, keyR = 0, padL = 0, padR = 0;
+  const camP = new THREE.Vector3(px, yAt(px) + 3, 14), look = new THREE.Vector3(px, yAt(px) + 1.6, 0);
+
+  W.walkTo = (id, jump) => { const d = DOORS.find(o => o.id === id); if (!d) return; if (jump && Math.abs(d.x - px) > 30) { px = d.x - (d.x > px ? 2.5 : -2.5); camP.set(px, yAt(px) + 3, 14); } target = d.x; };
+  const floorStart = f => { const s = SEG.find(o => o.k === 'floor' && o.f === f); return s ? s.x0 + 1.2 : 3; };
+  $('up').onclick = () => { const f = floorAt(px); if (f >= floors) return toast(T('ده آخر دور', 'Top floor')); const tx = floorStart(f + 1); px = tx - 1.5; camP.x = px; camP.y = yAt(px) + 3; target = tx; };
+  $('dn').onclick = () => { const f = floorAt(px); const tx = f <= 1 ? 3 : floorStart(f - 1); px = tx + 1.5; camP.x = px; camP.y = yAt(px) + 3; target = tx; };
+
+  // input
+  addEventListener('keydown', e => {
+    if ($('ls').classList.contains('on') || e.target.tagName === 'INPUT') return;
+    const k = e.key.toLowerCase();
+    if (k === 'arrowright' || k === 'd') { keyR = 1; target = null; }
+    if (k === 'arrowleft' || k === 'a') { keyL = 1; target = null; }
+    if ((k === 'e' || k === 'enter' || k === ' ') && near) { e.preventDefault(); play(near.g); }
+    if (k === 'arrowup' || k === 'w' || k === 'pageup') $('up').click();
+    if (k === 'arrowdown' || k === 's' || k === 'pagedown') $('dn').click();
+  });
+  addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k === 'arrowright' || k === 'd') keyR = 0; if (k === 'arrowleft' || k === 'a') keyL = 0; });
+  const hold = (el, set) => { const on = e => { e.preventDefault(); set(1); target = null; el.classList.add('on'); }, off = () => { set(0); el.classList.remove('on'); };
+    el.addEventListener('pointerdown', on); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, off)); };
+  hold($('pl'), v => padL = v); hold($('pr'), v => padR = v);
+  // tap a door → walk to it; tap it again when there → play
+  const ray = new THREE.Raycaster(), mv = new THREE.Vector2(); let down = null;
+  $('cv').addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  $('cv').addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 12) return; down = null;
+    mv.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mv, cam);
+    const hit = ray.intersectObjects(DOORS.map(d => d.m))[0];
+    if (hit) { const d = hit.object.userData.door; if (near === d) play(d.g); else target = d.x; }
+    else { const wp = new THREE.Vector3(); ray.ray.at((0 - ray.ray.origin.z) / ray.ray.direction.z, wp); if (isFinite(wp.x)) target = Math.max(XMIN, Math.min(XMAX, wp.x)); }
+  });
+  $('cGo').onclick = () => { if (near) play(near.g); };
+
+  function showCard(d) {
+    if (near === d) return; near = d;
+    if (!d) { $('card').classList.remove('on'); return; }
+    $('cT').textContent = d.g.ic + ' ' + name(d.g) + (d.id.slice(0, 3) === 'top' ? ' ' + ['🥇', '🥈', '🥉'][+d.id[3]] : '');
+    $('cD').textContent = T(d.g.da, d.g.de) || ' ';
+    $('card').classList.add('on');
   }
-  // camera
-  const d2 = entering ? Math.max(2.5, dist - entering.t * 5) : dist;
-  camGoal.set(me.position.x + Math.sin(yaw) * Math.cos(pitch) * d2, 1.6 + Math.sin(pitch) * d2, me.position.z + Math.cos(yaw) * Math.cos(pitch) * d2);
-  look.set(me.position.x, 1.5, me.position.z);
-  if (introOn) { // from high in the stars, spiralling down to behind the player
-    const a = yaw + (1 - ease) * 2.4, h = 1.6 + Math.sin(pitch) * dist + (1 - ease) * 70, dd = dist + (1 - ease) * 40;
-    cam.position.set(me.position.x + Math.sin(a) * dd, h, me.position.z + Math.cos(a) * dd);
-    look.set(0, 3 * (1 - ease) + 1.5 * ease, 0).lerp(me.position.clone().setY(1.5), ease); cam.lookAt(look);
-  } else { cam.position.lerp(camGoal, Math.min(1, dt * 8)); cam.lookAt(look); }
-  R.render(S, cam);
+  function refreshTop() { topDoors.forEach((d, k) => { const g = byId[TOP[k]]; if (!g || d.g === g) return; d.g = g; d.mat.map.dispose(); d.mat.map = doorTex(g, k); d.mat.needsUpdate = true; }); }
+  loadTop(refreshTop);
+
+  function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < innerHeight ? 68 : 50; cam.updateProjectionMatrix(); }
+  addEventListener('resize', resize); resize();
+
+  // V03 (V2.30.0): walking kicks up little dust puffs; entering a game opens its door, the camera flies in and the screen flashes
+  const DUST = [], dustG = new THREE.CircleGeometry(.12, 10);
+  function puff(x, y) { if (LESS || DUST.length > 40) return; const m = new THREE.Mesh(dustG, new THREE.MeshBasicMaterial({ color: '#c7d2fe', transparent: true, opacity: .55, depthWrite: false })); m.position.set(x, y + .08, .15 + Math.random() * .3); m.userData.t = 0; S.add(m); DUST.push(m); }
+  let entering = null;
+  W.enter = (g, cb) => {
+    const d = (near && near.g === g) ? near : DOORS.find(o => o.g === g);
+    if (!d || LESS) { $('fade').style.opacity = 1; return setTimeout(cb, LESS ? 0 : 300); }
+    entering = { d, t: 0, cb }; $('card').classList.remove('on'); target = d.x;
+  };
+  let last = performance.now(), saveT = 0, stepT = 0;
+  function tick(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    let dir = (keyR || padR ? 1 : 0) - (keyL || padL ? 1 : 0);
+    if (!dir && target != null) { const dx = target - px; if (Math.abs(dx) < .08) target = null; else dir = Math.sign(dx) * Math.min(1, Math.abs(dx) / .6); }
+    const speed = target != null && Math.abs(target - px) > 12 ? 13 : 6.5;
+    vx += (dir * speed - vx) * Math.min(1, dt * 10); px = Math.max(XMIN, Math.min(XMAX, px + vx * dt));
+    if (Math.abs(vx) > .3) face = vx > 0 ? 1 : -1;
+    const py = yAt(px), moving = Math.abs(vx) > .4;
+    walkT += dt * (moving ? Math.abs(vx) * 1.6 : 0);
+    const bob = moving && !LESS ? Math.abs(Math.sin(walkT * 3)) * .18 : Math.sin(now / 600) * .03;
+    hero.position.set(px, py + 1.05 + bob, 0); hero.scale.set(face * (1 + (moving ? 0 : Math.sin(now / 500) * .02)), 1 - (moving ? 0 : Math.sin(now / 500) * .02), 1);
+    heroM.map = FR[moving ? (Math.floor(walkT * 3 / Math.PI * 2) % 2) : 0];
+    shadow.position.set(px, py + .03, 0); shadow.scale.setScalar(1 - bob * .8);
+    // nearest door
+    let best = null, bd = 1.5; DOORS.forEach(d => { const dd = Math.abs(d.x - px); if (dd < (d.big ? 2 : bd) && Math.abs(d.y - py) < 1 && (!best || dd < Math.abs(best.x - px))) best = d; });
+    showCard(best);
+    DOORS.forEach(d => { const on = d === best, k = Math.min(1, dt * 8); d.glow.material.opacity += ((on ? .55 + Math.sin(now / 200) * .15 : 0) - d.glow.material.opacity) * k; const s = on ? 1.06 : 1; d.grp.scale.x += (s - d.grp.scale.x) * k; d.grp.scale.y = d.grp.scale.x; d.pad.material.opacity = on ? .6 : .22; });
+    // camera
+    const portrait = innerWidth < innerHeight;
+    camP.lerp(new THREE.Vector3(px + vx * .25, py + (portrait ? 3.6 : 3), portrait ? 19 : 13), Math.min(1, dt * (LESS ? 20 : 4)));
+    look.lerp(new THREE.Vector3(px + vx * .3, py + (portrait ? .6 : 1.7), -1.5), Math.min(1, dt * (LESS ? 20 : 5)));
+    if (!entering) { cam.position.copy(camP); cam.lookAt(look); }
+    if (!LESS) stars.rotation.z = Math.sin(now / 9000) * .01;
+    const f = floorAt(px); const ft = f ? T('الدور ', 'Floor ') + f + ' / ' + floors : '🏆 ' + T('الصالة', 'Hall');
+    if ($('fl').textContent !== ft) $('fl').textContent = ft;
+    if (now - saveT > 1000) { saveT = now; try { sessionStorage.setItem('ds_tower_x', px.toFixed(1)); } catch (e) {} }
+    if (moving && (stepT += dt) > .16) { stepT = 0; puff(px - face * .35, py); }
+    for (let i = DUST.length - 1; i >= 0; i--) { const m = DUST[i]; m.userData.t += dt; m.position.y += dt * .6; m.scale.setScalar(1 + m.userData.t * 3); m.material.opacity = .55 * (1 - m.userData.t / .6); if (m.userData.t > .6) { S.remove(m); m.material.dispose(); DUST.splice(i, 1); } }
+    if (entering) {
+      const e = entering; e.t += dt; const k = Math.min(1, e.t / .9);
+      e.d.m.rotation.y = -k * 1.25; e.d.m.position.x = -Math.sin(k * 1.25) * 1.2 * (e.d.big ? 1.08 : 1);
+      e.d.glow.material.opacity = .9; e.d.glow.scale.setScalar(1 + k * .6);
+      cam.position.lerp(new THREE.Vector3(e.d.x, e.d.y + 1.8, -1), k * .12); cam.lookAt(e.d.x, e.d.y + 1.8, -4);
+      if (k > .55) $('fade').style.opacity = 1;
+      if (e.t > 1.05 && !e.done) { e.done = 1; e.cb(); }
+    }
+    R.render(S, cam); requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick); intro();
+  window.DS_TOWER = { G, DOORS, floors, get x() { return px; }, walkTo: W.walkTo, near: () => near && near.id };
 }
-frame();
-addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < innerHeight ? 72 : 58; cam.updateProjectionMatrix(); });
-// back from a game with the browser's back button: the page may come from the cache with the white flash still on
-addEventListener('pageshow', e => { if (e.persisted) { $('flash').style.opacity = '0'; entering = null; } });
-// #servers opens the list straight away (links from the site)
-if (/[#&]servers\b/.test(location.hash)) setTimeout(() => { skipIntro(); openSv(null); }, 400);
-window.DS_PORTAL = { gates: GATES, enter: id => enter(GATES.find(g => g.id === id)), openSv, me };
 </script>
-<script src="../assets/js/ds_ver.js?v=V21"></script>
 </body></html>

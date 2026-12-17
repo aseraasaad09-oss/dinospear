@@ -1,73 +1,75 @@
 <!doctype html>
-<html translate="no" lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V11"></script><script src="../assets/js/ds_look.js?v=V03"></script><script src="../assets/js/ds_prefs.js?v=V02"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<html translate="no" lang="ar" dir="rtl" class="v3"><head><meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V12"></script><script src="../assets/js/ds_look.js?v=V05"></script><script src="../assets/js/ds_prefs.js?v=V02"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0b0f24">
 <title>DINOSPEAR · مركز الإعدادات · Settings center</title><link rel="icon" href="../favicon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap"><link rel="stylesheet" href="../assets/css/ds_v3.css?v=V01">
 <style>
-/* DINOSPEAR Settings center V01 (V2.24.0): every setting of the site in one page — look, eyes, sound, games, healthy play time, tools */
-:root{color-scheme:dark;--bg:#0b0f24;--card:#151b3a;--card2:#1c2450;--ink:#f1f5ff;--mute:#9aa6d6;--gold:#facc15;--line:rgba(255,255,255,.09);--f:"Cairo",system-ui,sans-serif}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
-body{background:radial-gradient(110% 50% at 85% -10%,#3b1d7a 0,transparent 60%),radial-gradient(80% 40% at 0% 5%,#0e4d6e 0,transparent 55%),var(--bg);min-height:100vh}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
-header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 78%,transparent);padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
+/* DINOSPEAR Settings center V02 (V2.30.0, «ry» rebuild on ds_v3.css): same settings, new look — glass groups, gradient
+   switches and segments, live «changed» dot, a big play-time card, motion that arrives in order. V01 was V2.24.0. */
+:root{--bg:var(--v3-bg);--card:var(--v3-card);--card2:var(--v3-card2);--ink:var(--v3-ink);--mute:var(--v3-mute);--gold:var(--v3-acc1);--line:var(--v3-line);--f:var(--v3-f)}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--v3-bg) 70%,transparent);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .hd{display:flex;align-items:center;gap:10px;max-width:980px;margin:0 auto}
-.hd a,.hd button.ic{width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;text-decoration:none;color:var(--ink);font-size:18px;border:0;flex:none}
-.hd h1{flex:1;margin:0;font-size:20px;font-weight:900;line-height:1.2}
+.hd a,.hd button.ic{width:42px;height:42px;border-radius:14px;background:var(--v3-card);border:1px solid var(--v3-line);display:grid;place-items:center;text-decoration:none;color:var(--ink);font-size:18px;font-weight:900;flex:none}
+.hd h1{flex:1;margin:0;font-size:22px;font-weight:900;line-height:1.15}
 .hd h1 small{display:block;font-size:12px;color:var(--mute);font-weight:700}
-.find{max-width:980px;margin:8px auto 0;display:flex;gap:8px}
-.find input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;font-weight:700;outline:none}
-.find input:focus{border-color:var(--gold)}
+.tabs{max-width:980px;margin:10px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--v3-card);border:1px solid var(--line);border-radius:16px;padding:4px;position:relative}
+.tabs button{border:0;border-radius:12px;padding:10px;font-weight:900;font-size:14.5px;background:transparent;color:var(--mute);transition:color .2s,background .25s}
+.tabs button.on{background:linear-gradient(135deg,var(--v3-acc1),var(--v3-acc2));color:#fff;box-shadow:var(--v3-glow)}
+.find{max-width:980px;margin:8px auto 0;display:flex}
+.find input{flex:1;min-width:0;border:1px solid var(--line);background:var(--v3-card);border-radius:14px;padding:11px 14px;font-weight:700;outline:none;transition:border-color .2s,box-shadow .2s}
+.find input:focus{border-color:var(--v3-acc2);box-shadow:0 0 0 4px rgba(34,211,238,.18)}
 nav.cats{max-width:980px;margin:8px auto 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 nav.cats::-webkit-scrollbar{display:none}
-nav.cats a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:800;white-space:nowrap}
-nav.cats a.on{border-color:var(--gold);background:rgba(250,204,21,.14)}
+nav.cats a{flex:none;text-decoration:none;color:var(--ink);background:var(--v3-card);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:800;white-space:nowrap;transition:background .2s}
+nav.cats a.on{border-color:transparent;background:linear-gradient(135deg,var(--v3-acc1),var(--v3-acc2));color:#fff}
 main{max-width:980px;margin:0 auto;padding:6px 14px calc(40px + env(safe-area-inset-bottom))}
-section{scroll-margin-top:175px}
-h2{font-size:18px;font-weight:900;margin:22px 4px 10px;display:flex;align-items:center;gap:8px}
+section{scroll-margin-top:185px;animation:v3in .5s var(--v3-spring) both}
+section:nth-of-type(2){animation-delay:.05s}section:nth-of-type(3){animation-delay:.1s}section:nth-of-type(n+4){animation-delay:.15s}
+h2{font-size:18px;font-weight:900;margin:24px 4px 10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 h2 small{font-size:12px;color:var(--mute);font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.st{padding:12px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line);margin-inline-start:-1px;margin-bottom:-1px}
-.st .tp{display:flex;gap:10px;align-items:flex-start}
-.st .tp i{font-style:normal;font-size:19px;line-height:1;flex:none;width:34px;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));background:var(--v3-card);border:1px solid var(--line);border-radius:22px;overflow:hidden;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.st{padding:14px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line);margin-inline-start:-1px;margin-bottom:-1px;transition:background .2s}
+.st:hover{background:rgba(255,255,255,.025)}
+.st .tp{display:flex;gap:12px;align-items:flex-start}
+.st .tp i{font-style:normal;font-size:19px;line-height:1;flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--v3-acc1) 35%,transparent),rgba(34,211,238,.25));display:grid;place-items:center}
 .st:has(.sw-row){flex-direction:row;align-items:center}.st:has(.sw-row) .tp{flex:1}
-.tabs{max-width:980px;margin:8px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
-.tabs button{border:0;border-radius:10px;padding:9px;font-weight:900;font-size:14px;background:transparent;color:var(--mute)}
-.tabs button.on{background:var(--gold);color:#111}
 body.quick nav.cats{display:none}
 .st .tp div{flex:1;min-width:0}
 .st b{display:block;font-size:15px;font-weight:900}
-.st small{display:block;color:var(--mute);font-size:12.5px;line-height:1.5}
-.st.ch .tp b::after{content:" •";color:var(--gold)}
-.seg{display:flex;flex-wrap:wrap;gap:5px}
-.seg{background:rgba(255,255,255,.05);border-radius:12px;padding:3px;gap:2px;width:fit-content;max-width:100%}.seg button{border:0;background:transparent;border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:800;color:var(--mute)}
-.seg button.on{background:var(--gold);color:#111}
-.sw{position:relative;width:52px;height:30px;border-radius:99px;border:0;background:#334155;flex:none;transition:background .15s}
-.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
-.sw.on{background:#22c55e}.sw.on::after{inset-inline-start:25px}
+.st small{display:block;color:var(--mute);font-size:12.5px;line-height:1.55}
+.st.ch .tp b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--v3-acc2);margin-inline-start:7px;vertical-align:middle;box-shadow:0 0 8px var(--v3-acc2)}
+.seg{display:flex;flex-wrap:wrap;background:rgba(255,255,255,.06);border-radius:13px;padding:4px;gap:3px;width:fit-content;max-width:100%}
+.seg button{border:0;background:transparent;border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:800;color:var(--mute);transition:background .2s,color .2s}
+.seg button.on{background:linear-gradient(135deg,var(--v3-acc1),var(--v3-acc2));color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.sw{position:relative;width:54px;height:32px;border-radius:99px;border:0;background:#334155;flex:none;transition:background .25s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:inset-inline-start .3s var(--v3-spring)}
+.sw.on{background:linear-gradient(135deg,#22c55e,#14b8a6)}.sw.on::after{inset-inline-start:25px}
 .sw-row{display:flex;justify-content:flex-end}
 .dots{display:flex;gap:8px;flex-wrap:wrap}
-.dots button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;font-size:12px;font-weight:900}
-.dots button.on{border-color:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5) inset}
-.stats{background:linear-gradient(135deg,#1d4ed8,#7c3aed);border-radius:20px;padding:16px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
-.stats .n{font-size:40px;font-weight:900;line-height:1}
-.stats .n small{display:block;font-size:13px;font-weight:700;opacity:.85}
-.bars{display:flex;gap:6px;align-items:flex-end;height:86px}
+.dots button{width:36px;height:36px;border-radius:50%;border:3px solid transparent;font-size:12px;font-weight:900;transition:transform .2s var(--v3-spring)}
+.dots button.on{border-color:#fff;transform:scale(1.12)}
+.stats{background:linear-gradient(135deg,var(--v3-acc1),#2563eb 60%,var(--v3-acc2));border-radius:24px;padding:18px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;box-shadow:var(--v3-glow);position:relative;overflow:hidden}
+.stats::after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12);inset:-70px -50px auto auto;animation:v3float 8s ease-in-out infinite}
+.stats .n{font-size:44px;font-weight:900;line-height:1;position:relative;z-index:1}
+.stats .n small{display:block;font-size:13px;font-weight:700;opacity:.9}
+.bars{display:flex;gap:6px;align-items:flex-end;height:90px;position:relative;z-index:1}
 .bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
-.bars span{width:100%;max-width:30px;border-radius:7px 7px 3px 3px;background:rgba(255,255,255,.85);min-height:3px}
-.bars em{font-style:normal;font-size:10.5px;opacity:.85}
+.bars span{width:100%;max-width:30px;border-radius:8px 8px 3px 3px;background:rgba(255,255,255,.9);min-height:3px;transform-origin:bottom;animation:grow .7s var(--v3-spring) both}
+@keyframes grow{from{transform:scaleY(0)}}
+.bars em{font-style:normal;font-size:10.5px;opacity:.9}
 .tm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:800}
-.tm input{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 8px;direction:ltr}
+.tm input{background:var(--v3-card2);border:1px solid var(--line);border-radius:10px;padding:7px 9px;direction:ltr}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
-.bt{border:0;border-radius:12px;padding:10px 14px;font-weight:900;background:var(--card2);font-size:14px}
-.bt.y{background:var(--gold);color:#111}.bt.r{background:#7f1d1d}
+.bt{text-decoration:none;color:inherit;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:10px 14px;font-weight:900;background:var(--v3-card2);font-size:14px;transition:transform .15s}
+.bt:active{transform:scale(.95)}
+.bt.y{background:linear-gradient(135deg,var(--v3-acc1),var(--v3-acc2));color:#fff}.bt.r{background:#7f1d1d}
 .empty{display:none;text-align:center;color:var(--mute);padding:30px}
 .hide{display:none!important}
-#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(140%);background:#0f172a;border:1px solid var(--gold);border-radius:14px;padding:9px 16px;font-weight:800;font-size:14px;transition:transform .2s;z-index:50;max-width:92vw;text-align:center}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(160%);background:#0f1533;border:1px solid var(--line);box-shadow:var(--v3-shadow);border-radius:16px;padding:10px 18px;font-weight:800;z-index:30;transition:transform .45s var(--v3-spring)}
 #toast.on{transform:translateX(-50%) translateY(0)}
-.pv{background:var(--card2);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.7}
+.pv{background:var(--v3-card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.7}
 .pv a{color:#7dd3fc}
+html.dsLess section,html.dsLess .bars span,html.dsLess .stats::after{animation:none}
 @media (max-width:420px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
 </style></head>
 <body>
@@ -137,9 +139,11 @@ body.quick nav.cats{display:none}
       ['ds_events', '🎉', 'ثيمات المناسبات', 'Holiday themes', 'شكل الموقع في الأعياد والمناسبات', 'The holiday look of the site', 'switch', 'on'],
       ['ds_bday', '🎂', 'تأثيرات عيد الميلاد', 'Birthday effects', 'الاحتفال يوم عيد ميلادك', 'The party on your birthday', 'switch', 'on']
     ]],
+    ['dims', '📐', 'الأبعاد', 'Dimensions', 'شكل كل الألعاب: 2D، ورقي 2.5D، أو 3D', 'How every game looks: 2D, Paper 2.5D or 3D', [
+      ['ds_gfx_mode', '🧊', 'أبعاد الألعاب', 'Game dimensions', '2D: كله مسطح من فوق · ورقي 2.5D: شخصيتك مسطحة زي الورق وماشية في عالم 3D (زي سومبي وبرج الألعاب) · 3D: كله مجسم بموديلات بلندر. بيتغير في كل الألعاب مرة واحدة', '2D: all flat from above · Paper 2.5D: your hero is flat like paper, walking a 3D world (like SOMBIE and the games tower) · 3D: everything solid with Blender models. Changes every game at once', [['2d', '2D مسطح', '2D flat'], ['mix', 'ورقي 2.5D', 'Paper 2.5D'], ['3d', '3D كامل', 'Full 3D']], '3d']
+    ]],
     ['games', '🎮', 'الألعاب', 'Games', 'الجودة والتحكم والسرعة', 'Quality, controls and speed', [
       ['ds_q', '📊', 'جودة الجرافيك', 'Graphics quality', 'خفيفة = أسرع على الموبايلات القديمة', 'Light = faster on old phones', [['0', 'عالية', 'High'], ['1', 'متوسطة', 'Medium'], ['2', 'خفيفة', 'Light']], touch ? '1' : '0'],
-      ['ds_gfx_mode', '🧊', 'شكل الألعاب', 'Game view', '2D، أو شخصيتك مسطحة في عالم 3D، أو 3D كامل — بيتغير في كل الألعاب مرة واحدة', '2D, a flat hero in a 3D world, or full 3D — changes every game at once', [['2d', '2D', '2D'], ['mix', 'مسطحة + 3D', 'Flat + 3D'], ['3d', '3D كامل', 'Full 3D']], '3d'],
       ['ds_fx', '✨', 'الجرافيك السينمائي', 'Cinema graphics', 'إضاءة وتوهج في ألعاب الـ3D', 'Light and glow in 3D games', [['1', 'شغّال', 'On'], ['0', 'مقفول (أسرع)', 'Off (faster)']], '1'],
       ['ds_motion', '🎞', 'الحركة والأنيميشن', 'Motion & animation', 'قليلة = أريح للعين وأسرع', 'Less = calmer and faster', [['full', 'كاملة', 'Full'], ['less', 'قليلة', 'Less']], 'full'],
       ['ds_big', '🕹', 'حجم التحكمات', 'Control size', 'زراير الألعاب على الموبايل', 'Game buttons on phones', [['1', 'عادي', 'Normal'], ['1.2', 'كبير', 'Big'], ['1.4', 'كبير جدًا', 'Very big']], touch ? '1.2' : '1'],
@@ -168,6 +172,7 @@ body.quick nav.cats{display:none}
       ['ds_l_chat', '💬', 'زرار الشات العام', 'Global chat button', 'اخفيه لو مش عايزه على الشاشة', 'Hide it if you do not want it on screen', [['show', 'ظاهر', 'Shown'], ['hide', 'مخفي', 'Hidden']], 'show', look],
       ['ds_l_bubbles', '🫧', 'الزراير العايمة', 'Floating buttons', 'المساعد والشات ومستواك: في زرار ⋯ واحد في الركن، أو ظاهرين، أو مخفيين', 'Helper, chat and level: in one ⋯ corner button, shown, or hidden', [['auto', 'تلقائي', 'Auto'], ['tray', '⋯ زرار واحد', '⋯ One button'], ['show', 'ظاهرين', 'Shown'], ['hide', 'مخفيين', 'Hidden']], 'auto', look],
       ['ds_l_ai', '🤖', 'زرار المساعد', 'Helper button', 'زرار المساعد الذكي العايم على الشاشة', 'The floating smart helper button', [['show', 'ظاهر', 'Shown'], ['hide', 'مخفي', 'Hidden']], 'show', look],
+      ['ds_l_offline_auto', '📥', 'نزّل البرنامج كله للأوفلاين', 'Save the whole program for offline', 'الألعاب والصور والموديلات تنزل على جهازك، والبرنامج يفتح من غير نت', 'Games, pictures and models are saved on your device, and the program opens with no internet', [['auto', 'لما يتثبت', 'When installed'], ['on', 'دايمًا', 'Always'], ['off', 'لأ', 'Never']], 'auto', look],
       ['ds_l_autoupd', '🔄', 'حدّث لوحده', 'Update by itself', 'أول ما ينزل تحديث جديد الموقع يجيبه لوحده من غير ما يسألك', 'When a new update is out, the site loads it by itself without asking', 'switch', 'off', look],
     ]]
   ];
@@ -195,7 +200,7 @@ body.quick nav.cats{display:none}
     return '<div class="stats"><div class="n">' + days[6][1] + '<small>' + esc(T('دقيقة النهارده', 'minutes today')) + (lim ? '<br>' + esc(T('من ' + lim, 'of ' + lim)) : '') + '</small><small style="margin-top:6px">' + esc(T('الأسبوع: ' + wk + ' د', 'Week: ' + wk + ' min')) + '</small></div><div class="bars">' +
       days.map(function (x) { return '<div title="' + x[1] + '"><em>' + x[1] + '</em><span style="height:' + Math.max(3, Math.round(x[1] / mx * 60)) + 'px"></span><em>' + names[x[0].getDay()] + '</em></div>'; }).join('') + '</div></div>';
   }
-  var QUICK = ['ds_vol_fx', 'ds_vol_mu', 'ds_q', 'aser_lang', 'ds_l_text', 'ds_l_eye', 'ds_l_layout', 'ds_l_bubbles', 'ds_motion', 'ds_l_ask_play', 'ds_l_break', 'ds_l_autoupd'];
+  var QUICK = ['ds_vol_fx', 'ds_vol_mu', 'ds_q', 'ds_gfx_mode', 'aser_lang', 'ds_l_text', 'ds_l_eye', 'ds_l_layout', 'ds_l_bubbles', 'ds_motion', 'ds_l_ask_play', 'ds_l_break', 'ds_l_autoupd', 'ds_l_offline_auto'];
   var TAB = 'quick'; try { TAB = localStorage.getItem('ds_l_set_tab') || 'quick'; } catch (e) {} if (location.hash && location.hash !== '#quick') TAB = 'all';
   function tabs() { document.body.classList.toggle('quick', TAB === 'quick'); document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === TAB); }); }
   document.querySelector('[data-tab="quick"]').textContent = T('⚡ السريعة', '⚡ Quick');
@@ -217,6 +222,9 @@ body.quick nav.cats{display:none}
       if (sc[0] === 'health') h += '<div class="st" data-s="quiet hours وقت الهدوء from to من لحد"><div class="tp"><i>🕙</i><div><b>' + esc(T('مواعيد وقت الهدوء', 'Quiet hours time')) + '</b><small>' + esc(T('من الساعة كام لحد الساعة كام', 'From what time to what time')) + '</small></div></div><div class="tm">' + esc(T('من', 'From')) + ' <input type="time" id="qhF" value="' + esc(g('ds_l_qh_from', '22:00')) + '"> ' + esc(T('لحد', 'to')) + ' <input type="time" id="qhT" value="' + esc(g('ds_l_qh_to', '07:00')) + '"></div></div>';
       if (sc[0] === 'sound') h += '<div class="st" data-s="mute كتم صوت sound"><div class="tp"><i>🔇</i><div><b>' + esc(T('كتم كل حاجة', 'Mute everything')) + '</b><small>' + esc(T('بدوسة واحدة، ودوسة تانية ترجّع الصوت زي ما كان', 'One tap, and another tap brings the sound back as it was')) + '</small></div></div><div class="btns"><button type="button" class="bt y" data-a="mute">' + esc(g('ds_vol_fx', '1') === '0' && g('ds_vol_mu', '1') === '0' ? T('🔊 رجّع الصوت', '🔊 Unmute') : T('🔇 اكتم', '🔇 Mute')) + '</button></div></div>';
       if (sc[0] === 'tools') h += '<div class="st" data-s="update تحديث version نسخة حدث"><div class="tp"><i>⬆️</i><div><b>' + esc(T('حدّث الموقع دلوقتي', 'Update the site now')) + '</b><small id="vInfo">' + esc(T('بشوف آخر نسخة…', 'Checking the newest version…')) + '</small></div></div><div class="btns"><button type="button" class="bt y" data-a="upd">🔄 ' + esc(T('حدّث', 'Update')) + '</button></div></div>';
+      if (sc[0] === 'tools') h += '<div class="st" data-s="offline اوفلاين أوفلاين download نزل نت internet"><div class="tp"><i>📥</i><div><b>' + esc(T('نزّل البرنامج كله دلوقتي', 'Download the whole program now')) + '</b><small>' + esc(T('مرة واحدة على الواي فاي، وبعدها يفتح من غير نت', 'Once on Wi-Fi, then it opens with no internet')) + '</small></div></div><div class="btns"><a class="bt y" href="download.html">📥 ' + esc(T('افتح', 'Open')) + '</a></div></div>' +
+        '<div class="st" data-s="video فيديو شرح learn help tutorial"><div class="tp"><i>🎬</i><div><b>' + esc(T('فيديوهات الشرح', 'How-to videos')) + '</b><small>' + esc(T('كل حاجة في البرنامج في فيديو قصير', 'Everything in the program in a short video')) + '</small></div></div><div class="btns"><a class="bt" href="learn.html">🎬 ' + esc(T('اتفرج', 'Watch')) + '</a></div></div>' +
+        '<div class="st" data-s="online اونلاين أونلاين سيرفر server friends أصحاب"><div class="tp"><i>🌐</i><div><b>' + esc(T('العب أونلاين', 'Play online')) + '</b><small>' + esc(T('لوحدي، مع أصحابي، مع اللي جنبي، أو مع أي حد', 'Alone, with friends, near me, or anyone')) + '</small></div></div><div class="btns"><a class="bt" href="online.html">🌐 ' + esc(T('افتح', 'Open')) + '</a></div></div>';
       if (sc[0] === 'tools') h += '<div class="st" data-s="search بحث palette"><div class="tp"><i>⚡</i><div><b>' + esc(T('افتح البحث السريع', 'Open quick search')) + '</b><small>' + esc(T('أي لعبة أو مكان في الموقع في ثانية', 'Any game or place in the site in a second')) + '</small></div></div><div class="btns"><button type="button" class="bt y" data-a="pal">🔍 ' + esc(T('افتح', 'Open')) + '</button></div></div>' +
         '<div class="st" data-s="backup export import نسخة احفظ ملف copy"><div class="tp"><i>💾</i><div><b>' + esc(T('نسخة من إعداداتي', 'Backup my settings')) + '</b><small>' + esc(T('احفظ ملف، أو رجّعه على أي جهاز', 'Save a file, or load it on any device')) + '</small></div></div><div class="btns"><button type="button" class="bt" data-a="exp">⬇️ ' + esc(T('احفظ', 'Save')) + '</button><button type="button" class="bt" data-a="imp">⬆️ ' + esc(T('رجّع', 'Load')) + '</button><button type="button" class="bt" data-a="copy">📋 ' + esc(T('انسخ', 'Copy')) + '</button></div></div>' +
         '<div class="st" data-s="reset ارجع الأصل default restart ريستارت"><div class="tp"><i>♻️</i><div><b>' + esc(T('رجّع كل حاجة للأصل', 'Reset everything')) + '</b><small>' + esc(T('كل إعدادات الصفحة دي ترجع زي الأول (لعبك وفلوسك مش هيتمسحوا)', 'All settings on this page go back to default (your games and coins stay)')) + '</small></div></div><div class="btns"><button type="button" class="bt r" data-a="reset">♻️ ' + esc(T('رجّع الأصل', 'Reset')) + '</button><button type="button" class="bt" data-a="fresh">🔄 ' + esc(T('ريستارت الموقع', 'Restart site')) + '</button></div></div>';
@@ -250,7 +258,7 @@ body.quick nav.cats{display:none}
       var r = KEYS[b.dataset.k]; if (!r) return;
       s(r[0], b.dataset.v);
       if (r[0] === 'ds_play_mode') { try { if (b.dataset.v === 'off') sessionStorage.setItem('ds_offline', '1'); else sessionStorage.removeItem('ds_offline'); } catch (x) {} }
-      if (r[0] === 'ds_ui' && !b.dataset.v) s('ds_ui', null);
+      if (r[0] === 'ds_ui') { s('ds_ui_here', b.dataset.v || null); if (!b.dataset.v) s('ds_ui', null); }
       if (r[0] === 'ds_dev' && !b.dataset.v) s('ds_dev', null);
       if (r[8]) r[8]();
       var sy = scrollY; draw(); scrollTo(0, sy);

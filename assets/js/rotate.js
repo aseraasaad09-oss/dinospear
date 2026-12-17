@@ -4,15 +4,15 @@
 (function () {
   var touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   var me = document.currentScript, noAsk = me && me.hasAttribute('data-noask'), inFrame = window.top !== window;
-  try { if (me && me.src && !noAsk) window.DS_GAME = true; if (me && me.src && !window.DS_LOOK) { var lk = document.createElement('script'); lk.src = me.src.replace(/rotate\.js(\?.*)?$/, 'ds_look.js?v=V03'); (document.head || document.documentElement).appendChild(lk); } } catch (e) {}   // V2.24.0: ⚙ Settings center look
+  try { if (me && me.src && !noAsk) window.DS_GAME = true; if (me && me.src && !window.DS_LOOK) { var lk = document.createElement('script'); lk.src = me.src.replace(/rotate\.js(\?.*)?$/, 'ds_look.js?v=V05'); (document.head || document.documentElement).appendChild(lk); } } catch (e) {}   // V2.24.0: ⚙ Settings center look
   // V04: every game also gets the ⚙ "move / resize controls" editor (touch_layout.js next to this file)
   try { if (me && me.src && !window.DS_TL) { var tl = document.createElement('script'); tl.src = me.src.replace(/rotate\.js(\?.*)?$/, 'touch_layout.js?v=V67'); tl.defer = true; document.head.appendChild(tl); } } catch (e) {}
   // V08: change any keyboard key in every game + ⚙ / F2 on computers (ds_keys.js next to this file)
   try { if (me && me.src && !window.DS_KEYS) { var dk = document.createElement('script'); dk.src = me.src.split('rotate.js')[0] + 'ds_keys.js?v=V02'; document.head.appendChild(dk); } } catch (e) {}
-  // 👤 visitor account (ds_guest.js): no prizes while a visitor plays, ends after 5 days
-  try { if (me && me.src && !window.DS_GUEST_API) { var gu = document.createElement('script'); gu.src = me.src.split('rotate.js')[0] + 'ds_guest.js?v=V01'; document.head.appendChild(gu); } } catch (e) {}
+  // 👤 visitor account (ds_guest.js): no prizes while a visitor plays, ends after 3 days (V2.30.0)
+  try { if (me && me.src && !window.DS_GUEST_API) { var gu = document.createElement('script'); gu.src = me.src.split('rotate.js')[0] + 'ds_guest.js?v=V02'; document.head.appendChild(gu); } } catch (e) {}
   // 🔄 same account on every device (ds_sync.js)
-  try { if (me && me.src && !window.DS_SYNC) { var sy = document.createElement('script'); sy.src = me.src.split('rotate.js')[0] + 'ds_sync.js?v=V01'; document.head.appendChild(sy); } } catch (e) {}
+  try { if (me && me.src && !window.DS_SYNC) { var sy = document.createElement('script'); sy.src = me.src.split('rotate.js')[0] + 'ds_sync.js?v=V02'; document.head.appendChild(sy); } } catch (e) {}
   // V05: Back button + offline mode for every game (ds_mode.js next to this file)
   try { if (me && me.src && !window.DS_MODE) { var dm = document.createElement("script"); dm.src = me.src.split("rotate.js")[0] + "ds_mode.js?v=V01"; document.head.appendChild(dm); } } catch (e) {}
   // CLIPS V02: 🎬 photo / record button in every game → drafts in app/profile.html (clip_cap.js next to this file)
@@ -25,12 +25,12 @@
   try { if (me && me.src && !window.DS_LUCK_ON && !inFrame && !(/\/(index\.html)?$/.test(location.pathname) && !/\/games\//.test(location.pathname))) { var lk = document.createElement('script'); lk.src = me.src.split('rotate.js')[0] + 'ds_luck.js?v=V01'; lk.defer = true; document.head.appendChild(lk); } } catch (e) {}
   // V06: ONLINE for every game — race your friends in a room (ds_net.js next to this file). Games with their own online (hide, mm, killer, duel) skip it.
   try { var pg = (location.pathname.split("/").pop() || "").replace(/.html$/, ""); var home = me && me.src && location.href.split(/[?#]/)[0].replace(/[^\/]*$/, "") === me.src.split("assets/js/")[0];   // 9/12: the home page is not a game, so no floating 🌐 race button over the logo
-  if (me && me.src && !home && !/^(hide|mm|killer|duel)$/.test(pg)) { var dn = document.createElement("script"); dn.src = me.src.split("rotate.js")[0] + "ds_net.js?v=V12"; dn.onload = function () { if (window.DSNet && !window.DS_NO_RACE) DSNet.race({ game: "g-" + pg, title: document.title, autoTime: true }); }; document.head.appendChild(dn); } } catch (e) {}
+  if (me && me.src && !home && !/^(hide|mm|killer|duel)$/.test(pg)) { var dn = document.createElement("script"); dn.src = me.src.split("rotate.js")[0] + "ds_net.js?v=V13"; dn.onload = function () { if (window.DSNet && !window.DS_NO_RACE) DSNet.race({ game: "g-" + pg, title: document.title, autoTime: true }); }; document.head.appendChild(dn); } } catch (e) {}
   window.DS_rotBtn = function () {};
   window.DS_KEYS_NOBTN = true;   // V09: the side dock has the ⚙ now — ds_keys.js does not add its own button
   var BASE = (me && me.src) ? me.src.split('assets/js/')[0] : '../';
   // V2.12.0: the fun layer (motion, gift chests, levels, badges, weekly top players) on every game page
-  (function () { if (window.DSFun || document.getElementById('dsFunJs')) return; var f = document.createElement('script'); f.id = 'dsFunJs'; f.src = BASE + 'assets/js/ds_fun.js?v=V09'; f.defer = true; (document.head || document.documentElement).appendChild(f); })();
+  (function () { if (window.DSFun || document.getElementById('dsFunJs')) return; var f = document.createElement('script'); f.id = 'dsFunJs'; f.src = BASE + 'assets/js/ds_fun.js?v=V10'; f.defer = true; (document.head || document.documentElement).appendChild(f); })();
   (function () { if (window.DSIcons || document.getElementById('dsIconsJs')) return; var f = document.createElement('script'); f.id = 'dsIconsJs'; f.src = BASE + 'assets/js/ds_icons.js?v=V01'; f.defer = true; (document.head || document.documentElement).appendChild(f); })();
   var g0 = function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, s0 = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
   var en0 = g0('aser_lang', 'ar') === 'en', t0 = function (a, e) { return en0 ? e : a; };

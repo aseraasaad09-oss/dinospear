@@ -92,6 +92,7 @@
   }
   $('tIn').onclick = function () { setMode('in'); }; $('tUp').onclick = function () { setMode('up'); };
   if (location.hash === '#signup') setTimeout(function () { setMode('up'); }, 0);
+  (function () { var f = document.getElementById('aForm'); if (!f) return; var a = document.createElement('a'); a.href = 'app/signup.html'; a.id = 'newSignup'; a.textContent = DSA.t('🆕 New account, step by step', '🆕 حساب جديد خطوة بخطوة'); a.style.cssText = 'display:block;text-align:center;margin-top:10px;font-weight:800;color:#7dd3fc'; f.appendChild(a); })();   // V2.27.0
   function status(msg, cls) { var s = $('ast'); s.textContent = msg || ''; s.className = 'status' + (cls ? ' ' + cls : ''); }
   function errText(e) {
     var m = (e && (e.message || e.code)) || '';
@@ -472,7 +473,7 @@
     setTimeout(function () { t && t.remove(); }, 12000);
   }, 600000);
   // V10: in-app updates — the app checks by itself, shows "new update" with what changed, one tap updates
-  var APP_V = 'V111';
+  var APP_V = 'V117';
   var UPD = { box: null, shown: '' };
   function wipeAndReload() {
     var p = [];

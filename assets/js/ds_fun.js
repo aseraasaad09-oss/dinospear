@@ -27,13 +27,13 @@
     '@keyframes dsfIn{from{opacity:0;transform:translateY(8px) scale(.995)}to{opacity:1;transform:none}}' +
     '@keyframes dsfPop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}' +
     '@keyframes dsfBob{0%,100%{transform:translateY(-50%) rotate(-6deg)}50%{transform:translateY(-58%) rotate(6deg)}}' +
-    '@keyframes dsfRip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}' +
+    '@keyframes dsfunRip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}' +
     '@keyframes dsfShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg) scale(1.05)}40%{transform:rotate(12deg) scale(1.1)}60%{transform:rotate(-8deg) scale(1.15)}80%{transform:rotate(8deg) scale(1.2)}}' +
     '@keyframes dsfShine{from{background-position:-200% 0}to{background-position:200% 0}}' +
     '@keyframes dsfDrop{from{transform:translate(-50%,-120%)}to{transform:translate(-50%,0)}}' +
     (LESS ? '' : 'body.dsf-in{animation:dsfIn .38s cubic-bezier(.2,.8,.2,1) both}body.dsf-out{transition:opacity .16s,transform .16s;opacity:0;transform:scale(.99)}' +
       'button,.btn,.b,[role=button]{transition:transform .12s ease,filter .12s ease}button:active,.btn:active,.b:active,[role=button]:active{transform:scale(.96);filter:brightness(1.12)}') +
-    '.dsf-rip{position:fixed;width:120px;height:120px;border-radius:50%;pointer-events:none;z-index:2147483600;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);transform:translate(-50%,-50%) scale(.1);animation:dsfRip .5s ease-out forwards}' +
+    '.dsfun-rip{position:fixed;width:120px;height:120px;border-radius:50%;pointer-events:none;z-index:2147483600;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);transform:translate(-50%,-50%) scale(.1);animation:dsfunRip .5s ease-out forwards}' +
     '#dsfChip{position:fixed;left:0;top:30%;transform:translateY(-50%);z-index:2147483000;width:40px;height:48px;border:0;border-radius:0 16px 16px 0;padding:0;cursor:pointer;display:grid;place-items:center;font:900 13px system-ui,sans-serif;color:#fff;background:linear-gradient(160deg,#7c3aed,#2563eb);box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:.86}' +
     '@media (max-height:480px){#dsfChip{top:20%;width:32px;height:36px}}' +
     '#dsfChip:hover{opacity:1}#dsfChip .r{position:absolute;inset:4px 6px 4px 4px;border-radius:50%;background:conic-gradient(#facc15 var(--p,0%),rgba(255,255,255,.18) 0)}#dsfChip .r:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#1e1b4b}' +
@@ -91,7 +91,7 @@
   addEventListener('pageshow', function (e) { if (e.persisted && document.body) document.body.classList.remove('dsf-out'); });
   document.addEventListener('pointerdown', function (e) {
     if (LESS) return; var b = e.target && e.target.closest && e.target.closest('button,.btn,a,[role=button]'); if (!b || b.closest('canvas')) return;
-    var r = document.createElement('span'); r.className = 'dsf-rip'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.appendChild(r); setTimeout(function () { r.remove(); }, 520);
+    var r = document.createElement('span'); r.className = 'dsfun-rip'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.appendChild(r); setTimeout(function () { r.remove(); }, 520);
   }, { passive: true });
   document.addEventListener('click', function (e) {   // soft leave: only plain same-site links nobody else handled
     if (LESS || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

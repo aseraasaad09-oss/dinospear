@@ -1,5 +1,127 @@
 [
  {
+  "v": "V116",
+  "ver": "V2.31.1",
+  "date": "2026-12-17",
+  "ar": [
+   "🎮 مناطق الألعاب بتفتح على طول من غير ما ترجّعك لصفحة الدخول",
+   "📐 قسم «الأبعاد» في الإعدادات: اختار 2D مسطح، أو «ورقي 2.5D» (شخصيتك مسطحة زي الورق في عالم 3D زي سومبي)، أو 3D كامل — بيتغير في كل الألعاب",
+   "🎨 شكل جديد للموقع كله: ألوان وحركة واحدة في الرئيسية والإعدادات والتسجيل والأونلاين والتنزيل والفيديوهات، وبتمشي مع «لون الموقع» في الإعدادات",
+   "✨ الكروت بتدخل ورا بعض، والزراير بتتداس بنعومة، و«حركة أقل» في الإعدادات بتوقف كل ده",
+   "🗼 برج الألعاب: لما تدخل لعبة الباب بيتفتح والكاميرا بتدخل جواه، وبيطلع تراب وانت ماشي",
+   "👤 حساب الزائر بقى أقل: 3 أيام بدل 5، ساعة لعب في اليوم، ولوحده أو مع اللي جنبه بس — من غير شات ولا أونلاين ولا أصحاب ولا بروفايل"
+  ],
+  "en": [
+   "🎮 Game zones open right away, with no bounce back to the sign-in page",
+   "📐 «Dimensions» in settings: pick 2D flat, «Paper 2.5D» (your hero flat like paper in a 3D world, like SOMBIE), or full 3D — changes every game",
+   "🎨 A new look for the whole site: one colour and motion style on the home, settings, sign-up, online, download and videos, following «site colour» in settings",
+   "✨ Cards arrive one after another, buttons press in softly, and «less motion» in settings turns it all off",
+   "🗼 Games tower: entering a game opens the door and the camera flies in, and you kick up dust as you walk",
+   "👤 Fewer visitor features: 3 days instead of 5, one hour of play a day, alone or with someone next to you only — no chat, online, friends or profile"
+  ],
+  "features": 6
+ },
+ {
+  "v": "V115",
+  "ver": "V2.31.0",
+  "date": "2026-12-17",
+  "ar": [
+   "📐 قسم «الأبعاد» في الإعدادات: اختار 2D مسطح، أو «ورقي 2.5D» (شخصيتك مسطحة زي الورق في عالم 3D زي سومبي)، أو 3D كامل — بيتغير في كل الألعاب",
+   "🎨 شكل جديد للموقع كله: ألوان وحركة واحدة في الرئيسية والإعدادات والتسجيل والأونلاين والتنزيل والفيديوهات، وبتمشي مع «لون الموقع» في الإعدادات",
+   "✨ الكروت بتدخل ورا بعض، والزراير بتتداس بنعومة، و«حركة أقل» في الإعدادات بتوقف كل ده",
+   "🗼 برج الألعاب: لما تدخل لعبة الباب بيتفتح والكاميرا بتدخل جواه، وبيطلع تراب وانت ماشي",
+   "👤 حساب الزائر بقى أقل: 3 أيام بدل 5، ساعة لعب في اليوم، ولوحده أو مع اللي جنبه بس — من غير شات ولا أونلاين ولا أصحاب ولا بروفايل",
+   "📥 صفحة التنزيل للأوفلاين بقت فيها دايرة بتتملي وانت بتنزّل"
+  ],
+  "en": [
+   "📐 «Dimensions» in settings: pick 2D flat, «Paper 2.5D» (your hero flat like paper in a 3D world, like SOMBIE), or full 3D — changes every game",
+   "🎨 A new look for the whole site: one colour and motion style on the home, settings, sign-up, online, download and videos, following «site colour» in settings",
+   "✨ Cards arrive one after another, buttons press in softly, and «less motion» in settings turns it all off",
+   "🗼 Games tower: entering a game opens the door and the camera flies in, and you kick up dust as you walk",
+   "👤 Fewer visitor features: 3 days instead of 5, one hour of play a day, alone or with someone next to you only — no chat, online, friends or profile",
+   "📥 The offline download page has a ring that fills as it downloads"
+  ]
+ },
+ {
+  "v": "V114",
+  "ver": "V2.30.0",
+  "date": "2026-12-17",
+  "ar": [
+   "🔵🔴 «سومبي» اتعملت من جديد تاني: قبل كل قتال مشهد منقذك قصاد الكابوس (VS) بيتقفل على الشاشة",
+   "🏆 شاشة النتيجة الجديدة: المنقذ والكابوس، الفلوس بتتعد قدامك، وكروت للقلوب والوقت وعدد مرات الفوز",
+   "⏸ وقفة جديدة: صورة منقذك وصحة الطفل، وزراير سريعة للصوت والمزيكا والاهتزاز",
+   "✨ حركة أكتر: موجة على كل زرار، عدّاد كومبو للضربات، وثانية بطيئة لما قلب الكابوس يتكسر",
+   "⚙ الإعدادات: اختيار بضغطة (ناعمة / متوازنة / أجمل شكل)، بحث في الإعدادات، حجم الكلام، وألوان واضحة جدًا",
+   "👥 اللي بيدخل لعبة شغالة وقت العجلة بيدخل اللعب على طول بدل ما يفضل مستني"
+  ],
+  "en": [
+   "🔵🔴 SOMBIE rebuilt again: a savior vs nightmare VS scene before every fight",
+   "🏆 New result screen: both fighters, coins count up, cards for hearts, time and wins",
+   "⏸ New pause card: your savior, the child's health, quick sound / music / vibration buttons",
+   "✨ More motion: ripple on every button, hit combo counter, a slow-motion beat when a heart breaks",
+   "⚙ Settings: one-tap setups (smooth / balanced / beautiful), search, text size, high contrast",
+   "👥 Someone who joins a running game while the wheels spin now gets into the fight instead of waiting"
+  ],
+  "features": 6
+ },
+ {
+  "v": "V113",
+  "ver": "V2.29.1",
+  "date": "2026-12-17",
+  "ar": [
+   "🎮 مناطق الألعاب بتفتح على طول: مابقتش ترجّعك لصفحة الدخول",
+   "📱 التليفون بيفتح شكل الموبايل دايمًا، حتى لو اخترت شكل اللابتوب على الكمبيوتر بنفس الحساب",
+   "💬 ديسكورد ويوتيوب وتيك توك ظاهرين في الصفحة الرئيسية، على الموبايل واللابتوب"
+  ],
+  "en": [
+   "🎮 Game zones open right away: no more bounce back to the sign-in page",
+   "📱 Phones always open the phone look, even if the same account picked the laptop look on a computer",
+   "💬 Discord, YouTube and TikTok are on the home page, on phones and laptops"
+  ],
+  "features": 4
+ },
+ {
+  "v": "V112",
+  "ver": "V2.29.0",
+  "date": "2026-12-16",
+  "ar": [
+   "🗼 برج الألعاب الجديد: شخصيتك فلات ماشية في عالم 3D، كل الألعاب (84 لعبة) مرصوصة، وكل 10 ألعاب سلّمة بتطلعك للدور اللي فوق",
+   "🏆 أول صالة في البرج فيها أكتر 3 ألعاب اتلعبت النهارده من كل اللاعيبة",
+   "🌐 لوحة أونلاين جديدة: لوحدي، مع أصحابي، مع اللي جنبي، و«مع أي حد» بيظهر بس لما يكون فيه ناس فعلًا + كل السيرفرات الشغالة",
+   "📥 نزّل البرنامج كله مرة واحدة ويفتح من غير نت (والبرنامج المتثبت بينزّل نفسه لوحده على الواي فاي)",
+   "🎬 فيديوهات شرح جوه البرنامج بصوت، و🆕 تسجيل حساب جديد خطوة بخطوة — والأسامي العربي بقت تتسجل",
+   "👆 اتصلحت مشكلة إن الزراير ساعات مابتدوسش على الموبايل"
+  ],
+  "en": [
+   "🗼 New games tower: your flat hero walks a 3D world, every game (84) in rows, and a staircase every 10 games takes you up a floor",
+   "🏆 The first hall shows the 3 games everyone played most today",
+   "🌐 New online panel: alone, with friends, near me, and «with anyone» only when people are really on + every live server",
+   "📥 Download the whole program once and it opens with no internet (the installed app saves itself on Wi-Fi)",
+   "🎬 How-to videos with voice inside the program, and 🆕 a step-by-step sign-up — Arabic names work now",
+   "👆 Fixed buttons sometimes not responding to taps on phones"
+  ]
+ },
+ {
+  "v": "V111",
+  "ver": "V2.28.0",
+  "date": "2026-12-16",
+  "ar": [
+   "🔵🔴 «سومبي» اتعملت من جديد: شكل جديد، حركة أحلى، وإعدادات أوضح",
+   "📴 سومبي بتشتغل من غير نت: أول ما تفتحها بالنت بتتحفظ كلها (الرسوم التلاتية الأبعاد و23 شخصية)، ومن غير نت مفيش أي زرار أونلاين",
+   "✨ حركة: شاشة بداية، لمبات بتجري حوالين العجلة، شرارات مع كل ضربة، القلب بيتكسر حتت، كونفيتي لما تكسب، والشاشة بتحمر لما الطفل يضعف",
+   "🖼 صورة منقذك وصورة الكابوس في شريط اللعب، ومنقذ وكابوس بيتحركوا في الصفحة الرئيسية",
+   "⚙ إعدادات جديدة: كروت لشكل اللعبة، مؤشرات للصوت وحجم الزراير والكاميرا، مفاتيح تشغيل، صور لترتيبات الشاشة، وزرار يرجّع الإعدادات"
+  ],
+  "en": [
+   "🔵🔴 SOMBIE rebuilt: new look, smoother motion, clearer settings",
+   "📴 SOMBIE plays with no internet: the first time it opens online it saves everything (3D engine and all 23 characters); offline there is no online button at all",
+   "✨ Motion: intro, chasing lights around the wheels, sparks on every hit, hearts shatter, confetti when you win, red glow when the child is weak",
+   "🖼 Your savior's and the nightmare's portraits in the game bar, and a moving savior vs nightmare on the home screen",
+   "⚙ New settings: view cards, sliders for sound, button size and camera, switches, layout pictures, and a reset button"
+  ],
+  "features": 5
+ },
+ {
   "v": "V110",
   "ver": "V2.27.0",
   "date": "2026-12-16",

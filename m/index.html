@@ -9,7 +9,7 @@
 <link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<script src="../assets/js/ds_look.js?v=V03"></script>
+<script src="../assets/js/ds_look.js?v=V05"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Lalezar&display=swap">
 <style>
 /* DINOSPEAR phone version V01 (V2.15): an app-like look made only for phones: bottom tabs, big thumbs-first buttons, one column */
@@ -107,6 +107,7 @@ html[data-lay=mini] .tile{width:100%}
 .lays button.on{background:var(--gold);color:#111}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="../assets/css/ds_v3.css?v=V01"><link rel="stylesheet" href="../assets/css/ds_v3_hub.css?v=V01">
 </head>
 <body>
 <header id="top"><img src="../assets/img/ssy_128.png" alt=""><div class="nm"><b>DINOSPEAR</b><small id="hi"></small></div><span class="chip" id="ver"></span></header>
@@ -118,7 +119,7 @@ html[data-lay=mini] .tile{width:100%}
   <section class="view" id="v-me"></section>
 </main>
 <nav id="tabs"></nav>
-<script src="../assets/js/ds_hub.js?v=V11"></script><script src="../assets/js/ds_feel.js?v=V01" async></script><script src="../assets/js/ds_ai.js?v=V01" defer></script><script src="../assets/js/ds_chat.js?v=V01" defer></script>
+<script src="../assets/js/ds_hub.js?v=V13"></script><script src="../assets/js/ds_feel.js?v=V01" async></script><script src="../assets/js/ds_ai.js?v=V03" defer></script><script src="../assets/js/ds_chat.js?v=V01" defer></script>
 <script>
 (function () {
   var H = DSHub, T = H.T, $ = function (i) { return document.getElementById(i); }, R = '../';
@@ -129,7 +130,7 @@ html[data-lay=mini] .tile{width:100%}
   if (!H.signed()) {   // V2.17.1: sign in button in the top bar when you are not signed in
     var lb = document.createElement('button'); lb.id = 'loginB'; lb.type = 'button'; lb.textContent = '🔑 ' + (H.guest() ? T('اعمل حساب', 'Sign up') : T('دخول', 'Sign in'));
     lb.style.cssText = 'margin-inline-start:auto;border:0;border-radius:999px;padding:7px 14px;font:800 13px Cairo,system-ui,sans-serif;background:linear-gradient(90deg,#facc15,#fb923c);color:#1e1b4b;cursor:pointer';
-    lb.onclick = function () { location.href = R + 'index.html?home=1' + (H.guest() ? '#signup' : ''); };
+    lb.onclick = function () { location.href = H.guest() ? R + 'app/signup.html' : R + 'index.html?home=1'; };
     $('top').insertBefore(lb, $('ver'));
   }
   (function () {   // V2.24.0: 🔍 quick search + ⚙ settings center in the top bar
@@ -148,7 +149,7 @@ html[data-lay=mini] .tile{width:100%}
   var hot = H.items.filter(function (x) { return x.tag && x.id !== 'aserworld'; });
   $('v-home').innerHTML =
     '<button class="hero aw" data-id="aserworld"><b dir="ltr">ASER WORLD</b><p>' + esc(H.byId('aserworld').text) + '</p><span class="go">' + T('العب دلوقتي', 'Play now') + '</span></button>' +
-    '<button class="hero" data-id="world"><b>' + T('ادخل العالم', 'Enter the world') + '</b><p>' + esc(w.text) + '</p><span class="go">' + T('يلا 🚀', 'Go 🚀') + '</span><img src="' + R + w.icon + '" alt=""></button>' +
+    '<button class="hero" data-id="world"><b>' + T('ادخل العالم', 'Enter the world') + '</b><p>' + esc(w.text) + '</p><span class="go">' + T('يلا 🚀', 'Go 🚀') + '</span><img src="' + R + w.icon + '" alt=""></button>' + H.social(R) +
     (rec.length ? '<h2>' + T('كمّل من حيث وقفت', 'Continue') + '</h2><div class="row">' + rec.map(tile).join('') + '</div>' : '') +
     '<h2>' + T('الأهم دلوقتي', 'Top picks') + '</h2><div class="grid">' + hot.map(big).join('') + '</div>' +
     '<h2>' + T('الجديد في التحديث', 'What is new') + '</h2><div class="news" id="news">…</div>';
@@ -194,7 +195,7 @@ html[data-lay=mini] .tile{width:100%}
     if (b.dataset.go === 'set') { location.href = R + 'app/settings.html'; return; }
     if (b.dataset.id) { if (navigator.vibrate) navigator.vibrate(8); return H.go(H.byId(b.dataset.id), R); }
     if (b.dataset.lang) { try { localStorage.setItem('aser_lang', b.dataset.lang); } catch (x) {} return location.reload(); }
-    if (b.dataset.ui) { try { localStorage.setItem('ds_ui', b.dataset.ui); } catch (x) {} location.href = R + (b.dataset.ui === 'classic' ? 'world/' : b.dataset.ui + '/'); }
+    if (b.dataset.ui) { try { localStorage.setItem('ds_ui', b.dataset.ui); localStorage.setItem('ds_ui_here', b.dataset.ui); } catch (x) {} location.href = R + (b.dataset.ui === 'classic' ? 'world/' : b.dataset.ui + '/'); }
   });
   try { localStorage.setItem('ds_ui_seen', 'm'); } catch (e) {}
   fetch(R + 'version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
