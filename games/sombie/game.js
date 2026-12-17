@@ -589,8 +589,8 @@
       var me = G.sim.players[ME]; if (me) { me.inp.mx = inp.mx; me.inp.mz = inp.mz; me.inp.atk = inp.atk; if (inp.abl) me.inp.abl = 1; if (inp.dash) me.inp.dash = 1; }
       inp.abl = inp.dash = 0;
       G.acc = (G.acc || 0) + dt; while (G.acc >= 1 / 60) { G.sim.step(1 / 60); G.acc -= 1 / 60; }
-      var sn = G.sim.snap(); events = sn.e; G.netEv = G.netEv.concat(events);
-      if (G.room && now - G.snapT > 100) { G.snapT = now; sn.e = G.netEv.splice(0); G.room.send('snap', sn); }
+      var sn = G.sim.snap(); events = (G.hostEv || []).concat(sn.e); G.hostEv = []; G.netEv = G.netEv.concat(sn.e);
+      if (G.room && now - G.snapT >= 95) { G.snapT = now; sn.e = G.netEv.splice(0); G.room.send('snap', sn); }
       v = snapToView(sn);
     } else if (G.role === 'client') {
       if (G.room && now - G.sentT > 100) { G.sentT = now; G.room.send('in', { mx: +inp.mx.toFixed(2), mz: +inp.mz.toFixed(2), atk: inp.atk, abl: inp.abl, dash: inp.dash }); inp.abl = inp.dash = 0; }
@@ -953,11 +953,22 @@
 
   // an online host whose tab is hidden still runs the rules and sends updates (animation frames stop in hidden tabs)
   setInterval(function () {
-    if (!document.hidden || G.role !== 'host' || !G.room || !G.sim || G.phase !== 'play') return;
-    var now = performance.now(), dt = Math.min(0.25, (now - (G.hidT || now)) / 1000); G.hidT = now;
-    for (var i = 0; i < Math.round(dt * 60); i++) G.sim.step(1 / 60);
-    var sn = G.sim.snap(); G.netEv = G.netEv.concat(sn.e); sn.e = G.netEv.splice(0); G.room.send('snap', sn);
-  }, 100);
+    if (G.role !== 'host' || !G.room || !G.sim || G.phase !== 'play') return;
+    var now = performance.now(), sn;
+    if (document.hidden) {
+      var dt = Math.min(0.25, (now - (G.hidT || now)) / 1000); G.hidT = now;
+      for (var i = 0; i < Math.round(dt * 60); i++) G.sim.step(1 / 60);
+      sn = G.sim.snap(); G.netEv = G.netEv.concat(sn.e); sn.e = G.netEv.splice(0); G.room.send('snap', sn);
+      return;
+    }
+    // a slow phone draws 3D at a few frames a second; the players in the room must still get 10 updates a second,
+    // so when the drawing loop falls behind, this clock runs the rules and sends the update itself
+    if (now - (G.snapT || 0) < 140) return;
+    var d2 = Math.min(0.25, (now - G.last) / 1000); G.last = now;
+    G.acc = (G.acc || 0) + d2; while (G.acc >= 1 / 60) { G.sim.step(1 / 60); G.acc -= 1 / 60; }
+    sn = G.sim.snap(); G.hostEv = (G.hostEv || []).concat(sn.e); G.netEv = G.netEv.concat(sn.e);
+    G.snapT = now; sn.e = G.netEv.splice(0); G.room.send('snap', sn);
+  }, 50);
   document.addEventListener('visibilitychange', function () { G.hidT = performance.now(); G.last = performance.now(); });
   addEventListener('resize', function () { sizeOV(); if (G.rend) G.rend.resize(); if (demo) demo.resize(); if (how) how.resize(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden && G.role === 'host' && !G.room && !HUD.hidden) pause(); });

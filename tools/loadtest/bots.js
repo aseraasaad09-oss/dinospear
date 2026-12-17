@@ -4,6 +4,7 @@
 //   node bots.js --scenario=ramp                  -> 24, then 50, then 100 bots
 //   node bots.js --scenario=badnet                -> half the bots on a slow, lossy network
 //   node bots.js --scenario=serverdown            -> the test server drops everyone mid-test
+//   node bots.js --scenario=market                -> every 5 s all bots try to buy the same item at once
 //   node bots.js --mode=supabase                  -> real Supabase Realtime (needs SB_URL and SB_KEY)
 //
 // Options: --bots=24 --seconds=60 --hz=5 --room=loadtest-<time>
@@ -48,6 +49,9 @@ async function startBot(i) {
   };
   bot.t.on('pos', onMsg);
   bot.t.on('ev', onMsg);
+  // Market race: when an item goes up, every bot tries to buy it in the same moment.
+  bot.t.on('item', (it) => { bot.t.send('buy_try', { id, item: it.item }); });
+  bot.t.on('sold', (s) => { bot.seen = bot.seen || {}; bot.seen[s.item] = s.to; });
   const out = (event, payload) => {
     if (!bot.t.connected) return;
     // The clock starts when the player acts, so bad-internet delay shows up in the numbers.
@@ -101,6 +105,29 @@ async function main() {
       stats.phases.push({ bots: n, p50: pct(sl, 50), p95: pct(sl, 95) });
       console.log(`  ${n} bots -> p50 ${pct(sl, 50)} ms, p95 ${pct(sl, 95)} ms`);
     }
+  } else if (SCENARIO === 'market') {
+    await addBots(0, BOTS);
+    // The harness plays the shop server: the first buy it gets wins, everyone else is told no.
+    const sales = new Map(); stats.market = { items: 0, sold: 0, doubleSales: 0, tries: 0, disagree: 0 };
+    harness.on('buy_try', (b) => {
+      stats.market.tries++;
+      const s = sales.get(b.item);
+      if (!s) { sales.set(b.item, { to: b.id, n: 1 }); stats.market.sold++; harness.send('sold', { item: b.item, to: b.id }); harness.send('ev', { id: b.id, action: 'buy', sent: Date.now() }); }
+      else s.n++;
+    });
+    const end = Date.now() + SECONDS * 1000;
+    while (Date.now() < end) {
+      const item = `item${++stats.market.items}`;
+      harness.send('item', { item });
+      await sleep(5000);
+    }
+    await sleep(500);
+    for (const [item, s] of sales) {
+      const views = new Set(bots.map((b) => (b.seen || {})[item]).filter(Boolean));
+      if (views.size > 1) stats.market.doubleSales++;
+      if (bots.some((b) => (b.seen || {})[item] !== s.to)) stats.market.disagree++;
+    }
+    console.log(`  market: ${stats.market.items} items, ${stats.market.sold} sold, ${stats.market.tries} buy tries, ${stats.market.doubleSales} double sales, ${stats.market.disagree} items where a bot saw a different buyer`);
   } else {
     await addBots(0, BOTS);
     if (SCENARIO === 'serverdown') {
@@ -129,10 +156,10 @@ async function main() {
     sent: stats.sent, received: stats.received, expected: stats.expected,
     lossPct: stats.expected ? +(100 * (1 - stats.received / stats.expected)).toFixed(2) : 0,
     latencyP50ms: pct(stats.lat, 50), latencyP95ms: pct(stats.lat, 95), latencyMaxms: pct(stats.lat, 100),
-    reconnects: stats.reconnects, recoverMs: stats.recoverMs ?? null, phases: stats.phases,
+    reconnects: stats.reconnects, recoverMs: stats.recoverMs ?? null, phases: stats.phases, market: stats.market ?? null,
   };
   // On bad internet the network itself adds 150-400 ms, so that run is judged on staying connected.
-  r.pass = r.joinErrors === 0 && r.latencyP95ms < (SCENARIO === 'badnet' ? 500 : 150) && r.lossPct < (SCENARIO === 'badnet' ? 6 : 1);
+  r.pass = (!r.market || (r.market.doubleSales === 0 && r.market.disagree === 0)) && r.joinErrors === 0 && r.latencyP95ms < (SCENARIO === 'badnet' ? 500 : 150) && r.lossPct < (SCENARIO === 'badnet' ? 6 : 1);
   console.log(JSON.stringify(r, null, 2));
   const dir = path.join(__dirname, 'reports');
   fs.mkdirSync(dir, { recursive: true });
@@ -144,6 +171,7 @@ async function main() {
     `- Latency: p50 ${r.latencyP50ms} ms, p95 ${r.latencyP95ms} ms, max ${r.latencyMaxms} ms`,
     `- Messages: sent ${r.sent}, delivered ${r.received} of ${r.expected} (${r.lossPct}% lost)`,
     `- Reconnects: ${r.reconnects}${r.recoverMs != null ? `, everyone back after ${r.recoverMs} ms` : ''}`,
+    ...(r.market ? [`- Market: ${r.market.items} items, ${r.market.tries} buy tries, ${r.market.sold} sold, ${r.market.doubleSales} sold twice, ${r.market.disagree} where bots disagreed on the buyer`] : []),
     ...(r.phases.length ? ['', '| Bots | p50 ms | p95 ms |', '|---|---|---|', ...r.phases.map((p) => `| ${p.bots} | ${p.p50} | ${p.p95} |`)] : []),
     '', `Result: ${r.pass ? 'PASS' : 'FAIL'} (target: no join errors, ${SCENARIO === 'badnet' ? 'p95 under 500 ms, under 6% lost' : 'p95 under 150 ms, under 1% lost'})`,
   ].join('\n'));

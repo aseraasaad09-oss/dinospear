@@ -26,12 +26,15 @@ function presence(room) {
   const members = rooms.get(room);
   if (!members) return;
   const ids = [...members.keys()];
-  const msg = JSON.stringify({ t: 'presence', room, ids });
+  const metas = {};
+  for (const [id, ws] of members) metas[id] = (ws.metas && ws.metas.get(room)) || {};
+  const msg = JSON.stringify({ t: 'presence', room, ids, metas });
   for (const ws of members.values()) if (ws.readyState === 1) ws.send(msg);
 }
 
 wss.on('connection', (ws) => {
   ws.joined = new Map(); // room -> id
+  ws.metas = new Map();  // room -> presence data (like Supabase track())
   ws.on('message', (raw) => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (m.t === 'join') {
@@ -46,6 +49,12 @@ wss.on('connection', (ws) => {
       const me = ws.joined.get(m.room);
       const out = JSON.stringify({ t: 'bc', room: m.room, event: m.event, payload: m.payload });
       for (const [id, peer] of members) if (id !== me && peer.readyState === 1) peer.send(out);
+    } else if (m.t === 'track') {
+      ws.metas.set(m.room, m.meta || {});
+      presence(m.room);
+    } else if (m.t === 'leave') {
+      const members = rooms.get(m.room), id = ws.joined.get(m.room);
+      if (members && members.get(id) === ws) { members.delete(id); ws.joined.delete(m.room); presence(m.room); }
     } else if (m.t === 'admin' && m.cmd === 'drop') {
       // Simulate the server going down: close every connection.
       console.log('[relay] dropping all connections (server-down test)');
