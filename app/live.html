@@ -1,14 +1,16 @@
 <!doctype html>
-<html translate="no" lang="ar" dir="rtl">
+<html translate="no" lang="ar" dir="rtl" class="v3">
 <head>
 <meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V13"></script><script src="../assets/js/ds_prefs.js?v=V02"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DINO LIVE V01</title>
 <link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap"><link rel="stylesheet" href="../assets/css/ds_v3.css?v=V01">
 <style>
 /* DINO LIVE V01 (9/12) — go live with your camera or your screen, people watch and chat.
    The video goes phone-to-phone (WebRTC). The server only carries the small "who is live" list, the hand-shake and the chat (Supabase Realtime, no tables, no SQL). */
-:root{--bg:#0b1020;--card:#141b2f;--ink:#f1f5f9;--mut:#94a3b8;--line:#233049;--acc:#ef4444}
+:root{--bg:var(--v3-bg);--card:var(--v3-card);--ink:var(--v3-ink);--mut:var(--v3-mute);--line:var(--v3-line);--acc:#ef4444} /* RY V02: V3 look */
+.lv,.chat{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .25s var(--v3-spring),box-shadow .2s}.lv:hover{transform:translateY(-3px);box-shadow:var(--v3-glow)}button{transition:transform .15s var(--v3-ease)}button:active{transform:scale(.96)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,Tahoma,sans-serif;min-height:100vh}
 .wrap{max-width:980px;margin:0 auto;padding:12px}
 h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mut);font-size:13px;margin:0 0 12px}

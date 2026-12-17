@@ -1,5 +1,21 @@
 [
  {
+  "v": "V122",
+  "ver": "V2.33.0",
+  "date": "2026-12-17",
+  "ar": [
+   "✨ RY (إعادة البناء بتصميم أحسن) - الجولة 1: صفحة البروفايلات وصفحة «صاحب جديد» اتبنوا من الأول بالشكل الجديد (كروت زجاج، ألوان بنفسجي وسماوي، وحركة دخول بالترتيب)",
+   "🎨 صفحات البث المباشر ومجموعتي ودليل اللعب بقوا بنفس ألوان وخط الشكل الجديد بدل الألوان القديمة",
+   "🧘 كل الحركة الجديدة بتقف لو «الحركة: قليلة» في الإعدادات"
+  ],
+  "en": [
+   "✨ RY (rebuild with a better design) - round 1: the profiles page and the «new friend» page are rebuilt in the new look (glass cards, violet and cyan, cards arrive in order)",
+   "🎨 Live, My collection and the game guide now use the new look's colours and font instead of the old ones",
+   "🧘 All the new motion stops when «Motion: less» is on in settings"
+  ],
+  "features": 3
+ },
+ {
   "v": "V121",
   "ver": "V2.32.4",
   "date": "2026-12-17",
