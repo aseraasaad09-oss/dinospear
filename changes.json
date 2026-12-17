@@ -18,6 +18,24 @@
   "features": 4
  },
  {
+  "v": "V131",
+  "ver": "V2.39.0",
+  "date": "2026-12-17",
+  "ar": [
+   "🌐 اللغة بتتحمّل قبل ما الصفحة تترسم: اللي مختار إنجليزي مبقاش يشوف الكلام العربي لحظة وبعدين يتغير",
+   "⚠️ لو حاجة باظت في صفحة، بتظهرلك رسالة بالعربي بتقولك إيه اللي حصل وتعمل إيه، وزرار «إعادة تحميل»، بدل ما الصفحة تقف",
+   "📊 إعداد «جودة الجرافيك» بقى بيتطبق على كل الألعاب مرة واحدة: خفيفة بتخلي الموبايلات القديمة أسرع وأبرد",
+   "🌍 الجودة في العالم 3D بقت نفس اختيارات الإعدادات (عالية، متوسطة، خفيفة)"
+  ],
+  "en": [
+   "🌐 The language loads before the page is drawn: English players no longer see Arabic for a moment before it switches",
+   "⚠️ If something breaks on a page, you get a message in your language that says what happened and what to do, with a «Reload» button, instead of a page that stops",
+   "📊 «Graphics quality» in Settings now applies to every game at once: Light makes old phones faster and cooler",
+   "🌍 Quality in World 3D now uses the same choices as Settings (high, medium, light)"
+  ],
+  "features": 4
+ },
+ {
   "v": "V130",
   "ver": "V2.38.0",
   "date": "2026-12-17",

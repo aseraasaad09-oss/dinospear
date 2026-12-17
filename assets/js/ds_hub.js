@@ -25,6 +25,7 @@
     ['town', 'world', 'city', 'المدينة 3D', 'City 3D', 'امشي، اسوق، ابني بيتك، واحكم المدينة', 'Walk, drive, build your home and run the city', 'town/index.html', 'hot'],
     ['hall', 'world', 'bank', 'مجلس المدينة', 'City hall', 'الخزينة والضرايب والانتخابات', 'Treasury, taxes and elections', 'app/cityhall.html'],
     ['souq', 'world', 'cart', 'المزرعة والسوق', 'Farm & souq', 'ازرع واحصد وبيع لأي لاعب، والأسعار بتتغير مع الناس', 'Plant, harvest and sell to any player, prices move with everyone', 'app/souq.html', 'new'],
+    ['qandil', 'play', 'skull', 'ليالي قنديل', 'QANDIL NIGHTS', 'رعب الحارس الليلي: عرايس نحاس بخيوط بتتحرك بالليل، 5 أجزاء بترتيب القصة', 'Night-guard horror: brass string puppets move at night, 5 parts in story order', 'games/qandil/', 'new'],
     ['sombie', 'play', 'skull', 'سومبي: الأزرق والأحمر', 'SOMBIE: blue & red', 'العجلة الزرقا تختار منقذك والحمرا تختار كابوسك: احمي الطفل من أساطير عربية وأجنبية', 'The blue wheel picks your savior, the red your nightmare: guard the child from Arab and world legends', 'games/sombie/', 'new'],
     ['portal', 'play', 'gamepad', 'برج الألعاب', 'Games tower', 'كل الألعاب في برج 3D: كل 10 ألعاب سلّمة', 'Every game in a 3D tower: stairs every 10 games', 'portal/index.html', 'hot'],
     ['online', 'play', 'signal', 'العب أونلاين', 'Play online', 'لوحدي، مع أصحابي، مع اللي جنبي، أو مع أي حد فاتح دلوقتي', 'Alone, with friends, with people near you, or with anyone online now', 'app/online.html', 'new'],
