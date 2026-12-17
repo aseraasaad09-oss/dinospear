@@ -1,5 +1,21 @@
 [
  {
+  "v": "V129",
+  "ver": "V2.37.0",
+  "date": "2026-12-17",
+  "ar": [
+   "🔗 الروابط القديمة بقت بتفتح الصفحة الجديدة بدل صفحة فاضية: روابط next/ القديمة، وروابط النسخ زي killer_V02، بتوديك على طول للصفحة الصح",
+   "🔍 ولو الصفحة مش موجودة خالص، في زرار «دوّر عليها» بيفتح البحث بالاسم مكتوب",
+   "🎨 صفحة «مش موجودة» بقت بالشكل الجديد من أي عنوان، حتى لو العنوان طويل"
+  ],
+  "en": [
+   "🔗 Old links now open the new page instead of an empty one: old next/ links and version links like killer_V02 take you straight to the right page",
+   "🔍 And if a page really doesn't exist, a «Search for it» button opens search with its name filled in",
+   "🎨 The «not found» page keeps the new look from any address, even a long one"
+  ],
+  "features": 3
+ },
+ {
   "v": "V128",
   "ver": "V2.36.0",
   "date": "2026-12-17",

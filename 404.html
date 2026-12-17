@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html translate="no" lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="google" content="notranslate"><script src="assets/js/guard.js?v=V13"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta charset="utf-8"><meta name="google" content="notranslate">
+<script>/* V2.37.0: a deep missing address loads this page there, so set the site root first (styles + guard work from any depth) */(function(){var h=location.hostname,seg=location.pathname.split("/")[1]||"",r=/github\.io$/.test(h)&&seg?"/"+seg+"/":"/";document.write('<base href="'+r+'">');window.DS_ROOT404=r;})();</script>
+<script src="assets/js/guard.js?v=V13"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-store">
 <title>DINOSPEAR — نسخة قديمة / Old version</title>
@@ -37,7 +39,23 @@ a{color:var(--v3-acc2)}
     var home = m ? m[1].replace(/versions\/V\d+\/$/, '') : location.pathname.replace(/[^/]*$/, '');
     s.innerHTML = '<a href="' + home + '?latest=1">⬆ آخر تحديث / Latest version</a> · <a href="' + home + 'versions.html">📜 كل النسخ / All versions</a>';
   }
-  if (!m) return fail(['الصفحة دي مش موجودة', 'This page does not exist']);
+  // V2.37.0 (plan 1.2.4): an old address opens the new page instead of an empty one
+  //   next/… (the old preview copy) → the same page in the site · name_V02.html → name.html · …/index.html → the folder
+  if (!m) {
+    var R = window.DS_ROOT404 || '/', rel = location.pathname.indexOf(R) === 0 ? location.pathname.slice(R.length) : location.pathname.replace(/^\//, '');
+    var to = rel.replace(/^next\//, '').replace(/(^|\/)index\.html$/, '$1');
+    if (to === rel) to = rel.replace(/_[vV]\d+(\.html)$/, '$1');   // only when the plain address failed too (zombie_lab_v01.html is a real page)
+    var MAP = { 'games/killer_V02.html': 'games/killer.html' };
+    if (MAP[rel]) to = MAP[rel];
+    var seen = []; try { var sv = JSON.parse(sessionStorage.getItem('ds404') || 'null'); if (sv && Date.now() - sv.at < 15000) seen = sv.list; } catch (e) {}
+    if (to !== rel && seen.indexOf(to) < 0 && seen.length < 4) { seen.push(rel); sessionStorage.setItem('ds404', JSON.stringify({ at: Date.now(), list: seen })); document.getElementById('t').textContent = 'الصفحة اتنقلت… بنفتحها'; document.getElementById('e').textContent = 'This page moved… opening it'; location.replace(R + to + location.search + location.hash); return; }
+    sessionStorage.removeItem('ds404');
+    fail(['الصفحة دي مش موجودة', 'This page does not exist']);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'v3-btn pri'; b.style.marginTop = '14px'; b.textContent = '🔍 دوّر عليها / Search for it';
+    b.onclick = function () { if (window.DS_LOOK) { DS_LOOK.palette(); setTimeout(function () { var i = document.getElementById('dsPalI'); if (i) { i.value = decodeURIComponent((rel.split('/').pop() || '').replace(/\.html$/, '').replace(/[_-]+/g, ' ')); i.dispatchEvent(new Event('input')); } }, 400); } else location.href = R; };
+    s.parentNode.appendChild(b);
+    return;
+  }
   if (!('serviceWorker' in navigator)) return fail(['المتصفح ده ما بيشغّلش النسخ القديمة', 'This browser cannot play old versions']);
   var tries = +(sessionStorage.getItem('dsver_try') || 0);
   if (tries > 2) { sessionStorage.removeItem('dsver_try'); return fail(['النسخة ' + m[2] + ' مش راضية تفتح', 'Version ' + m[2] + ' would not open']); }
