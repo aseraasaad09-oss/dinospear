@@ -1,14 +1,12 @@
 {
- "v": "V119",
- "ver": "V2.32.2",
+ "v": "V120",
+ "ver": "V2.32.3",
  "date": "2026-12-17",
  "ar": [
-  "📱 الآيباد بقى بيتعرف إنه آيباد مش كمبيوتر، حتى لو معاه كيبورد أو ماوس، فزراير اللمس في الألعاب بتظهر",
-  "👆 على الموبايل والآيباد أي زرار صغير بيكبر لحجم الصباع، وفي الإعدادات «حجم الزراير على اللمس»: عادي / كبير / سيبه"
+  "🏛️ خريطة المدن في «قصر الحكم»: المدينة اللي ليها حاكم بقى في نصها قصر الحاكم (قبة دهب و4 أبراج وعلم بلون المدينة)، والمدينة اللي من غير حاكم فيها مبنى صغير فاضي، فتعرف من الخريطة المدن الفاضية"
  ],
  "en": [
-  "📱 An iPad is now known as an iPad, not a computer, even with a keyboard or mouse, so the touch buttons in games show",
-  "👆 On phones and iPads any small button grows to finger size, with «Button size on touch» in settings: normal / big / leave"
+  "🏛️ City map in the city hall: a city with a ruler now has the ruler's palace in the middle (gold dome, 4 towers, a flag in the city's colour), and a city with no ruler has a small empty hall, so you can spot free cities on the map"
  ],
- "features": 2
+ "features": 1
 }
