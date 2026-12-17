@@ -5,9 +5,11 @@
 <title>ASER WORLD — المقال</title>
 <meta property="og:title" content="ASER WORLD — المقال"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
 <link rel="icon" href="favicon.svg"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2f6fe4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap">
 <style>
 :root{--bg:#eef4ff;--card:#fff;--ink:#14213d;--muted:#55627f;--line:#d7e2f7;--blue:#2f6fe4;--gold:#f5b800}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1226;--card:#16213f;--ink:#eef2ff;--muted:#a9b6dc;--line:#2a3a6b;--blue:#4f8dff}}
+@media (prefers-color-scheme:dark){:root{--bg:#070b1f;--card:rgba(22,29,66,.82);--ink:#f3f5ff;--muted:#a3acd9;--line:rgba(255,255,255,.12);--blue:#22d3ee}} /* RY V02: night = the V3 colours */
+.card{transition:transform .25s cubic-bezier(.2,.9,.3,1.25),box-shadow .25s}.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(76,29,149,.25)}@media (prefers-reduced-motion:reduce){.card{transition:none}}html.dsLess .card{transition:none}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.9 system-ui,"Segoe UI",Tahoma,sans-serif}
 .top{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px max(14px,env(safe-area-inset-left));background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top a,.top button{font:700 15px system-ui;color:var(--blue);background:transparent;border:2px solid var(--line);border-radius:12px;padding:8px 14px;text-decoration:none;cursor:pointer}
@@ -21,6 +23,7 @@ h1{font-size:clamp(30px,6vw,48px);line-height:1.2;margin:18px 0 6px}h2{font-size
 ul{padding-inline-start:22px}li{margin:4px 0}
 .fruits{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.fruits img{width:64px;height:64px;object-fit:contain;background:var(--bg);border-radius:16px;padding:4px}
 [data-l="en"]{display:none}html[lang="en"] [data-l="en"]{display:revert}html[lang="en"] [data-l="ar"]{display:none}
+body{font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif}
 </style>
 <script>try{var L=localStorage.getItem('ds_article_lang');if(L==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}}catch(e){}</script>
 <script src="assets/js/icons.js" defer></script>

@@ -1,5 +1,19 @@
 [
  {
+  "v": "V124",
+  "ver": "V2.33.2",
+  "date": "2026-12-17",
+  "ar": [
+   "✨ RY الجولة 3: صفحة «من غير نت» وصفحة «النسخة المحلية» بقوا بالشكل الجديد، وشغالين من غير نت برضه",
+   "🌙 مقالة DINOSPEAR في الوضع الليلي بقت بألوان الشكل الجديد وخط Cairo، والكروت بتتحرك لما تقف عليها"
+  ],
+  "en": [
+   "✨ RY round 3: the «No internet» page and the «Local copy» page are in the new look, and they still work with no internet",
+   "🌙 The DINOSPEAR article in night mode uses the new look's colours and the Cairo font, and its cards move when you point at them"
+  ],
+  "features": 2
+ },
+ {
   "v": "V123",
   "ver": "V2.33.1",
   "date": "2026-12-17",

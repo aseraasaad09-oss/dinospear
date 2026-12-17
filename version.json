@@ -1,14 +1,14 @@
 {
- "v": "V123",
- "ver": "V2.33.1",
+ "v": "V124",
+ "ver": "V2.33.2",
  "date": "2026-12-17",
  "ar": [
-  "✨ RY الجولة 2: صفحة «كل النسخ» بقت بالشكل الجديد: كروت زجاج والنسخ بتدخل ورا بعض",
-  "🎨 صفحة «جاري التحديث» وصفحة «بيفتح النسخة القديمة» بقوا بنفس الشكل الجديد بدل الأزرق القديم"
+  "✨ RY الجولة 3: صفحة «من غير نت» وصفحة «النسخة المحلية» بقوا بالشكل الجديد، وشغالين من غير نت برضه",
+  "🌙 مقالة DINOSPEAR في الوضع الليلي بقت بألوان الشكل الجديد وخط Cairo، والكروت بتتحرك لما تقف عليها"
  ],
  "en": [
-  "✨ RY round 2: the «All versions» page is in the new look: glass cards and the versions arrive one after another",
-  "🎨 The «Updating» page and the «Opening the old version» page now use the new look instead of the old blue"
+  "✨ RY round 3: the «No internet» page and the «Local copy» page are in the new look, and they still work with no internet",
+  "🌙 The DINOSPEAR article in night mode uses the new look's colours and the Cairo font, and its cards move when you point at them"
  ],
  "features": 2
 }
