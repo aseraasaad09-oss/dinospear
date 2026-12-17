@@ -1,4 +1,4 @@
-// DINOSPEAR world map V03 (10/12) — the world as CONTINENTS: cities of the same land (sea, desert, mountain, snow, forest)
+// DINOSPEAR world map V04 (17/12: ruler's palace only in cities that have a ruler) · V03 (10/12) — the world as CONTINENTS: cities of the same land (sea, desert, mountain, snow, forest)
 // sit together on one big landmass, with ocean between the continents. Each city is still its own little low-poly town
 // (buildings, roofs, trees, roads, 50 people walking), one InstancedMesh per kind so even a phone keeps 60 fps. A city starts
 // small and grows with its players and houses; its army (tanks) shows from 25 players on. The ruler's look sets the colours.
@@ -140,9 +140,12 @@ function town(c, i) {
   houses.forEach((b, k) => { tmp.position.set(b.x, 0.68, b.z); tmp.rotation.set(0, b.ry, 0); tmp.scale.set(b.w, b.h, b.w); tmp.updateMatrix(); hm.setMatrixAt(k, tmp.matrix); tmp.position.y = 0.68 + b.h; tmp.scale.set(b.w, 1, b.w); tmp.updateMatrix(); rm.setMatrixAt(k, tmp.matrix); col.set(L.w[k % 5]); hm.setColorAt(k, col); col.set(L.r[k % 4]); rm.setColorAt(k, col); });
   blocks.forEach((b, k) => { tmp.position.set(b.x, 0.68, b.z); tmp.rotation.set(0, b.ry, 0); tmp.scale.set(b.w * 1.1, b.h, b.w * 1.1); tmp.updateMatrix(); bm.setMatrixAt(k, tmp.matrix); tmp.position.y = 0.68 + b.h; tmp.scale.set(b.w * 1.15, 0.08, b.w * 1.15); tmp.updateMatrix(); br.setMatrixAt(k, tmp.matrix); });
   [hm, rm, bm, br].forEach(m => { m.castShadow = true; m.receiveShadow = true; g.add(m); });
-  // a tower in the middle (town hall)
-  const hall = new THREE.Mesh(GEO.box, M.wall); hall.scale.set(1.2, 2.2, 1.2); hall.position.set(0, 0.68, 0); hall.castShadow = true; g.add(hall);
-  const sp = new THREE.Mesh(GEO.spire, new THREE.MeshStandardMaterial({ color: L.t, roughness: 0.7, flatShading: true })); sp.position.set(0, 2.88, 0); sp.castShadow = true; g.add(sp);
+  // V04 (17/12, plan 4.2): the middle of the town. A city WITH a ruler gets the ruler's palace (dome, gold pillars, flag);
+  // a city with nobody ruling it only keeps a small empty town hall, so you can see from the map which cities are free.
+  if (c.owner) palace(g, L); else {
+    const hall = new THREE.Mesh(GEO.box, M.wall); hall.scale.set(1.2, 1.4, 1.2); hall.position.set(0, 0.68, 0); hall.castShadow = true; g.add(hall);
+    const sp = new THREE.Mesh(GEO.spire, new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.8, flatShading: true })); sp.position.set(0, 2.08, 0); sp.scale.setScalar(0.8); sp.castShadow = true; g.add(sp);
+  }
   // 50 people walking up and down the streets
   const paths = [[-7, 0, 7, 0], [0, -7, 0, 7], [-4.4, 3.6, 4.4, 3.6], [-4.4, -3.6, 4.4, -3.6], [3.6, -4.4, 3.6, 4.4], [-3.6, -4.4, -3.6, 4.4]];
   const walkers = [], body = new THREE.InstancedMesh(GEO.body, M.body, 50), head = new THREE.InstancedMesh(GEO.head, M.head, 50);
@@ -165,6 +168,20 @@ function town(c, i) {
   scene.add(g);
   return { g, land, sign, c, walk: { walkers, body, head } };
 }
+function palace(g, L) {   // the ruler's palace: only built when the city has a ruler
+  const gold = new THREE.MeshStandardMaterial({ color: '#f5c542', metalness: 0.6, roughness: 0.35 });
+  const wall = new THREE.MeshStandardMaterial({ color: L.w[0], roughness: 0.6 });
+  const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+  add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.25, 2.4), new THREE.MeshStandardMaterial({ color: '#e7e5e4', roughness: 0.8 })), 0, 0.8, 0);   // steps
+  add(new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.5, 1.9), wall), 0, 1.68, 0);                                                         // body
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.85, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), gold), 0, 2.43, 0);                       // dome
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {                                                                         // 4 towers with gold tips
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 2.3, 10), wall), x * 0.95, 2.05, z * 0.95);
+    add(new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.45, 10), gold), x * 0.95, 3.42, z * 0.95);
+  }
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.1, 6), gold), 0, 3.8, 0);                                              // flag pole
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.03), new THREE.MeshStandardMaterial({ color: L.t, roughness: 0.7 })), 0.3, 4.15, 0);
+}
 function label(c) {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 160; const x = cv.getContext('2d');
   x.fillStyle = 'rgba(15,23,42,.82)'; x.beginPath(); x.roundRect(6, 6, 500, 148, 34); x.fill();
@@ -186,7 +203,7 @@ export function setCities(list) {
     Object.keys(cities).forEach(id => { scene.remove(cities[id].g); dispose(cities[id].g); delete cities[id]; });
   }
   list.forEach((c, i) => {
-    const key = [c.id, c.name, c.members, c.tanks, c.power, c.terrain, !!c.occupied_by, c.houses, c.look, c.coin_icon, c.econ >= 70 ? 2 : c.econ >= 40 ? 1 : 0].join('|');
+    const key = [c.id, c.name, c.owner || '', c.members, c.tanks, c.power, c.terrain, !!c.occupied_by, c.houses, c.look, c.coin_icon, c.econ >= 70 ? 2 : c.econ >= 40 ? 1 : 0].join('|');
     keep[c.id] = 1;
     if (cities[c.id] && cities[c.id].key === key) return;
     if (cities[c.id]) { scene.remove(cities[c.id].g); dispose(cities[c.id].g); }
