@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-16T21:43:13.386Z",
+  "mode": "local",
+  "scenario": "ramp",
+  "room": "loadtest-mxqnp1om",
+  "bots": 100,
+  "hz": 5,
+  "seconds": 45,
+  "joined": 100,
+  "joinErrors": 0,
+  "joinP95ms": 51,
+  "sent": 13586,
+  "received": 1007608,
+  "expected": 1007608,
+  "lossPct": 0,
+  "latencyP50ms": 13,
+  "latencyP95ms": 27,
+  "latencyMaxms": 394,
+  "reconnects": 0,
+  "recoverMs": null,
+  "phases": [
+    {
+      "bots": 24,
+      "p50": 2,
+      "p95": 4
+    },
+    {
+      "bots": 50,
+      "p50": 6,
+      "p95": 14
+    },
+    {
+      "bots": 100,
+      "p50": 16,
+      "p95": 28
+    }
+  ],
+  "pass": true
+}

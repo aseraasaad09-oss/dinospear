@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-16T21:41:57.048Z",
+  "mode": "local",
+  "scenario": "badnet",
+  "room": "loadtest-mxqnnqrg",
+  "bots": 24,
+  "hz": 5,
+  "seconds": 30,
+  "joined": 24,
+  "joinErrors": 0,
+  "joinP95ms": 9,
+  "sent": 3704,
+  "received": 82892,
+  "expected": 85192,
+  "lossPct": 2.7,
+  "latencyP50ms": 2,
+  "latencyP95ms": 374,
+  "latencyMaxms": 400,
+  "reconnects": 0,
+  "recoverMs": null,
+  "phases": [],
+  "pass": true
+}

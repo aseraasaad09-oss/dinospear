@@ -1,0 +1,13 @@
+{
+  "name": "dinospear-loadtest",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "relay": "node relay.js",
+    "bots": "node bots.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.45.4",
+    "ws": "^8.18.0"
+  }
+}

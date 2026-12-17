@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-17T08:48:50.781Z",
+  "totalPlayers": 24,
+  "rooms": [
+    {
+      "room": 1,
+      "code": "FPHS",
+      "view": "3D (recorded)",
+      "players": 8,
+      "botsInGame": 7,
+      "snapsPerSecPerBot": 3.4,
+      "snapGapP95ms": 327,
+      "snapKB": 1.01,
+      "errors": []
+    },
+    {
+      "room": 2,
+      "code": "QSJX",
+      "view": "2D",
+      "players": 8,
+      "botsInGame": 7,
+      "snapsPerSecPerBot": 8.7,
+      "snapGapP95ms": 149,
+      "snapKB": 0.98,
+      "errors": []
+    },
+    {
+      "room": 3,
+      "code": "KXBH",
+      "view": "2D",
+      "players": 8,
+      "botsInGame": 7,
+      "snapsPerSecPerBot": 8.7,
+      "snapGapP95ms": 145,
+      "snapKB": 0.99,
+      "errors": []
+    }
+  ],
+  "extraBotsToldFull": 2,
+  "extraBotsLetIn": 0,
+  "hostFps3d": 3.9,
+  "note": "Frame rate is from a software renderer on a test machine with no GPU; it is much lower than on a real phone.",
+  "video": "sombie_load_2026-12-17T08-48-50-781Z.webm",
+  "pass": false
+}

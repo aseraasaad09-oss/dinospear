@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-17T08:55:23.255Z",
+  "mode": "local",
+  "scenario": "market",
+  "room": "demo-market2",
+  "bots": 24,
+  "hz": 5,
+  "seconds": 30,
+  "joined": 24,
+  "joinErrors": 0,
+  "joinP95ms": 31,
+  "sent": 3784,
+  "received": 87176,
+  "expected": 87032,
+  "lossPct": 0,
+  "latencyP50ms": 2,
+  "latencyP95ms": 5,
+  "latencyMaxms": 10,
+  "reconnects": 0,
+  "recoverMs": null,
+  "phases": [],
+  "market": {
+    "items": 6,
+    "sold": 6,
+    "doubleSales": 0,
+    "tries": 144,
+    "disagree": 0
+  },
+  "pass": true
+}
