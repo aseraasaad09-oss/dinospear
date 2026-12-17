@@ -1,12 +1,14 @@
 {
- "v": "V120",
- "ver": "V2.32.3",
+ "v": "V121",
+ "ver": "V2.32.4",
  "date": "2026-12-17",
  "ar": [
-  "🏛️ خريطة المدن في «قصر الحكم»: المدينة اللي ليها حاكم بقى في نصها قصر الحاكم (قبة دهب و4 أبراج وعلم بلون المدينة)، والمدينة اللي من غير حاكم فيها مبنى صغير فاضي، فتعرف من الخريطة المدن الفاضية"
+  "🧱 المدينة 3D: مابقتش تعدّي من الحيطان الرفيعة (حيطان البيوت). لما تخبط في حيطة بتتزحلق جنبها بدل ما تخش فيها، والأبواب المفتوحة لسه بتدخّلك عادي",
+  "🫨 الشخصية مابقتش بترعش جنب الحيطة: الدفعة بقت واحدة كل مرة"
  ],
  "en": [
-  "🏛️ City map in the city hall: a city with a ruler now has the ruler's palace in the middle (gold dome, 4 towers, a flag in the city's colour), and a city with no ruler has a small empty hall, so you can spot free cities on the map"
+  "🧱 3D town: you no longer walk through thin walls (house walls). Bump into a wall and you slide along it instead of going in, and open doors still let you in",
+  "🫨 No more shaking next to a wall: the push is the same every frame"
  ],
- "features": 1
+ "features": 2
 }
