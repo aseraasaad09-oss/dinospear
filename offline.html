@@ -8,9 +8,10 @@
 <meta property="og:title" content="DINOSPEAR — Offline / أوفلاين"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
 <link rel="icon" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap"><link rel="stylesheet" href="assets/css/ds_v3.css?v=V01">
 <style>
 /* Offline home V02 — a real home screen for no internet: only the things that work without internet are open */
-:root{color-scheme:dark;--bg:#0b1020;--card:#121a33;--ink:#f8fafc;--mute:#94a3b8;--ok:#22c55e;--line:rgba(255,255,255,.1)}
+:root{color-scheme:dark;--bg:var(--v3-bg,#0b1020);--card:var(--v3-card,#121a33);--ink:var(--v3-ink,#f8fafc);--mute:var(--v3-mute,#94a3b8);--ok:#22c55e;--line:var(--v3-line,rgba(255,255,255,.1))} /* RY V03: V3 colours, works without the css too */
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#1e3a8a 0%,transparent 60%),radial-gradient(800px 500px at 0% 0%,#14532d 0%,transparent 55%),var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Tahoma,system-ui,sans-serif;min-height:100dvh;overflow-x:clip}
 header{display:flex;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) max(4vw,16px) 8px}
@@ -43,6 +44,7 @@ h2{font-size:20px;margin:26px 0 12px}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:20px}
 @media(max-width:700px){.hero{grid-template-columns:1fr}.art{order:-1;aspect-ratio:16/8}}
 @media (prefers-reduced-motion:no-preference){.float{animation:fl 4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-6px)}}}
+body{font-family:var(--v3-f,"Segoe UI",Tahoma,system-ui,sans-serif)}
 </style>
 <script src="assets/js/rotate.js?v=V912g" data-noask defer></script><!-- V56: turn button + ⚙ settings offline too -->
 </head>
