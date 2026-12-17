@@ -1,20 +1,16 @@
 {
- "v": "V117",
- "ver": "V2.32.0",
+ "v": "V118",
+ "ver": "V2.32.1",
  "date": "2026-12-17",
  "ar": [
-  "🧊 سومبي: زرار 3D بقى يخلي الشخصيات فلات (زي الورق) واقفة في عالم 3D، والكاميرا أوطى عشان تبان أحسن",
-  "🗿 الموديلات الـ3D الكاملة لسه موجودة كاختيار لوحدها «موديلات 3D» للأجهزة القوية",
-  "🃏 الشخصيات بتلف زي كارت الورق لما تغيّر اتجاهها، وبتنط وهي ماشية",
-  "🌴 البيوت والنخل والعواميد بتبقى شفافة لما تقف قدامك أو قدام الطفل، في 3D و2D",
-  "🖼 2D اتظبطت: الشخصيات أكبر، نور حواليك، وحواف الشاشة أهدى"
+  "🌐 سومبي أونلاين: لو موبايل صاحب الأوضة بطيء في الـ 3D، الأوضة مش هتبطّأ على باقي اللاعبين",
+  "📶 التحديثات بتوصل للاعبين 10 مرات في الثانية بدل 8",
+  "🧪 اتجربت بـ 24 لاعب في 3 أوض، واللاعب التاسع بيتقاله «الأوضة مليانة»"
  ],
  "en": [
-  "🧊 SOMBIE: the 3D button now shows flat (paper) characters standing in a 3D world, with a lower camera so they read better",
-  "🗿 The full 3D models are still there as their own choice, \"3D models\", for strong devices",
-  "🃏 Characters turn over like paper cards when they change direction, and bounce as they walk",
-  "🌴 Houses, palms and pillars turn see-through when they stand in front of you or the child, in 3D and 2D",
-  "🖼 2D fixed up: bigger characters, light around you, softer screen edges"
+  "🌐 SOMBIE online: a host whose phone draws 3D slowly no longer slows the room for everyone else",
+  "📶 Players get room updates 10 times a second instead of 8",
+  "🧪 Tested with 24 players in 3 rooms; a 9th player is told the room is full"
  ],
- "features": 6
+ "features": 3
 }
