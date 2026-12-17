@@ -1,5 +1,19 @@
 [
  {
+  "v": "V123",
+  "ver": "V2.33.1",
+  "date": "2026-12-17",
+  "ar": [
+   "✨ RY الجولة 2: صفحة «كل النسخ» بقت بالشكل الجديد: كروت زجاج والنسخ بتدخل ورا بعض",
+   "🎨 صفحة «جاري التحديث» وصفحة «بيفتح النسخة القديمة» بقوا بنفس الشكل الجديد بدل الأزرق القديم"
+  ],
+  "en": [
+   "✨ RY round 2: the «All versions» page is in the new look: glass cards and the versions arrive one after another",
+   "🎨 The «Updating» page and the «Opening the old version» page now use the new look instead of the old blue"
+  ],
+  "features": 2
+ },
+ {
   "v": "V122",
   "ver": "V2.33.0",
   "date": "2026-12-17",
