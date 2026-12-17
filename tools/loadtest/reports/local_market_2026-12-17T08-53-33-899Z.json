@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-17T08:53:33.899Z",
+  "mode": "local",
+  "scenario": "market",
+  "room": "loadtest-mxrbnfm4",
+  "bots": 24,
+  "hz": 5,
+  "seconds": 30,
+  "joined": 24,
+  "joinErrors": 0,
+  "joinP95ms": 11,
+  "sent": 3780,
+  "received": 87084,
+  "expected": 86940,
+  "lossPct": -0.17,
+  "latencyP50ms": 2,
+  "latencyP95ms": 4,
+  "latencyMaxms": 15,
+  "reconnects": 0,
+  "recoverMs": null,
+  "phases": [],
+  "market": {
+    "items": 6,
+    "sold": 6,
+    "doubleSales": 0,
+    "tries": 144,
+    "disagree": 0
+  },
+  "pass": true
+}

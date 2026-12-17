@@ -154,7 +154,7 @@ async function main() {
     date: new Date().toISOString(), mode: MODE, scenario: SCENARIO, room: ROOM, bots: bots.length, hz: HZ, seconds: SECONDS,
     joined: joinedCount, joinErrors: stats.errors, joinP95ms: pct(stats.joinMs, 95),
     sent: stats.sent, received: stats.received, expected: stats.expected,
-    lossPct: stats.expected ? +(100 * (1 - stats.received / stats.expected)).toFixed(2) : 0,
+    lossPct: Math.max(0, stats.expected ? +(100 * (1 - stats.received / stats.expected)).toFixed(2) : 0),
     latencyP50ms: pct(stats.lat, 50), latencyP95ms: pct(stats.lat, 95), latencyMaxms: pct(stats.lat, 100),
     reconnects: stats.reconnects, recoverMs: stats.recoverMs ?? null, phases: stats.phases, market: stats.market ?? null,
   };

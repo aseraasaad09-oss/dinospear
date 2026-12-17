@@ -71,13 +71,13 @@ $('mode').textContent = mode === 'supabase' ? 'Supabase الحقيقي' : 'سي�
 function feed(txt, cls) { const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString('ar-EG') + ' · ' + txt; if (cls) d.className = cls; $('feed').prepend(d); while ($('feed').children.length > 150) $('feed').lastChild.remove(); }
 function drawCounts() { $('counts').innerHTML = Object.entries(NAMES).map(([k, [ic, n]]) => `<div><b>${ic} ${counts[k]}</b>${n.split(' ')[0]}</div>`).join(''); }
 drawCounts();
-function onPos(p) { const o = players.get(p.id) || { x: p.x, y: p.y }; players.set(p.id, Object.assign(o, { tx: p.x, ty: p.y, slow: p.slow, seen: Date.now() })); }
+function onPos(p) { const o = players.get(p.id) || { id: p.id, x: p.x, y: p.y }; players.set(p.id, Object.assign(o, { tx: p.x, ty: p.y, slow: p.slow, seen: Date.now() })); }
 function onEv(p) { const [ic, n] = NAMES[p.action] || ['•', p.action]; counts[p.action] = (counts[p.action] || 0) + 1; drawCounts(); feed(`${ic} ${p.id} ${n}`); const o = players.get(p.id); if (o) o.flash = Date.now(); }
 function onSold(s) { feed(`🏷️ ${s.item} اتباعت لـ ${s.to} (مرة واحدة بس)`, 'sold'); }
 function cls(el, v, okMax, warnMax) { el.className = 'k ' + (v <= okMax ? 'ok' : v <= warnMax ? 'warn' : 'bad'); }
 function onStats(s) {
   $('live').textContent = s.live + ' / ' + s.total; $('p95').textContent = s.p95; $('p50').textContent = s.p50;
-  $('loss').textContent = s.loss + '%'; $('sent').textContent = s.sent.toLocaleString('en'); $('rec').textContent = s.reconnects; $('clock').textContent = s.t + ' ث';
+  $('loss').textContent = Math.max(0, s.loss) + '%'; $('sent').textContent = s.sent.toLocaleString('en'); $('rec').textContent = s.reconnects; $('clock').textContent = s.t + ' ث';
   cls($('kP95'), s.p95, 150, 400); cls($('kLoss'), s.loss, 1, 5); cls($('kLive'), s.total - s.live, 0, 2); cls($('kRec'), s.reconnects, 0, 30);
   const h = $('health'), bad = s.p95 > 400 || s.loss > 5 || s.total - s.live > 2, warn = s.p95 > 150 || s.loss > 1 || s.live < s.total;
   h.className = 'pill ' + (bad ? 'bad' : warn ? 'warn' : 'ok'); h.textContent = bad ? '🔴 فيه مشكلة' : warn ? '🟡 بطيء شوية' : '🟢 السيرفر تمام';
