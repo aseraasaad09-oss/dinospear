@@ -174,6 +174,88 @@
   setTimeout(function () { location.replace(REAL); }, 8000);
 })();
 
+// V2.39.0 (plan 1.4.1): the language is known before the first paint. An English player used to see the Arabic text for a
+// moment before each page switched it. Now <html> gets lang="en" at once and the page stays hidden (only for English, at most
+// 0.8 s) until its own scripts have put the English words in, so the words don't jump between the two languages.
+(function () {
+  try {
+    if (localStorage.getItem('aser_lang') !== 'en') return;
+    var de = document.documentElement; de.lang = 'en'; de.classList.add('dsLangWait');
+    var st = document.createElement('style'); st.id = 'dsLangWaitCss'; st.textContent = 'html.dsLangWait body{visibility:hidden!important}';
+    (document.head || de).appendChild(st);
+    var done = function () { de.classList.remove('dsLangWait'); };
+    var show = function () { requestAnimationFrame(function () { requestAnimationFrame(done); }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
+    setTimeout(done, 800);
+  } catch (e) {}
+})();
+
+// V2.39.0 (plan 1.5.3): when something breaks inside a page, the player gets a short message in their language that says what
+// happened and what to do, instead of a page that just stops. Once per page, never over a game's own screens, and resource or
+// outside-script noise («Script error.») is ignored.
+(function () {
+  try {
+    var shown = false, en = false; try { en = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+    var T = function (a, b) { return en ? b : a; };
+    var say = function (m) {
+      m = String(m || '');
+      if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return T('🌐 النت فصل أو ضعيف، فحاجة ماتحمّلتش. اتأكد من النت ودوس «إعادة تحميل».', '🌐 The internet dropped or is weak, so something did not load. Check the connection and tap «Reload».');
+      if (/Quota|storage/i.test(m)) return T('💾 مساحة المتصفح اتملت. امسح شوية ألعاب أو صور قديمة من المتصفح وجرّب تاني.', '💾 The browser storage is full. Clear some old games or pictures from the browser and try again.');
+      if (/WebGL|context lost|GPU/i.test(m)) return T('🎮 كارت الشاشة وقف. قلّل الجرافيك من الإعدادات ودوس «إعادة تحميل».', '🎮 The graphics stopped. Lower the graphics in Settings and tap «Reload».');
+      return T('⚠️ حصلت مشكلة صغيرة في الصفحة دي. دوس «إعادة تحميل»، ولو فضلت ابعتها في لوحة الأفكار.', '⚠️ Something small went wrong on this page. Tap «Reload», and if it keeps happening send it on the ideas board.');
+    };
+    var show = function (msg) {
+      if (shown || !document.body || window.DS_NO_ERRBAR) return; shown = true;
+      var d = document.createElement('div'); d.id = 'dsErrBar'; d.setAttribute('role', 'alert'); d.dir = en ? 'ltr' : 'rtl';
+      d.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483641;max-width:min(520px,calc(100% - 20px));background:#1e1b2e;color:#fff;border:1px solid #f59e0b;border-radius:14px;padding:10px 12px;font:700 13px/1.6 Cairo,system-ui,sans-serif;display:flex;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45)');
+      d.innerHTML = '<span style="flex:1"></span><button type="button" data-r style="border:0;border-radius:10px;background:#f59e0b;color:#111;font:800 13px Cairo,system-ui,sans-serif;padding:8px 10px;min-height:40px">' + T('إعادة تحميل', 'Reload') + '</button><button type="button" data-x aria-label="close" style="border:0;background:none;color:#fff;font-size:18px;min-width:36px;min-height:40px">✕</button>';
+      d.firstChild.textContent = say(msg);
+      d.querySelector('[data-r]').onclick = function () { location.reload(); };
+      d.querySelector('[data-x]').onclick = function () { d.remove(); };
+      document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, 12000);
+    };
+    addEventListener('error', function (e) {
+      if (!e || e.target !== window && e.target && e.target !== document && e.target.tagName) return; // a missing picture or file
+      var m = e.message || ''; if (!m || /^Script error\.?$/.test(m) || /ResizeObserver loop/.test(m)) return;
+      if (e.filename && e.filename.indexOf(location.origin) !== 0) return; // an extension or outside script
+      show(m);
+    }, true);
+    addEventListener('unhandledrejection', function (e) {
+      var r = e && e.reason, m = r && (r.message || r) || '';
+      if (/AbortError|NotAllowedError|play\(\)|The user aborted|cancel|ServiceWorker|insecure|Notification|permission/i.test(String(m))) return; // stopped sounds and cancelled loads
+      show(m);
+    });
+  } catch (e) {}
+})();
+
+// V2.39.0 (plan 1.7.2): one graphics setting for every game. ⚙ «جودة الجرافيك» (ds_q: 0 high · 1 medium · 2 light) is applied here
+// on game pages before the game starts: the screen sharpness that games read (devicePixelRatio) is capped at 2 / 1.5 / 1, and new
+// 3D canvases ask for a power-saving, no-smoothing GPU on light. A game with its own quality menu still works on top of this.
+(function () {
+  try {
+    var P = location.pathname;
+    if (!/\/(games|forgotten|war|town|zone|world|demo|play|portal|aserworld)\//.test(P) && !/\/app\/(city|stick|awham)\.html/.test(P)) return;
+    var raw = localStorage.getItem('ds_q'), q = { high: 0, low: 2, '0': 0, '1': 1, '2': 2 }[raw];
+    if (q == null) q = window.DS_DEVICE && window.DS_DEVICE.touch ? 1 : 0;
+    window.DS_GFX_Q = q;
+    var real = window.devicePixelRatio || 1, cap = [2, 1.5, 1][q];
+    if (real > cap) { try { Object.defineProperty(window, 'devicePixelRatio', { get: function () { return cap; }, configurable: true }); } catch (e) {} }
+    var gc = HTMLCanvasElement.prototype.getContext;
+    if (gc && !gc.__dsQ) {
+      var wrap = function (type, opt) {
+        if (/^(webgl2?|experimental-webgl)$/.test(type)) {
+          opt = Object.assign({}, opt || {});
+          if (q === 2) { opt.antialias = false; if (!opt.powerPreference) opt.powerPreference = 'low-power'; }
+          else if (q === 0 && !opt.powerPreference) opt.powerPreference = 'high-performance';
+          return gc.call(this, type, opt);
+        }
+        return gc.apply(this, arguments);
+      };
+      wrap.__dsQ = true; HTMLCanvasElement.prototype.getContext = wrap;
+    }
+  } catch (e) {}
+})();
+
 // V05 (10/12): TV mode (remote control, big UI) on every page — only loaded on a TV or when switched on in Settings
 (function () {
   try {

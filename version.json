@@ -1,18 +1,18 @@
 {
- "v": "V130",
- "ver": "V2.38.0",
+ "v": "V131",
+ "ver": "V2.39.0",
  "date": "2026-12-17",
  "ar": [
-  "🌱 المزرعة والسوق (صفحة جديدة): 4 أراضي تزرع فيها قمح وطماطم وقطن وبطيخ ومانجا، والزرع بيكبر حتى لو قفلت البرنامج",
-  "🏪 السوق: اعرض محصولك بالسعر اللي تحبه وأي لاعب يشتريه، و5% من البيعة بتروح لخزنة مدينتك",
-  "📈 الأسعار بتتغير مع الناس: بتغلى لما يزرعوا ويشتروا، وبترخص لما يبيعوا للمدينة، وبترجع لطبيعتها مع الوقت",
-  "🔍 المزرعة والسوق موجودين في الصفحة الرئيسية وفي البحث"
+  "🌐 اللغة بتتحمّل قبل ما الصفحة تترسم: اللي مختار إنجليزي مبقاش يشوف الكلام العربي لحظة وبعدين يتغير",
+  "⚠️ لو حاجة باظت في صفحة، بتظهرلك رسالة بالعربي بتقولك إيه اللي حصل وتعمل إيه، وزرار «إعادة تحميل»، بدل ما الصفحة تقف",
+  "📊 إعداد «جودة الجرافيك» بقى بيتطبق على كل الألعاب مرة واحدة: خفيفة بتخلي الموبايلات القديمة أسرع وأبرد",
+  "🌍 الجودة في العالم 3D بقت نفس اختيارات الإعدادات (عالية، متوسطة، خفيفة)"
  ],
  "en": [
-  "🌱 Farm & souq (new page): 4 plots for wheat, tomato, cotton, melon and mango, and crops grow even when the app is closed",
-  "🏪 The souq: offer your harvest at your own price and any player can buy it, 5% goes to your city's treasury",
-  "📈 Prices move with everyone: they rise when people plant and buy, drop when they sell to the city, and drift back over time",
-  "🔍 Farm & souq is on the home page and in search"
+  "🌐 The language loads before the page is drawn: English players no longer see Arabic for a moment before it switches",
+  "⚠️ If something breaks on a page, you get a message in your language that says what happened and what to do, with a «Reload» button, instead of a page that stops",
+  "📊 «Graphics quality» in Settings now applies to every game at once: Light makes old phones faster and cooler",
+  "🌍 Quality in World 3D now uses the same choices as Settings (high, medium, light)"
  ],
  "features": 4
 }
