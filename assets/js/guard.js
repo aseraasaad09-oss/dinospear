@@ -94,7 +94,7 @@
   try {
     if (!/[?&]embed/.test(location.search)) {
       var gs = document.currentScript, base = gs && gs.src ? gs.src.replace(/guard\.js.*$/, '') : 'assets/js/';
-      ['ds_shield.js?v=V01', 'ds_zone.js?v=V01', 'ds_guest.js?v=V02', 'ds_sync.js?v=V02', 'ds_wallet.js?v=V03', 'ds_perks.js?v=V01'].forEach(function (f) { var s = document.createElement('script'); s.src = base + f; s.defer = true; s.async = true; document.head.appendChild(s); });
+      ['ds_shield.js?v=V01', 'ds_zone.js?v=V01', 'ds_guest.js?v=V02', 'ds_sync.js?v=V03', 'ds_wallet.js?v=V03', 'ds_perks.js?v=V01', 'ds_devices.js?v=V01'].forEach(function (f) { var s = document.createElement('script'); s.src = base + f; s.defer = true; s.async = true; document.head.appendChild(s); });
     }
   } catch (e) {}
   // V2.18.2: every game page gets the ⚙ «move any button anywhere» editor (touch_layout.js), also games without rotate.js

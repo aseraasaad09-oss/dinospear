@@ -194,7 +194,7 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
   function up(k) { return ups[k] || 0; }
   function upCost(k) { return Math.round(UPS[k].base * Math.pow(1.45, up(k))); }
   function cfx(k) { var add = k === 'hp' || k === 'jump', v = add ? 0 : 1; equip.forEach(function (i) { var f = CHARMS[i] && CHARMS[i].fx; if (f && f[k] != null) { if (add) v += f[k]; else v *= f[k]; } }); return v; }
-  function addGeo(n) { geo += Math.round(n * cfx('geo') * (1 + 0.15 * up('geo'))); store.set('sd10_geo', geo); }
+  function addGeo(n) { geo = store.get('sd10_geo', geo) + Math.round(n * cfx('geo') * (1 + 0.15 * up('geo'))); store.set('sd10_geo', geo); }
   function charmCost(k) { return 80 + k * 12; }
   var owned = store.get('sd8_charms', [0]), equip = store.get('sd8_eq', [0]);
   // Soul Dot is yours from the start (and equipped once, the first time you open V09)
@@ -307,6 +307,18 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
   function calcAb() { AB = {}; (won || []).forEach(function (i) { var a = ABIL[i]; if (a) AB[a] = (AB[a] || 0) + 1; }); }
   function ab(id) { return AB[id] || 0; }
   var won = store.get('sd8_won', []); calcAb();
+  // V2.41.0: the same account can be open in another tab or come down from another device (ds_sync.js). The game used to keep what it
+  // read when it opened and write that back, so a second window wiped the lands won in the first. Now it reads the saves again first:
+  // lands won and charms owned are added together, coins / upgrades / worn charms take the saved value.
+  function fresh() {
+    store.get('sd8_won', []).forEach(function (i) { if (won.indexOf(i) < 0) won.push(i); });
+    store.get('sd8_charms', [0]).forEach(function (i) { if (owned.indexOf(i) < 0) owned.push(i); });
+    var u = store.get('sd10_ups', {}); Object.keys(u).forEach(function (k) { if ((u[k] || 0) > (ups[k] || 0)) ups[k] = u[k]; });
+    geo = store.get('sd10_geo', geo); equip = store.get('sd8_eq', equip); diff = store.get('sd8_diff', diff);
+    calcAb();
+  }
+  addEventListener('storage', function (e) { if (!e.key || /^sd(8|9|10)_/.test(e.key)) { fresh(); if (state === 'menu' && typeof menu === 'function') menu(); } });
+  addEventListener('ds-sync', function () { fresh(); if (state === 'menu' && typeof menu === 'function') menu(); });
 
   // ---------- input ----------
   var keys = {}, pressed = {}, mouse = { x: 0, y: 0, l: false, rp: false, t: -9 };
@@ -438,12 +450,12 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
     S.ups.forEach(function (k) {
       var U = UPS[k], lv = up(k), full = lv >= U.max, c = upCost(k), b = document.createElement('button'); b.type = 'button'; b.disabled = full || geo < c;
       b.innerHTML = '<span style="font-size:22px">' + U.ic + '</span><br><b>' + T(U.n[0], U.n[1]) + '</b> · ' + lv + '/' + U.max + '<small>' + T(U.d[0], U.d[1]) + '<br>' + (full ? T('MAX', 'آخر مستوى') : '◆ ' + c) + '</small>';
-      b.onclick = function () { if (geo < c || full) return; geo -= c; store.set('sd10_geo', geo); ups[k] = lv + 1; store.set('sd10_ups', ups); beep(880, 0.12, 'triangle'); P.forEach(function (p) { p.max = maxHp(); p.hp = p.max; }); openShop(S); };
+      b.onclick = function () { fresh(); if (geo < c || full) return; geo -= c; store.set('sd10_geo', geo); ups[k] = lv + 1; store.set('sd10_ups', ups); beep(880, 0.12, 'triangle'); P.forEach(function (p) { p.max = maxHp(); p.hp = p.max; }); openShop(S); };
       box.appendChild(b);
     });
     if (S.charms) CHARMS.forEach(function (C, k) { if (owned.indexOf(k) >= 0) return; var c = charmCost(k), b = document.createElement('button'); b.type = 'button'; b.disabled = geo < c;
       b.innerHTML = '<span style="font-size:22px">' + C.ic + '</span><br><b>' + T(C.n[0], C.n[1]) + '</b> · ' + C.c + '✧<small>' + T(C.d[0], C.d[1]) + '<br>◆ ' + c + '</small>';
-      b.onclick = function () { if (geo < c) return; geo -= c; store.set('sd10_geo', geo); owned.push(k); store.set('sd8_charms', owned); beep(990, 0.15, 'triangle'); openShop(S); }; box.appendChild(b); });
+      b.onclick = function () { fresh(); if (geo < c || owned.indexOf(k) >= 0) return; geo -= c; store.set('sd10_geo', geo); owned.push(k); store.set('sd8_charms', owned); beep(990, 0.15, 'triangle'); openShop(S); }; box.appendChild(b); });
     $('shopS').hidden = false;
   }
   $('shopClose').onclick = function () { $('shopS').hidden = true; state = 'play'; last = performance.now(); };
@@ -714,7 +726,7 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
     beep(523, 0.2, 'triangle'); setTimeout(function () { beep(784, 0.3, 'triangle'); }, 180); setTimeout(function () { beep(1046, 0.4, 'triangle'); }, 400);
     var newA = won.indexOf(stage) < 0 ? ABIL_INFO[ABIL[stage]] : null;
     var first = won.indexOf(stage) < 0, g0 = geo; addGeo((first ? 30 : 12) + stage * 2); var gotGeo = geo - g0;
-    if (won.indexOf(stage) < 0) won.push(stage); store.set('sd8_won', won); calcAb();
+    fresh(); if (won.indexOf(stage) < 0) won.push(stage); store.set('sd8_won', won); calcAb();
     var newC = null; for (var k = 0; k < CHARMS.length; k++) if (owned.indexOf(k) < 0) { if (won.length >= k) { owned.push(k); newC = CHARMS[k]; } break; } store.set('sd8_charms', owned);
     var lost = P.reduce(function (a, p) { return a + (p.max - Math.max(0, p.hp)); }, 0), grade = lost === 0 ? 'S' : lost <= 1 ? 'A' : lost <= 3 ? 'B' : 'C', best = store.get('sd8_best_' + stage, 0), tt = Math.round(stageT);
     if (!best || tt < best) store.set('sd8_best_' + stage, tt);
@@ -945,12 +957,16 @@ kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;font-fami
   }
   var last = performance.now();
   function frame(now) {
+    requestAnimationFrame(frame);
     var dt = Math.min(0.033, (now - last) / 1000); last = now;
     if (stop > 0) { stop -= dt; dt = 0; }
     if (state === 'play' && dt > 0) step(dt); else if (state !== 'play') { time += dt * 0.3; parts.forEach(function (q) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; }); parts = parts.filter(function (q) { return q.t > 0; }); }
     if (state === 'menu') { stage = Math.floor(time / 4) % BOSSES.length; camX = 0; }
-    draw(); requestAnimationFrame(frame);
+    // V2.41.0: one bad frame used to stop the loop on a half-drawn (black) picture; now the next frame always comes and the canvas state is reset
+    try { draw(); } catch (e) { try { cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.shadowBlur = 0; if (!frame.err) { frame.err = 1; console.error('[SHADOW DASH] draw', e); } } catch (x) {} }
   }
+  // the browser can drop a 2D canvas when the phone is short on memory: stop the game until it is back (a black screen that keeps playing was the bug)
+  cv.addEventListener('contextlost', function () { if (state === 'play') pause(); });
   function applyLang() { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.querySelectorAll('[data-en]').forEach(function (el) { el.textContent = lang === 'en' ? el.dataset.en : el.dataset.ar; }); }
   document.querySelectorAll('.lang button').forEach(function (b) { b.onclick = function () { lang = b.dataset.l; try { localStorage.setItem('aser_lang', lang); } catch (e) {} applyLang(); menu(); }; });
   window.DS_GAME = { name: 'SHADOW DASH', cmds: [['win', 'Beat this boss', 'اهزم الزعيم ده'], ['unlock', 'Open all lands + charms', 'افتح كل الأراضي والتشارمز'], ['heal', 'Full hearts + soul', 'قلوب وروح كاملة'], ['boss', 'Skip to the boss', 'روح للزعيم على طول']], run: function (c) {

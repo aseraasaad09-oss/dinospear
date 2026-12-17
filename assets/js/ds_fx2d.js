@@ -230,6 +230,8 @@
       if (FX.fps < 40) { if (FX.level < 3) { FX.level++; place(); } else if (FX.mode === 'gl') toLite('lag'); }
     }
     if (FX.mode !== 'gl') { cur.classList.add('dsfx-grade'); return; }
+    // V2.41.0: a lost WebGL copy draws nothing while the game underneath is hidden = a black screen; go back to the plain game at once
+    if (gl.isContextLost()) { toLite('context lost'); return; }
     try {
       render();
       if (!ok) { ok = true; cur.style.opacity = '0'; }   // the copy is on screen → hide the original underneath (clicks still reach it)

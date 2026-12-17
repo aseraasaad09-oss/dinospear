@@ -4,7 +4,7 @@
 (function () {
   var touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   var me = document.currentScript, noAsk = me && me.hasAttribute('data-noask'), inFrame = window.top !== window;
-  try { if (me && me.src && !noAsk) window.DS_GAME = true; if (me && me.src && !window.DS_LOOK) { var lk = document.createElement('script'); lk.src = me.src.replace(/rotate\.js(\?.*)?$/, 'ds_look.js?v=V11'); (document.head || document.documentElement).appendChild(lk); } } catch (e) {}   // V2.24.0: ⚙ Settings center look
+  try { if (me && me.src && !noAsk && !window.DS_GAME) window.DS_GAME = true; if (me && me.src && !window.DS_LOOK) { var lk = document.createElement('script'); lk.src = me.src.replace(/rotate\.js(\?.*)?$/, 'ds_look.js?v=V11'); (document.head || document.documentElement).appendChild(lk); } } catch (e) {}   // V2.24.0: ⚙ Settings center look
   // V04: every game also gets the ⚙ "move / resize controls" editor (touch_layout.js next to this file)
   try { if (me && me.src && !window.DS_TL) { var tl = document.createElement('script'); tl.src = me.src.replace(/rotate\.js(\?.*)?$/, 'touch_layout.js?v=V67'); tl.defer = true; document.head.appendChild(tl); } } catch (e) {}
   // V08: change any keyboard key in every game + ⚙ / F2 on computers (ds_keys.js next to this file)
@@ -12,7 +12,7 @@
   // 👤 visitor account (ds_guest.js): no prizes while a visitor plays, ends after 3 days (V2.30.0)
   try { if (me && me.src && !window.DS_GUEST_API) { var gu = document.createElement('script'); gu.src = me.src.split('rotate.js')[0] + 'ds_guest.js?v=V02'; document.head.appendChild(gu); } } catch (e) {}
   // 🔄 same account on every device (ds_sync.js)
-  try { if (me && me.src && !window.DS_SYNC) { var sy = document.createElement('script'); sy.src = me.src.split('rotate.js')[0] + 'ds_sync.js?v=V02'; document.head.appendChild(sy); } } catch (e) {}
+  try { if (me && me.src && !window.DS_SYNC) { var sy = document.createElement('script'); sy.src = me.src.split('rotate.js')[0] + 'ds_sync.js?v=V03'; document.head.appendChild(sy); } } catch (e) {}
   // V05: Back button + offline mode for every game (ds_mode.js next to this file)
   try { if (me && me.src && !window.DS_MODE) { var dm = document.createElement("script"); dm.src = me.src.split("rotate.js")[0] + "ds_mode.js?v=V01"; document.head.appendChild(dm); } } catch (e) {}
   // CLIPS V02: 🎬 photo / record button in every game → drafts in app/profile.html (clip_cap.js next to this file)

@@ -58,6 +58,7 @@ body.playing .lang{display:none}
 </head>
 <body>
 <canvas id="gl"></canvas>
+<div class="screen" id="glLost" hidden><div class="card"><h1 style="font-size:28px" data-en="The picture stopped" data-ar="الصورة وقفت"></h1><p data-en="The phone needed its graphics memory. Your progress is saved." data-ar="الموبايل احتاج ذاكرة الرسوم. تقدّمك محفوظ."></p><button class="big" id="glLostBtn" type="button" hidden data-en="▶ Back to the game" data-ar="▶ رجّع اللعبة"></button></div></div>
 <div id="hud" hidden>
  <div><div id="hearts"></div><div class="keys" id="charmTx"></div></div>
  <div id="stageTx"></div>
@@ -227,7 +228,24 @@ let plats = [], spikes = [], enemies = [], orbs = [], shots = [], hz = [], bosse
 const P = { x: 0, y: 0, vx: 0, vy: 0, w: 0.7, h: 1.15, face: 1, ground: false, jumps: 0, coyote: 0, hp: 5, max: 5, soul: 0, inv: 0, dash: 0, dashCd: 0, dashDir: 1, slashCd: 0, slashT: 0, slashDir: 'f', healT: 0, shootCd: 0, dead: false };
 
 function hueCol(h, s, l) { return new THREE.Color().setHSL(h / 360, s, l); }
-function clearWorld() { while (world.children.length) { const o = world.children.pop(); o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); } }
+// V2.41.0: every land made a new 256px ground picture and its material and never let them go, so after many lands (or two windows on one phone)
+// the phone ran out of graphics memory, the browser dropped the 3D picture and the screen went black. Now they are freed with the land.
+function clearWorld() { while (world.children.length) { const o = world.children.pop(); o.traverse(m => { if (m.geometry) m.geometry.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => { if (x && x.map && x.map.isCanvasTexture) { x.map.dispose(); x.dispose(); } }); }); } }
+// if the browser still drops the 3D picture: stop the game and say so, instead of a black screen that keeps running
+$('gl').addEventListener('webglcontextlost', e => {
+  e.preventDefault(); pause(); $('glLost').hidden = false;
+  clearTimeout(window.__sdLostT); window.__sdLostT = setTimeout(() => { $('glLostBtn').hidden = false; }, 3000);
+});
+$('gl').addEventListener('webglcontextrestored', () => { clearTimeout(window.__sdLostT); $('glLost').hidden = true; $('glLostBtn').hidden = true; });
+$('glLostBtn').onclick = () => { store.set('sd3_pick', stage); location.reload(); };
+// V2.41.0: the same account in another tab or from another device (ds_sync.js): read the saves again so the old copy here doesn't overwrite them
+function fresh() {
+  store.get('sd3_won', []).forEach(i => { if (!won.includes(i)) won.push(i); });
+  store.get('sd3_charms', [0]).forEach(i => { if (!owned.includes(i)) owned.push(i); });
+  equip = store.get('sd3_eq', equip); diff = store.get('sd3_diff', diff);
+}
+addEventListener('storage', e => { if (!e.key || /^sd3_/.test(e.key)) { fresh(); if (state === 'menu') drawMenu(); } });
+addEventListener('ds-sync', () => { fresh(); if (state === 'menu') drawMenu(); });
 
 // ---------- one land: parkour + the boss arena ----------
 function rnd(seed) { let s = seed * 9301 + 49297; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
@@ -409,9 +427,9 @@ function killBoss(b) {
 function die() { P.dead = true; hero.visible = false; FX.burst(P.x, P.y + 0.6, 0, 0xa78bfa, 60, 10, 0.14); setTimeout(() => endScreen(false), 1200); }
 function winLand() {
   if (state !== 'play') return;
-  if (!won.includes(stage)) { won.push(stage); store.set('sd3_won', won); }
+  fresh(); if (!won.includes(stage)) won.push(stage); store.set('sd3_won', won);
   const ci = (stage + 1) % CHARMS.length; let gotCharm = null;
-  if (!owned.includes(ci)) { owned.push(ci); store.set('sd3_charms', owned); gotCharm = CHARMS[ci]; }
+  if (!owned.includes(ci)) { owned.push(ci); gotCharm = CHARMS[ci]; } store.set('sd3_charms', owned);
   endScreen(true, gotCharm);
 }
 function endScreen(win, charm) {
