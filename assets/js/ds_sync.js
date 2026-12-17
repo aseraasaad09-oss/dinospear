@@ -9,7 +9,7 @@
   var URL0 = 'https://djpgranztcqxyfehynux.supabase.co', LS = window.localStorage, ST = Storage.prototype;
   var rawSet = ST.setItem, rawDel = ST.removeItem;
   // things that belong to this device only (or are too big / secret) are never synced
-  var SKIP = /^(aser_lang$|ds_lang$|sb-|supabase|ds_sync|ds_dev$|ds_q$|ds_gfx_lvl|ds_net_id|ds_pin|ds_guest|ds_add_friend|ds_offline|ds_play_mode|ds_installed|ds_install_snooze|ds_last_v|ds_upd_ok|ds_auto_upd|ds_rot_|ds_navtab_x|ds_ideas_tab|ds_pb_tab|ds_view_chunks|ds_local_answer|ds_near_|ds_autofull|ds_cam$|ds_boss_force|ds_dec9_force|ds_timer_off|tt_games_backup|dsver|workbox|debug|_)/;
+  var SKIP = /^(aser_lang$|ds_lang$|sb-|supabase|ds_sync|ds_dev$|ds_ui|ds_q$|ds_gfx_lvl|ds_net_id|ds_pin|ds_guest|ds_add_friend|ds_offline|ds_play_mode|ds_installed|ds_install_snooze|ds_last_v|ds_upd_ok|ds_auto_upd|ds_rot_|ds_navtab_x|ds_ideas_tab|ds_pb_tab|ds_view_chunks|ds_local_answer|ds_near_|ds_autofull|ds_cam$|ds_boss_force|ds_dec9_force|ds_timer_off|tt_games_backup|dsver|workbox|debug|_)/;
   var MAX = 200000;   // one value bigger than ~200 KB (pictures) stays on the device
   function ok(k) { return typeof k === 'string' && k.length <= 80 && !SKIP.test(k); }
   function getJ(k, d) { try { return JSON.parse(LS.getItem(k) || '') || d; } catch (e) { return d; } }
