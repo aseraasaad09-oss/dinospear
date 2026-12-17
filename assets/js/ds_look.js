@@ -1,4 +1,4 @@
-/* DINOSPEAR ds_look V06 (V2.31.2: tiny buttons get finger-sized on phones and tablets) · V05 (V2.30.0: html.dsLess for less motion) · V04 (V2.28.0: the installed app downloads the whole program for offline, friends → server) · V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
+/* DINOSPEAR ds_look V07 (V2.34.0: a break screen after every game, with the round's summary and today's offer) · V06 (V2.31.2: tiny buttons get finger-sized on phones and tablets) · V05 (V2.30.0: html.dsLess for less motion) · V04 (V2.28.0: the installed app downloads the whole program for offline, friends → server) · V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
    Saved on this device (and synced with the account by ds_sync), keys start with ds_l_. The page app/settings.html changes them.
    • Look: text size, font, letter spacing, underline links, strong focus ring, contrast, colours (vivid/soft), colour-blind filters,
      grey mode, screen dimmer, eye comfort (warm screen, also by night), accent colour, plain background, no glass blur, big mouse cursor, scrollbars
@@ -293,21 +293,42 @@
   }
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  // ---------- V03: rest corner between games (after a long game, back on the home) ----------
-  function markGame() { if (!GAME || inFrame) return; var run = gj('ds_l_run', null); s('ds_l_lastgame', JSON.stringify({ at: Date.now(), start: run ? run.start : Date.now(), path: P })); }
-  if (GAME) { addEventListener('pagehide', markGame); setInterval(markGame, 30000); }
+  // ---------- V03: rest corner between games (back on the home after a game) · V07 (V2.34.0, plan 1.10): after EVERY game —
+  //   the last round's summary (points, won or lost), today's offer (a «game of the day» that pays +5 🪙 once a day), «Continue» to skip.
+  //   The 20-second eye break shows only after 8+ minutes in a row. It only ever opens on the home, never inside a game.
+  var DAILY = [['archer','WIND ARCHER','رامي الهوا'],['balance','TEA BALANCE','ميزان الشاي'],['chute','SKY DIVE','القفزة الحرة'],['colors','COLOR SHIFT','ألوان الهروب'],['cure','FIGHT THE PLAGUE','مواجهة الطاعون'],['kite','ROOFTOP KITE','طيارة الورق'],['lantern','LAST LANTERN','آخر فانوس'],['laser','LASER TEMPLE','معبد الليزر'],['lava','FLOOR IS LAVA','الأرض نار'],['magnet','MAGNET','المغناطيس'],['memory','ECHO','الصدى'],['mirror','MIRROR RUN','الانعكاس'],['orbit','ORBIT','المدار'],['plague','THE PLAGUE','الطاعون'],['pottery','THE POTTER','الفخراني'],['shift','SHAPESHIFTER','المتحوّل'],['slope','SAND SLIDE','التزحلق على الرمل'],['snake','NILE SNAKE','ثعبان النيل'],['sneak','SNEAK & ESCAPE','التخفّي والهروب'],['surf','DEEP DIVE','الغطّاس'],['swarm','BEE SWARM','سرب النحل'],['time','TIME FLIP','الماضي والمستقبل'],['wizard','WIZARD DUEL','مبارزة السحرة'],['zombies','LAST WALL','آخر سور']];
+  function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function daily() { var d = new Date(), n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); return DAILY[((n * 7) % DAILY.length + DAILY.length) % DAILY.length]; }
+  function markGame() { if (!GAME || inFrame) return; var run = gj('ds_l_run', null); s('ds_l_lastgame', JSON.stringify({ at: Date.now(), start: run ? run.start : Date.now(), path: P, name: String(document.title || '').split(/[—|·-]/)[0].trim().slice(0, 40) })); }
+  if (GAME) {
+    addEventListener('pagehide', markGame); setInterval(markGame, 30000);
+    addEventListener('ds-round-end', function (e) {
+      var d = (e && e.detail) || {}; s('ds_l_lastround', JSON.stringify({ at: Date.now(), path: P, score: d.score | 0, win: !!d.win }));
+      var dg = daily(); if (new RegExp('/games/solo/' + dg[0] + '\\.html').test(P) && g('ds_l_daily', '') !== today()) {
+        s('ds_l_daily', today()); try { window.DSWallet && DSWallet.add(5, '🎁 ' + T('لعبة النهارده', 'Game of the day')); } catch (x) {}
+      }
+      markGame();
+    });
+  }
   function rest() {
     if (!HUB || inFrame || g('ds_l_rest', 'on') === 'off') return;
-    var lg = gj('ds_l_lastgame', null); if (!lg || Date.now() - lg.at > 3 * 60000 || lg.at - lg.start < 8 * 60000) return;
+    var lg = gj('ds_l_lastgame', null); if (!lg || Date.now() - lg.at > 3 * 60000) return;
     s('ds_l_lastgame', 'null');
-    var mins = Math.round((lg.at - lg.start) / 60000), TIPS = [T('بص على حاجة بعيدة 20 ثانية', 'Look at something far away for 20 seconds'), T('اشرب كوباية مية', 'Drink a glass of water'), T('قوم اتمشى شوية وفرد ضهرك', 'Stand up, walk a little, stretch your back'), T('غمّض عينك وخد 5 أنفاس عميقة', 'Close your eyes and take 5 deep breaths')];
-    var w = sheet('<div style="text-align:center;font-size:44px;line-height:1">🧘</div><b style="font-size:18px;text-align:center">' + T('ركن الراحة', 'Rest corner') + '</b><p style="margin:0;text-align:center;opacity:.8;line-height:1.7">' + T('لعبت ' + mins + ' دقيقة ورا بعض. ريّح شوية قبل اللعبة الجاية:', 'You played ' + mins + ' minutes in a row. Rest a bit before the next game:') + '</p>' +
-      '<ul style="margin:0;padding-inline-start:22px;line-height:1.9;opacity:.92">' + TIPS.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
-      '<div id="dsRestT" style="text-align:center;font:900 40px system-ui;direction:ltr;color:#facc15">0:20</div>' +
-      '<button type="button" data-r="go" style="' + BTN + ';justify-content:center;background:#facc15;color:#111">' + T('▶ ابدأ 20 ثانية راحة لعينك', '▶ Start a 20-second eye break') + '</button><button type="button" data-r="x" style="' + BTN + ';justify-content:center">' + T('كمّل', 'Continue') + '</button>');
+    var lr = gj('ds_l_lastround', null); if (lr && (lr.path !== lg.path || lg.at - lr.at > 5 * 60000)) lr = null;
+    var mins = Math.max(1, Math.round((lg.at - lg.start) / 60000)), long = lg.at - lg.start >= 8 * 60000, dg = daily(), got = g('ds_l_daily', '') === today();
+    var TIPS = [T('بص على حاجة بعيدة 20 ثانية', 'Look at something far away for 20 seconds'), T('اشرب كوباية مية', 'Drink a glass of water'), T('قوم اتمشى شوية وفرد ضهرك', 'Stand up, walk a little, stretch your back'), T('غمّض عينك وخد 5 أنفاس عميقة', 'Close your eyes and take 5 deep breaths')];
+    var sum = '<div style="display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)"><span style="font-size:30px">' + (lr ? (lr.win ? '🏆' : '🎮') : '🎮') + '</span><span style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(lg.name || T('آخر لعبة', 'Last game')) + '</b><small style="opacity:.75;font-weight:700">' +
+      (lr ? (lr.win ? T('كسبت', 'You won') : T('خسرت المرة دي', 'You lost this time')) + ' · ' + lr.score + ' ' + T('نقطة', 'points') + ' · ' : '') + mins + ' ' + T('دقيقة', 'min') + '</small></span></div>';
+    var offer = '<a href="' + ROOT + 'games/solo/' + dg[0] + '.html" data-r="o" style="' + BTN + ';text-decoration:none;background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(34,211,238,.25))"><span style="font-size:26px">🎁</span><span><b style="display:block">' + T('عرض النهارده: ', 'Today\'s offer: ') + (EN ? dg[1] : dg[2]) + '</b><small style="opacity:.75;font-weight:700">' + (got ? T('خدت الـ 5 🪙 بتوع النهارده ✓', 'You got today\'s 5 🪙 ✓') : T('العب جيم واحد وخد 5 🪙 زيادة', 'Play one round and get 5 extra 🪙')) + '</small></span></a>';
+    var w = sheet('<div style="text-align:center;font-size:40px;line-height:1">' + (long ? '🧘' : '☕') + '</div><b style="font-size:18px;text-align:center">' + T('استراحة', 'Break time') + '</b>' + sum + offer +
+      (long ? '<p style="margin:0;opacity:.85;line-height:1.7">' + T('لعبت ' + mins + ' دقيقة ورا بعض. ريّح شوية قبل اللعبة الجاية:', 'You played ' + mins + ' minutes in a row. Rest a bit before the next game:') + '</p><ul style="margin:0;padding-inline-start:22px;line-height:1.9;opacity:.92">' + TIPS.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+      '<div id="dsRestT" style="text-align:center;font:900 40px system-ui;direction:ltr;color:#facc15">0:20</div><button type="button" data-r="go" style="' + BTN + ';justify-content:center;background:#facc15;color:#111">' + T('▶ ابدأ 20 ثانية راحة لعينك', '▶ Start a 20-second eye break') + '</button>' : '') +
+      '<button type="button" data-r="x" style="' + BTN + ';justify-content:center">' + T('كمّل على طول ⏭', 'Continue now ⏭') + '</button>');
+    w.setAttribute('data-rest', '1');
     var tm = null;
     w.addEventListener('click', function (e) {
       var b = e.target.closest('[data-r]'); if (!b) return;
+      if (b.dataset.r === 'o') { clearInterval(tm); return; }
       if (b.dataset.r === 'x') { clearInterval(tm); w.remove(); return; }
       var n = 20, el = w.querySelector('#dsRestT'); b.disabled = true; b.style.opacity = '.5';
       tm = setInterval(function () { n--; el.textContent = '0:' + ('0' + Math.max(0, n)).slice(-2); if (n <= 0) { clearInterval(tm); el.textContent = '✓'; b.textContent = T('برافو! عينك ارتاحت 👀', 'Well done! Your eyes rested 👀'); try { navigator.vibrate && navigator.vibrate(80); } catch (er) {} } }, 1000);
