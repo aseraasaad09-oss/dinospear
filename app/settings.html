@@ -258,7 +258,7 @@ html.dsLess section,html.dsLess .bars span,html.dsLess .stats::after{animation:n
       var r = KEYS[b.dataset.k]; if (!r) return;
       s(r[0], b.dataset.v);
       if (r[0] === 'ds_play_mode') { try { if (b.dataset.v === 'off') sessionStorage.setItem('ds_offline', '1'); else sessionStorage.removeItem('ds_offline'); } catch (x) {} }
-      if (r[0] === 'ds_ui' && !b.dataset.v) s('ds_ui', null);
+      if (r[0] === 'ds_ui') { s('ds_ui_here', b.dataset.v || null); if (!b.dataset.v) s('ds_ui', null); }
       if (r[0] === 'ds_dev' && !b.dataset.v) s('ds_dev', null);
       if (r[8]) r[8]();
       var sy = scrollY; draw(); scrollTo(0, sy);

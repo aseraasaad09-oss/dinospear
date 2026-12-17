@@ -1,5 +1,43 @@
 [
  {
+  "v": "V114",
+  "ver": "V2.30.0",
+  "date": "2026-12-17",
+  "ar": [
+   "🔵🔴 «سومبي» اتعملت من جديد تاني: قبل كل قتال مشهد منقذك قصاد الكابوس (VS) بيتقفل على الشاشة",
+   "🏆 شاشة النتيجة الجديدة: المنقذ والكابوس، الفلوس بتتعد قدامك، وكروت للقلوب والوقت وعدد مرات الفوز",
+   "⏸ وقفة جديدة: صورة منقذك وصحة الطفل، وزراير سريعة للصوت والمزيكا والاهتزاز",
+   "✨ حركة أكتر: موجة على كل زرار، عدّاد كومبو للضربات، وثانية بطيئة لما قلب الكابوس يتكسر",
+   "⚙ الإعدادات: اختيار بضغطة (ناعمة / متوازنة / أجمل شكل)، بحث في الإعدادات، حجم الكلام، وألوان واضحة جدًا",
+   "👥 اللي بيدخل لعبة شغالة وقت العجلة بيدخل اللعب على طول بدل ما يفضل مستني"
+  ],
+  "en": [
+   "🔵🔴 SOMBIE rebuilt again: a savior vs nightmare VS scene before every fight",
+   "🏆 New result screen: both fighters, coins count up, cards for hearts, time and wins",
+   "⏸ New pause card: your savior, the child's health, quick sound / music / vibration buttons",
+   "✨ More motion: ripple on every button, hit combo counter, a slow-motion beat when a heart breaks",
+   "⚙ Settings: one-tap setups (smooth / balanced / beautiful), search, text size, high contrast",
+   "👥 Someone who joins a running game while the wheels spin now gets into the fight instead of waiting"
+  ],
+  "features": 6
+ },
+ {
+  "v": "V113",
+  "ver": "V2.29.1",
+  "date": "2026-12-17",
+  "ar": [
+   "🎮 مناطق الألعاب بتفتح على طول: مابقتش ترجّعك لصفحة الدخول",
+   "📱 التليفون بيفتح شكل الموبايل دايمًا، حتى لو اخترت شكل اللابتوب على الكمبيوتر بنفس الحساب",
+   "💬 ديسكورد ويوتيوب وتيك توك ظاهرين في الصفحة الرئيسية، على الموبايل واللابتوب"
+  ],
+  "en": [
+   "🎮 Game zones open right away: no more bounce back to the sign-in page",
+   "📱 Phones always open the phone look, even if the same account picked the laptop look on a computer",
+   "💬 Discord, YouTube and TikTok are on the home page, on phones and laptops"
+  ],
+  "features": 4
+ },
+ {
   "v": "V112",
   "ver": "V2.29.0",
   "date": "2026-12-16",
@@ -18,8 +56,7 @@
    "📥 Download the whole program once and it opens with no internet (the installed app saves itself on Wi-Fi)",
    "🎬 How-to videos with voice inside the program, and 🆕 a step-by-step sign-up — Arabic names work now",
    "👆 Fixed buttons sometimes not responding to taps on phones"
-  ],
-  "features": 6
+  ]
  },
  {
   "v": "V111",

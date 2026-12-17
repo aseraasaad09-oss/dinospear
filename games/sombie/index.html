@@ -195,6 +195,48 @@ body.lay4 .monbox small,body.lay4 #meName,body.lay4 .childbox .lbl{display:none}
 .lay.on{border-color:#7fb4ff;box-shadow:0 0 12px #2b7bff88}.lay em{position:absolute;bottom:2px;left:0;right:0;font-size:9px;font-style:normal;font-weight:800;text-align:center}
 .lay .j,.lay .k{position:absolute;border-radius:50%;background:#ffffff44}.lay .j{width:30%;aspect-ratio:1;left:8%;bottom:22%}.lay .k{width:26%;aspect-ratio:1;right:8%;bottom:22%;background:#ff2d4588}
 .lay.l1 .j{left:auto;right:8%}.lay.l1 .k{right:auto;left:8%}.lay.l2 .k{width:18%}.lay.l3 .k{width:38%}.lay.l3 .j{width:40%}.lay.l4 .k,.lay.l4 .j{opacity:.35}
+
+/* ===== V03: reveal, result cards, pause card, combo, ripple, presets, contrast, text size ===== */
+#reveal{position:fixed;inset:0;z-index:70;overflow:hidden;pointer-events:none;display:grid;place-items:center}
+#reveal .half{position:absolute;top:0;bottom:0;width:62%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#reveal .hb{left:-6%;background:linear-gradient(135deg,#0a2a8a,#2b7bff);clip-path:polygon(0 0,100% 0,78% 100%,0 100%);animation:rvL .45s cubic-bezier(.2,1.4,.4,1) both}
+#reveal .hr{right:-6%;background:linear-gradient(225deg,#7a0612,#ff2d45);clip-path:polygon(22% 0,100% 0,100% 100%,0 100%);animation:rvR .45s cubic-bezier(.2,1.4,.4,1) .12s both}
+#reveal img{height:min(34vh,46vw);filter:drop-shadow(0 10px 24px #000a);animation:rvPop .5s .35s cubic-bezier(.3,1.7,.4,1) both}
+#reveal b{font-size:clamp(20px,5.4vw,34px);font-weight:900;text-shadow:0 3px 0 #0007;animation:fadeUp .4s .5s both}
+#reveal small{font-weight:800;opacity:.9;animation:fadeUp .4s .62s both}
+#reveal .hb>*{transform:translateX(-12%)}#reveal .hr>*{transform:translateX(12%)}
+#reveal .rvs{position:relative;z-index:2;font-size:clamp(48px,14vw,110px);font-weight:900;color:#fff;text-shadow:0 0 30px #fff,0 0 60px #a06bff;animation:slam .5s .55s cubic-bezier(.3,1.6,.4,1) both}
+#reveal.out{animation:rvOut .35s forwards}
+@keyframes rvL{from{transform:translateX(-100%)}}@keyframes rvR{from{transform:translateX(100%)}}@keyframes rvPop{from{transform:scale(0) rotate(-12deg)}}@keyframes rvOut{to{opacity:0;transform:scale(1.08)}}
+@media (max-aspect-ratio:1/1){#reveal .half{width:100%;height:56%;left:0;right:0}#reveal .hb{top:-6%;bottom:auto;clip-path:polygon(0 0,100% 0,100% 82%,0 100%);animation-name:rvT}#reveal .hr{top:auto;bottom:-6%;clip-path:polygon(0 18%,100% 0,100% 100%,0 100%);animation-name:rvB}#reveal .hb>*,#reveal .hr>*{transform:none}#reveal img{height:min(24vh,50vw)}}
+@keyframes rvT{from{transform:translateY(-100%)}}@keyframes rvB{from{transform:translateY(100%)}}
+.rcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.rcard{background:#121845;border:2px solid #2a3378;border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;animation:itemIn .4s both}
+.rcard:nth-child(2){animation-delay:.08s}.rcard:nth-child(3){animation-delay:.16s}
+.rcard i{font-style:normal;font-size:22px}.rcard b{font-size:20px}.rcard small{font-size:11px;opacity:.8;font-weight:700}
+.result .who{display:flex;align-items:flex-end;gap:10px;justify-content:center}.result .who img{height:84px;animation:pop .45s both}.result.lose .who img.s{filter:grayscale(.8) brightness(.7)}.result.win .who img.n{filter:grayscale(1) brightness(.5);transform:rotate(80deg) translateY(20px);transform-origin:bottom}
+.pcard{display:flex;align-items:center;gap:10px;background:#0c1238;border-radius:14px;padding:8px}.pcard img{height:64px}.pcard .pi{flex:1;text-align:start;display:flex;flex-direction:column;gap:4px;font-weight:800}
+.pquick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pquick button{border-radius:12px;background:#1b2257;border:2px solid #2f3a85;color:#fff;font:inherit;font-weight:800;padding:8px 2px;font-size:13px}.pquick button.on{background:#1d4ed8;border-color:#7fb4ff}
+#combo{position:fixed;top:calc(var(--top) + 96px);inset-inline-start:var(--pad);font-weight:900;font-size:26px;color:#ffe14d;text-shadow:0 3px 0 #000a,0 0 14px #ff9d2e;pointer-events:none;opacity:0;transition:opacity .3s}
+#combo.on{opacity:1}#combo.bump{animation:pop .25s}
+#combo small{font-size:13px;color:#fff;display:block;margin-top:-4px}
+.rip{position:absolute;border-radius:50%;background:#ffffff55;transform:scale(0);animation:rip .5s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.b,.ch,.tab,.card .b,.vcard,.lay,.pquick button{position:relative;overflow:hidden}
+.b:active,.ch:active,.vcard:active,.tab:active{transform:scale(.96)}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.preset{border-radius:14px;border:2px solid #2a3378;background:linear-gradient(160deg,#161d52,#0d1238);color:#fff;font:inherit;font-weight:800;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.preset i{font-style:normal;font-size:26px}.preset small{font-size:10px;opacity:.75;font-weight:700}.preset.on{border-color:#ffd030;box-shadow:0 0 14px #ffd03066}
+.setq{width:100%;margin:0 0 4px}
+.set.hide{display:none}
+.tsz{display:flex;gap:6px}.tsz button{flex:1;border-radius:10px;background:#1b2257;border:2px solid #2f3a85;color:#fff;font-weight:900;padding:6px 0}.tsz button.on{background:#1d4ed8;border-color:#7fb4ff}
+#ui .scr{zoom:var(--ts,1)}
+body.hc .hpbar{background:#000;outline:2px solid #fff}body.hc .hpbar .fill{background:#ffe600!important}body.hc #meHp{background:#00ff6a!important}
+body.hc .b,body.hc .ch,body.hc .card,body.hc .set,body.hc .mbox{border-color:#fff!important}
+body.hc #ui,body.hc .note,body.hc small{color:#fff!important;opacity:1!important}
+body.hc .pb{outline:3px solid #fff}
+.b.play{background-image:linear-gradient(90deg,var(--blu),#7a4dff 25%,var(--red) 50%,#7a4dff 75%,var(--blu))}
+@media (prefers-reduced-motion:reduce){#reveal *{animation-duration:.01s!important}}
 </style>
 </head>
 <body>
@@ -210,6 +252,7 @@ body.lay4 .monbox small,body.lay4 #meName,body.lay4 .childbox .lbl{display:none}
   </div>
   <div class="mebox"><img class="me-face" id="meFace" alt=""><div class="mcol"><div class="hpbar"><div class="fill" id="meHp"></div></div><span id="meName"></span></div></div>
   <div id="keys"></div>
+  <div id="combo"></div>
   <div id="joyZone"></div><div id="joy"><div id="knob"></div></div>
   <div class="pad">
     <button class="pb" id="atkBtn"><span>⚔️</span><em id="atkLbl"></em></button>
@@ -225,6 +268,6 @@ body.lay4 .monbox small,body.lay4 #meName,body.lay4 .childbox .lbl{display:none}
 <script src="data.js?v=V02"></script>
 <script src="sim.js?v=V01"></script>
 <script src="sprites.js?v=V02"></script>
-<script src="game.js?v=V04"></script>
+<script src="game.js?v=V05"></script>
 </body>
 </html>

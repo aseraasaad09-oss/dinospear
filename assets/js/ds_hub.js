@@ -44,7 +44,9 @@
     ['peoplep', 'people', 'people', 'الناس', 'People', 'دوّر على لاعبين وضيفهم', 'Find players and add them', 'app/people.html'],
     ['friend', 'people', 'heart', 'صحابي', 'Friends', 'صحابك واللي بعتولك', 'Your friends and requests', 'app/friend.html'],
     ['ideas', 'people', 'sparkles', 'لوحة الأفكار', 'Ideas board', 'اقترح فكرة أو بلّغ عن مشكلة', 'Suggest an idea or report a bug', 'app/ideas.html'],
-    ['discord', 'people', 'signal', 'ديسكورد', 'Discord', 'سيرفر DINOSPEAR', 'The DINOSPEAR server', 'https://discord.gg/zyqsh6mMw'],
+    ['discord', 'people', 'discord', 'ديسكورد', 'Discord', 'سيرفر DINOSPEAR: اتكلم واسمع الجديد', 'The DINOSPEAR server: chat and news', 'https://discord.gg/zyqsh6mMw'],
+    ['youtube', 'people', 'youtube', 'يوتيوب', 'YouTube', 'الشروحات وفيديوهات اللعبة', 'How-to and game videos', 'https://www.youtube.com/@aserahmed2345'],
+    ['tiktok', 'people', 'tiktok', 'تيك توك', 'TikTok', 'كليبات قصيرة من اللعبة', 'Short clips from the game', 'https://www.tiktok.com/@0_dinospear_0'],
     ['settings', 'me', 'gear', 'مركز الإعدادات', 'Settings center', 'أكتر من 50 إعداد: الشكل، الصوت، راحة العين، وقت اللعب، والبحث السريع', 'Over 50 settings: look, sound, eye comfort, play time and quick search', 'app/settings.html', 'new'],
     ['learn', 'me', 'movie', 'فيديوهات الشرح', 'How-to videos', 'فيديوهات قصيرة بتوريك كل حاجة: البرج، الأونلاين، التسجيل، الإعدادات', 'Short videos that show everything: tower, online, sign-up, settings', 'app/learn.html', 'new'],
     ['download', 'me', 'box', 'نزّل البرنامج كله', 'Download everything', 'مرة واحدة على الواي فاي، وبعدها يفتح من غير نت', 'Once on Wi-Fi, then it opens with no internet', 'app/download.html', 'new'],
@@ -71,5 +73,9 @@
     visit(it.id); if (/^https?:/.test(it.href)) { window.open(it.href, '_blank', 'noopener'); return; } location.href = root + it.href;
   }
   window.DSHub = { EN: EN, T: T, SEC: SEC, items: items, me: me, signed: signed, guest: guest, recent: recent, go: go,
+    social: function (root) {   // V2.29.1: Discord + YouTube + TikTok strip on the home tab, always visible
+      var st = document.createElement('style'); st.textContent = '.soc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.soc button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:88px;padding:12px 6px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14px;color:inherit;cursor:pointer}.soc img{width:42px;height:42px}'; document.head.appendChild(st);
+      return '<div class="soc" id="soc">' + ['discord', 'youtube', 'tiktok'].map(function (k) { var it = items.filter(function (x) { return x.id === k; })[0]; return '<button type="button" data-id="' + k + '"><img src="' + root + it.icon + '" alt="">' + it.name + '</button>'; }).join('') + '</div>';
+    },
     byId: function (id) { for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i]; return null; } };
 })();
