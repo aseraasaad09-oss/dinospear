@@ -1,5 +1,21 @@
 [
  {
+  "v": "V118",
+  "ver": "V2.32.1",
+  "date": "2026-12-17",
+  "ar": [
+   "🌐 سومبي أونلاين: لو موبايل صاحب الأوضة بطيء في الـ 3D، الأوضة مش هتبطّأ على باقي اللاعبين",
+   "📶 التحديثات بتوصل للاعبين 10 مرات في الثانية بدل 8",
+   "🧪 اتجربت بـ 24 لاعب في 3 أوض، واللاعب التاسع بيتقاله «الأوضة مليانة»"
+  ],
+  "en": [
+   "🌐 SOMBIE online: a host whose phone draws 3D slowly no longer slows the room for everyone else",
+   "📶 Players get room updates 10 times a second instead of 8",
+   "🧪 Tested with 24 players in 3 rooms; a 9th player is told the room is full"
+  ],
+  "features": 3
+ },
+ {
   "v": "V116",
   "ver": "V2.31.1",
   "date": "2026-12-17",

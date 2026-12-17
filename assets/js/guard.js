@@ -1,6 +1,38 @@
-/* DINOSPEAR guard V01 — © Aser Asaad. All rights reserved.
+/* DINOSPEAR guard V01 (+ V2.31.2 device fix at the top) — © Aser Asaad. All rights reserved.
    If someone copies the files and puts them on their own site, this page stops there and sends people to the real DINOSPEAR.
    (A static site can never be 100% copy-proof — this makes a stolen copy useless and shows who made it.) */
+// V2.31.2 device fix: iPads say they are a Mac (iPadOS «desktop» mode) and a keyboard/trackpad makes the browser report a «fine» pointer,
+// so pages thought an iPad was a computer and hid the touch buttons. Here, before any other script: an iPad or phone is ALWAYS a touch
+// device — navigator.userAgent gets «iPad» added, and matchMedia answers pointer:coarse / hover:none for it. <html> gets data-device
+// (phone | tablet | desktop) and the class dsTouch. ⚙ «نوع الجهاز» (ds_dev) still wins when someone picks it by hand.
+(function () {
+  try {
+    var ua = navigator.userAgent || '', mtp = navigator.maxTouchPoints || 0;
+    var ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && mtp > 1);
+    var sm = Math.min(screen.width || 9999, screen.height || 9999);
+    var phone = /iPhone|iPod|Android.+Mobile|Mobile.+Firefox/i.test(ua) || (mtp > 0 && sm < 600 && !ipad);
+    var tablet = !phone && (ipad || /Android/i.test(ua) || /Tablet|Silk|Kindle/i.test(ua));
+    var pick = ''; try { pick = localStorage.getItem('ds_dev') || ''; } catch (e) {}
+    if (/^(phone|tablet|desktop)$/.test(pick)) { phone = pick === 'phone'; tablet = pick === 'tablet'; }
+    var touch = phone || tablet;
+    window.DS_DEVICE = { phone: phone, tablet: tablet, ipad: ipad, touch: touch, kind: phone ? 'phone' : tablet ? 'tablet' : 'desktop' };
+    var de = document.documentElement; de.setAttribute('data-device', window.DS_DEVICE.kind); if (touch) de.classList.add('dsTouch'); if (phone) de.classList.add('dsPhone');
+    if (ipad && !/iPad/.test(ua)) { try { Object.defineProperty(navigator, 'userAgent', { get: function () { return ua + ' iPad'; }, configurable: true }); } catch (e) {} }
+    if (touch && window.matchMedia && !window.matchMedia.__ds) {
+      var real = window.matchMedia.bind(window);
+      var fake = function (q) {
+        var r = real(q), s = String(q).replace(/\s+/g, ''), v = null;
+        if (/\((any-)?pointer:coarse\)/.test(s) || /\((any-)?hover:none\)/.test(s)) v = true;
+        else if (/\(pointer:fine\)/.test(s) || /\(hover:hover\)/.test(s) || /\(any-pointer:fine\)/.test(s)) v = false;
+        if (v === null || /,|\band\b|not/.test(s)) return r;
+        var o = { matches: v, media: r.media, onchange: null };
+        ['addEventListener', 'removeEventListener', 'addListener', 'removeListener', 'dispatchEvent'].forEach(function (k) { o[k] = function () { try { return r[k].apply(r, arguments); } catch (e) {} }; });
+        return o;
+      };
+      fake.__ds = 1; window.matchMedia = fake;
+    }
+  } catch (e) {}
+})();
 (function () {
   var OK = /^(aseraasaad09-oss\.github\.io|localhost|127\.0\.0\.1|\[::1\])$/i;
   var h = location.hostname;
@@ -88,7 +120,7 @@
   // V2.24.0: the «⚙ Settings center» look + healthy-play settings on every page (ds_look.js)
   try {
     var gl = document.currentScript && document.currentScript.src;
-    if (gl && !window.DS_LOOK && !/[?&]embed/.test(location.search)) { var sl = document.createElement('script'); sl.src = gl.replace(/guard\.js(\?.*)?$/, 'ds_look.js?v=V05'); (document.head || document.documentElement).appendChild(sl); }
+    if (gl && !window.DS_LOOK && !/[?&]embed/.test(location.search)) { var sl = document.createElement('script'); sl.src = gl.replace(/guard\.js(\?.*)?$/, 'ds_look.js?v=V06'); (document.head || document.documentElement).appendChild(sl); }
   } catch (e) {}
   // V2.17 (14/12): button feel + game-controller support on every page (ds_feel.js)
   try {
