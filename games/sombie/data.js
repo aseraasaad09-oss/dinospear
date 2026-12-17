@@ -82,7 +82,7 @@
     saviors: ['المنقذين', 'Saviors'], nightmares: ['الكوابيس', 'Nightmares'], charms: ['حماية الطفل', 'Child charms'],
     allnight: ['ليلة كل الكوابيس!', 'Night of All Nightmares!'], allnightT: ['نادرة جدًا — بتيجي بس لما معاك منقذ قوي', 'Very rare — only comes when you have a strong savior'],
     quick: ['سريعة', 'Quick'], full: ['كل الإعدادات', 'All settings'],
-    view: ['شكل اللعبة', 'Game view'], view2d: ['2D', '2D'], viewMix: ['شخصية مسطحة + عالم 3D', 'Flat hero + 3D world'], view3d: ['3D كامل', 'Full 3D'],
+    view: ['الأبعاد', 'Dimensions'], view2d: ['2D مسطح', '2D flat'], viewMix: ['ورقي 2.5D', 'Paper 2.5D'], view3d: ['3D كامل', 'Full 3D'],
     viewNote: ['بيتغير في كل ألعاب DINOSPEAR', 'Changes it in every DINOSPEAR game'],
     sfx: ['المؤثرات', 'Effects'], music: ['المزيكا', 'Music'], vib: ['الاهتزاز', 'Vibration'], btn: ['حجم الزراير', 'Button size'], layout: ['ترتيب الشاشة', 'Screen layout'],
     lang: ['اللغة', 'Language'], quality: ['الجودة', 'Quality'], nums: ['أرقام الضرب', 'Damage numbers'], cam: ['بُعد الكاميرا', 'Camera distance'],

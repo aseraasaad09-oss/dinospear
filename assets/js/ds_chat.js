@@ -73,7 +73,7 @@
   // ---------- network ----------
   function netReady(cb) {
     if (window.DSNet && DSNet.client) return cb();
-    var s = document.createElement('script'); s.src = ROOT + 'assets/js/ds_net.js?v=V12'; s.onload = function () { if (window.DSNet) cb(); }; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = ROOT + 'assets/js/ds_net.js?v=V13'; s.onload = function () { if (window.DSNet) cb(); }; document.head.appendChild(s);
   }
   var connecting = false;
   function connect() {

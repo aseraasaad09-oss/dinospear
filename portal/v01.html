@@ -80,7 +80,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050816;color:#fff;fon
   <div id="svb"></div>
 </div></div>
 <div id="toast" class="glass"></div>
-<script src="../assets/js/ds_net.js?v=V12"></script>
+<script src="../assets/js/ds_net.js?v=V13"></script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -400,5 +400,5 @@ addEventListener('pageshow', e => { if (e.persisted) { $('flash').style.opacity 
 if (/[#&]servers\b/.test(location.hash)) setTimeout(() => { skipIntro(); openSv(null); }, 400);
 window.DS_PORTAL = { gates: GATES, enter: id => enter(GATES.find(g => g.id === id)), openSv, me };
 </script>
-<script src="../assets/js/ds_ver.js?v=V23"></script>
+<script src="../assets/js/ds_ver.js?v=V25"></script>
 </body></html>
