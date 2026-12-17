@@ -1,14 +1,16 @@
 {
- "v": "V124",
- "ver": "V2.33.2",
+ "v": "V125",
+ "ver": "V2.34.0",
  "date": "2026-12-17",
  "ar": [
-  "✨ RY الجولة 3: صفحة «من غير نت» وصفحة «النسخة المحلية» بقوا بالشكل الجديد، وشغالين من غير نت برضه",
-  "🌙 مقالة DINOSPEAR في الوضع الليلي بقت بألوان الشكل الجديد وخط Cairo، والكروت بتتحرك لما تقف عليها"
+  "☕ بعد كل جيم وانت راجع للقايمة بتظهر «استراحة»: ملخص الجيم (كسبت ولا خسرت والنقط)، وعرض النهارده، وزرار «كمّل على طول» لو مش عايز تستريح",
+  "🎁 «لعبة النهارده»: كل يوم لعبة مختلفة، العب منها جيم واحد وخد 5 🪙 زيادة مرة في اليوم",
+  "📐 ملف DESIGN.md فيه قواعد الشكل الجديد: الألوان والخط والمقاسات والحركة"
  ],
  "en": [
-  "✨ RY round 3: the «No internet» page and the «Local copy» page are in the new look, and they still work with no internet",
-  "🌙 The DINOSPEAR article in night mode uses the new look's colours and the Cairo font, and its cards move when you point at them"
+  "☕ After every game, back on the menu, a «Break» screen shows: the round's summary (won or lost, points), today's offer, and a «Continue now» button if you don't want a break",
+  "🎁 «Game of the day»: a different game each day, play one round of it and get 5 extra 🪙 once a day",
+  "📐 DESIGN.md has the rules of the new look: colours, font, sizes and motion"
  ],
- "features": 2
+ "features": 3
 }
