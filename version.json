@@ -1,22 +1,22 @@
 {
- "v": "V112",
- "ver": "V2.29.0",
- "date": "2026-12-16",
+ "v": "V113",
+ "ver": "V2.30.0",
+ "date": "2026-12-17",
  "ar": [
-  "🗼 برج الألعاب الجديد: شخصيتك فلات ماشية في عالم 3D، كل الألعاب (84 لعبة) مرصوصة، وكل 10 ألعاب سلّمة بتطلعك للدور اللي فوق",
-  "🏆 أول صالة في البرج فيها أكتر 3 ألعاب اتلعبت النهارده من كل اللاعيبة",
-  "🌐 لوحة أونلاين جديدة: لوحدي، مع أصحابي، مع اللي جنبي، و«مع أي حد» بيظهر بس لما يكون فيه ناس فعلًا + كل السيرفرات الشغالة",
-  "📥 نزّل البرنامج كله مرة واحدة ويفتح من غير نت (والبرنامج المتثبت بينزّل نفسه لوحده على الواي فاي)",
-  "🎬 فيديوهات شرح جوه البرنامج بصوت، و🆕 تسجيل حساب جديد خطوة بخطوة — والأسامي العربي بقت تتسجل",
-  "👆 اتصلحت مشكلة إن الزراير ساعات مابتدوسش على الموبايل"
+  "🔵🔴 «سومبي» اتعملت من جديد تاني: قبل كل قتال مشهد منقذك قصاد الكابوس (VS) بيتقفل على الشاشة",
+  "🏆 شاشة النتيجة الجديدة: المنقذ والكابوس، الفلوس بتتعد قدامك، وكروت للقلوب والوقت وعدد مرات الفوز",
+  "⏸ وقفة جديدة: صورة منقذك وصحة الطفل، وزراير سريعة للصوت والمزيكا والاهتزاز",
+  "✨ حركة أكتر: موجة على كل زرار، عدّاد كومبو للضربات، وثانية بطيئة لما قلب الكابوس يتكسر",
+  "⚙ الإعدادات: اختيار بضغطة (ناعمة / متوازنة / أجمل شكل)، بحث في الإعدادات، حجم الكلام، وألوان واضحة جدًا",
+  "👥 اللي بيدخل لعبة شغالة وقت العجلة بيدخل اللعب على طول بدل ما يفضل مستني"
  ],
  "en": [
-  "🗼 New games tower: your flat hero walks a 3D world, every game (84) in rows, and a staircase every 10 games takes you up a floor",
-  "🏆 The first hall shows the 3 games everyone played most today",
-  "🌐 New online panel: alone, with friends, near me, and «with anyone» only when people are really on + every live server",
-  "📥 Download the whole program once and it opens with no internet (the installed app saves itself on Wi-Fi)",
-  "🎬 How-to videos with voice inside the program, and 🆕 a step-by-step sign-up — Arabic names work now",
-  "👆 Fixed buttons sometimes not responding to taps on phones"
+  "🔵🔴 SOMBIE rebuilt again: a savior vs nightmare VS scene before every fight",
+  "🏆 New result screen: both fighters, coins count up, cards for hearts, time and wins",
+  "⏸ New pause card: your savior, the child's health, quick sound / music / vibration buttons",
+  "✨ More motion: ripple on every button, hit combo counter, a slow-motion beat when a heart breaks",
+  "⚙ Settings: one-tap setups (smooth / balanced / beautiful), search, text size, high contrast",
+  "👥 Someone who joins a running game while the wheels spin now gets into the fight instead of waiting"
  ],
  "features": 6
 }
