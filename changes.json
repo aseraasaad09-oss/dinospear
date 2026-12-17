@@ -1,5 +1,21 @@
 [
  {
+  "v": "V113",
+  "ver": "V2.29.1",
+  "date": "2026-12-17",
+  "ar": [
+   "🎮 مناطق الألعاب بتفتح على طول: مابقتش ترجّعك لصفحة الدخول",
+   "📱 التليفون بيفتح شكل الموبايل دايمًا، حتى لو اخترت شكل اللابتوب على الكمبيوتر بنفس الحساب",
+   "💬 ديسكورد ويوتيوب وتيك توك ظاهرين في الصفحة الرئيسية، على الموبايل واللابتوب"
+  ],
+  "en": [
+   "🎮 Game zones open right away: no more bounce back to the sign-in page",
+   "📱 Phones always open the phone look, even if the same account picked the laptop look on a computer",
+   "💬 Discord, YouTube and TikTok are on the home page, on phones and laptops"
+  ],
+  "features": 4
+ },
+ {
   "v": "V112",
   "ver": "V2.29.0",
   "date": "2026-12-16",

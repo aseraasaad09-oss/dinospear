@@ -42,6 +42,8 @@
   function applyLayout() {
     document.body.className = document.body.className.replace(/\b(lay\d|touch|desk)\b/g, '').replace(/\s+/g, ' ').trim() + ' lay' + PREF.lay() + (TOUCH ? ' touch' : ' desk');
     document.documentElement.style.setProperty('--big', PREF.big());
+    document.documentElement.style.setProperty('--ts', +g('sb_ts', '1') || 1);
+    document.body.classList.toggle('hc', g('sb_hc', '0') === '1');
   }
   function buzz(ms) { if (PREF.vib() && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
 
@@ -135,7 +137,7 @@
   function fixCode(v) { var o = ''; v = String(v || ''); for (var i = 0; i < v.length; i++) o += AR_KEYS[v[i]] || v[i]; return o.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); }
 
   // ---------- offline: save every file of the game the first time it opens with internet ----------
-  var PACK_V = 'sombie-v2', MODELS = ['child'].concat(D.SAV.map(function (s) { return s.id; }), D.MON.map(function (m) { return m.id; }));
+  var PACK_V = 'sombie-v3', MODELS = ['child'].concat(D.SAV.map(function (s) { return s.id; }), D.MON.map(function (m) { return m.id; }));
   var R3D_V = 'V02';
   var PACK = ['./', 'index.html', 'r3d.js?v=' + R3D_V, 'data.js', 'sim.js', 'sprites.js', 'game.js', 'r3d.js'].concat([].slice.call(document.scripts).map(function (s) { return s.getAttribute('src'); }).filter(function (u) { return u && !/^https?:/.test(u); })).concat([
     'lib/three.module.min.js', 'lib/addons/loaders/GLTFLoader.js', 'lib/addons/utils/SkeletonUtils.js', 'lib/addons/utils/BufferGeometryUtils.js', '../../assets/img/favicon-64.png'])
@@ -286,6 +288,8 @@
     Object.keys(spin.picks).forEach(function (id) { if (G.members[id]) G.sim.addPlayer(id, G.members[id].name, spin.picks[id].sav, spin.picks[id].lvl); });
     G.spin = spin; G.phase = 'play'; advertise();
     enterPlay(G.sim.obs, spin);
+    // people who came in while the wheels and the reveal were running join now
+    Object.keys(G.members).forEach(function (id) { if (id !== ME && !G.sim.players[id] && !spin.picks[id]) joinMidGame(id); });
   }
   function joinMidGame(id) {
     var R = Sim.rng((Math.random() * 1e9) | 0), p = pickSav(G.members[id], R);
@@ -357,7 +361,7 @@
         var m = D.mon(spin.mon); $('#rr').classList.add('on');
         if (spin.allnight) { $('#rr').innerHTML = '<b class="red allnight">🌑 ' + T('allnight') + '</b><small>' + esc(T('allnightT')) + '</small>'; SFX.snatch(); flash('#ff1030'); }
         else { $('#rr').innerHTML = '<img src="' + sprURL(m.id) + '" alt=""><b>' + esc(nm(m)) + '</b><small>' + T('lvl') + ' ' + spin.lvl + ' · ' + esc(abName(m.ab)) + '</small>'; SFX.mab(); }
-        setTimeout(done, 1500);
+        setTimeout(function () { reveal(mine.sav, spin, done); }, 700);
       });
     }, 350);
   }
@@ -396,6 +400,17 @@
     };
   })();
   function fxAt(x, z, h) { if (!G.rend) return null; var q = G.rend.project(x, h == null ? 1.2 : h, z); return q && q.on !== false ? q : null; }
+  // savior vs nightmare: a short cinematic before every fight (timers, so a hidden tab still moves on)
+  function reveal(savId, spin, done) {
+    var s = D.sav(savId), m = D.mon(spin.mon), an = spin.allnight, d = document.createElement('div'); d.id = 'reveal';
+    d.innerHTML = '<div class="half hb"><img src="' + sprURL(s.id) + '" alt=""><b>' + esc(nm(s)) + '</b><small>✨ ' + esc(abName(s.ab)) + ' · ' + T('lvl') + ' ' + ((spin.picks[ME] || {}).lvl || 1) + '</small></div>' +
+      '<div class="half hr">' + (an ? '<b style="font-size:clamp(40px,12vw,80px)">🌑</b><b>' + esc(T('allnight')) + '</b>' : '<img src="' + sprURL(m.id) + '" alt=""><b>' + esc(nm(m)) + '</b><small>⚠ ' + esc(abName(m.ab)) + ' · ' + T('lvl') + ' ' + spin.lvl + '</small>') + '</div><div class="rvs">VS</div>';
+    document.body.appendChild(d); hideUI();
+    tone(90, 0.5, 'sawtooth', 0.12, 0.4); setTimeout(function () { SFX.heart(); G.shake = 0; buzz(40); }, 550);
+    setTimeout(function () { var r = d.querySelector('.rvs'); if (r) { var q = r.getBoundingClientRect(); FX.burst(q.left + q.width / 2, q.top + q.height / 2, ['#fff', '#a06bff', '#2b7bff', '#ff2d45'], 40, 1.6); } }, 700);
+    setTimeout(function () { d.className = 'out'; }, 1900);
+    setTimeout(function () { d.remove(); done(); }, 2250);
+  }
   function flash(col) { var f = $('#flash'); f.style.background = col; f.className = 'flash on'; setTimeout(function () { f.className = 'flash'; }, 450); }
   function Wheel(cv, items, kind) {
     var dpr = Math.min(2, devicePixelRatio || 1), size = cv.clientWidth || 260; cv.width = cv.height = size * dpr;
@@ -549,6 +564,7 @@
   }
   function buildHUD(spin) {
     var mine = (spin.picks && spin.picks[ME]) || { sav: 'hassan' }, s = D.sav(mine.sav);
+    G.lastSav = mine.sav; G.lastMon = spin.mon; G.lastAN = !!spin.allnight; G.combo = 0; G.comboAt = 0;
     $('#abIcon').textContent = { heal: '💚', cry: '📣', smoke: '💨', hook: '🪝', whirl: '🌀', spirit: '🦊', slash: '🌊', smash: '💥', shield: '🛡' }[s.ab] || '✨';
     $('#abBtn').title = abName(s.ab); $('#abLbl').textContent = abName(s.ab);
     $('#atkLbl').textContent = T('atk'); $('#dashLbl').textContent = T('dash');
@@ -588,6 +604,7 @@
     if (G.role === 'host' && G.sim) {
       var me = G.sim.players[ME]; if (me) { me.inp.mx = inp.mx; me.inp.mz = inp.mz; me.inp.atk = inp.atk; if (inp.abl) me.inp.abl = 1; if (inp.dash) me.inp.dash = 1; }
       inp.abl = inp.dash = 0;
+      if (G.stopT > 0) { G.stopT -= dt; dt *= 0.12; }
       G.acc = (G.acc || 0) + dt; while (G.acc >= 1 / 60) { G.sim.step(1 / 60); G.acc -= 1 / 60; }
       var sn = G.sim.snap(); events = sn.e; G.netEv = G.netEv.concat(events);
       if (G.room && now - G.snapT > 100) { G.snapT = now; sn.e = G.netEv.splice(0); G.room.send('snap', sn); }
@@ -637,10 +654,11 @@
       else if (k === 'block') FX.ring(q.x, q.y, '#7fb4ff', 14);
       else if (k === 'ab') FX.ring(q.x, q.y, '#ffe680', ev[3] === 'smash' ? 30 : 18);
     }
+    if (k === 'hit') { var nowC = performance.now(); G.combo = nowC - (G.comboAt || 0) < 1400 ? (G.combo || 0) + 1 : 1; G.comboAt = nowC; if (G.combo >= 3) { var ce = $('#combo'); ce.innerHTML = '×' + G.combo + '<small>' + TT('كومبو', 'combo') + '</small>'; ce.className = 'on'; void ce.offsetWidth; ce.className = 'on bump'; } }
     if (k === 'hit') { SFX.hit(); G.hurtT['m' + ev[4]] = 0.15; num(ev[1], ev[2], ev[3], '#ffe14d'); }
     else if (k === 'phit') { SFX.phit(); G.hurtT['p' + ev[4]] = 0.2; num(ev[1], ev[2], ev[3], '#ff5a5a'); if (ev[4] === ME) { G.shake = 0.6; buzz(30); } }
     else if (k === 'chit') { SFX.chit(); num(ev[1], ev[2], ev[3], '#ff9d2e'); G.shake = Math.max(G.shake, 0.3); }
-    else if (k === 'heart') { SFX.heart(); G.shake = 1; flash('rgba(255,40,80,.35)'); }
+    else if (k === 'heart') { if (!G.room && g('ds_motion', 'full') !== 'less') G.stopT = 0.14; SFX.heart(); G.shake = 1; flash('rgba(255,40,80,.35)'); }
     else if (k === 'swing') SFX.swing(); else if (k === 'shoot') SFX.shoot();
     else if (k === 'ab') { SFX.ab(); if (ev[3] === 'smash') G.shake = 1.2; }
     else if (k === 'mab') { SFX.mab(); var m = D.MON.filter(function (x) { return x.ab === ev[3]; })[0]; if (m) banner('⚠ ' + nm(m) + ': ' + abName(ev[3])); }
@@ -709,6 +727,7 @@
     $('#childBar').style.width = Math.max(0, v.c.hp) + '%'; $('#childBar').className = 'fill' + (v.c.hp < 35 ? ' low' : '');
     $('#childHp').textContent = Math.max(0, Math.round(v.c.hp));
     HUD.classList.toggle('low', v.c.hp < 35 && v.c.hp > 0);
+    if (G.combo && performance.now() - G.comboAt > 1400) { G.combo = 0; $('#combo').className = ''; }
     var left = Math.max(0, Math.ceil((v.dw || 150) - v.t)); $('#dawn').textContent = (left > 20 ? '🌙 ' : '🌅 ') + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
     var alive = v.m.filter(function (m) { return !(m.fl & 16); });
     if (v.an) G.monH = null, $('#monName').textContent = '🌑 ' + T('allnight') + ' · ' + alive.length + '/' + D.MON.length;
@@ -734,11 +753,13 @@
     else coins = r.win ? (r.why === 'dawn' ? 40 : 90) + (v.hb || 0) * 8 : 10 + (v.hb || 0) * 5;
     SAVE.coins += coins; SAVE.games++; if (r.win) SAVE.wins++; else SAVE.losses++; save();
     musicStop(); HUD.hidden = true; r.win ? SFX.win() : SFX.lose(); HUD.classList.remove('low');
+    setTimeout(function () { var e = $('#cUp'), n = 0, st = Math.max(1, Math.ceil(coins / 30)); if (!e) return; var iv = setInterval(function () { n = Math.min(coins, n + st); if (!e.isConnected) { clearInterval(iv); return; } e.textContent = n; if (n % (st * 3) === 0) SFX.tick(); if (n >= coins) clearInterval(iv); }, 30); }, 350);
     if (!v._again) setTimeout(function () { if (r.win) FX.confetti(['#ffd030', '#2b7bff', '#ff2d55', '#3bff8a', '#fff']); else FX.rise(innerWidth / 2, innerHeight * 0.3, '💀', 4); }, 250);
     if (G.role === 'host') { G.phase = 'end'; advertise(); }
     var why = r.win ? (r.why === 'dawn' ? T('winDawn') : '') : (r.why === 'taken' ? T('loseTaken') : T('loseHp'));
     screen('<div class="result ' + (r.win ? 'win' : 'lose') + '"><div class="trophy">' + (r.win ? '🏆' : '💀') + '</div><h1>' + (r.win ? T('win') : T('lose')) + '</h1>' + (why ? '<p>' + esc(why) + '</p>' : '') +
-      '<p class="coins big">+' + coins + ' 🪙</p><p class="stat">💔 ' + (r.hearts || 0) + ' ' + T('hearts') + ' · ⏱ ' + (r.t || 0) + 's</p>' +
+      (G.lastSav ? '<div class="who"><img class="s" src="' + sprURL(G.lastSav) + '" alt="">' + (G.lastAN ? '' : '<img class="n" src="' + sprURL(G.lastMon) + '" alt="">') + '</div>' : '') +
+      '<p class="coins big">+<span id="cUp">0</span> 🪙</p><div class="rcards"><div class="rcard"><i>💔</i><b>' + (r.hearts || 0) + '</b><small>' + T('hearts') + '</small></div><div class="rcard"><i>⏱</i><b>' + (r.t || 0) + 's</b><small>' + TT('الوقت', 'Time') + '</small></div><div class="rcard"><i>🏆</i><b>' + SAVE.wins + '/' + SAVE.games + '</b><small>' + TT('فوز / لعب', 'Wins / games') + '</small></div></div>' +
       '<div class="menu">' + (G.role === 'client' ? '<p class="note">' + esc(T('waiting')) + '</p>' : '<button class="b big play" data-act="again">🔁 ' + T('again') + '</button>') +
       '<div class="row2"><button class="b" data-act="rest">😌 ' + T('rest') + '</button><button class="b" data-act="shop2">🛒 ' + T('shop') + '</button></div><button class="b ghost" data-act="leave">🏠 ' + T('home') + '</button></div></div>', 'center glass');
   }
@@ -801,30 +822,36 @@
   function tg(key, onV, offV, cur, label) { var on = String(cur) === String(onV); return '<div class="set row"><b>' + label + '</b><button class="tg' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(label.replace(/<[^>]+>/g, '')) + '" data-act="tg" data-k="' + key + '" data-v="' + (on ? offV : onV) + '"></button></div>'; }
   function rng(key, min, max, step, cur, label, fmt) { return '<div class="set"><b>' + label + '</b><div class="rng"><input type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + cur + '" data-k="' + key + '" data-f="' + fmt + '" aria-label="' + esc(label.replace(/<[^>]+>/g, '')) + '"><b>' + rfmt(fmt, cur) + '</b></div></div>'; }
   function rfmt(f, v) { v = +v; return f === 'pct' ? (v <= 0 ? T('off') : Math.round(v * 100) + '%') : f === 'x' ? '×' + v.toFixed(2) : String(v); }
+  var setQ = '';
   function settings(back) {
     G.setBack = back || G.setBack || 'home';
-    var h = '';
-    if (setTab === 'quick') {
-      var vw = PREF.view();
-      h += '<div class="set"><b>🧊 ' + T('view') + '</b><div class="vcards">' + [['2d', '🖼', T('view2d')], ['mix', '🧍', T('viewMix')], ['3d', '🧊', T('view3d')]].map(function (o) { return '<button class="vcard' + (vw === o[0] ? ' on' : '') + '" data-act="opt" data-k="ds_gfx_mode" data-v="' + o[0] + '"><i>' + o[1] + '</i>' + esc(o[2]) + '</button>'; }).join('') + '</div><small>' + esc(T('viewNote')) + '</small></div>';
-      h += rng('ds_vol_fx', 0, 1, 0.05, PREF.fx(), '🔊 ' + T('sfx'), 'pct');
-      h += rng('ds_vol_mu', 0, 1, 0.05, PREF.mu(), '🎵 ' + T('music'), 'pct');
-      h += tg('ds_l_haptic', 'on', 'off', g('ds_l_haptic', 'on'), '📳 ' + T('vib'));
-      h += rng('ds_big', 0.8, 1.5, 0.05, PREF.big(), '🕹 ' + T('btn'), 'x');
-      h += '<div class="set"><b>📐 ' + T('layout') + '</b><div class="lays">' + D.W.lay.map(function (l, i) { return '<button class="lay l' + i + (PREF.lay() === i ? ' on' : '') + '" data-act="opt" data-k="sb_lay" data-v="' + i + '" aria-label="' + esc(EN ? l[1] : l[0]) + '"><span class="j"></span><span class="k"></span><em>' + esc(EN ? l[1] : l[0]) + '</em></button>'; }).join('') + '</div></div>';
-    } else {
-      h += '<div class="set"><b>🌐 ' + T('lang') + '</b><div class="chs">' + opt('aser_lang', 'ar', 'عربي', g('aser_lang', 'ar')) + opt('aser_lang', 'en', 'English', g('aser_lang', 'ar')) + '</div></div>';
-      h += '<div class="set"><b>📊 ' + T('quality') + '</b><div class="chs">' + opt('ds_q', 0, T('high'), PREF.q()) + opt('ds_q', 1, T('mid'), PREF.q()) + opt('ds_q', 2, T('low'), PREF.q()) + '</div></div>';
-      h += rng('sb_cam', 0.7, 1.4, 0.05, PREF.cam(), '🎥 ' + T('cam'), 'x');
-      h += tg('sb_nums', '1', '0', g('sb_nums', '1'), '🔢 ' + T('nums'));
-      h += tg('ds_motion', 'full', 'less', g('ds_motion', 'full'), '✨ ' + TT('حركة وتأثيرات كاملة', 'Full motion & effects'));
-      if (NET.online()) h += tg('sb_open', '1', '0', g('sb_open', '1'), '🌍 ' + T('openGames'));
-      h += '<div class="set row"><b>⚙ DINOSPEAR</b><a class="ch" href="../../app/settings.html">' + TT('مركز الإعدادات', 'Settings center') + ' ↗</a></div>';
-      h += '<div class="set row"><b>↺ ' + TT('رجّع إعدادات سومبي', 'Default SOMBIE settings') + '</b><button class="ch" data-act="defaults">' + TT('رجّع', 'Reset') + '</button></div>';
-      h += '<div class="set row"><b>🗑 ' + T('reset') + '</b><button class="ch bad" data-act="reset">' + T('reset') + '</button></div>';
-    }
-    screen(topbar(T('set'), G.setBack) + '<div class="tabs"><button class="tab' + (setTab === 'quick' ? ' on' : '') + '" data-act="stab" data-t="quick">⚡ ' + T('quick') + '</button><button class="tab' + (setTab === 'full' ? ' on' : '') + '" data-act="stab" data-t="full">🧰 ' + T('full') + '</button></div>' +
-      '<div class="sets">' + h + '</div>');
+    var vw = PREF.view(), qq = String(PREF.q()), mo = g('ds_motion', 'full');
+    var cur = qq === '2' && mo === 'less' && vw === 'mix' ? 'smooth' : qq === '1' && mo === 'full' && vw === '3d' ? 'bal' : qq === '0' && mo === 'full' && vw === '3d' ? 'pretty' : '';
+    var quick = '<div class="set"><b>🎚 ' + TT('اختار بضغطة', 'One-tap setup') + '</b><div class="presets">' + [['smooth', '⚡', TT('ناعمة', 'Smooth'), TT('للموبايل البطيء', 'For slow phones')], ['bal', '⚖', TT('متوازنة', 'Balanced'), TT('لمعظم الأجهزة', 'Most devices')], ['pretty', '💎', TT('أجمل شكل', 'Beautiful'), TT('للأجهزة القوية', 'Strong devices')]].map(function (o) { return '<button class="preset' + (cur === o[0] ? ' on' : '') + '" data-act="preset" data-v="' + o[0] + '"><i>' + o[1] + '</i><b>' + esc(o[2]) + '</b><small>' + esc(o[3]) + '</small></button>'; }).join('') + '</div></div>';
+    quick += '<div class="set"><b>🧊 ' + T('view') + '</b><div class="vcards">' + [['2d', '🖼', T('view2d')], ['mix', '🧍', T('viewMix')], ['3d', '🧊', T('view3d')]].map(function (o) { return '<button class="vcard' + (vw === o[0] ? ' on' : '') + '" data-act="opt" data-k="ds_gfx_mode" data-v="' + o[0] + '"><i>' + o[1] + '</i>' + esc(o[2]) + '</button>'; }).join('') + '</div><small>' + esc(T('viewNote')) + '</small></div>';
+    quick += rng('ds_vol_fx', 0, 1, 0.05, PREF.fx(), '🔊 ' + T('sfx'), 'pct');
+    quick += rng('ds_vol_mu', 0, 1, 0.05, PREF.mu(), '🎵 ' + T('music'), 'pct');
+    quick += tg('ds_l_haptic', 'on', 'off', g('ds_l_haptic', 'on'), '📳 ' + T('vib'));
+    quick += rng('ds_big', 0.8, 1.5, 0.05, PREF.big(), '🕹 ' + T('btn'), 'x');
+    quick += '<div class="set"><b>📐 ' + T('layout') + '</b><div class="lays">' + D.W.lay.map(function (l, i) { return '<button class="lay l' + i + (PREF.lay() === i ? ' on' : '') + '" data-act="opt" data-k="sb_lay" data-v="' + i + '" aria-label="' + esc(EN ? l[1] : l[0]) + '"><span class="j"></span><span class="k"></span><em>' + esc(EN ? l[1] : l[0]) + '</em></button>'; }).join('') + '</div></div>';
+    var ts = +g('sb_ts', '1') || 1;
+    var full = '<div class="set"><b>🌐 ' + T('lang') + '</b><div class="chs">' + opt('aser_lang', 'ar', 'عربي', g('aser_lang', 'ar')) + opt('aser_lang', 'en', 'English', g('aser_lang', 'ar')) + '</div></div>';
+    full += '<div class="set"><b>🔠 ' + TT('حجم الكلام', 'Text size') + '</b><div class="tsz">' + [0.9, 1, 1.15, 1.3].map(function (x, i) { return '<button class="' + (ts === x ? 'on' : '') + '" data-act="opt" data-k="sb_ts" data-v="' + x + '" style="font-size:' + (12 + i * 3) + 'px">' + TT('أ', 'A') + '</button>'; }).join('') + '</div></div>';
+    full += tg('sb_hc', '1', '0', g('sb_hc', '0'), '🌗 ' + TT('ألوان واضحة جدًا', 'High contrast'));
+    full += '<div class="set"><b>📊 ' + T('quality') + '</b><div class="chs">' + opt('ds_q', 0, T('high'), PREF.q()) + opt('ds_q', 1, T('mid'), PREF.q()) + opt('ds_q', 2, T('low'), PREF.q()) + '</div></div>';
+    full += rng('sb_cam', 0.7, 1.4, 0.05, PREF.cam(), '🎥 ' + T('cam'), 'x');
+    full += tg('sb_nums', '1', '0', g('sb_nums', '1'), '🔢 ' + T('nums'));
+    full += tg('ds_motion', 'full', 'less', mo, '✨ ' + TT('حركة وتأثيرات كاملة', 'Full motion & effects'));
+    if (NET.online()) full += tg('sb_open', '1', '0', g('sb_open', '1'), '🌍 ' + T('openGames'));
+    full += '<div class="set row"><b>⚙ DINOSPEAR</b><a class="ch" href="../../app/settings.html">' + TT('مركز الإعدادات', 'Settings center') + ' ↗</a></div>';
+    full += '<div class="set row"><b>↺ ' + TT('رجّع إعدادات سومبي', 'Default SOMBIE settings') + '</b><button class="ch" data-act="defaults">' + TT('رجّع', 'Reset') + '</button></div>';
+    full += '<div class="set row"><b>🗑 ' + T('reset') + '</b><button class="ch bad" data-act="reset">' + T('reset') + '</button></div>';
+    screen(topbar(T('set'), G.setBack) + '<input class="search setq" id="setQ" type="search" placeholder="🔍 ' + esc(TT('دوّر في الإعدادات', 'Search settings')) + '" value="' + esc(setQ) + '">' +
+      '<div class="tabs"' + (setQ ? ' hidden' : '') + '><button class="tab' + (setTab === 'quick' ? ' on' : '') + '" data-act="stab" data-t="quick">⚡ ' + T('quick') + '</button><button class="tab' + (setTab === 'full' ? ' on' : '') + '" data-act="stab" data-t="full">🧰 ' + T('full') + '</button></div>' +
+      '<div class="sets">' + (setQ ? quick + full : setTab === 'quick' ? quick : full) + '</div><p class="note" id="setNone" hidden>' + esc(T('none')) + '</p>');
+    function filt() { var q = setQ.trim().toLowerCase(), n = 0; [].forEach.call(document.querySelectorAll('.sets .set'), function (el) { var hit = !q || el.textContent.toLowerCase().indexOf(q) >= 0 || (el.innerHTML.toLowerCase().indexOf(q) >= 0); el.classList.toggle('hide', !hit); if (hit) n++; }); $('#setNone').hidden = n > 0; }
+    filt();
+    var si = $('#setQ'); si.addEventListener('input', function () { var had = !!setQ; setQ = si.value; if (!!setQ !== had) { settings(); var n = $('#setQ'); n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) {} } else filt(); });
     [].forEach.call(document.querySelectorAll('.rng input'), function (inp) {
       inp.addEventListener('input', function () {
         var k = inp.getAttribute('data-k'); sset(k, inp.value); inp.nextElementSibling.textContent = rfmt(inp.getAttribute('data-f'), inp.value);
@@ -893,12 +920,26 @@
   holdBtn($('#atkBtn'), 'atk'); holdBtn($('#abBtn'), 'abl', true); holdBtn($('#dashBtn'), 'dash', true);
   function pause() {
     G.paused = true;
-    var m = $('#modal'); m.hidden = false;
-    m.innerHTML = '<div class="mbox menu"><h2>⏸ ' + T('pause') + '</h2>' + (G.room ? '<p class="note">' + TT('اللعبة أونلاين — مكملة وانت واقف', 'Online game — it keeps going') + '</p>' : '') +
+    var m = $('#modal'); m.hidden = false; var v = G.view, me = v && v.p.filter(function (p) { return p.id === ME; })[0], sv = D.sav((me && me.sav) || G.lastSav || 'hassan');
+    var fxOn = PREF.fx() > 0, muOn = PREF.mu() > 0, vbOn = PREF.vib();
+    m.innerHTML = '<div class="mbox menu"><h2>⏸ ' + T('pause') + '</h2>' +
+      '<div class="pcard"><img src="' + sprURL(sv.id) + '" alt=""><div class="pi"><span>' + esc(nm(sv)) + '</span>' +
+      '<span>👶 <span class="hpbar" style="display:inline-block;width:60%;vertical-align:middle"><span class="fill" style="display:block;width:' + Math.max(0, v ? v.c.hp : 100) + '%"></span></span></span>' +
+      '<small>⏱ ' + Math.round(v ? v.t : 0) + 's · 💔 ' + (v && v.hb || 0) + '</small></div></div>' +
+      (G.room ? '<p class="note">' + TT('اللعبة أونلاين — مكملة وانت واقف', 'Online game — it keeps going') + '</p>' : '') +
+      '<div class="pquick"><button class="' + (fxOn ? 'on' : '') + '" data-act="pq" data-k="ds_vol_fx" data-v="' + (fxOn ? 0 : 1) + '">' + (fxOn ? '🔊' : '🔇') + ' ' + T('sfx') + '</button>' +
+      '<button class="' + (muOn ? 'on' : '') + '" data-act="pq" data-k="ds_vol_mu" data-v="' + (muOn ? 0 : 1) + '">🎵 ' + T('music') + '</button>' +
+      '<button class="' + (vbOn ? 'on' : '') + '" data-act="pq" data-k="ds_l_haptic" data-v="' + (vbOn ? 'off' : 'on') + '">📳 ' + T('vib') + '</button></div>' +
       '<button class="b big play" data-act="resume">▶ ' + T('resume') + '</button><button class="b" data-act="psettings">⚙ ' + T('set') + '</button><button class="b ghost" data-act="leave">🚪 ' + T('quit') + '</button></div>';
   }
   $('#pauseBtn').addEventListener('click', pause);
 
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest('.b,.ch,.tab,.vcard,.preset,.pquick button,.lay'); if (!b || g('ds_motion', 'full') === 'less') return;
+    var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), sp = document.createElement('span'); sp.className = 'rip';
+    sp.style.width = sp.style.height = d + 'px'; sp.style.left = (e.clientX - r.left - d / 2) + 'px'; sp.style.top = (e.clientY - r.top - d / 2) + 'px';
+    b.appendChild(sp); setTimeout(function () { sp.remove(); }, 520);
+  });
   // ---------- one click handler for every button ----------
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
@@ -926,6 +967,8 @@
       case 'settings': settings('home'); break;
       case 'psettings': $('#modal').hidden = true; G.paused = true; HUD.hidden = true; settings('ingame'); break;
       case 'ingame': hideUI(); HUD.hidden = false; G.paused = false; if (G.rend && G.rend.mode !== PREF.view()) makeRenderer(G.obs); break;
+      case 'pq': sset(b.getAttribute('data-k'), b.getAttribute('data-v')); if (b.getAttribute('data-k') === 'ds_vol_mu') { musicStop(); if (PREF.mu() > 0) musicStart(); } pause(); break;
+      case 'preset': var PR = { smooth: { ds_q: '2', ds_motion: 'less', ds_gfx_mode: 'mix' }, bal: { ds_q: '1', ds_motion: 'full', ds_gfx_mode: '3d' }, pretty: { ds_q: '0', ds_motion: 'full', ds_gfx_mode: '3d' } }[b.getAttribute('data-v')]; Object.keys(PR).forEach(function (k) { sset(k, PR[k]); }); applyLayout(); toast('✓ ' + b.querySelector('b').textContent); settings(); break;
       case 'resume': $('#modal').hidden = true; G.paused = false; G.last = performance.now(); break;
       case 'tab': shopTab = b.getAttribute('data-t'); shop(G.shopBack); break;
       case 'btab': bookTab = b.getAttribute('data-t'); book(); break;
@@ -943,7 +986,7 @@
         if (k === 'ds_gfx_mode' && G.rend && G.role && G.rend.mode !== val) { /* rebuilt when you go back to the game */ }
         applyLayout(); settings(); break;
       case 'tg': sset(b.getAttribute('data-k'), b.getAttribute('data-v')); applyLayout(); settings(); break;
-      case 'defaults': ['sb_lay', 'sb_nums', 'sb_cam', 'sb_open'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); applyLayout(); toast('↺ ' + TT('رجعت', 'Done')); settings(); break;
+      case 'defaults': ['sb_lay', 'sb_nums', 'sb_cam', 'sb_open', 'sb_ts', 'sb_hc'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); applyLayout(); toast('↺ ' + TT('رجعت', 'Done')); settings(); break;
       case 'reset': if (confirm(T('resetQ'))) { localStorage.removeItem('sombie_save'); location.reload(); } break;
     }
   });

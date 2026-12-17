@@ -1,16 +1,22 @@
 {
- "v": "V113",
- "ver": "V2.29.1",
+ "v": "V114",
+ "ver": "V2.30.0",
  "date": "2026-12-17",
  "ar": [
-  "🎮 مناطق الألعاب بتفتح على طول: مابقتش ترجّعك لصفحة الدخول",
-  "📱 التليفون بيفتح شكل الموبايل دايمًا، حتى لو اخترت شكل اللابتوب على الكمبيوتر بنفس الحساب",
-  "💬 ديسكورد ويوتيوب وتيك توك ظاهرين في الصفحة الرئيسية، على الموبايل واللابتوب"
+  "🔵🔴 «سومبي» اتعملت من جديد تاني: قبل كل قتال مشهد منقذك قصاد الكابوس (VS) بيتقفل على الشاشة",
+  "🏆 شاشة النتيجة الجديدة: المنقذ والكابوس، الفلوس بتتعد قدامك، وكروت للقلوب والوقت وعدد مرات الفوز",
+  "⏸ وقفة جديدة: صورة منقذك وصحة الطفل، وزراير سريعة للصوت والمزيكا والاهتزاز",
+  "✨ حركة أكتر: موجة على كل زرار، عدّاد كومبو للضربات، وثانية بطيئة لما قلب الكابوس يتكسر",
+  "⚙ الإعدادات: اختيار بضغطة (ناعمة / متوازنة / أجمل شكل)، بحث في الإعدادات، حجم الكلام، وألوان واضحة جدًا",
+  "👥 اللي بيدخل لعبة شغالة وقت العجلة بيدخل اللعب على طول بدل ما يفضل مستني"
  ],
  "en": [
-  "🎮 Game zones open right away: no more bounce back to the sign-in page",
-  "📱 Phones always open the phone look, even if the same account picked the laptop look on a computer",
-  "💬 Discord, YouTube and TikTok are on the home page, on phones and laptops"
+  "🔵🔴 SOMBIE rebuilt again: a savior vs nightmare VS scene before every fight",
+  "🏆 New result screen: both fighters, coins count up, cards for hearts, time and wins",
+  "⏸ New pause card: your savior, the child's health, quick sound / music / vibration buttons",
+  "✨ More motion: ripple on every button, hit combo counter, a slow-motion beat when a heart breaks",
+  "⚙ Settings: one-tap setups (smooth / balanced / beautiful), search, text size, high contrast",
+  "👥 Someone who joins a running game while the wheels spin now gets into the fight instead of waiting"
  ],
- "features": 4
+ "features": 6
 }
