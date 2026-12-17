@@ -120,7 +120,7 @@
   // V2.24.0: the «⚙ Settings center» look + healthy-play settings on every page (ds_look.js)
   try {
     var gl = document.currentScript && document.currentScript.src;
-    if (gl && !window.DS_LOOK && !/[?&]embed/.test(location.search)) { var sl = document.createElement('script'); sl.src = gl.replace(/guard\.js(\?.*)?$/, 'ds_look.js?v=V08'); (document.head || document.documentElement).appendChild(sl); }
+    if (gl && !window.DS_LOOK && !/[?&]embed/.test(location.search)) { var sl = document.createElement('script'); sl.src = gl.replace(/guard\.js(\?.*)?$/, 'ds_look.js?v=V09'); (document.head || document.documentElement).appendChild(sl); }
   } catch (e) {}
   // V2.17 (14/12): button feel + game-controller support on every page (ds_feel.js)
   try {
