@@ -33,6 +33,8 @@
   // ---------- settings ----------
   var PREF = {
     view: function () { var v = g('ds_gfx_mode', '3d'); return v === '2d' || v === 'mix' ? v : '3d'; },
+    // what is drawn: 2D, or flat characters in the 3D world (the 3D button), or the Blender models (only if picked)
+    rmode: function () { var v = PREF.view(); return v === '2d' ? '2d' : v === '3d' && g('sb_models', '0') === '1' ? '3d' : 'mix'; },
     fx: function () { return +g('ds_vol_fx', '1'); }, mu: function () { return +g('ds_vol_mu', '1'); },
     vib: function () { return g('ds_l_haptic', 'on') !== 'off'; }, big: function () { return +g('ds_big', '1') || 1; },
     lay: function () { return +g('sb_lay', '0') || 0; }, nums: function () { return g('sb_nums', '1') === '1'; },
@@ -137,8 +139,8 @@
   function fixCode(v) { var o = ''; v = String(v || ''); for (var i = 0; i < v.length; i++) o += AR_KEYS[v[i]] || v[i]; return o.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); }
 
   // ---------- offline: save every file of the game the first time it opens with internet ----------
-  var PACK_V = 'sombie-v3', MODELS = ['child'].concat(D.SAV.map(function (s) { return s.id; }), D.MON.map(function (m) { return m.id; }));
-  var R3D_V = 'V02';
+  var PACK_V = 'sombie-v4', MODELS = ['child'].concat(D.SAV.map(function (s) { return s.id; }), D.MON.map(function (m) { return m.id; }));
+  var R3D_V = 'V03';
   var PACK = ['./', 'index.html', 'r3d.js?v=' + R3D_V, 'data.js', 'sim.js', 'sprites.js', 'game.js', 'r3d.js'].concat([].slice.call(document.scripts).map(function (s) { return s.getAttribute('src'); }).filter(function (u) { return u && !/^https?:/.test(u); })).concat([
     'lib/three.module.min.js', 'lib/addons/loaders/GLTFLoader.js', 'lib/addons/utils/SkeletonUtils.js', 'lib/addons/utils/BufferGeometryUtils.js', '../../assets/img/favicon-64.png'])
     .concat(MODELS.map(function (id) { return 'models/' + id + '.glb'; }));
@@ -462,7 +464,7 @@
   // ---------- 2D view ----------
   function R2D(host, obs) {
     var cv = document.createElement('canvas'); cv.className = 'sb-2d'; host.appendChild(cv);
-    var ctx = cv.getContext('2d'), W = 1, H = 1, dpr = Math.min(2, devicePixelRatio || 1), cam = { x: 0, z: 0 }, sc = 30, fx = [];
+    var ctx = cv.getContext('2d'), W = 1, H = 1, dpr = Math.min(2, devicePixelRatio || 1), cam = { x: 0, z: 0 }, sc = 30, fx = [], FADE = {}, FLIP = {};
     var sand = document.createElement('canvas'); sand.width = sand.height = 256; (function (g2) { g2.fillStyle = '#6b5236'; g2.fillRect(0, 0, 256, 256); for (var i = 0; i < 900; i++) { g2.fillStyle = 'rgba(' + (150 + Math.random() * 60 | 0) + ',' + (110 + Math.random() * 50 | 0) + ',' + (70 + Math.random() * 30 | 0) + ',' + Math.random() * 0.3 + ')'; g2.fillRect(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 4, 2 + Math.random() * 3); } })(sand.getContext('2d'));
     var pat = ctx.createPattern(sand, 'repeat');
     function resize() { W = host.clientWidth || innerWidth; H = host.clientHeight || innerHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
@@ -472,7 +474,7 @@
     function draw(v, meId, dt, extra) {
       extra = extra || {};
       var me = v.p.filter(function (p) { return p.id === meId; })[0] || v.c, portrait = H > W;
-      sc = Math.min(W, H) / (portrait ? 13 : 16) / (extra.camDist || 1);
+      sc = Math.min(W, H) / (portrait ? 11 : 14) / (extra.camDist || 1);
       cam.x += (me.x - cam.x) * Math.min(1, dt * 6); cam.z += (me.z - cam.z) * Math.min(1, dt * 6);
       if (extra.shake) { cam.x += (Math.random() - 0.5) * extra.shake * 0.3; cam.z += (Math.random() - 0.5) * extra.shake * 0.3; }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -481,8 +483,13 @@
       ctx.save(); ctx.translate(o.x, o.y); ctx.scale(sc / 30, sc / 30); ctx.fillStyle = pat; ctx.beginPath(); ctx.arc(0, 0, (Sim.ARENA + 3) * 30, 0, 7); ctx.fill(); ctx.restore();
       ctx.strokeStyle = '#9c7650'; ctx.lineWidth = sc * 0.6; ctx.beginPath(); ctx.arc(o.x, o.y, (Sim.ARENA + 0.6) * sc, 0, 7); ctx.stroke();
       // things on the ground first, tall things are drawn with the characters (sorted by depth)
-      var draws = [];
-      obs.forEach(function (ob) { draws.push({ z: ob.z + (ob.d ? ob.d / 2 : ob.r), f: function () { drawObs(ob); } }); });
+      var draws = [], who = [v.c].concat(v.p.filter(function (p) { return !p.dead; }), v.m.filter(function (m) { return !(m.fl & 16); }));
+      obs.forEach(function (ob) {
+        var hideR = ob.k === 'palm' ? 1.9 : ob.k === 'house' ? ob.w / 2 + 0.4 : ob.k === 'pillar' ? 1 : 0, back = ob.k === 'palm' ? 4 : ob.k === 'house' ? ob.d / 2 + 2.6 : 2;
+        var cover = hideR && who.some(function (w) { var dz = ob.z - w.z; return dz > 0.05 && dz < back && Math.abs(ob.x - w.x) < hideR; });
+        var key = 'o' + ob.x + ',' + ob.z; FADE[key] = (FADE[key] == null ? 1 : FADE[key]) + ((cover ? 0.32 : 1) - (FADE[key] == null ? 1 : FADE[key])) * Math.min(1, dt * 8);
+        draws.push({ z: ob.z + (ob.d ? ob.d / 2 : ob.r), f: function () { ctx.globalAlpha = FADE[key]; drawObs(ob); ctx.globalAlpha = 1; } });
+      });
       var t = performance.now() / 1000;
       function addChar(key, id, e, isMon) {
         draws.push({ z: e.z, f: function () {
@@ -493,7 +500,10 @@
           ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, rr, rr * 0.45, 0, 0, 7); ctx.fill();
           if (!lift) { ctx.strokeStyle = isMon ? 'rgba(255,48,48,.85)' : id === 'child' ? 'rgba(255,208,48,.9)' : 'rgba(59,155,255,.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(q.x, q.y, rr * 1.05, rr * 0.5, 0, 0, 7); ctx.stroke(); }
           ctx.save(); ctx.translate(q.x, q.y - lift);
-          if (Math.sin(e.face) < -0.1) ctx.scale(-1, 1);
+          var want = Math.sin(e.face) < -0.1 ? -1 : Math.sin(e.face) > 0.1 ? 1 : Math.sign(FLIP[key] || 1);
+          FLIP[key] = FLIP[key] == null ? want : FLIP[key] + (want - FLIP[key]) * Math.min(1, dt * 12);
+          ctx.scale(Math.sign(FLIP[key] || 1) * Math.max(0.06, Math.abs(FLIP[key])), 1);
+          if (e.anim === 'walk') ctx.translate(0, -Math.abs(Math.sin(t * 9 + e.x)) * sc * 0.12);
           var sq = e.anim === 'attack' ? 1 + Math.sin(t * 30) * 0.07 : 1 + Math.sin(t * 3 + e.x) * 0.02;
           if (isMon && (e.fl & 16)) { ctx.rotate(Math.min(1.5, (e.deadT || 0) * 2)); ctx.globalAlpha = Math.max(0, 1 - (e.deadT || 0) / 1.6); }
           if (isMon && (e.fl & 4)) ctx.globalAlpha = 0.16;
@@ -516,7 +526,9 @@
       ctx.globalCompositeOperation = 'lighter';
       obs.forEach(function (ob) { if (ob.k === 'lamp' || ob.k === 'house') { var q = P(ob.x, ob.z); glow(q.x, q.y, sc * (ob.k === 'lamp' ? 3 : 2.2), 'rgba(255,150,40,.22)'); } });
       var qc = P(v.c.x, v.c.z); glow(qc.x, qc.y, sc * 4, 'rgba(255,170,60,.2)');
+      var qm = P(me.x, me.z); glow(qm.x, qm.y - sc * 0.8, sc * 2.6, 'rgba(120,170,255,.12)');
       ctx.globalCompositeOperation = 'source-over';
+      var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,10,.4)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
       (extra.events || []).forEach(function (ev) {
         var k = ev[0], col = { heart: '#ff3050', freeze: '#7fd0ff', zap: '#fff070', ab: '#3b9bff', mab: '#ff3030', heal: '#40ff90', boom: '#ff8020' }[k];
         if (col) fx.push({ x: ev[1], z: ev[2], col: col, r1: k === 'ab' && ev[3] === 'smash' ? 5.5 : k === 'ab' && ev[3] === 'whirl' ? 3.4 : k === 'heart' ? 4 : 2.5, t: 0, life: 0.6 });
@@ -544,7 +556,7 @@
     return import('./r3d.js?v=' + R3D_V).then(function (m) { R3D = m; return m; }).catch(function (e) { console.warn('[sombie] 3D off', e); return null; });
   }
   function makeRenderer(obs) {
-    var host = $('#stage'), mode = PREF.view();
+    var host = $('#stage'), mode = PREF.rmode();
     if (G.rend) { G.rend.destroy(); G.rend = null; }
     if (mode === '2d') { G.rend = R2D(host, obs); return Promise.resolve(); }
     return loadR3D().then(function (m) {
@@ -825,10 +837,10 @@
   var setQ = '';
   function settings(back) {
     G.setBack = back || G.setBack || 'home';
-    var vw = PREF.view(), qq = String(PREF.q()), mo = g('ds_motion', 'full');
-    var cur = qq === '2' && mo === 'less' && vw === 'mix' ? 'smooth' : qq === '1' && mo === 'full' && vw === '3d' ? 'bal' : qq === '0' && mo === 'full' && vw === '3d' ? 'pretty' : '';
+    var vw = PREF.rmode(), qq = String(PREF.q()), mo = g('ds_motion', 'full');
+    var cur = qq === '2' && mo === 'less' && vw === 'mix' ? 'smooth' : qq === '1' && mo === 'full' && vw === 'mix' ? 'bal' : qq === '0' && mo === 'full' && vw === '3d' ? 'pretty' : '';
     var quick = '<div class="set"><b>🎚 ' + TT('اختار بضغطة', 'One-tap setup') + '</b><div class="presets">' + [['smooth', '⚡', TT('ناعمة', 'Smooth'), TT('للموبايل البطيء', 'For slow phones')], ['bal', '⚖', TT('متوازنة', 'Balanced'), TT('لمعظم الأجهزة', 'Most devices')], ['pretty', '💎', TT('أجمل شكل', 'Beautiful'), TT('للأجهزة القوية', 'Strong devices')]].map(function (o) { return '<button class="preset' + (cur === o[0] ? ' on' : '') + '" data-act="preset" data-v="' + o[0] + '"><i>' + o[1] + '</i><b>' + esc(o[2]) + '</b><small>' + esc(o[3]) + '</small></button>'; }).join('') + '</div></div>';
-    quick += '<div class="set"><b>🧊 ' + T('view') + '</b><div class="vcards">' + [['2d', '🖼', T('view2d')], ['mix', '🧍', T('viewMix')], ['3d', '🧊', T('view3d')]].map(function (o) { return '<button class="vcard' + (vw === o[0] ? ' on' : '') + '" data-act="opt" data-k="ds_gfx_mode" data-v="' + o[0] + '"><i>' + o[1] + '</i>' + esc(o[2]) + '</button>'; }).join('') + '</div><small>' + esc(T('viewNote')) + '</small></div>';
+    quick += '<div class="set"><b>🧊 ' + T('view') + '</b><div class="vcards">' + [['2d', '🖼', '2D', TT('من فوق', 'From above')], ['mix', '🧊', '3D', TT('شخصيات فلات في عالم 3D', 'Flat characters, 3D world')], ['3d', '🗿', TT('موديلات 3D', '3D models'), TT('للأجهزة القوية', 'Strong devices')]].map(function (o) { return '<button class="vcard' + (vw === o[0] ? ' on' : '') + '" data-act="view" data-v="' + o[0] + '"><i>' + o[1] + '</i>' + esc(o[2]) + '<small>' + esc(o[3]) + '</small></button>'; }).join('') + '</div><small>' + esc(T('viewNote')) + '</small></div>';
     quick += rng('ds_vol_fx', 0, 1, 0.05, PREF.fx(), '🔊 ' + T('sfx'), 'pct');
     quick += rng('ds_vol_mu', 0, 1, 0.05, PREF.mu(), '🎵 ' + T('music'), 'pct');
     quick += tg('ds_l_haptic', 'on', 'off', g('ds_l_haptic', 'on'), '📳 ' + T('vib'));
@@ -966,9 +978,10 @@
       case 'howclose': if (how) { how.stop(); how = null; } home(); break;
       case 'settings': settings('home'); break;
       case 'psettings': $('#modal').hidden = true; G.paused = true; HUD.hidden = true; settings('ingame'); break;
-      case 'ingame': hideUI(); HUD.hidden = false; G.paused = false; if (G.rend && G.rend.mode !== PREF.view()) makeRenderer(G.obs); break;
+      case 'ingame': hideUI(); HUD.hidden = false; G.paused = false; if (G.rend && G.rend.mode !== PREF.rmode()) makeRenderer(G.obs); break;
       case 'pq': sset(b.getAttribute('data-k'), b.getAttribute('data-v')); if (b.getAttribute('data-k') === 'ds_vol_mu') { musicStop(); if (PREF.mu() > 0) musicStart(); } pause(); break;
-      case 'preset': var PR = { smooth: { ds_q: '2', ds_motion: 'less', ds_gfx_mode: 'mix' }, bal: { ds_q: '1', ds_motion: 'full', ds_gfx_mode: '3d' }, pretty: { ds_q: '0', ds_motion: 'full', ds_gfx_mode: '3d' } }[b.getAttribute('data-v')]; Object.keys(PR).forEach(function (k) { sset(k, PR[k]); }); applyLayout(); toast('✓ ' + b.querySelector('b').textContent); settings(); break;
+      case 'view': var vv = b.getAttribute('data-v'); sset('ds_gfx_mode', vv === '2d' ? '2d' : '3d'); sset('sb_models', vv === '3d' ? '1' : '0'); settings(); break;
+      case 'preset': var PR = { smooth: { ds_q: '2', ds_motion: 'less', ds_gfx_mode: '3d', sb_models: '0' }, bal: { ds_q: '1', ds_motion: 'full', ds_gfx_mode: '3d', sb_models: '0' }, pretty: { ds_q: '0', ds_motion: 'full', ds_gfx_mode: '3d', sb_models: '1' } }[b.getAttribute('data-v')]; Object.keys(PR).forEach(function (k) { sset(k, PR[k]); }); applyLayout(); toast('✓ ' + b.querySelector('b').textContent); settings(); break;
       case 'resume': $('#modal').hidden = true; G.paused = false; G.last = performance.now(); break;
       case 'tab': shopTab = b.getAttribute('data-t'); shop(G.shopBack); break;
       case 'btab': bookTab = b.getAttribute('data-t'); book(); break;
@@ -986,7 +999,7 @@
         if (k === 'ds_gfx_mode' && G.rend && G.role && G.rend.mode !== val) { /* rebuilt when you go back to the game */ }
         applyLayout(); settings(); break;
       case 'tg': sset(b.getAttribute('data-k'), b.getAttribute('data-v')); applyLayout(); settings(); break;
-      case 'defaults': ['sb_lay', 'sb_nums', 'sb_cam', 'sb_open', 'sb_ts', 'sb_hc'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); applyLayout(); toast('↺ ' + TT('رجعت', 'Done')); settings(); break;
+      case 'defaults': ['sb_lay', 'sb_nums', 'sb_cam', 'sb_open', 'sb_ts', 'sb_hc', 'sb_models'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); applyLayout(); toast('↺ ' + TT('رجعت', 'Done')); settings(); break;
       case 'reset': if (confirm(T('resetQ'))) { localStorage.removeItem('sombie_save'); location.reload(); } break;
     }
   });
@@ -1004,7 +1017,7 @@
   document.addEventListener('visibilitychange', function () { G.hidT = performance.now(); G.last = performance.now(); });
   addEventListener('resize', function () { sizeOV(); if (G.rend) G.rend.resize(); if (demo) demo.resize(); if (how) how.resize(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden && G.role === 'host' && !G.room && !HUD.hidden) pause(); });
-  addEventListener('storage', function (e) { if (e.key === 'ds_gfx_mode' && G.rend && G.role && G.rend.mode !== PREF.view()) makeRenderer(G.obs); });
+  addEventListener('storage', function (e) { if ((e.key === 'ds_gfx_mode' || e.key === 'sb_models') && G.rend && G.role && G.rend.mode !== PREF.rmode()) makeRenderer(G.obs); });
 
   applyLayout();
   (function intro() {

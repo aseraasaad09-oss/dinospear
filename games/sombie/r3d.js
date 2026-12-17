@@ -1,4 +1,4 @@
-/* SOMBIE V01 — the 3D views (three.js).
+/* SOMBIE V02 — the 3D views (three.js).
    mode '3d'  : every character is its Blender model (models/<id>.glb, R16/R32 rig, idle/walk/attack/hit).
    mode 'mix' : the world is 3D and the characters are flat pictures standing in it (billboards).
    The village is an Egyptian night: mud-brick houses with lit windows, palms, old pillars, a well, lanterns, pyramids far away. */
@@ -104,11 +104,19 @@ export function create(host, mode, opts) {
         const lan = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), lampGlow); lan.position.y = 2.75; g.add(lan);
       }
       world.add(g);
+      // tall things can fade when they stand between the camera and your savior: each gets its own copy of its materials
+      if (o.k === 'house' || o.k === 'palm' || o.k === 'pillar') {
+        const ms = [];
+        g.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; ms.push(m.material); } });
+        occl.push({ o, ms, a: 1, r: o.k === 'house' ? Math.max(o.w, o.d) / 2 + 0.8 : o.k === 'palm' ? 2.4 : 2 });
+      }
     });
   }
+  const occl = [];
   if (opts.obs) buildObs(opts.obs);
 
   // ---------- characters ----------
+  const FLAT = mode === 'mix' ? 1.3 : 1.12; // flat characters stand a bit bigger so they read well in the 3D world
   const ents = new Map(); // key -> { g, kind, mixer, actions, cur, ring }
   const blobGeo = new THREE.CircleGeometry(1, 20), blobMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false });
   function makeEnt(key, id, isMon) {
@@ -137,7 +145,7 @@ export function create(host, mode, opts) {
   function addSprite(e) {
     e.frames = [0, 1, 2, 3].map((f) => { const t = new THREE.CanvasTexture(SPR.get(e.id, f)); t.colorSpace = THREE.SRGBColorSpace; return t; });
     const mat = new THREE.SpriteMaterial({ map: e.frames[0], transparent: true, alphaTest: 0.2 });
-    const s = new THREE.Sprite(mat); s.center.set(0.5, 0); const hh = e.h * 1.12; s.scale.set(hh * SPR.W / SPR.H, hh, 1);
+    const s = new THREE.Sprite(mat); s.center.set(0.5, 0); const hh = e.h * FLAT; s.scale.set(hh * SPR.W / SPR.H, hh, 1);
     e.body.add(s); e.sprite = s; e.mats.push(mat);
   }
   function play(e, name) {
@@ -204,9 +212,13 @@ export function create(host, mode, opts) {
         const walking = an === 'walk', f = walking ? Math.floor(t * 8 + (o.x + o.z)) % 4 : 0;
         if (e.sprite.material.map !== e.frames[f]) { e.sprite.material.map = e.frames[f]; }
         const sq = an === 'attack' ? 1 + Math.sin(t * 30) * 0.06 : 1 + Math.sin(t * 3 + o.x) * 0.02;
-        const hh = e.h * 1.12; e.sprite.scale.set(hh * SPR.W / SPR.H * (2 - sq), hh * sq, 1);
-        // face left or right
-        const sx = Math.sin(o.face) < -0.1 ? -1 : 1; e.sprite.material.rotation = 0; e.sprite.scale.x = Math.abs(e.sprite.scale.x) * sx;
+        const hh = e.h * FLAT; e.sprite.scale.set(hh * SPR.W / SPR.H * (2 - sq), hh * sq, 1);
+        // face left or right: the flat picture turns over like a paper card
+        const want = Math.sin(o.face) < -0.1 ? -1 : Math.sin(o.face) > 0.1 ? 1 : Math.sign(e.fl || 1);
+        e.fl = e.fl == null ? want : e.fl + (want - e.fl) * Math.min(1, dt * 12);
+        const fk = Math.sign(e.fl || 1) * Math.max(0.06, Math.abs(e.fl));
+        e.sprite.material.rotation = 0; e.sprite.scale.x = Math.abs(e.sprite.scale.x) * fk;
+        e.sprite.position.y = walking ? Math.abs(Math.sin(t * 9 + o.x)) * 0.12 : 0;
       }
     });
     ents.forEach((e, k) => { if (!seen.has(k)) { e.dead = 1; scene.remove(e.g); ents.delete(k); } });
@@ -230,9 +242,17 @@ export function create(host, mode, opts) {
     for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; const k = f.t / f.life, r = f.r0 + (f.r1 - f.r0) * k; f.m.scale.set(r, r, r); f.m.material.opacity = 0.9 * (1 - k); if (k >= 1) { scene.remove(f.m); fx.splice(i, 1); } }
     // camera: behind and above my savior; higher on tall phone screens so you see more around you
     const me = v.p.find((p) => p.id === meId) || v.c;
-    const portrait = H > W, up = (portrait ? 17 : 12.5) * camDist, back = (portrait ? 11 : 10.5) * camDist;
+    const portrait = H > W, flat = mode === 'mix';
+    const up = (flat ? (portrait ? 11.5 : 8) : (portrait ? 17 : 12.5)) * camDist, back = (flat ? (portrait ? 13 : 11.5) : (portrait ? 11 : 10.5)) * camDist;
     tmp.set(me.x, up, me.z + back); camPos.lerp(tmp, Math.min(1, dt * 5));
-    camLook.lerp(tmp.set(me.x, 0.6, me.z - (portrait ? 1.5 : 0.5)), Math.min(1, dt * 6));
+    camLook.lerp(tmp.set(me.x, flat ? 1.1 : 0.6, me.z - (portrait ? (flat ? 2.5 : 1.5) : 0.5)), Math.min(1, dt * 6));
+    const who = [me, v.c];
+    occl.forEach((oc) => {
+      let hide = false;
+      for (const w of who) { const dz = oc.o.z - w.z, dx = Math.abs(oc.o.x - w.x); if (dz > -0.6 && dz < (flat ? 6 : 4.5) && dx < oc.r) { hide = true; break; } }
+      const to = hide ? 0.28 : 1; if (Math.abs(oc.a - to) < 0.01) return;
+      oc.a += (to - oc.a) * Math.min(1, dt * 8); oc.ms.forEach((m) => { m.opacity = oc.a; m.depthWrite = oc.a > 0.9; });
+    });
     if (extra.shake) { camPos.x += (Math.random() - 0.5) * extra.shake; camPos.y += (Math.random() - 0.5) * extra.shake; }
     cam.position.copy(camPos); cam.lookAt(camLook);
     moon.position.set(me.x - 12, 24, me.z + 8); moon.target.position.set(me.x, 0, me.z); moon.target.updateMatrixWorld();
