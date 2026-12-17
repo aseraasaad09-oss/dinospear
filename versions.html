@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="google" content="notranslate"><script src="assets/js/guard.js?v=V13"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#070b1f">
 <title>DINOSPEAR — كل النسخ / All versions</title>
 <meta property="og:title" content="DINOSPEAR — كل النسخ / All versions"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
 <link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap"><link rel="stylesheet" href="assets/css/ds_v3.css?v=V01">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;background:#0f172a;color:#e2e8f0;font:500 15px system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 14px 40px}
@@ -29,9 +30,19 @@ input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid #334155;b
 .v .btn{padding:9px 12px;font-size:13px;flex:none}
 .tag{display:inline-block;background:#22c55e;color:#04210f;border-radius:999px;padding:1px 8px;font:800 11px system-ui;margin-inline-start:6px}
 .msg{position:fixed;inset:0;display:none;place-items:center;background:rgba(2,6,23,.85);z-index:9;font:800 18px system-ui;color:#fff;text-align:center;padding:20px}
+/* RY V02: V3 look */
+body.v3,body.v3 *{font-family:var(--v3-f)}
+.btn{background:linear-gradient(135deg,var(--v3-acc1),var(--v3-acc2));color:#fff;box-shadow:var(--v3-glow);transition:transform .15s var(--v3-ease)}.btn:active{transform:scale(.96)}
+.btn.g{background:var(--v3-card2);border-color:var(--v3-line);box-shadow:none}
+input{background:var(--v3-card);border-color:var(--v3-line);border-radius:var(--v3-r2)}input:focus{outline:0;border-color:var(--v3-acc2);box-shadow:0 0 0 4px rgba(34,211,238,.18)}
+.v{background:var(--v3-card);border-color:var(--v3-line);border-radius:var(--v3-r);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:v3in .5s var(--v3-spring) both}
+.v.on{border-color:var(--v3-acc2);box-shadow:var(--v3-glow)}
+.v:nth-child(-n+12){animation-delay:calc(var(--k,0)*40ms)}
+.tag{background:linear-gradient(135deg,var(--v3-acc1),var(--v3-acc2));color:#fff}
+html.dsLess .v{animation:none}@media (prefers-reduced-motion:reduce){.v{animation:none}}
 </style>
 </head>
-<body>
+<body class="v3">
 <div class="w">
   <h1 data-ar="📜 كل نسخ DINOSPEAR" data-en="📜 All DINOSPEAR versions"></h1>
   <p class="sub" data-ar="لو آخر تحديث فيه مشكلة، اختار أي تحديث قديم وهيفضل يفتح عليه لحد ما تدوس «آخر تحديث»." data-en="If the newest update has a problem, pick any older update — the app keeps opening it until you tap “Latest”."></p>
@@ -78,7 +89,7 @@ input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid #334155;b
       var notes = (lang === 'en' ? v.en : v.ar) || [];
       var text = (v.v + ' ' + v.title + ' ' + notes.join(' ')).toLowerCase();
       if (q && text.indexOf(q) < 0) return;
-      var row = document.createElement('div'); row.className = 'v' + (pin === v.v ? ' on' : '');
+      var row = document.createElement('div'); row.className = 'v' + (pin === v.v ? ' on' : ''); row.style.setProperty('--k', Math.min(i | 0, 12));
       var n = document.createElement('div'); n.className = 'n'; n.textContent = v.v;
       var sm = document.createElement('small'); sm.textContent = v.date; n.appendChild(sm);
       var d = document.createElement('div'); d.className = 'd';

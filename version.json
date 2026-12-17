@@ -1,16 +1,14 @@
 {
- "v": "V122",
- "ver": "V2.33.0",
+ "v": "V123",
+ "ver": "V2.33.1",
  "date": "2026-12-17",
  "ar": [
-  "✨ RY (إعادة البناء بتصميم أحسن) - الجولة 1: صفحة البروفايلات وصفحة «صاحب جديد» اتبنوا من الأول بالشكل الجديد (كروت زجاج، ألوان بنفسجي وسماوي، وحركة دخول بالترتيب)",
-  "🎨 صفحات البث المباشر ومجموعتي ودليل اللعب بقوا بنفس ألوان وخط الشكل الجديد بدل الألوان القديمة",
-  "🧘 كل الحركة الجديدة بتقف لو «الحركة: قليلة» في الإعدادات"
+  "✨ RY الجولة 2: صفحة «كل النسخ» بقت بالشكل الجديد: كروت زجاج والنسخ بتدخل ورا بعض",
+  "🎨 صفحة «جاري التحديث» وصفحة «بيفتح النسخة القديمة» بقوا بنفس الشكل الجديد بدل الأزرق القديم"
  ],
  "en": [
-  "✨ RY (rebuild with a better design) - round 1: the profiles page and the «new friend» page are rebuilt in the new look (glass cards, violet and cyan, cards arrive in order)",
-  "🎨 Live, My collection and the game guide now use the new look's colours and font instead of the old ones",
-  "🧘 All the new motion stops when «Motion: less» is on in settings"
+  "✨ RY round 2: the «All versions» page is in the new look: glass cards and the versions arrive one after another",
+  "🎨 The «Updating» page and the «Opening the old version» page now use the new look instead of the old blue"
  ],
- "features": 3
+ "features": 2
 }
