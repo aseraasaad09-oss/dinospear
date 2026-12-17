@@ -1,4 +1,4 @@
-/* DINOSPEAR ds_look V07 (V2.34.0: a break screen after every game, with the round's summary and today's offer) · V06 (V2.31.2: tiny buttons get finger-sized on phones and tablets) · V05 (V2.30.0: html.dsLess for less motion) · V04 (V2.28.0: the installed app downloads the whole program for offline, friends → server) · V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
+/* DINOSPEAR ds_look V08 (V2.34.1: daily-time counter fixed) · V07 (V2.34.0: a break screen after every game, with the round's summary and today's offer) · V06 (V2.31.2: tiny buttons get finger-sized on phones and tablets) · V05 (V2.30.0: html.dsLess for less motion) · V04 (V2.28.0: the installed app downloads the whole program for offline, friends → server) · V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
    Saved on this device (and synced with the account by ds_sync), keys start with ds_l_. The page app/settings.html changes them.
    • Look: text size, font, letter spacing, underline links, strong focus ring, contrast, colours (vivid/soft), colour-blind filters,
      grey mode, screen dimmer, eye comfort (warm screen, also by night), accent colour, plain background, no glass blur, big mouse cursor, scrollbars
@@ -297,15 +297,15 @@
   //   the last round's summary (points, won or lost), today's offer (a «game of the day» that pays +5 🪙 once a day), «Continue» to skip.
   //   The 20-second eye break shows only after 8+ minutes in a row. It only ever opens on the home, never inside a game.
   var DAILY = [['archer','WIND ARCHER','رامي الهوا'],['balance','TEA BALANCE','ميزان الشاي'],['chute','SKY DIVE','القفزة الحرة'],['colors','COLOR SHIFT','ألوان الهروب'],['cure','FIGHT THE PLAGUE','مواجهة الطاعون'],['kite','ROOFTOP KITE','طيارة الورق'],['lantern','LAST LANTERN','آخر فانوس'],['laser','LASER TEMPLE','معبد الليزر'],['lava','FLOOR IS LAVA','الأرض نار'],['magnet','MAGNET','المغناطيس'],['memory','ECHO','الصدى'],['mirror','MIRROR RUN','الانعكاس'],['orbit','ORBIT','المدار'],['plague','THE PLAGUE','الطاعون'],['pottery','THE POTTER','الفخراني'],['shift','SHAPESHIFTER','المتحوّل'],['slope','SAND SLIDE','التزحلق على الرمل'],['snake','NILE SNAKE','ثعبان النيل'],['sneak','SNEAK & ESCAPE','التخفّي والهروب'],['surf','DEEP DIVE','الغطّاس'],['swarm','BEE SWARM','سرب النحل'],['time','TIME FLIP','الماضي والمستقبل'],['wizard','WIZARD DUEL','مبارزة السحرة'],['zombies','LAST WALL','آخر سور']];
-  function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function daily() { var d = new Date(), n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); return DAILY[((n * 7) % DAILY.length + DAILY.length) % DAILY.length]; }
   function markGame() { if (!GAME || inFrame) return; var run = gj('ds_l_run', null); s('ds_l_lastgame', JSON.stringify({ at: Date.now(), start: run ? run.start : Date.now(), path: P, name: String(document.title || '').split(/[—|·-]/)[0].trim().slice(0, 40) })); }
   if (GAME) {
     addEventListener('pagehide', markGame); setInterval(markGame, 30000);
     addEventListener('ds-round-end', function (e) {
       var d = (e && e.detail) || {}; s('ds_l_lastround', JSON.stringify({ at: Date.now(), path: P, score: d.score | 0, win: !!d.win }));
-      var dg = daily(); if (new RegExp('/games/solo/' + dg[0] + '\\.html').test(P) && g('ds_l_daily', '') !== today()) {
-        s('ds_l_daily', today()); try { window.DSWallet && DSWallet.add(5, '🎁 ' + T('لعبة النهارده', 'Game of the day')); } catch (x) {}
+      var dg = daily(); if (new RegExp('/games/solo/' + dg[0] + '\\.html').test(P) && g('ds_l_daily', '') !== dayKey()) {
+        s('ds_l_daily', dayKey()); try { window.DSWallet && DSWallet.add(5, '🎁 ' + T('لعبة النهارده', 'Game of the day')); } catch (x) {}
       }
       markGame();
     });
@@ -315,7 +315,7 @@
     var lg = gj('ds_l_lastgame', null); if (!lg || Date.now() - lg.at > 3 * 60000) return;
     s('ds_l_lastgame', 'null');
     var lr = gj('ds_l_lastround', null); if (lr && (lr.path !== lg.path || lg.at - lr.at > 5 * 60000)) lr = null;
-    var mins = Math.max(1, Math.round((lg.at - lg.start) / 60000)), long = lg.at - lg.start >= 8 * 60000, dg = daily(), got = g('ds_l_daily', '') === today();
+    var mins = Math.max(1, Math.round((lg.at - lg.start) / 60000)), long = lg.at - lg.start >= 8 * 60000, dg = daily(), got = g('ds_l_daily', '') === dayKey();
     var TIPS = [T('بص على حاجة بعيدة 20 ثانية', 'Look at something far away for 20 seconds'), T('اشرب كوباية مية', 'Drink a glass of water'), T('قوم اتمشى شوية وفرد ضهرك', 'Stand up, walk a little, stretch your back'), T('غمّض عينك وخد 5 أنفاس عميقة', 'Close your eyes and take 5 deep breaths')];
     var sum = '<div style="display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)"><span style="font-size:30px">' + (lr ? (lr.win ? '🏆' : '🎮') : '🎮') + '</span><span style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(lg.name || T('آخر لعبة', 'Last game')) + '</b><small style="opacity:.75;font-weight:700">' +
       (lr ? (lr.win ? T('كسبت', 'You won') : T('خسرت المرة دي', 'You lost this time')) + ' · ' + lr.score + ' ' + T('نقطة', 'points') + ' · ' : '') + mins + ' ' + T('دقيقة', 'min') + '</small></span></div>';

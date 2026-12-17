@@ -1,7 +1,7 @@
 /* DINOSPEAR hub V12 (V2.28.0: 🗼 games tower + 🌐 online panel, no «who do you play with» before a list) · V11 (V2.27.0: 🔵🔴 SOMBIE) · V09 (V2.25.0: 🏰 ASER WORLD plays inside the site) · V08 (V2.24.0: ⚙ Settings center item + ds_look on the hub) · V06 (V2.22.0: 🎮 games zone server) · V05 (V2.18.2: «Zones» — the events zone and every games section of the program are back) · V04 (V2.17.1: sign in / sign up / forgot password back in «Me») · V03 (V2.17: DINO DEPTHS) · V02 (V2.16: DINO Chat) · V01 (V2.15): one list of every place in the site, shared by the phone version (/m/) and the iPad + laptop version (/t/).
    Each item: id, section, icon (Blender 3D icon in assets/img/ui3d), Arabic + English name and one-line text, path from the site root. */
 (function () {
-  try { var hs = document.currentScript && document.currentScript.src; if (hs && !window.DS_LOOK) { var hl = document.createElement('script'); hl.src = hs.replace(/ds_hub\.js(\?.*)?$/, 'ds_look.js?v=V07'); (document.head || document.documentElement).appendChild(hl); } } catch (e) {}   // V08: ⚙ Settings center look on the hub
+  try { var hs = document.currentScript && document.currentScript.src; if (hs && !window.DS_LOOK) { var hl = document.createElement('script'); hl.src = hs.replace(/ds_hub\.js(\?.*)?$/, 'ds_look.js?v=V08'); (document.head || document.documentElement).appendChild(hl); } } catch (e) {}   // V08: ⚙ Settings center look on the hub
   var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
   var I = function (n) { return 'assets/img/ui3d/' + n + '.png'; };
   var SEC = {
