@@ -1,0 +1,159 @@
+<!doctype html>
+<html translate="no" lang="ar" dir="rtl" class="v3">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V13"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DINOSPEAR · المزرعة والسوق · Farm & Souq</title>
+<meta property="og:title" content="DINOSPEAR — Farm & Souq"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/css/ds_v3.css?v=V01">
+<style>
+/* V2.38.0 (plan 4.3.4 / 4.4 / 4.5): 🌱 farm + 🏪 souq. Everything is decided on the server (sql/souq_farm_v01.sql). */
+[hidden]{display:none!important}
+.sub{color:var(--v3-mute)}
+.coins{font-weight:900;color:var(--v3-gold)}
+.plots{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){.plots{grid-template-columns:repeat(4,1fr)}}
+.plot{position:relative;min-height:150px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
+  background:linear-gradient(180deg,rgba(120,72,28,.35),rgba(70,40,14,.55));border:1px solid rgba(255,200,120,.18);border-radius:var(--v3-r);cursor:pointer;color:var(--v3-ink);font:inherit;transition:transform .2s var(--v3-spring)}
+.plot:active{transform:scale(.96)}
+.plot .ic{font-size:44px;line-height:1;transition:transform .5s var(--v3-spring)}
+.plot.grow .ic{animation:sway 2.6s ease-in-out infinite}
+.plot.ready{border-color:var(--v3-ok);box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+.plot.ready .ic{animation:pop 1s var(--v3-spring) infinite alternate}
+.plot b{font-size:14px}.plot small{color:var(--v3-mute);font-weight:700;font-size:12px}
+.plot .v3-bar{width:86%;height:8px}
+@keyframes sway{50%{transform:rotate(6deg)}}@keyframes pop{to{transform:scale(1.15)}}
+html.dsLess .plot .ic{animation:none!important}
+@media (prefers-reduced-motion:reduce){.plot .ic{animation:none!important}}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px}
+.row .ic{font-size:28px;flex:none}.row .tx{flex:1;min-width:0}.row .tx small{display:block;color:var(--v3-mute);font-weight:700;font-size:12px}
+.row .v3-btn{min-height:44px;padding:8px 12px;font-size:14px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(3,6,18,.7);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{width:min(520px,100%);padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;display:grid;gap:10px;animation:v3in .4s var(--v3-spring) both;background:linear-gradient(160deg,rgba(22,29,66,.98),rgba(13,19,48,.98))}
+.empty{text-align:center;color:var(--v3-mute);padding:22px 10px;line-height:1.8}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nums label{font-size:13px;color:var(--v3-mute);font-weight:800}
+</style>
+</head>
+<body class="v3">
+<header class="v3-top"><a class="v3-ic" href="../" id="back" aria-label="back">→</a><h1><span id="ti"></span><small id="sub" class="sub"></small></h1><span class="v3-pill"><span class="coins" id="coins">…</span></span></header>
+<main class="v3-wrap">
+  <div class="v3-card empty" id="login" hidden></div>
+  <section id="app" hidden>
+    <div class="v3-seg" id="tabs" role="tablist"></div>
+    <div id="farm">
+      <h2 class="v3-h2"><span id="hFarm"></span><small id="hFarmS"></small></h2>
+      <div class="plots" id="plots"></div>
+      <h2 class="v3-h2"><span id="hStore"></span><small id="hStoreS"></small></h2>
+      <div id="store"></div>
+    </div>
+    <div id="souq" hidden>
+      <h2 class="v3-h2"><span id="hSouq"></span><small id="hSouqS"></small></h2>
+      <div id="list"></div>
+      <h2 class="v3-h2"><span id="hLog"></span></h2>
+      <div id="log"></div>
+    </div>
+    <div id="prices" hidden>
+      <h2 class="v3-h2"><span id="hPr"></span><small id="hPrS"></small></h2>
+      <div id="plist"></div>
+    </div>
+  </section>
+</main>
+<div class="v3-toast" id="toast"></div>
+<script src="../key.js"></script>
+<script src="../assets/vendor/supabase-2.45.4.js"></script>
+<script>
+(function () {
+  'use strict';
+  var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  var T = function (a, e) { return EN ? e : a; };
+  if (EN) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; document.getElementById('back').textContent = '←'; }
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var sb = null; try { sb = window.supabase.createClient('https://djpgranztcqxyfehynux.supabase.co', window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } }); } catch (e) {}
+  var S = null, OPEN = [], LOG = [], TAB = 'farm', skew = 0;
+  var ERR = { LOGIN: T('لازم تسجّل دخول الأول', 'Sign in first'), NO_COINS: T('الفلوس مش مكفّية', 'Not enough coins'), BUSY: T('الأرض دي مزروعة', 'This plot is planted'), NOT_READY: T('لسه ماطلعش', 'Not ready yet'),
+    NOT_ENOUGH: T('مش عندك كمية كفاية', 'You don\'t have that many'), SOLD: T('حد سبقك واشتراها', 'Someone bought it first'), OWN: T('دي بتاعتك', 'That one is yours'), GONE: T('العرض ده مبقاش موجود', 'That offer is gone'),
+    TOO_MANY: T('عندك 10 عروض مفتوحة، استنى لما يتباعوا', 'You have 10 open offers, wait until they sell'), BAD_PRICE: T('السعر لازم يكون من 1 لـ 100000', 'The price must be 1 to 100000'), BAD_QTY: T('الكمية مش مظبوطة', 'That amount is not right') };
+  var tt = null;
+  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('on'); }, 2600); }
+  function err(e) { var m = String((e && (e.message || e)) || ''); var k = Object.keys(ERR).filter(function (x) { return m.indexOf(x) >= 0; })[0]; toast('⚠️ ' + (k ? ERR[k] : T('حصلت مشكلة، جرّب تاني', 'Something went wrong, try again'))); }
+  function rpc(fn, args) { return sb.rpc(fn, args || {}).then(function (r) { if (r.error) throw r.error; return r.data; }); }
+  function crop(id) { return (S && S.crops || []).filter(function (c) { return c.crop === id; })[0] || { icon: '🌱', ar: id, en: id, grow_min: 1, price: 1 }; }
+  function name(c) { return EN ? c.en : c.ar; }
+  function mins(m) { m = Math.max(0, Math.ceil(m)); return m >= 60 ? Math.floor(m / 60) + T(' س ', 'h ') + (m % 60 ? (m % 60) + T(' د', 'm') : '') : m + T(' دقيقة', ' min'); }
+
+  $('ti').textContent = T('المزرعة والسوق', 'Farm & Souq'); $('sub').textContent = T('ازرع، احصد، وبيع لأي حد', 'Plant, harvest and sell to anyone');
+  $('hFarm').textContent = T('🌱 أرضك', '🌱 Your land'); $('hFarmS').textContent = T('بيكبر حتى لو قفلت البرنامج', 'Grows even when the app is closed');
+  $('hStore').textContent = T('🧺 المخزن', '🧺 Your store'); $('hStoreS').textContent = T('بيع للمدينة على طول أو اعرضه في السوق', 'Sell to the city now or offer it in the souq');
+  $('hSouq').textContent = T('🏪 السوق', '🏪 The souq'); $('hSouqS').textContent = T('5% من كل بيعة بتروح لخزنة مدينة البايع', '5% of each sale goes to the seller\'s city');
+  $('hLog').textContent = T('📒 بيعاتي وشرواتي', '📒 My sales and buys');
+  $('hPr').textContent = T('📈 أسعار النهارده', '📈 Today\'s prices'); $('hPrS').textContent = T('بتغلى لما الناس تزرع وتشتري، وبترخص لما يبيعوا', 'They rise when people plant and buy, and drop when they sell');
+  $('tabs').innerHTML = [['farm', T('🌱 المزرعة', '🌱 Farm')], ['souq', T('🏪 السوق', '🏪 Souq')], ['prices', T('📈 الأسعار', '📈 Prices')]].map(function (t) { return '<button type="button" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+
+  function tabs() { ['farm', 'souq', 'prices'].forEach(function (t) { $(t).hidden = TAB !== t; }); [].forEach.call($('tabs').children, function (b) { b.classList.toggle('on', b.dataset.tab === TAB); }); }
+  function draw() {
+    if (!S) return;
+    $('coins').textContent = '🪙 ' + S.coins;
+    var now = Date.now() + skew;
+    $('plots').innerHTML = S.plots.map(function (p, i) {
+      if (!p.crop) return '<button type="button" class="plot" data-in style="--i:' + i + '" data-plant="' + p.slot + '"><span class="ic">🟫</span><b>' + T('أرض فاضية', 'Empty plot') + '</b><small>' + T('دوس عشان تزرع', 'Tap to plant') + '</small></button>';
+      var c = crop(p.crop), total = c.grow_min * 60000, left = new Date(p.planted_at).getTime() + total - now, done = left <= 0, pct = Math.min(100, Math.max(4, 100 - left / total * 100));
+      return '<button type="button" class="plot ' + (done ? 'ready' : 'grow') + '" data-in style="--i:' + i + '" data-harvest="' + p.slot + '"><span class="ic">' + (done ? c.icon : (pct < 50 ? '🌱' : '🌿')) + '</span><b>' + esc(name(c)) + '</b>' +
+        (done ? '<small>' + T('جاهز! دوس واحصد', 'Ready! Tap to harvest') + '</small>' : '<div class="v3-bar"><i style="width:' + pct.toFixed(0) + '%"></i></div><small>' + T('فاضل ', '') + mins(left / 60000) + T('', ' left') + '</small>') + '</button>';
+    }).join('');
+    var st = Object.keys(S.store || {});
+    $('store').innerHTML = st.length ? st.map(function (k, i) { var c = crop(k), q = S.store[k]; return '<div class="row v3-card" data-in style="--i:' + i + '"><span class="ic">' + c.icon + '</span><span class="tx"><b>' + esc(name(c)) + ' × ' + q + '</b><small>' + T('المدينة بتشتري بـ ', 'The city pays ') + c.price + ' 🪙 ' + T('للواحدة', 'each') + '</small></span><button type="button" class="v3-btn" data-sell="' + k + '">' + T('بيع للمدينة', 'Sell to city') + '</button><button type="button" class="v3-btn pri" data-offer="' + k + '">' + T('اعرض', 'Offer') + '</button></div>'; }).join('')
+      : '<div class="v3-card empty">' + T('المخزن فاضي. ازرع واحصد عشان يتملي.', 'Your store is empty. Plant and harvest to fill it.') + '</div>';
+    $('list').innerHTML = OPEN.length ? OPEN.map(function (o, i) { var c = crop(o.crop); return '<div class="row v3-card" data-in style="--i:' + Math.min(i, 12) + '"><span class="ic">' + c.icon + '</span><span class="tx"><b>' + esc(name(c)) + ' × ' + o.qty + ' · ' + o.price + ' 🪙</b><small>' + esc(o.seller) + ' · ' + T('المدينة بتدفع ', 'city price ') + (c.price * o.qty) + ' 🪙</small></span>' +
+      (o.mine ? '<button type="button" class="v3-btn ghost" data-cancel="' + o.id + '">' + T('شيل العرض', 'Take back') + '</button>' : '<button type="button" class="v3-btn pri" data-buy="' + o.id + '"' + (S.coins < o.price ? ' disabled' : '') + '>' + T('اشتري', 'Buy') + '</button>') + '</div>'; }).join('')
+      : '<div class="v3-card empty">' + T('مفيش عروض دلوقتي. اعرض حاجة من مخزنك وكن أول واحد!', 'No offers right now. Offer something from your store and be the first!') + '</div>';
+    $('log').innerHTML = LOG.length ? LOG.map(function (l) { var c = crop(l.crop); return '<div class="row v3-card"><span class="ic">' + (l.sold ? '📤' : '📥') + '</span><span class="tx"><b>' + (l.sold ? T('بعت ', 'Sold ') : T('اشتريت ', 'Bought ')) + c.icon + ' ' + esc(name(c)) + ' × ' + l.qty + '</b><small>' + l.price + ' 🪙' + (l.sold && l.tax ? ' · ' + T('ضريبة ', 'tax ') + l.tax : '') + ' · ' + new Date(l.at).toLocaleString(EN ? 'en' : 'ar-EG', { dateStyle: 'short', timeStyle: 'short' }) + '</small></span></div>'; }).join('')
+      : '<div class="v3-card empty">' + T('لسه مابعتش ولا اشتريت حاجة.', 'You haven\'t sold or bought anything yet.') + '</div>';
+    $('plist').innerHTML = S.crops.map(function (c, i) { var base = { wheat: 4, tomato: 7, cotton: 11, melon: 16, mango: 30 }[c.crop] || c.price, d = c.price - base; return '<div class="row v3-card" data-in style="--i:' + i + '"><span class="ic">' + c.icon + '</span><span class="tx"><b>' + esc(name(c)) + ' · ' + c.price + ' 🪙</b><small>' + T('البذرة ', 'seed ') + c.seed + ' 🪙 · ' + T('بتطلع في ', 'grows in ') + mins(c.grow_min) + ' · ' + T('الحصاد 3', 'harvest 3') + '</small></span><span class="v3-pill" style="color:' + (d > 0 ? 'var(--v3-ok)' : d < 0 ? 'var(--v3-bad)' : 'var(--v3-mute)') + '">' + (d > 0 ? '▲ ' : d < 0 ? '▼ ' : '● ') + Math.abs(d) + '</span></div>'; }).join('');
+  }
+  function apply(s) { if (!s) return; S = s; if (s.now) skew = new Date(s.now).getTime() - Date.now(); draw(); }
+  function load() { return Promise.all([rpc('farm_state'), rpc('souq_open'), rpc('souq_my_log')]).then(function (r) { apply(r[0]); OPEN = r[1] || []; LOG = r[2] || []; draw(); }).catch(err); }
+  function sheet(html) { var w = document.createElement('div'); w.className = 'sheet'; w.innerHTML = '<div class="v3-card">' + html + '</div>'; w.addEventListener('click', function (e) { if (e.target === w || e.target.closest('[data-x]')) w.remove(); }); document.body.appendChild(w); return w; }
+  function plant(slot) {
+    var w = sheet('<b style="font-size:18px">' + T('تزرع إيه؟', 'Plant what?') + '</b><div class="pick">' + S.crops.map(function (c) { return '<button type="button" class="v3-tile" data-c="' + c.crop + '"' + (S.coins < c.seed ? ' disabled style="opacity:.5"' : '') + '><span class="ico" style="width:44px;height:44px;font-size:24px">' + c.icon + '</span><span>' + esc(name(c)) + '<small>' + c.seed + ' 🪙 · ' + mins(c.grow_min) + '</small></span></button>'; }).join('') + '</div><button type="button" class="v3-btn ghost wide" data-x>' + T('رجوع', 'Back') + '</button>');
+    w.addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b || b.disabled) return; w.remove(); rpc('farm_plant', { p_slot: slot, p_crop: b.dataset.c }).then(function (s) { apply(s); toast('🌱 ' + T('اتزرعت', 'Planted')); }).catch(err); });
+  }
+  function qtySheet(k, offer) {
+    var c = crop(k), max = S.store[k] || 0;
+    var w = sheet('<b style="font-size:18px">' + c.icon + ' ' + esc(name(c)) + (offer ? T(' · اعرض في السوق', ' · Offer in the souq') : T(' · بيع للمدينة', ' · Sell to the city')) + '</b><div class="nums"><label>' + T('الكمية', 'Amount') + '<input class="v3-in" id="sq" type="number" min="1" max="' + max + '" value="' + max + '" inputmode="numeric"></label>' +
+      (offer ? '<label>' + T('السعر الكلي 🪙', 'Total price 🪙') + '<input class="v3-in" id="sp" type="number" min="1" max="100000" value="' + Math.max(1, Math.round(c.price * max * 1.2)) + '" inputmode="numeric"></label>' : '<label>' + T('هتاخد', 'You get') + '<div class="v3-in" id="sg">' + c.price * max + ' 🪙</div></label>') +
+      '</div><button type="button" class="v3-btn pri wide" data-go>' + (offer ? T('اعرض', 'Offer') : T('بيع', 'Sell')) + '</button><button type="button" class="v3-btn ghost wide" data-x>' + T('رجوع', 'Back') + '</button>');
+    var q = w.querySelector('#sq'); q.addEventListener('input', function () { var g = w.querySelector('#sg'); if (g) g.textContent = c.price * (+q.value || 0) + ' 🪙'; });
+    w.querySelector('[data-go]').addEventListener('click', function () {
+      var n = Math.floor(+q.value || 0); if (n < 1 || n > max) return toast('⚠️ ' + ERR.BAD_QTY);
+      w.remove();
+      if (offer) rpc('souq_put', { p_crop: k, p_qty: n, p_price: Math.floor(+w.querySelector('#sp').value || 0) }).then(function () { toast('🏪 ' + T('عرضك نزل السوق', 'Your offer is in the souq')); TAB = 'souq'; tabs(); return load(); }).catch(err);
+      else rpc('farm_sell', { p_crop: k, p_qty: n }).then(function (s) { apply(s); toast('🪙 ' + T('اتباع', 'Sold')); }).catch(err);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.tab) { TAB = b.dataset.tab; tabs(); if (TAB !== 'farm') load(); return; }
+    if (b.dataset.plant != null) return plant(+b.dataset.plant);
+    if (b.dataset.harvest != null) { var p = S.plots[+b.dataset.harvest]; if (!b.classList.contains('ready')) return toast('⏳ ' + ERR.NOT_READY); return rpc('farm_harvest', { p_slot: +b.dataset.harvest }).then(function (s) { apply(s); toast('🧺 +3 ' + esc(name(crop(p.crop)))); try { navigator.vibrate && navigator.vibrate(40); } catch (x) {} }).catch(err); }
+    if (b.dataset.sell) return qtySheet(b.dataset.sell, false);
+    if (b.dataset.offer) return qtySheet(b.dataset.offer, true);
+    if (b.dataset.buy) { b.disabled = true; return rpc('souq_buy', { p_id: +b.dataset.buy }).then(function (s) { apply(s); toast('✅ ' + T('اشتريت! الحاجة في مخزنك', 'Bought! It is in your store')); return load(); }).catch(function (x) { err(x); load(); }); }
+    if (b.dataset.cancel) return rpc('souq_cancel', { p_id: +b.dataset.cancel }).then(function () { toast(T('رجعت لمخزنك', 'Back in your store')); return load(); }).catch(err);
+  });
+  tabs();
+  setInterval(draw, 15000);
+  if (!sb) { $('login').hidden = false; $('login').textContent = T('مش قادر يوصل للسيرفر دلوقتي', 'Can\'t reach the server right now'); return; }
+  sb.auth.getSession().then(function (r) {
+    var ses = r && r.data && r.data.session;
+    if (!ses) { $('login').hidden = false; $('login').innerHTML = T('المزرعة والسوق محتاجين حساب، عشان الزرع والفلوس يتحفظوا على السيرفر.', 'The farm and souq need an account, so your crops and coins are saved on the server.') + '<br><br><a class="v3-btn pri" href="signup.html">' + T('اعمل حساب أو ادخل', 'Sign up or sign in') + '</a>'; $('coins').textContent = '🪙 —'; return; }
+    $('app').hidden = false; load();
+  });
+})();
+</script>
+</body>
+</html>
