@@ -1,4 +1,4 @@
-/* DINOSPEAR ds_look V05 (V2.30.0: html.dsLess for less motion) · V04 (V2.28.0: the installed app downloads the whole program for offline, friends → server) · V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
+/* DINOSPEAR ds_look V06 (V2.31.2: tiny buttons get finger-sized on phones and tablets) · V05 (V2.30.0: html.dsLess for less motion) · V04 (V2.28.0: the installed app downloads the whole program for offline, friends → server) · V03 (V2.26.0: floating bubbles in one corner button on phones, quick/all settings) · V02 (V2.24.1: update by itself, full screen in games, read aloud, pinch zoom, hide AI bubble, select text, 12-hour clock) · V01 (V2.24.0) — the «⚙ Settings center» settings, applied on every page of the site.
    Saved on this device (and synced with the account by ds_sync), keys start with ds_l_. The page app/settings.html changes them.
    • Look: text size, font, letter spacing, underline links, strong focus ring, contrast, colours (vivid/soft), colour-blind filters,
      grey mode, screen dimmer, eye comfort (warm screen, also by night), accent colour, plain background, no glass blur, big mouse cursor, scrollbars
@@ -420,9 +420,32 @@
       '<a href="' + ROOT + 'app/signup.html" style="text-decoration:none;border-radius:14px;padding:12px;font-weight:900;background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#fff">' + T('🆕 اعمل حساب', '🆕 Make an account') + '</a><a href="' + ROOT + 'index.html" style="text-decoration:none;border-radius:14px;padding:10px;font-weight:800;background:#334155;color:#fff">' + T('رجوع', 'Back') + '</a></div>';
     document.body.appendChild(ov);
   }
+  // ---------- V06 (V2.31.2): on phones and tablets, buttons too small to tap get a finger-sized minimum (44 px) ----------
+  // Only real buttons and button-like links that are smaller than 34 px; a page's own big buttons are left alone. ⚙ «حجم الزراير» off turns it off.
+  function tapSize() {
+    var D = window.DS_DEVICE; if (!D || !D.touch || g('ds_l_tapsize', 'auto') === 'off') return;
+    var big = g('ds_l_tapsize', 'auto') === 'big' ? 52 : 44, busy = false;
+    function pass() {
+      busy = false;
+      var els = document.querySelectorAll('button,[role="button"],a.btn,a.bt,a.tb,.chip[data-k],input[type=checkbox],input[type=radio],select');
+      for (var i = 0; i < els.length && i < 600; i++) {
+        var e = els[i]; if (e.__dsTap || e.closest('#dsLimit,#dsGuestNo,.dsLookSheet')) continue;
+        var r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
+        e.__dsTap = 1;
+        if (r.height < 34 || r.width < 34) {
+          if (e.type === 'checkbox' || e.type === 'radio') { e.style.width = e.style.height = '24px'; continue; }
+          e.style.minHeight = big + 'px'; e.style.minWidth = big + 'px';
+          if (parseFloat(getComputedStyle(e).fontSize) < 14) e.style.fontSize = '14px';
+        }
+      }
+    }
+    var later = function () { if (!busy) { busy = true; setTimeout(pass, 250); } };
+    pass(); addEventListener('load', later);
+    try { new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  }
   function ready() {
     if (!GAME && document.querySelector('script[src*="rotate.js"]:not([data-noask])')) GAME = true;
-    apply(); battery(); count(); limit(); autoUpd(); rest(); offAuto(); guestGate();
+    apply(); battery(); count(); limit(); autoUpd(); rest(); offAuto(); guestGate(); if (!GAME || g('ds_l_tapsize', 'auto') !== 'off') tapSize();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();   // guard.js adds this file late, sometimes after the page is ready
   addEventListener('storage', function (e) { if (!e.key || /^(ds_l_|aser_lang)/.test(e.key)) apply(); });
