@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html translate="no" lang="ar" dir="rtl">
 <head>
+<script>/* V2.29.1: a phone never gets the laptop look unless it was picked on this phone */if((function(){try{var sm=Math.min(screen.width||9999,screen.height||9999);return /iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&sm<600)}catch(e){return false}})()){try{if(localStorage.getItem("ds_ui_here")!=="t")location.replace("../m/"+location.hash)}catch(e){}}</script>
 <meta charset="utf-8"><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DINOSPEAR — آيباد ولابتوب</title>
@@ -155,7 +156,7 @@ body.ok:not(.simple) #fb{display:none}body.simple .app{display:none}
     <div class="box"><h3 id="recH"></h3><div id="rec"></div></div>
   </aside>
 </div>
-<script src="../assets/js/ds_hub.js?v=V12"></script><script src="../assets/js/ds_feel.js?v=V01" async></script><script src="../assets/js/ds_ai.js?v=V03" defer></script><script src="../assets/js/ds_chat.js?v=V01" defer></script>
+<script src="../assets/js/ds_hub.js?v=V13"></script><script src="../assets/js/ds_feel.js?v=V01" async></script><script src="../assets/js/ds_ai.js?v=V03" defer></script><script src="../assets/js/ds_chat.js?v=V01" defer></script>
 <script>
 (function () {
   var H = DSHub, T = H.T, $ = function (i) { return document.getElementById(i); }, R = '../';
@@ -175,7 +176,7 @@ body.ok:not(.simple) #fb{display:none}body.simple .app{display:none}
   var html = '<section class="v" id="v-home"><div class="hello"><div><h1>' + (name ? T('أهلًا يا ', 'Hi ') + esc(name) : T('أهلًا بيك في DINOSPEAR', 'Welcome to DINOSPEAR')) + '</h1><p>' + T('اختار هتعمل إيه النهارده', 'Pick what to do today') + '</p></div><span class="chip" id="ver"></span></div>' +
     '<div class="banners"><button class="ban aw" data-id="aserworld"><b dir="ltr">ASER WORLD</b><p>' + esc(H.byId('aserworld').text) + '</p><span class="go">' + T('العب دلوقتي', 'Play now') + '</span></button><button class="ban a" data-id="world"><b>' + esc(w.name) + '</b><p>' + esc(w.text) + '</p><span class="go">' + T('ادخل 🚀', 'Enter 🚀') + '</span><img src="' + R + w.icon + '" alt=""></button>' +
     '</div>' +
-    '<h2>🔥 ' + T('الأهم دلوقتي', 'Top picks') + '</h2><div class="cards">' + H.items.filter(function (x) { return x.tag && x.id !== 'world' && x.id !== 'aserworld'; }).concat([H.byId('arcade'), H.byId('versus'), H.byId('live')]).map(card).join('') + '</div></section>';
+    H.social(R) + '<h2>🔥 ' + T('الأهم دلوقتي', 'Top picks') + '</h2><div class="cards">' + H.items.filter(function (x) { return x.tag && x.id !== 'world' && x.id !== 'aserworld'; }).concat([H.byId('arcade'), H.byId('versus'), H.byId('live')]).map(card).join('') + '</div></section>';
   ['world', 'play', 'zones', 'make', 'people', 'me'].forEach(function (s) { html += '<section class="v" id="v-' + s + '"><h2>' + H.SEC[s][H.EN ? 1 : 0] + '</h2><div class="cards">' + sec(s).map(card).join('') + '</div></section>'; });
   html += '<section class="v" id="v-look"><h2>🎨 ' + T('الشكل والترتيب', 'Look & layout') + '</h2><div class="lays" id="lays">' +
     [['rail', '🧭', T('شريط جانبي', 'Side rail'), T('القايمة على الجنب والأخبار على الناحية التانية', 'Menu on the side, news on the other')],
@@ -237,7 +238,7 @@ body.ok:not(.simple) #fb{display:none}body.simple .app{display:none}
     if (b.dataset.v) return show(b.dataset.v);
     if (b.dataset.id) return H.go(H.byId(b.dataset.id), R);
     if (b.dataset.lang) { try { localStorage.setItem('aser_lang', b.dataset.lang); } catch (x) {} return location.reload(); }
-    if (b.dataset.ui) { try { localStorage.setItem('ds_ui', b.dataset.ui); } catch (x) {} location.href = R + (b.dataset.ui === 'classic' ? 'world/' : b.dataset.ui + '/'); }
+    if (b.dataset.ui) { try { localStorage.setItem('ds_ui', b.dataset.ui); localStorage.setItem('ds_ui_here', b.dataset.ui); } catch (x) {} location.href = R + (b.dataset.ui === 'classic' ? 'world/' : b.dataset.ui + '/'); }
   });
   document.body.classList.add('ok');   // drawn fine → hide the fallback links
   fetch(R + 'version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {

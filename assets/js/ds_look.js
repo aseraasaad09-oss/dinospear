@@ -332,7 +332,7 @@
   function norm(x) { return String(x || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْ]/g, ''); }
   function needHub(cb) {
     if (window.DSHub) return cb();
-    var sc = document.createElement('script'); sc.src = ROOT + 'assets/js/ds_hub.js?v=V12'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = ROOT + 'assets/js/ds_hub.js?v=V13'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
   }
   function palette() {
     if (inFrame) return;
