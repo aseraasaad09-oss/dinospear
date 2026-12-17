@@ -382,14 +382,14 @@ function openSettings() {
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const m = modal('<h2>⚙ ' + T('الإعدادات', 'Settings') + '</h2>' +
     '<div class="row"><div class="mid"><b>🌐 ' + T('اللغة', 'Language') + '</b></div><select id="sl"><option value="ar">العربي</option><option value="en">English</option></select></div>' +
-    '<div class="row"><div class="mid"><b>✨ ' + T('الجودة', 'Quality') + '</b><small>' + T('قلّلها لو الموبايل بيسخن', 'Lower it if the phone gets hot') + '</small></div><select id="sq"><option value="high">' + T('عالية', 'High') + '</option><option value="low">' + T('خفيفة', 'Light') + '</option></select></div>' +
+    '<div class="row"><div class="mid"><b>✨ ' + T('الجودة', 'Quality') + '</b><small>' + T('قلّلها لو الموبايل بيسخن', 'Lower it if the phone gets hot') + '</small></div><select id="sq"><option value="0">' + T('عالية', 'High') + '</option><option value="1">' + T('متوسطة', 'Medium') + '</option><option value="2">' + T('خفيفة', 'Light') + '</option></select></div>' +
     '<div class="row"><div class="mid"><b>📡 ' + T('طريقة اللعب مع الناس', 'Play with others') + '</b></div><select id="sm"><option value="on">' + T('أونلاين', 'Online') + '</option><option value="near">' + T('جنب بعض', 'Nearby') + '</option><option value="off">' + T('لوحدي', 'Offline') + '</option></select></div>' +
     '<div class="row"><div class="mid"><b>📊 ' + T('عداد الفريمات', 'Frames counter') + '</b><small>' + T('اسحبه لأي مكان على الشاشة', 'Drag it anywhere on the screen') + '</small></div><button class="btn" id="fps">' + (get('ds_fps', 'off') === 'on' ? T('شغّال', 'On') : T('مقفول', 'Off')) + '</button></div>' +
     '<div class="row"><div class="mid"><b>🎁 ' + T('جوايزي ومستوايا', 'My rewards & level') + '</b></div><button class="btn gold" id="fun">▶</button></div>' +
     '<div class="row"><div class="mid"><b>❓ ' + T('الشرح من الأول', 'Show the tour again') + '</b></div><button class="btn" id="tour">▶</button></div>' +
     '<div class="row"><div class="mid"><b>🏠 ' + T('الموقع القديم', 'Classic site') + '</b><small>' + T('الصفحة الرئيسية القديمة', 'The old home page') + '</small></div><a class="btn" href="../index.html?home=1">↗</a></div>' +
     '<button class="btn go wide" id="ok">' + T('تمام', 'Done') + '</button>');
-  m.querySelector('#sl').value = get('aser_lang', 'ar'); m.querySelector('#sq').value = get('ds_q', 'high'); m.querySelector('#sm').value = get('ds_play_mode', 'on');
+  m.querySelector('#sl').value = get('aser_lang', 'ar'); m.querySelector('#sq').value = ({ high: '0', low: '2' })[get('ds_q', '0')] || get('ds_q', '0'); // V2.39.0: the same 0/1/2 as ⚙ Settings (plan 1.7.2) m.querySelector('#sm').value = get('ds_play_mode', 'on');
   m.querySelector('#tour').onclick = () => { closeModal(); tour(true); };
   // V2.13: the admin panel (only for admins — the server checks every command again)
   if (sb && S.login) rpc('is_admin').then(ok => { if (!ok) return; const r = document.createElement('div'); r.className = 'row';

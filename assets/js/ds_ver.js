@@ -7,7 +7,7 @@
 // The old internal tag (APP_V = 'V72' in home.js) still drives the updater; this is what players see.
 (function () {
   'use strict';
-  var VER = 'V2.39.0', YEAR = 2026;
+  var VER = 'V2.40.0', YEAR = 2026;
   window.DS_VER = VER;
   function ar() {
     return (document.documentElement.lang || 'ar').indexOf('ar') === 0;
