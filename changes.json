@@ -1,5 +1,17 @@
 [
  {
+  "v": "V126",
+  "ver": "V2.34.1",
+  "date": "2026-12-17",
+  "ar": [
+   "🛠️ تصليح: عدّاد وقت اللعب اليومي والحد اليومي والساعة الصغيرة رجعوا يشتغلوا صح بعد تحديث «الاستراحة»"
+  ],
+  "en": [
+   "🛠️ Fix: the daily play-time counter, the daily limit and the small clock work right again after the «Break» update"
+  ],
+  "features": 1
+ },
+ {
   "v": "V125",
   "ver": "V2.34.0",
   "date": "2026-12-17",
