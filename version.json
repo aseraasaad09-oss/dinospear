@@ -1,20 +1,20 @@
 {
- "v": "V133",
- "ver": "V2.41.0",
- "date": "2026-12-17",
+ "v": "V134",
+ "ver": "V2.42.0",
+ "date": "2026-12-18",
  "ar": [
-  "🧟 وايلد وورلد زومبي (لعبة جديدة): عيش في وادي الريح بعد ما النيزك الأخضر حوّل الناس للخُضر، بشكل الورق 2.5D",
-  "🦅 4 رحّالة ليهم مميزات وعيب، وصقر بيكشف اللوت والخُضر حواليك وصوته بيشدهم بعيد",
-  "🎒 دوّر في المزارع والأكواخ ومحطات الوقود، وكُل واشرب وعالج العدوى، واصنع 18 حاجة من سلاح لضمادة",
-  "⚡ ابني حيطان وبوابة ونار وصندوق، وكل ليلة خامسة العاصفة الخضرا بتهجم على مخيمك",
-  "📱 شغالة على الموبايل والآيباد واللابتوب، بالعربي والإنجليزي، ومن غير نت"
+  "🔄 حسابك بقى واحد على كل الأجهزة: التقدم والفلوس والمبيعات بتتنقل لوحدها بين الموبايل والكمبيوتر وأي جهاز تاني",
+  "📱 الحساب الواحد يتفتح على 5 أجهزة بالكتير، والجهاز السادس بيطلب منك تشيل جهاز منهم بالباسورد",
+  "⛔ لاعب واحد بس في نفس الوقت: لو حد فتح لعبة على نفس حسابك من جهاز تاني، اللعب عندك بيقف برسالة «الحساب ده بيتلعب عليه» وزرار «العب هنا»",
+  "🔐 صفحة جديدة «أجهزة حسابي» في الإعدادات: بتشوف الأجهزة وتشيل أي واحد بالباسورد، ولو حسابك عليه إيميل لازم كمان تأكيد من الإيميل",
+  "🌑 شادو داش: اتصلحت الشاشة السودة، وفتح اللعبة في تابين مبقاش بيمسح الأراضي اللي كسبتها"
  ],
  "en": [
-  "🧟 Wild World Zombie (new game): survive the Wind Valley after a green meteor turned people into the Greens, in the paper 2.5D look",
-  "🦅 4 wanderers with strengths and a flaw, and a hawk that shows loot and Greens near you and pulls them away with its cry",
-  "🎒 Search farms, huts and fuel stops, eat, drink, treat the infection and craft 18 things from weapons to bandages",
-  "⚡ Build walls, a gate, a fire and a chest, and every fifth night the Green Storm attacks your camp",
-  "📱 Plays on phone, iPad and laptop, in Arabic and English, and with no internet"
+  "🔄 One account on every device: progress, coins and sales move by themselves between your phone, computer and any other device",
+  "📱 One account can be open on 5 devices at most; a 6th device asks you to remove one with the password",
+  "⛔ One player at a time: if someone opens a game on your account from another device, your game stops with «This account is being played» and a «Play here» button",
+  "🔐 New «My account devices» page in settings: see your devices and remove any with the password, plus an email confirmation when your account has an email",
+  "🌑 Shadow Dash: the black screen is fixed, and opening the game in two tabs no longer erases lands you won"
  ],
  "features": 5
 }
