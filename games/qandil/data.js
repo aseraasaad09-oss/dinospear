@@ -26,10 +26,10 @@
     rammad:  { n: ['رمّاد', 'Rammad'], part: 4, d: ['العرايس اللي سابت في الحريقة واتلحمت في بعض. كل ما الحرارة تزيد بيبقى أسرع.', 'The puppets that melted together in the fire. The hotter it gets, the faster it moves.'] },
     bahloulC:{ n: ['بهلول المحروق', 'Charred Bahloul'], part: 4, d: ['اللي فضل من بهلول بعد الحريقة. طبلته مشروخة وبتطلع شرار.', 'What is left of Bahloul after the fire. His drum is split and spits sparks.'] },
     zahraG:  { n: ['زهرة الزجاج', 'Glass Zahra'], part: 4, d: ['البورسلين ساح وبقى زجاج. بتلمع في الضلمة، وموجتها بتتغير كل ليلة.', 'The porcelain melted into glass. She glints in the dark, and her frequency changes every night.'] },
-    qandil:  { n: ['قنديل النحاسي', 'Brass Qandil'], part: 5, d: ['نسخة نحاس من المعلم إدريس قنديل نفسه، وفي صدره فانوس. عايز العرض يفضل شغال على طول.', 'A brass copy of master Idris Qandil himself, with a lantern in his chest. He wants the show to run forever.'] }
+    qandil:  { n: ['قنديل النحاسي', 'Brass Qandil'], part: 20, d: ['نسخة نحاس من المعلم إدريس قنديل نفسه، وفي صدره فانوس. عايز العرض يفضل شغال على طول.', 'A brass copy of master Idris Qandil himself, with a lantern in his chest. He wants the show to run forever.'] }
   };
 
-  /* ---------------- the five parts, in story order ---------------- */
+  /* ---------------- the twenty parts, in story order ---------------- */
   D.parts = [
     {
       id: 1, year: 1979, key: 'p1',
@@ -104,7 +104,127 @@
       ]
     },
     {
-      id: 5, year: 2003, key: 'p5',
+      id: 5, year: 1996, key: 'p5',
+      n: ["المنارة", "The Lighthouse"],
+      who: ["هدى، شايلة الزنبرك", "Hoda, carrying the spring"],
+      place: ["فنار قايتباي القديم المهجور", "The old abandoned lighthouse"],
+      hook: ["هدى طلعت بالزنبرك للفنار اللي اتعمل من نحاسه. الزنبرك بيدق أسرع كل ما تطلع سلمة… وتحت في الضباب فيه حاجات طالعة وراها.", "Hoda climbs the lighthouse whose copper made the spring. The spring beats faster with every step… and down in the fog, things are climbing after her."],
+      how: ['', ''], cast: [], color: '#7fb7d9', ending: ['', ''], mem: []
+    },
+    {
+      id: 6, year: 1997, key: 'p6',
+      n: ["سوق الليل", "The Night Market"],
+      who: ["يوسف، حارس فرش في السوق", "Yousef, a stall guard"],
+      place: ["سوق العطارين بالليل", "The spice market after dark"],
+      hook: ["«قنديل ميكانيكا» بقت تبيع قطع العرايس في السوق على إنها أنتيكات. يوسف بيحرس الفرش لحد الصبح، والقطع بتتجمع لوحدها.", "Qandil Mechanica now sells puppet parts in the market as antiques. Yousef guards the stall until morning, and the parts keep putting themselves together."],
+      how: ['', ''], cast: [], color: '#d98b3a', ending: ['', ''], mem: []
+    },
+    {
+      id: 7, year: 1998, key: 'p7',
+      n: ["القطر الليلي", "The Night Train"],
+      who: ["منى، كمسارية القطر", "Mona, the train conductor"],
+      place: ["قطر الصعيد الليلي", "The overnight train south"],
+      hook: ["صندوق خشب متشحن جنوب ومكتوب عليه «مكسور، متفتحش». في نص الليل منى سمعت خبط من جوّه.", "A wooden crate ships south marked \"fragile, do not open\". In the middle of the night Mona hears knocking from inside."],
+      how: ['', ''], cast: [], color: '#9a7ad9', ending: ['', ''], mem: []
+    },
+    {
+      id: 8, year: 1999, key: 'p8',
+      n: ["دار المزاد", "The Auction House"],
+      who: ["طارق، حارس المخزن", "Tarek, the storeroom guard"],
+      place: ["مخزن دار مزاد في وسط البلد", "An auction house storeroom downtown"],
+      hook: ["عروسة من المسرح القديم هتتباع بكرة الصبح. طارق عنده أقفال وحساسات… والعروسة عندها الليل كله.", "A puppet from the old theatre is sold tomorrow morning. Tarek has locks and sensors… and the puppet has the whole night."],
+      how: ['', ''], cast: [], color: '#c9c9c9', ending: ['', ''], mem: []
+    },
+    {
+      id: 9, year: 2000, key: 'p9',
+      n: ["الإذاعة", "On Air"],
+      who: ["سلوى، مهندسة صوت", "Salwa, a sound engineer"],
+      place: ["استوديو إذاعة قديم", "An old radio studio"],
+      hook: ["الإذاعة لقت شريط قديم لمسرحية «بنت الفنار» وقررت تذيعه الساعة 12. أول ما النور الأحمر نوّر، العرايس سمعت.", "The station found an old tape of \"Daughter of the Lighthouse\" and decided to air it at midnight. The moment the red light came on, the puppets heard."],
+      how: ['', ''], cast: [], color: '#e05a4a', ending: ['', ''], mem: []
+    },
+    {
+      id: 10, year: 2001, key: 'p10',
+      n: ["سينما ريو", "The Rio Cinema"],
+      who: ["ماجد، عامل ماكينة العرض", "Maged, the projectionist"],
+      place: ["سينما ريو في آخر أسبوع ليها", "The Rio Cinema in its last week"],
+      hook: ["فيلم تسجيلي عن مسرح قنديل بيتعرض لآخر مرة. ماجد في كابينة العرض لوحده، والشريط فيه وشوش مكانتش متصورة.", "A documentary about the Qandil Theatre plays one last time. Maged is alone in the projection booth, and the reel shows faces nobody filmed."],
+      how: ['', ''], cast: [], color: '#d9b84a', ending: ['', ''], mem: []
+    },
+    {
+      id: 11, year: 2002, key: 'p11',
+      n: ["الميناء الشرقي", "The Eastern Harbour"],
+      who: ["شادي، سواق ونش", "Shady, a crane operator"],
+      place: ["الميناء الشرقي بالليل", "The Eastern Harbour at night"],
+      hook: ["كونتينر رايح برّه مصر فيه عرايس قنديل. شادي فوق الونش، والكونتينر بيتهز لوحده.", "A container leaving Egypt holds Qandil's puppets. Shady sits up in the crane, and the container is rocking on its own."],
+      how: ['', ''], cast: [], color: '#4a8ab0', ending: ['', ''], mem: []
+    },
+    {
+      id: 12, year: 2003, key: 'p12',
+      n: ["مدرسة العرايس", "The Puppet School"],
+      who: ["عم رجب، فرّاش المدرسة", "Uncle Ragab, the school caretaker"],
+      place: ["مدرسة فنون العرايس", "A school of puppet arts"],
+      hook: ["المدرسة اشترت عرايس قديمة للتلامذة يتعلموا عليها. عم رجب بيقفل الفصول كل ليلة… والجرس بيرن لوحده.", "The school bought old puppets for the students to learn on. Uncle Ragab locks the classrooms every night… and the bell rings on its own."],
+      how: ['', ''], cast: [], color: '#6cc070', ending: ['', ''], mem: []
+    },
+    {
+      id: 13, year: 2004, key: 'p13',
+      n: ["مصنع الغزل", "The Spinning Mill"],
+      who: ["فاطمة، عاملة الوردية الليلية", "Fatma, on the night shift"],
+      place: ["مصنع غزل قديم في كفر الدوار", "An old spinning mill"],
+      hook: ["الخيط اللي العرايس بتتعلق بيه كان بيتعمل هنا. المكن رجع يشتغل بالليل لوحده، وبيغزل حاجة طويلة قوي.", "The thread the puppets hang from was spun here. The machines start up by themselves at night, spinning something very long."],
+      how: ['', ''], cast: [], color: '#b0a07a', ending: ['', ''], mem: []
+    },
+    {
+      id: 14, year: 2005, key: 'p14',
+      n: ["تحت الكورنيش", "Beneath the Corniche"],
+      who: ["حسن، عامل صيانة أنفاق", "Hassan, a tunnel maintenance worker"],
+      place: ["أنفاق قديمة تحت كورنيش إسكندرية", "Old tunnels under the Alexandria seafront"],
+      hook: ["الأنفاق بتوصّل القبو القديم بالبحر. حسن عنده خريطة ممزّقة وكشاف، والميه بتجيب معاها قطع نحاس.", "The tunnels link the old vault to the sea. Hassan has a torn map and a torch, and the tide brings brass pieces with it."],
+      how: ['', ''], cast: [], color: '#3a9a8a', ending: ['', ''], mem: []
+    },
+    {
+      id: 15, year: 2006, key: 'p15',
+      n: ["بيت قنديل", "The Qandil House"],
+      who: ["ليلى قنديل", "Layla Qandil"],
+      place: ["بيت جدها في رشدي", "Her grandfather's house"],
+      hook: ["ليلى رجعت بيت جدها لأول مرة من سنين. المرايات بتوريها حاجات من سنة 1979، والساعات كلها واقفة على نفس الدقيقة.", "Layla returns to her grandfather's house for the first time in years. The mirrors show her things from 1979, and every clock has stopped at the same minute."],
+      how: ['', ''], cast: [], color: '#c97a9a', ending: ['', ''], mem: []
+    },
+    {
+      id: 16, year: 2007, key: 'p16',
+      n: ["قنديل ميكانيكا", "Qandil Mechanica"],
+      who: ["ليلى قنديل", "Layla Qandil"],
+      place: ["برج الشركة في سموحة", "The company tower"],
+      hook: ["ليلى دخلت برج الشركة اللي سرقت شغل جدها عشان ترجع ورقه. أمن البرج نايم… بس الأسانسيرات صاحية.", "Layla slips into the tower of the company that stole her grandfather's work to take back his papers. The guards are asleep… but the lifts are awake."],
+      how: ['', ''], cast: [], color: '#5a6a8a', ending: ['', ''], mem: []
+    },
+    {
+      id: 17, year: 2008, key: 'p17',
+      n: ["الورشة من جديد", "The Workshop Reborn"],
+      who: ["ليلى قنديل", "Layla Qandil"],
+      place: ["ورشة جدها بعد ما اتصلحت", "Her grandfather's workshop, repaired"],
+      hook: ["ليلى صلّحت الورشة وبتبني عرايس جديدة. المرة دي إنت اللي بتبني الدفاع: كل ليلة بتختار هتحط إيه وفين.", "Layla has repaired the workshop and builds new puppets. This time you build the defence: every night you choose what goes where."],
+      how: ['', ''], cast: [], color: '#e0a458', ending: ['', ''], mem: []
+    },
+    {
+      id: 18, year: 2009, key: 'p18',
+      n: ["قلب الزنبرك", "Inside the Heartspring"],
+      who: ["ليلى قنديل", "Layla Qandil"],
+      place: ["جوّه الزنبرك نفسه", "Inside the spring itself"],
+      hook: ["ليلى حطت إيدها على الزنبرك وصحيت جوّاه: تروس وصوت جدها. لازم تظبط التروس قبل ما القلب يقف.", "Layla touches the spring and wakes up inside it: gears and her grandfather's voice. She must set the gears before the heart stops."],
+      how: ['', ''], cast: [], color: '#d9a03a', ending: ['', ''], mem: []
+    },
+    {
+      id: 19, year: 2010, key: 'p19',
+      n: ["المعرض", "The Museum Opens"],
+      who: ["ليلى قنديل", "Layla Qandil"],
+      place: ["متحف قنديل ليلة الافتتاح", "The Qandil Museum on opening night"],
+      hook: ["المتحف فتح، والفانوس الورق في النص. كل ليلة بترجعلك طريقة من الأجزاء اللي فاتت، وكلهم بيتجمعوا للعرض الأخير.", "The museum opens with the paper lantern at its centre. Each night brings back a way of play from earlier parts, as everyone gathers for the last show."],
+      how: ['', ''], cast: [], color: '#a08a5a', ending: ['', ''], mem: []
+    },
+    {
+      id: 20, year: 2011, key: 'p20',
       n: ['الستارة الأخيرة', 'The Final Curtain'],
       who: ['ليلى قنديل، حفيدة المعلم إدريس', 'Layla Qandil, master Idris\'s granddaughter'],
       place: ['متحف قنديل في المسرح بعد ما اتبنى من جديد', 'The Qandil Museum in the rebuilt theatre'],

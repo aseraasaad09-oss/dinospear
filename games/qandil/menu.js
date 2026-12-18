@@ -52,7 +52,7 @@
     var kids = [
       h('div', { class: 'top' }, [btn(EN ? '← DINOSPEAR' : '→ DINOSPEAR', function () { location.href = '../../index.html'; }, 'sm ghost'), h('span', { style: { flex: 1 } }), btn(EN ? 'عربي' : 'English', toggleLang, 'sm ghost'), btn('⚙', settings, 'sm ghost')]),
       h('div', { class: 'hero' }, [h('div', { class: 'logo' }, [T(D.title), h('small', {}, ['QANDIL NIGHTS'])]), h('div', { class: 'tag' }, [T(D.tag)])]),
-      h('div', { class: 'card' }, [EN ? 'Five parts, in the order the story happens, from 1979 to 2003. Start at the top.' : 'خمس أجزاء مترتبة بترتيب أحداث القصة، من 1979 لحد 2003. ابدأ من فوق.'])
+      h('div', { class: 'card' }, [EN ? 'Twenty parts, in the order the story happens, from 1979 to 2011. Two new parts arrive every day. Start at the top.' : 'عشرين جزء مترتبين بترتيب أحداث القصة، من 1979 لحد 2011. كل يوم بينزل جزئين جداد. ابدأ من فوق.'])
     ];
     var line = h('div', { class: 'line' });
     D.parts.forEach(function (p) {
@@ -144,7 +144,7 @@
     var L = Object.assign({}, lv[4]);
     var kids = [topBar(EN ? 'Night 6: your own night' : 'الليلة 6: ليلتك إنت', function () { partPage(p); }), h('div', { class: 'card' }, [EN ? 'Pick how hard each puppet is, from 0 (stays home) to 20 (relentless).' : 'اختار صعوبة كل عروسة، من 0 (قاعدة مكانها) لـ 20 (مش هتسيبك).'])];
     var box = h('div', { class: 'card' });
-    Object.keys(L).forEach(function (id) {
+    Object.keys(L).filter(function (id) { return D.puppets[id]; }).forEach(function (id) {
       var val = h('b', {}, [String(L[id])]);
       var r = h('input', { type: 'range', min: 0, max: 20, value: L[id], on: { input: function () { L[id] = +r.value; val.textContent = r.value; } } });
       box.appendChild(h('div', { class: 'sl' }, [h('label', {}, [T(D.puppets[id].n), r]), val]));
@@ -159,7 +159,7 @@
     Object.keys(D.puppets).forEach(function (id) {
       var pp = D.puppets[id], seen = N.ready[pp.part];
       var cv = pupCanvas(id, 210, 220, { glow: seen ? 1 : 0, dark: seen ? 1 : .05 });
-      g.appendChild(h('div', { class: 'pup' }, [cv, h('b', {}, [seen ? T(pp.n) : '???']), h('small', {}, [(EN ? 'Part ' : 'الجزء ') + pp.part + ' · ' + D.parts[pp.part - 1].year]), h('small', {}, [seen ? T(pp.d) : (EN ? 'Arrives in a later part.' : 'هتظهر في جزء جاي.')])]));
+      g.appendChild(h('div', { class: 'pup' }, [cv, h('b', {}, [seen ? T(pp.n) : '???']), h('small', {}, [(EN ? 'Part ' : 'الجزء ') + pp.part + ' · ' + (D.parts.filter(function (q) { return q.id === pp.part; })[0] || {}).year]), h('small', {}, [seen ? T(pp.d) : (EN ? 'Arrives in a later part.' : 'هتظهر في جزء جاي.')])]));
     });
     scr([topBar(EN ? 'The puppets' : 'العرايس', home), g]);
   }

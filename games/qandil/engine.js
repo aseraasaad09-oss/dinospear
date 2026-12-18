@@ -140,6 +140,7 @@
     if (G.scare) { G.scare.t += dt; G.shake = 18; if (G.scare.t > 1.7) finish(false); return; }
     if (G.end) { G.end.t += dt; if (G.end.t > 5) finish(true); return; }
     G.t += dt;
+    if (G.view !== 'cams') lookStep(dt);
     if (G.msgT > 0) G.msgT -= dt;
     if (G.camGlitch > 0) G.camGlitch -= dt;
     if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 40);
@@ -183,13 +184,44 @@
     G.btns = [];
     if (G.scare) { drawScare(); c.restore(); return; }
     if (G.end) { drawEnd(); c.restore(); return; }
-    if (G.view === 'cams') drawCams(); else G.sys.forEach(function (s) { s.drawOffice && s.drawOffice(G, c); });
+    if (G.view === 'cams') drawCams(); else drawOfficeLook();
     if (G.out) { c.fillStyle = 'rgba(0,0,0,.82)'; c.fillRect(0, 0, W, H); if (Math.sin(G.t * 3) > .2) { A.puppet(c, G.cfg.outChar || 'mismar', W / 2, H * .98, 1.6, { t: G.t, noStrings: true, dark: .35 }); } }
     G.sys.forEach(function (s) { s.drawTop && s.drawTop(G, c); });
     if (G.overlay) G.overlay.draw(G, c);
     hud();
     G.btns.forEach(E.btnDraw);
     c.restore();
+  }
+  /* free look: the office is wider than the screen; drag, arrow keys or the edge arrows turn your head */
+  var LOOK = 230;
+  function drawOfficeLook() {
+    var lx = G.look || 0, k0 = G.btns.length;
+    c.save(); c.translate(-lx, 0);
+    G.sys.forEach(function (s) { s.drawOffice && s.drawOffice(G, c); });
+    sideWall(-LOOK, 'L'); sideWall(W, 'R');
+    c.restore();
+    for (var i = k0; i < G.btns.length; i++) G.btns[i].x -= lx;
+    if (!G.out && !G.overlay) {
+      if (lx > -LOOK + 4) E.addBtn({ id: 'lookL', hold: true, x: 0, y: H / 2 - 60, w: 46, h: 120, label: '◀', fs: 22, col: 'rgba(20,14,10,.55)', col2: 'rgba(0,0,0,.55)' });
+      if (lx < LOOK - 4) E.addBtn({ id: 'lookR', hold: true, x: W - 46, y: H / 2 - 60, w: 46, h: 120, label: '▶', fs: 22, col: 'rgba(20,14,10,.55)', col2: 'rgba(0,0,0,.55)' });
+    }
+  }
+  function sideWall(x0, side) {
+    var sw = G.cfg.side || {}, col = sw.col || ['#120c09', '#1e140e'];
+    var g = c.createLinearGradient(x0, 0, x0 + LOOK, 0);
+    g.addColorStop(side === 'L' ? 0 : 1, '#000'); g.addColorStop(side === 'L' ? 1 : 0, col[1]);
+    c.fillStyle = g; c.fillRect(x0, 0, LOOK, H);
+    c.fillStyle = col[0]; c.fillRect(x0, H * .78, LOOK, H * .22);
+    G.sys.forEach(function (s) { s.drawSide && s.drawSide(G, c, side, x0, LOOK); });
+    if (G.cfg.secret && G.cfg.secret.side === side && !G.secretFound) {
+      var sx = x0 + LOOK * .5, sy = H * .66, a = .25 + Math.sin(G.t * 2) * .15;
+      c.save(); c.globalAlpha = a; c.shadowColor = '#ffcf6a'; c.shadowBlur = 18; A.ell(c, sx, sy, 10, 10, '#ffcf6a'); c.restore();
+      E.addBtn({ id: 'secret', x: sx - 26, y: sy - 26, w: 52, h: 52, label: '', col: 'rgba(0,0,0,0)', col2: 'rgba(0,0,0,0)', edge: 'rgba(0,0,0,0)' });
+    }
+  }
+  function lookStep(dt) {
+    var v = (G.holds.lookL || G.keys.arrowleft ? -1 : 0) + (G.holds.lookR || G.keys.arrowright ? 1 : 0);
+    if (v) G.look = Math.max(-LOOK, Math.min(LOOK, (G.look || 0) + v * dt * 520));
   }
   E.addBtn = function (b) { G.btns.push(b); return b; };
   function hud() {
@@ -278,14 +310,19 @@
       return;
     }
     if (G.paused) return;
+    if (G.view !== 'cams' && !G.overlay) drag = { x: p.x, l: G.look || 0 };
     if (G.overlay && G.overlay.click) G.overlay.click(G, p);
     G.sys.forEach(function (s) { s.tap && s.tap(G, p); });
   }
-  function up() { if (holding && G) { G.holds[holding] = false; release(holding); } holding = null; }
+  var drag = null;
+  function move(e) { if (!drag || !G) return; var p = toV(e); G.look = Math.max(-LOOK, Math.min(LOOK, drag.l - (p.x - drag.x))); }
+  function up() { drag = null; if (holding && G) { G.holds[holding] = false; release(holding); } holding = null; }
   function press(id, hold) {
     if (!G) return;
     if (G.out && !/^(pause|resume|quit)$/.test(id)) return;
     if (id === 'cams') { toggleCams(); return; }
+    if (id === 'lookL' || id === 'lookR') return;
+    if (id === 'secret') { G.secretFound = true; S.play('good'); E.toast(T(G.cfg.secret.msg || ['لقيت سر!', 'You found a secret!']), 3.5); try { var ss = JSON.parse(localStorage.getItem('qandil_secrets') || '{}'); ss[G.cfg.secret.id] = 1; localStorage.setItem('qandil_secrets', JSON.stringify(ss)); } catch (er) {} return; }
     if (id.indexOf('cam:') === 0) { G.camRoom = id.slice(4); S.play('cam'); G.camGlitch = .25; E.act('camswitch'); return; }
     if (G.overlay && G.overlay.btn && G.overlay.btn(G, id)) return;
     G.sys.forEach(function (s) { s.press && s.press(G, id, hold); });
@@ -303,19 +340,20 @@
     var k = e.key.toLowerCase();
     if (k === 'escape' || k === 'p') { G.paused = !G.paused; return; }
     if (G.paused) return;
+    if (k === 'arrowleft' || k === 'arrowright') { G.keys[k] = true; e.preventDefault(); return; }
     if (e.repeat) return;
     if (k === ' ') { e.preventDefault(); toggleCams(); return; }
     if (G.overlay && G.overlay.key && G.overlay.key(G, k)) return;
     G.sys.forEach(function (s) { s.key && s.key(G, k, true); });
   }
-  function keyUp(e) { if (!G) return; var k = e.key.toLowerCase(); G.sys.forEach(function (s) { s.key && s.key(G, k, false); }); }
+  function keyUp(e) { if (!G) return; var k = e.key.toLowerCase(); G.keys[k] = false; G.sys.forEach(function (s) { s.key && s.key(G, k, false); }); }
   function vis() { if (document.hidden && G && !G.end && !G.scare) G.paused = true; }
   function bind() {
-    cv.addEventListener('pointerdown', down); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    cv.addEventListener('pointerdown', down); window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     window.addEventListener('keydown', key); window.addEventListener('keyup', keyUp); window.addEventListener('resize', fit); document.addEventListener('visibilitychange', vis);
   }
   function unbind() {
-    cv.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+    cv.removeEventListener('pointerdown', down); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
     window.removeEventListener('keydown', key); window.removeEventListener('keyup', keyUp); window.removeEventListener('resize', fit); document.removeEventListener('visibilitychange', vis);
   }
   E.press = press; E.release = release;
