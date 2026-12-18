@@ -1,0 +1,134 @@
+<!doctype html>
+<html translate="no" lang="ar" dir="rtl" class="v3">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V14"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DINOSPEAR · القصر · Palace</title>
+<meta property="og:title" content="DINOSPEAR — Palace"><meta property="og:description" content="DINOSPEAR — ASER WORLD"><meta property="og:image" content="https://aseraasaad09-oss.github.io/dinospear/assets/img/ssy.jpg">
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap">
+<link rel="stylesheet" href="../assets/css/ds_v3.css?v=V01">
+<style>
+/* V2.42.0 (plan 4.2.2 / 4.2.4 / 4.2.5): inside a palace. Who may come in is decided on the server (sql/palace_v01.sql). */
+[hidden]{display:none!important}
+.hall{position:relative;overflow:hidden;border-radius:28px;padding:26px 18px 22px;text-align:center;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(251,191,36,.28),transparent 60%),linear-gradient(180deg,#3b1d5c,#1a1035 70%);border:1px solid rgba(251,191,36,.35);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.hall.grand{background:radial-gradient(120% 90% at 50% 0%,rgba(253,224,71,.42),transparent 60%),linear-gradient(180deg,#5b2a06,#2a1203 70%);border-color:#fde047}
+.hall:before,.hall:after{content:"";position:absolute;bottom:0;width:22px;height:78%;border-radius:12px 12px 0 0;background:linear-gradient(90deg,#f5c542,#fff3c4,#d4a017)}
+.hall:before{left:18px}.hall:after{right:18px}
+.throne{font-size:76px;line-height:1;filter:drop-shadow(0 8px 18px rgba(251,191,36,.45));animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{filter:drop-shadow(0 8px 28px rgba(251,191,36,.8));transform:translateY(-3px)}}
+html.dsLess .throne{animation:none}@media (prefers-reduced-motion:reduce){.throne{animation:none}}
+.hall h2{margin:10px 0 2px;font-size:24px;font-weight:900}
+.hall p{margin:0;color:var(--v3-mute);font-weight:700}
+.carpet{width:70px;height:120px;margin:-6px auto 0;background:linear-gradient(180deg,#b91c1c,#7f1d1d);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{padding:12px;text-align:center}.stat b{display:block;font-size:20px;font-weight:900}.stat small{color:var(--v3-mute);font-weight:800}
+.door{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.door button{min-height:64px;border-radius:16px;border:1px solid var(--v3-line);background:var(--v3-card);color:var(--v3-ink);font:inherit;font-weight:800;padding:8px;display:grid;gap:2px}
+.door button small{color:var(--v3-mute);font-weight:700;font-size:12px}
+.door button.on{border-color:var(--v3-gold);box-shadow:0 0 0 3px rgba(251,191,36,.25);background:linear-gradient(135deg,rgba(251,191,36,.18),rgba(139,92,246,.18))}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px}
+.row span{flex:1;font-weight:800}
+.add{display:flex;gap:8px}.add .v3-in{flex:1}
+.closed{text-align:center;padding:30px 16px;line-height:1.9}
+.closed .ic{font-size:64px}
+</style>
+</head>
+<body class="v3">
+<header class="v3-top"><a class="v3-ic" href="cityhall.html" id="back" aria-label="back">→</a><h1><span id="ti"></span><small id="sub"></small></h1><button type="button" class="v3-ic" id="grandBtn" hidden aria-label="grand palace">👑</button></header>
+<main class="v3-wrap">
+  <div id="msg" class="v3-card closed" hidden></div>
+  <section id="in" hidden>
+    <div class="hall" id="hall"><div class="throne" id="throne">🪑</div><div class="carpet"></div><h2 id="hName"></h2><p id="hSub"></p></div>
+    <div class="stats" id="stats"></div>
+    <div id="ruler" hidden>
+      <h2 class="v3-h2"><span id="hDoor"></span><small id="hDoorS"></small></h2>
+      <div class="door" id="door"></div>
+      <div id="guestsBox" hidden>
+        <h2 class="v3-h2"><span id="hG"></span><small id="hGS"></small></h2>
+        <div class="add"><input class="v3-in" id="gName" maxlength="40" autocomplete="off"><button type="button" class="v3-btn pri" id="gAdd"></button></div>
+        <div id="guests" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div id="top" hidden></div>
+  </section>
+</main>
+<div class="v3-toast" id="toast"></div>
+<script src="../key.js"></script>
+<script src="../assets/vendor/supabase-2.45.4.js"></script>
+<script>
+(function () {
+  'use strict';
+  var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {}
+  var T = function (a, e) { return EN ? e : a; };
+  if (EN) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; document.getElementById('back').textContent = '←'; }
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var sb = null; try { sb = window.supabase.createClient('https://djpgranztcqxyfehynux.supabase.co', window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } }); } catch (e) {}
+  var tt; function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('on'); }, 2600); }
+  function rpc(fn, a) { return sb.rpc(fn, a || {}).then(function (r) { if (r.error) throw r.error; return r.data; }); }
+  var DOORS = [['all', '🌍', T('مفتوح للكل', 'Open to all'), T('أي لاعب يدخل', 'Any player can come in')],
+    ['members', '🏙️', T('أهل المدينة', 'City people'), T('سكان مدينتك وضيوفك', 'Your city and your guests')],
+    ['guests', '📜', T('بالدعوة بس', 'Invite only'), T('اللي إنت دعيته بس', 'Only people you invite')],
+    ['ruler', '🔒', T('ليا لوحدي', 'Only me'), T('إنت ومساعدينك بس', 'You and your officials')]];
+  var WHO = { ruler: T('إنت الحاكم 👑', 'You are the ruler 👑'), admin: T('صاحب DINOSPEAR', 'DINOSPEAR owner'), official: T('إنت من مساعدين الحاكم', 'You are one of the officials'), guest: T('إنت ضيف مدعو', 'You are an invited guest'), member: T('إنت من أهل المدينة', 'You live in this city'), visitor: T('إنت زائر', 'You are a visitor') };
+  var city = null, Q = new URLSearchParams(location.search).get('c');
+  $('ti').textContent = T('القصر', 'Palace'); $('sub').textContent = T('مين يدخل بيحدده الحاكم', 'The ruler decides who comes in');
+  $('hDoor').textContent = T('🚪 باب القصر', '🚪 Palace door'); $('hDoorS').textContent = T('مساعدينك وصاحب البرنامج بيدخلوا دايمًا', 'Your officials and the app owner can always come in');
+  $('hG').textContent = T('📜 المدعوين', '📜 Guests'); $('hGS').textContent = T('لحد 50 ضيف', 'Up to 50 guests');
+  $('gName').placeholder = T('اسم اللاعب', 'Player name'); $('gAdd').textContent = T('ادعي', 'Invite');
+  function closed(ic, title, text) { $('in').hidden = true; var m = $('msg'); m.hidden = false; m.innerHTML = '<div class="ic">' + ic + '</div><b style="font-size:20px">' + title + '</b><p class="sub" style="margin:8px 0 0">' + text + '</p><br><a class="v3-btn" href="cityhall.html">' + T('رجوع لقصر الحكم', 'Back to city hall') + '</a>'; }
+  function fail(e) {
+    var m = String((e && (e.message || e)) || '');
+    if (/LOGIN/.test(m)) return closed('🔑', T('لازم تسجّل دخول', 'Sign in first'), T('القصور محتاجة حساب.', 'Palaces need an account.') + ' <a href="signup.html">' + T('اعمل حساب', 'Sign up') + '</a>');
+    if (/NO_RULER/.test(m)) return closed('🏚️', T('المدينة دي مالهاش حاكم', 'This city has no ruler'), T('ومن غير حاكم مفيش قصر. أول ما حد يحكمها القصر بيتبني.', 'No ruler means no palace. It gets built as soon as someone rules it.'));
+    if (/CLOSED:(\w+)/.test(m)) { var d = m.match(/CLOSED:(\w+)/)[1]; return closed('🚪', T('باب القصر مقفول عليك', 'The palace door is closed to you'), d === 'members' ? T('الحاكم فاتحه لأهل المدينة بس. انضم للمدينة عشان تدخل.', 'The ruler opened it to city people only. Join the city to come in.') : d === 'guests' ? T('الدخول بالدعوة بس. اطلب من الحاكم يدعيك.', 'Invite only. Ask the ruler to invite you.') : T('الحاكم قافله على نفسه دلوقتي.', 'The ruler keeps it to themselves right now.')); }
+    if (/CLOSED/.test(m)) return closed('👑', T('القصر الأعظم لصاحب DINOSPEAR بس', 'The grand palace is only for the DINOSPEAR owner'), '');
+    if (/NOT_RULER/.test(m)) return toast('⚠️ ' + T('الحاكم بس اللي يغيّر ده', 'Only the ruler can change this'));
+    if (/NO_USER/.test(m)) return toast('⚠️ ' + T('مفيش لاعب بالاسم ده', 'No player with that name'));
+    if (/TOO_MANY/.test(m)) return toast('⚠️ ' + T('وصلت 50 ضيف', 'You reached 50 guests'));
+    if (/GONE/.test(m)) return closed('🗺️', T('المدينة دي مش موجودة', 'That city does not exist'), '');
+    toast('⚠️ ' + T('حصلت مشكلة، جرّب تاني', 'Something went wrong, try again'));
+  }
+  function stat(ic, v, l) { return '<div class="stat v3-card"><b>' + ic + ' ' + esc(v) + '</b><small>' + l + '</small></div>'; }
+  function draw(r) {
+    $('msg').hidden = true; $('in').hidden = false;
+    if (r.grand) {
+      $('hall').classList.add('grand'); $('throne').textContent = '👑'; $('hName').textContent = T('القصر الأعظم', 'The grand palace'); $('hSub').textContent = T('أهلاً يا صاحب DINOSPEAR', 'Welcome, owner of DINOSPEAR');
+      $('stats').innerHTML = stat('🗺️', r.cities, T('مدينة', 'cities')) + stat('👑', r.ruled, T('ليها حاكم', 'with a ruler')) + stat('👥', r.players, T('لاعب', 'players')) + stat('🏦', r.treasury, T('في خزاين المدن', 'in city treasuries'));
+      $('ruler').hidden = true; $('top').hidden = false;
+      $('top').innerHTML = '<h2 class="v3-h2"><span>' + T('🏆 أغنى المدن', '🏆 Richest cities') + '</span><small>' + T('كل الفلوس في البرنامج: ', 'All coins in the app: ') + r.coins + ' 🪙</small></h2>' + (r.top || []).map(function (c) { return '<a class="row v3-card" style="text-decoration:none;color:inherit" href="palace.html?c=' + c.id + '"><span>' + esc(c.name) + '</span><small>👥 ' + c.members + ' · 🏦 ' + c.treasury + '</small></a>'; }).join('');
+      return;
+    }
+    city = r; $('hall').classList.remove('grand'); $('throne').textContent = r.who === 'ruler' ? '👑' : '🪑';
+    $('hName').textContent = T('قصر ', 'Palace of ') + r.name; $('hSub').textContent = T('الحاكم: ', 'Ruler: ') + r.ruler + ' · ' + WHO[r.who];
+    $('stats').innerHTML = stat('👥', r.members, T('ساكن', 'people')) + stat('🏦', r.treasury, T('الخزينة', 'treasury')) + stat('🧾', (r.tax || 0) + '%', T('الضريبة', 'tax')) + stat('🪖', (r.soldiers || 0) + ' · 🛡️' + (r.tanks || 0), T('الجيش', 'army'));
+    $('top').hidden = true; $('ruler').hidden = r.who !== 'ruler';
+    if (r.who === 'ruler') {
+      $('door').innerHTML = DOORS.map(function (d) { return '<button type="button" data-door="' + d[0] + '" class="' + (r.door === d[0] ? 'on' : '') + '">' + d[1] + ' ' + d[2] + '<small>' + d[3] + '</small></button>'; }).join('');
+      $('guestsBox').hidden = !(r.door === 'guests' || r.door === 'members');
+      $('guests').innerHTML = (r.guests || []).length ? r.guests.map(function (g) { return '<div class="row v3-card"><span>📜 ' + esc(g) + '</span><button type="button" class="v3-btn ghost" data-ungo="' + esc(g) + '">' + T('شيل', 'Remove') + '</button></div>'; }).join('') : '<p class="sub" style="text-align:center">' + T('لسه مدعيتش حد.', 'You have not invited anyone yet.') + '</p>';
+    }
+  }
+  function load(id) { return rpc('palace_enter', { p_city: id }).then(draw).catch(fail); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !city) return;
+    if (b.dataset.door) return rpc('palace_door_set', { p_city: city.id, p_door: b.dataset.door }).then(function () { toast('🚪 ' + T('اتغيّر الباب', 'Door changed')); return load(city.id); }).catch(fail);
+    if (b.dataset.ungo) return rpc('palace_guest_set', { p_city: city.id, p_name: b.dataset.ungo, p_on: false }).then(function () { return load(city.id); }).catch(fail);
+    if (b.id === 'gAdd') { var n = $('gName').value.trim(); if (!n) return; return rpc('palace_guest_set', { p_city: city.id, p_name: n, p_on: true }).then(function () { $('gName').value = ''; toast('📜 ' + T('اتدعى', 'Invited')); return load(city.id); }).catch(fail); }
+  });
+  $('grandBtn').onclick = function () { history.replaceState(null, '', '?c=grand'); load(0); };
+  if (!sb) return closed('📡', T('مش قادر يوصل للسيرفر', 'Can\'t reach the server'), '');
+  sb.auth.getSession().then(function (r) {
+    if (!(r && r.data && r.data.session)) return fail('LOGIN');
+    rpc('is_admin').then(function (a) { $('grandBtn').hidden = !a; }).catch(function () {});
+    if (Q === 'grand') return load(0);
+    if (Q && /^\d+$/.test(Q)) return load(+Q);
+    return rpc('city_my').then(function (id) { if (!id) return closed('🏙️', T('إنت مش في مدينة', 'You are not in a city'), T('انضم لمدينة من قصر الحكم الأول.', 'Join a city from city hall first.')); return load(id); }).catch(fail);
+  });
+})();
+</script>
+</body>
+</html>
