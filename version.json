@@ -1,20 +1,18 @@
 {
- "v": "V133",
- "ver": "V2.41.0",
- "date": "2026-12-17",
+ "v": "V134",
+ "ver": "V2.42.0",
+ "date": "2026-12-18",
  "ar": [
-  "🧟 وايلد وورلد زومبي (لعبة جديدة): عيش في وادي الريح بعد ما النيزك الأخضر حوّل الناس للخُضر، بشكل الورق 2.5D",
-  "🦅 4 رحّالة ليهم مميزات وعيب، وصقر بيكشف اللوت والخُضر حواليك وصوته بيشدهم بعيد",
-  "🎒 دوّر في المزارع والأكواخ ومحطات الوقود، وكُل واشرب وعالج العدوى، واصنع 18 حاجة من سلاح لضمادة",
-  "⚡ ابني حيطان وبوابة ونار وصندوق، وكل ليلة خامسة العاصفة الخضرا بتهجم على مخيمك",
-  "📱 شغالة على الموبايل والآيباد واللابتوب، بالعربي والإنجليزي، ومن غير نت"
+  "🌊 ليالي قنديل الجزء 3 «القبو» (1988): مفيش كاميرات، عندك سونار وتلات فتحات وطرمبة للميه، وتقدر تقطع كابل عشان توقع الإيدين اللي طالعة عليه، ولازم تصلّح النول قبل الفجر",
+  "🔥 ليالي قنديل الجزء 4 «الرماد» (1995): دوّر على موجة كل عروسة في الراديو وشوّش عليها، وطفّي النار في الخريطة قبل ما الحرارة توصل للآخر",
+  "👀 بقيت تقدر تبص يمين وشمال جوه كل جزء: اسحب الشاشة أو دوس على الأسهم أو استخدم ◀ ▶ في الكيبورد، وفيه أسرار مستخبية على الجناب",
+  "📖 السلسلة بقت 20 جزء مترتبين بالقصة من 1979 لحد 2011، وكل يوم بينزل جزئين جداد"
  ],
  "en": [
-  "🧟 Wild World Zombie (new game): survive the Wind Valley after a green meteor turned people into the Greens, in the paper 2.5D look",
-  "🦅 4 wanderers with strengths and a flaw, and a hawk that shows loot and Greens near you and pulls them away with its cry",
-  "🎒 Search farms, huts and fuel stops, eat, drink, treat the infection and craft 18 things from weapons to bandages",
-  "⚡ Build walls, a gate, a fire and a chest, and every fifth night the Green Storm attacks your camp",
-  "📱 Plays on phone, iPad and laptop, in Arabic and English, and with no internet"
+  "🌊 Qandil Nights part 3 «The Vault Below» (1988): no cameras, just a sonar, three hatches and a water pump, cut a cable to drop the Hands climbing it, and repair the loom before dawn",
+  "🔥 Qandil Nights part 4 «Ashes» (1995): find each puppet's frequency on the radio and jam it, and put out fires on the map before the heat peaks",
+  "👀 You can now look left and right in every part: drag the screen, tap the arrows or use ◀ ▶ on the keyboard, and secrets hide on the sides",
+  "📖 The series now has 20 parts in story order from 1979 to 2011, with two new parts every day"
  ],
- "features": 5
+ "features": 4
 }
