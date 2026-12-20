@@ -1,18 +1,12 @@
 {
- "v": "V134",
- "ver": "V2.42.0",
- "date": "2026-12-18",
+ "v": "V135",
+ "ver": "V2.42.1",
+ "date": "2026-12-20",
  "ar": [
-  "🌊 ليالي قنديل الجزء 3 «القبو» (1988): مفيش كاميرات، عندك سونار وتلات فتحات وطرمبة للميه، وتقدر تقطع كابل عشان توقع الإيدين اللي طالعة عليه، ولازم تصلّح النول قبل الفجر",
-  "🔥 ليالي قنديل الجزء 4 «الرماد» (1995): دوّر على موجة كل عروسة في الراديو وشوّش عليها، وطفّي النار في الخريطة قبل ما الحرارة توصل للآخر",
-  "👀 بقيت تقدر تبص يمين وشمال جوه كل جزء: اسحب الشاشة أو دوس على الأسهم أو استخدم ◀ ▶ في الكيبورد، وفيه أسرار مستخبية على الجناب",
-  "📖 السلسلة بقت 20 جزء مترتبين بالقصة من 1979 لحد 2011، وكل يوم بينزل جزئين جداد"
+  "🏮 زرار «سهرة» في أول الصفحة الرئيسية على الموبايل والآيباد واللابتوب: يفتح البرنامج الجديد بالجرافيك السينمائي"
  ],
  "en": [
-  "🌊 Qandil Nights part 3 «The Vault Below» (1988): no cameras, just a sonar, three hatches and a water pump, cut a cable to drop the Hands climbing it, and repair the loom before dawn",
-  "🔥 Qandil Nights part 4 «Ashes» (1995): find each puppet's frequency on the radio and jam it, and put out fires on the map before the heat peaks",
-  "👀 You can now look left and right in every part: drag the screen, tap the arrows or use ◀ ▶ on the keyboard, and secrets hide on the sides",
-  "📖 The series now has 20 parts in story order from 1979 to 2011, with two new parts every day"
+  "🏮 A «Sahra» button at the top of home on phone, iPad and laptop: it opens the new app with cinematic graphics"
  ],
- "features": 4
+ "features": 1
 }

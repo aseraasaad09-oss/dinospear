@@ -108,6 +108,7 @@ html[data-lay=mini] .tile{width:100%}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="../assets/css/ds_v3.css?v=V01"><link rel="stylesheet" href="../assets/css/ds_v3_hub.css?v=V01">
+<style>.sahraGo{display:flex;align-items:center;gap:14px;width:100%;min-height:96px;margin:0 0 12px;padding:16px 18px;border-radius:22px;text-decoration:none;color:#fff;background:radial-gradient(120% 140% at 85% 0%,rgba(255,190,90,.35),rgba(0,0,0,0) 55%),linear-gradient(135deg,#2a160b,#4a2412 55%,#7a3b16);box-shadow:0 14px 34px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,200,120,.25)}.sahraGo svg{flex:0 0 52px;width:52px;height:52px}.sahraGo span{flex:1;min-width:0}.sahraGo b{display:block;font-size:26px;line-height:1.15;font-weight:900}.sahraGo small{display:block;opacity:.85;font-size:14px;margin-top:2px}.sahraGo i{font-style:normal;background:#ffc06a;color:#2a160b;font-weight:800;padding:10px 14px;border-radius:999px;white-space:nowrap;min-height:44px;display:flex;align-items:center}</style>
 </head>
 <body>
 <header id="top"><img src="../assets/img/ssy_128.png" alt=""><div class="nm"><b>DINOSPEAR</b><small id="hi"></small></div><span class="chip" id="ver"></span></header>
@@ -148,6 +149,7 @@ html[data-lay=mini] .tile{width:100%}
   var w = H.byId('world'), rec = H.recent().map(H.byId).filter(Boolean);
   var hot = H.items.filter(function (x) { return x.tag && x.id !== 'aserworld'; });
   $('v-home').innerHTML =
+    '<a class="sahraGo" href="https://sahra-play.pages.dev/" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3v5" stroke="#ffc06a" stroke-width="3" stroke-linecap="round"/><path d="M16 12h16l3 6H13z" fill="#ffc06a"/><path d="M14 18h20l-2 18H16z" fill="#ff9d3a"/><path d="M19 20h10l-1 14h-8z" fill="#ffe7b0"/><path d="M15 36h18l-3 6H18z" fill="#ffc06a"/></svg><span><b>' + T('سهرة', 'Sahra') + '</b><small>' + T('البرنامج الجديد: ألعاب بجرافيك سينمائي، العب لوحدك أو مع صحابك', 'The new app: cinematic games, play alone or with friends') + '</small></span><i>' + T('افتح سهرة', 'Open Sahra') + '</i></a>' +
     '<button class="hero aw" data-id="aserworld"><b dir="ltr">ASER WORLD</b><p>' + esc(H.byId('aserworld').text) + '</p><span class="go">' + T('العب دلوقتي', 'Play now') + '</span></button>' +
     '<button class="hero" data-id="world"><b>' + T('ادخل العالم', 'Enter the world') + '</b><p>' + esc(w.text) + '</p><span class="go">' + T('يلا 🚀', 'Go 🚀') + '</span><img src="' + R + w.icon + '" alt=""></button>' + H.social(R) +
     (rec.length ? '<h2>' + T('كمّل من حيث وقفت', 'Continue') + '</h2><div class="row">' + rec.map(tile).join('') + '</div>' : '') +
