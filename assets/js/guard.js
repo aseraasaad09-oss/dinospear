@@ -265,3 +265,12 @@
     var s = document.createElement('script'); s.src = src; s.async = true; (document.head || document.documentElement).appendChild(s);
   } catch (e) {}
 })();
+
+// V06 (23/12): the way to Sahra (the new app) from every page: a side tab, and a card at the end of the page
+(function () {
+  try {
+    var me = document.currentScript, src = me && me.src ? me.src.replace(/guard\.js(\?.*)?$/, 'ds_sahra.js?v=V01') : null;
+    if (!src || window.top !== window || /[?&]embed/.test(location.search)) return;
+    var s = document.createElement('script'); s.src = src; s.async = true; (document.head || document.documentElement).appendChild(s);
+  } catch (e) {}
+})();

@@ -1,5 +1,17 @@
 [
  {
+  "v": "V135",
+  "ver": "V2.42.1",
+  "date": "2026-12-20",
+  "ar": [
+   "🏮 زرار «سهرة» في أول الصفحة الرئيسية على الموبايل والآيباد واللابتوب: يفتح البرنامج الجديد بالجرافيك السينمائي"
+  ],
+  "en": [
+   "🏮 A «Sahra» button at the top of home on phone, iPad and laptop: it opens the new app with cinematic graphics"
+  ],
+  "features": 1
+ },
+ {
   "v": "V134",
   "ver": "V2.42.0",
   "date": "2026-12-18",
