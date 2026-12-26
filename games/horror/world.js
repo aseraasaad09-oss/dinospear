@@ -142,7 +142,7 @@ vec3 tone(vec3 x){ x *= 1.15; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14)
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 void main(){
   vec2 u = vUv, c = u - .5; float r2 = dot(c, c);
-  u = .5 + c * (1. + r2 * (.05 + uFear * .16) - r2 * .0);
+  { float k = .05 + uFear * .16; u = .5 + c * (1. + r2 * k) / (1. + .5 * k); }
   u.x += sin(u.y * 9. + uT * 3.) * .0022 * uFear;
   if (uVhs > 0.) { float ln = floor(u.y * 240.), j = h21(vec2(ln, floor(uT * 12.))); u.x += (j - .5) * .0016 * uVhs; float band = smoothstep(.035, 0., abs(fract(u.y + uT * .07) - .5)); u.x += band * (h21(vec2(ln, uT)) - .5) * .012 * uVhs; }
   float ca = (.0009 + .005 * uFear + .0012 * uVhs) * (1. + r2 * 6.);
@@ -310,7 +310,7 @@ export class World {
   }
   lightAt(x, z) { const { W, H, t } = this.lk, i = (clamp(z / t | 0, 0, H - 1) * W + clamp(x / t | 0, 0, W - 1)) * 3; return this.acc[i] * 0.3 + this.acc[i + 1] * 0.55 + this.acc[i + 2] * 0.15; }
   // ---------- three ways to look ----------
-  view(m) { this.mode = m; const flat = m !== '3d'; this.cam = m === '3d' ? this.fp : m === 'flat' ? this.fl : this.td; this.U.uFlat.value = flat ? 1 : 0; this.U.uCut.value = flat ? (m === 'flat' ? 1.25 : 0.95) : 99; if (this.ceil) { this.ceil.visible = !flat; this.caps.visible = flat; for (const k of ['panel', 'bulb']) if (this.lampI[k]) this.lampI[k].m.visible = !flat; } }
+  view(m) { this.mode = m; const flat = m !== '3d'; this.cam = m === '3d' ? this.fp : m === 'flat' ? this.fl : this.td; this.U.uFlat.value = flat ? 1 : 0; if (this.M) this.U.uAmb.value.fromArray(this.M.amb || [0.004, 0.004, 0.006]).multiplyScalar(flat ? 2 : 1); this.U.uCut.value = flat ? (m === 'flat' ? 1.25 : 0.95) : 99; if (this.ceil) { this.ceil.visible = !flat; this.caps.visible = flat; for (const k of ['panel', 'bulb']) if (this.lampI[k]) this.lampI[k].m.visible = !flat; } }
   place(P) {
     const U = this.U, y = P.y; if (this.mode === '3d') { const c = this.fp; c.position.set(P.x + (P.bx || 0), y, P.z); c.rotation.set(P.pitch, P.yaw, P.roll || 0, 'YXZ'); }
     else if (this.mode === 'flat') { this.fl.position.set(P.x, 7.4, P.z + 6.2); this.fl.lookAt(P.x, 0.6, P.z - 0.4); } else { this.td.position.set(P.x, 17, P.z + 7.4); this.td.lookAt(P.x, 0.4, P.z); }

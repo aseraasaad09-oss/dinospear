@@ -9,11 +9,10 @@ const hsl = (h, s, l, a = 1) => `hsla(${h},${s}%,${l}%,${a})`;
 function speck(g, n, r, col, R, big) { for (let i = 0; i < n; i++) { g.fillStyle = col(R); const w = r * (0.4 + R()), h = big ? w * (0.4 + R()) : w; g.fillRect(R() * N, R() * N, w, h); } }
 function stains(g, n, R, col) {
   for (let i = 0; i < n; i++) {
-    const x = R() * N, y = R() * N, r = 20 + R() * 90;
+    const x = R() * N, y = R() * N, r = 20 + R() * 90, P = Array.from({ length: 11 }, () => { const a = R() * 6.28, d = r * 0.55 * Math.sqrt(R()); return [Math.cos(a) * d, Math.sin(a) * d * 0.8, r * (0.16 + R() * 0.34)]; });   // a stain is many small soft drops, so it never looks like a circle
     for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) {
       if (x + ox + r < 0 || x + ox - r > N || y + oy + r < 0 || y + oy - r > N) continue;
-      const q = g.createRadialGradient(x + ox, y + oy, r * 0.2, x + ox, y + oy, r); q.addColorStop(0, col(0.5)); q.addColorStop(0.8, col(0.8)); q.addColorStop(0.92, col(1)); q.addColorStop(1, col(0));
-      g.fillStyle = q; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+      for (const [px, py, pr] of P) { const X = x + ox + px, Y = y + oy + py, q = g.createRadialGradient(X, Y, 0, X, Y, pr); q.addColorStop(0, col(0.34)); q.addColorStop(0.55, col(0.26)); q.addColorStop(0.8, col(0.16)); q.addColorStop(1, col(0)); g.fillStyle = q; g.fillRect(X - pr, Y - pr, pr * 2, pr * 2); }
     }
   }
 }
