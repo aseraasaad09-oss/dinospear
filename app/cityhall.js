@@ -20,7 +20,7 @@
     SAME_SIDE: ['دي مدينتك', 'That is your city'], NOT_NOW: ['الحرب مش شغالة دلوقتي', 'The war is not on now'], NOT_YOUR_WAR: ['الحرب دي مش بتاعة مدينتك', 'Not your city\'s war'],
     YOU_RUN_IT: ['انت اللي بتحكم — مش هتعمل انقلاب على نفسك 😄', 'You rule it — no coup against yourself 😄'], COOLDOWN: ['استنى شوية وجرّب تاني', 'Wait a bit and try again'], ALREADY: ['في واحد شغال دلوقتي', 'One is already on'],
     NEED_10_TANKS_500: ['الحصار محتاج 10 دبابات و500 في الخزينة', 'A siege needs 10 tanks and 500 in the treasury'], NO_NUKE: ['معندكش قنبلة', 'You have no bomb'], NO_SIEGE: ['مدينتك مش محاصرة', 'Your city is not under siege'],
-    DAYS_2_TO_5: ['الحرب بتتعلن قبلها من 2 لـ 5 أيام', 'Wars are announced 2–5 days before'], HUNGRY: ['انت جعان 🍞 — كُل الأول عشان تقدر تعمل كده', 'You are hungry 🍞 — eat first'],
+    DAYS_2_TO_5: ['الحرب بتتعلن قبلها من 2 لـ 5 أيام', 'Wars are announced 2–5 days before'], PEACE: ['بينكم معاهدة سلام. الغيها الأول', 'You signed peace with them. End the treaty first'], HUNGRY: ['انت جعان 🍞 — كُل الأول عشان تقدر تعمل كده', 'You are hungry 🍞 — eat first'],
     BUSY_ME: ['مدينتك عندها حرب أو طلب حرب خلاص', 'Your city already has a war or a war request'], LIMIT_WEEK_ME: ['مدينتك عندها حرب في نفس الأسبوع — حرب واحدة في الأسبوع بس', 'Your city has a war that week — one war a week'],
     LIMIT_MONTH_ME: ['مدينتك عملت 3 حروب الشهر ده — ده الآخر', 'Your city had 3 wars this month — that is the limit'], NOT_POOR: ['انت معاك فلوس — الشحاتة لما يبقى معاك أقل من 20', 'You have money — begging is for under 20'],
     PEOPLE_LIVE_THERE: ['في ناس ساكنة — ماينفعش تشيل البيت ده', 'People live there — you cannot remove that house'], MAIN_NAME: ['المدن الـ10 الأساسية أساميها ثابتة', 'The 10 main cities keep their names'],
@@ -122,7 +122,7 @@ var LOOK = { classic: ['كلاسيك', 'Classic'], sand: ['رملي', 'Sand'], m
       else if (w.status === 'on' && now < s) h += '<div class="mute">📅 ' + T('الحرب هتبدأ ', 'The war starts ') + when(s) + ' · ' + T('20 دقيقة', '20 minutes') + '</div><div class="timer" data-cd="' + s + '"></div>';
       else if (live) h += '<div class="stat"><div><b>' + fmt(w.a_pts + w.a_power) + '</b><span>' + esc(w.a_name) + '</span></div><div><b>' + fmt(w.b_pts + w.b_power) + '</b><span>' + esc(w.b_name) + '</span></div></div>' + (w.a_armed || w.b_armed ? '<div class="mute">✊ ' + T('الناس في ', 'The people of ') + esc(w.a_armed ? w.a_name : w.b_name) + T(' اتسلحوا — جيشهم أضعف', ' took up arms — their army is weaker') + '</div>' : '') + '<div class="timer" data-cd="' + e + '"></div>' + (w.my_side ? '<canvas id="battle" data-war="' + w.id + '"></canvas><div class="mute">' + T('دوس على عساكر العدو! كل ضربة بتزوّد قوة مدينتك.', 'Tap the enemy soldiers! Every hit adds to your city\'s power.') + '</div>' : '');
       else if (w.status === 'on' && now >= e) h += '<button class="b p" data-end="' + w.id + '">🏁 ' + T('شوف مين كسب', 'See who won') + '</button>';
-      else if (w.status === 'cancelled') h += '<div class="mute">❌ ' + T('اتلغت: ', 'Cancelled: ') + ({ THEY_BUSY: T('المدينة دي كان عندها حرب — حربهم كملت', 'that city already had a war — theirs went on'), THEY_WEEK: T('عندهم حرب في نفس الأسبوع', 'they have a war that week'), THEY_MONTH: T('عملوا 3 حروب الشهر ده', 'they had 3 wars this month'), NO_ANSWER: T('محدش رد في 24 ساعة', 'no answer in 24 hours') }[w.why] || '') + '</div>';
+      else if (w.status === 'cancelled') h += '<div class="mute">❌ ' + T('اتلغت: ', 'Cancelled: ') + ({ THEY_BUSY: T('المدينة دي كان عندها حرب — حربهم كملت', 'that city already had a war — theirs went on'), THEY_WEEK: T('عندهم حرب في نفس الأسبوع', 'they have a war that week'), THEY_MONTH: T('عملوا 3 حروب الشهر ده', 'they had 3 wars this month'), NO_ANSWER: T('محدش رد في 24 ساعة', 'no answer in 24 hours'), PEACE: T('وقّعوا سلام 🕊️', 'they signed peace 🕊️') }[w.why] || '') + '</div>';
       else if (w.status === 'done') h += '<div class="mute">' + (w.winner ? '🏆 ' + T('كسبت ', 'Won: ') + esc(w.winner === w.a ? w.a_name : w.b_name) + ' · ' + T('خدت ', 'took ') + fmt(w.loot) + T(' عملة واحتلت التانية', ' coins and occupied the other') : T('تعادل', 'A draw')) + '</div>';
       h += '</div>';
     });
@@ -172,11 +172,12 @@ var LOOK = { classic: ['كلاسيك', 'Classic'], sand: ['رملي', 'Sand'], m
     else if (m && m.i_run) h += '<div class="mute" style="margin-top:8px">👑 ' + T('انت الحاكم — خلّي الناس مبسوطة 😉', 'You rule — keep people happy 😉') + '</div>';
     p.innerHTML = h + '</div>'; bind();
   }
-  var KIND = { revolt: ['✊ الناس قامت على الحاكم', '✊ The people rose against the ruler'], war_set: ['⚔️ حرب اتعلنت', '⚔️ War announced'], war_won: ['🏆 حرب خلصت', '🏆 A war ended'], war_cancel: ['❌ حرب اتلغت', '❌ A war was cancelled'] };
+  var KIND = { revolt: ['✊ الناس قامت على الحاكم', '✊ The people rose against the ruler'], war_set: ['⚔️ حرب اتعلنت', '⚔️ War announced'], war_won: ['🏆 حرب خلصت', '🏆 A war ended'], war_cancel: ['❌ حرب اتلغت', '❌ A war was cancelled'],
+    elected: ['🗳️ الناس اختارت حاكم', '🗳️ The people chose a ruler'], treaty: ['🤝 معاهدة اتوقّعت', '🤝 A treaty was signed'], treaty_end: ['📄 معاهدة خلصت', '📄 A treaty ended'], trade: ['📦 تجارة بين دولتين', '📦 Two countries traded'] };
   function paintNews() {
     var p = $('p-news'), h = warnBox() + '<div class="card"><h3>📰 ' + T('اللي حصل', 'What happened') + '</h3>';
     if (!S.events.length) h += '<div class="mute" style="margin-top:8px">' + T('لسه مفيش أحداث.', 'Nothing yet.') + '</div>';
-    S.events.forEach(function (e, i) { var k = KIND[e.kind]; if (!k) return; var extra = e.kind === 'war_set' ? ' — ' + esc(e.info.a) + ' × ' + esc(e.info.b) + ' · ' + when(e.info.at) : e.kind === 'war_won' ? ' — ' + esc(e.info.a) + T(' كسبت ', ' beat ') + esc(e.info.b) : e.kind === 'war_cancel' ? ' — ' + esc(e.info.a) + ' × ' + esc(e.info.b) : e.kind === 'revolt' ? ' — ' + esc(e.info.old || '') + ' ⟶ ' + esc(e.info.new || '') : e.info && e.info.by ? ' — ' + esc(e.info.by) : '';
+    S.events.forEach(function (e, i) { var k = KIND[e.kind]; if (!k) return; var extra = e.kind === 'war_set' ? ' — ' + esc(e.info.a) + ' × ' + esc(e.info.b) + ' · ' + when(e.info.at) : e.kind === 'war_won' ? ' — ' + esc(e.info.a) + T(' كسبت ', ' beat ') + esc(e.info.b) : e.kind === 'war_cancel' ? ' — ' + esc(e.info.a) + ' × ' + esc(e.info.b) : e.kind === 'revolt' ? ' — ' + esc(e.info.old || '') + ' ⟶ ' + esc(e.info.new || '') : e.kind === 'elected' ? ' — 👑 ' + esc(e.info.who || '') + ' (' + fmt(e.info.votes) + T(' صوت', ' votes') + ')' : e.kind === 'treaty' || e.kind === 'treaty_end' ? ' — ' + ({ peace: T('سلام', 'peace'), trade: T('تجارة', 'trade'), ally: T('تحالف', 'alliance') }[e.info.kind] || '') + T(' مع ', ' with ') + esc(e.info.with || '') : e.kind === 'trade' ? ' — 🍞 ' + fmt(e.info.food) + ' ⇄ 🏦 ' + fmt(e.info.coins) + ' · ' + esc(e.info.with || '') : e.info && e.info.by ? ' — ' + esc(e.info.by) : '';
       h += '<div class="ev"><span><b>' + k[EN ? 1 : 0] + '</b> · ' + esc(e.city) + extra + '<br><small class="mute">' + when(e.at) + '</small></span><button class="b" data-ev="' + i + '">▶️</button></div>'; });
     p.innerHTML = h + '</div>'; bind();
   }
@@ -246,9 +247,19 @@ var LOOK = { classic: ['كلاسيك', 'Classic'], sand: ['رملي', 'Sand'], m
   }
   // countdowns
   setInterval(function () { document.querySelectorAll('[data-cd]').forEach(function (e) { var s = Math.max(0, Math.floor((+e.getAttribute('data-cd') - Date.now()) / 1000)); var d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60; e.textContent = (d ? d + T(' يوم ', 'd ') : '') + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }); }, 1000);
-  $('tabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; tab = b.getAttribute('data-p'); [].forEach.call($('tabs').children, function (x) { x.classList.toggle('on', x === b); }); ['mine', 'cities', 'war', 'safe', 'heist', 'coup', 'news', 'chat'].forEach(function (k) { $('p-' + k).hidden = k !== tab; }); if (tab === 'chat' && window.CityChat) CityChat.show(); };
-  if (EN) { document.documentElement.dir = 'ltr'; document.documentElement.lang = 'en'; $('mapHint').textContent = 'Drag to turn · tap a city'; document.title = 'City Hall · DINOSPEAR'; [].forEach.call(document.querySelectorAll('[data-t=title]'), function (e) { e.textContent = 'City Hall'; }); var L = ['🏙️ My city', '🗺️ Cities', '⚔️ War', '🔐 Safe', '🏦 Bank heist', '✊ Coup', '📰 News', '💬 Chat']; [].forEach.call($('tabs').children, function (b, i) { b.textContent = L[i]; }); }
+  $('tabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; tab = b.getAttribute('data-p'); [].forEach.call($('tabs').children, function (x) { x.classList.toggle('on', x === b); }); ['mine', 'cities', 'war', 'safe', 'heist', 'coup', 'vote', 'ties', 'fx', 'news', 'chat'].forEach(function (k) { $('p-' + k).hidden = k !== tab; }); if (tab === 'chat' && window.CityChat) CityChat.show(); nations(); };
+  // V05: elections, relations and the exchange draw and refresh themselves while their tab is open
+  var live = null;
+  function nations() {
+    if (live) { live.stop(); live = null; }
+    if (tab === 'vote' && window.DSNations) live = DSNations.elections($('p-vote'), { city: S.mine ? S.mine.id : null });
+    else if (tab === 'ties' && window.DSNations) live = DSNations.world($('p-ties'), { war: function () { $('tabs').querySelector('[data-p=cities]').click(); note(T('اختار الدولة ودوس ⚔️', 'Pick the country and tap ⚔️')); } });
+    else if (tab === 'fx' && window.DSFx) DSFx.mount($('p-fx'));
+  }
+  window.DS_RPC = sb ? rpc : null;
+  if (EN) { document.documentElement.dir = 'ltr'; document.documentElement.lang = 'en'; $('mapHint').textContent = 'Drag to turn · tap a city'; document.title = 'City Hall · DINOSPEAR'; [].forEach.call(document.querySelectorAll('[data-t=title]'), function (e) { e.textContent = 'City Hall'; }); var L = ['🏙️ My city', '🗺️ Cities', '⚔️ War', '🔐 Safe', '🏦 Bank heist', '✊ Coup', '🗳️ Elections', '🤝 Relations', '💱 Exchange', '📰 News', '💬 Chat']; [].forEach.call($('tabs').children, function (b, i) { b.textContent = L[i]; }); }
   // the 3D map loads as a module; wait for it
   (function waitMap(n) { if (window.CityWorld) { CityWorld.init($('map'), function (id) { CityWorld.focus(id); var c = S.cities.find(function (x) { return x.id === id; }); if (c) note((TER[c.terrain] || '') + ' ' + c.name + ' · ⚔️ ' + fmt(c.power) + ' · 👥 ' + c.members); }); if (S.cities.length) CityWorld.setCities(S.cities); } else if (n < 200) setTimeout(function () { waitMap(n + 1); }, 50); })(0);
   refresh(); setInterval(function () { if (!document.hidden && !H) refresh(); }, 20000);
+  var h0 = location.hash.slice(1), b0 = /^[a-z]+$/.test(h0) && $('tabs').querySelector('[data-p=' + h0 + ']'); if (b0) b0.click();
 })();
