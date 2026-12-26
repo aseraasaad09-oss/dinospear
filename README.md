@@ -11,6 +11,7 @@ DINOSPEAR is a web game world by Aser Asaad. It has a 3D world and city, DINO WA
 | `index.html` | Entry page: sign in, then it sends you to the phone or iPad/laptop version |
 | `m/` | Phone version (bottom tabs) |
 | `t/` | iPad and laptop version |
+| `planet/` | The Planet: an Earth-sized world; found a country, sail, fly (needs `sql/planet_v01.sql` once) |
 | `world/` | Classic 3D world |
 | `app/` | Site pages: profile, friends, guide, ideas, City Wars (`city.html`), **Settings center** (`settings.html`) |
 | `games/`, `forgotten/`, `war/`, `town/`, `zone/`, `demo/` | Games |
