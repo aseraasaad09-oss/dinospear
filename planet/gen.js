@@ -121,7 +121,7 @@ export function at(d, fine = true) {                 // the object is reused: co
 export const height = (d, fine = true) => at(d, fine).h;
 
 // ---------- colours (linear-ish 0…1) and what grows ----------
-const C = { deep: [.03, .12, .24], sand: [.80, .70, .48], grass: [.30, .47, .16], dry: [.55, .55, .25], jungle: [.12, .33, .12], desert: [.80, .60, .34], rock: [.38, .35, .32], lava: [.16, .14, .14], snow: [.90, .94, .98], tundra: [.42, .45, .34], salt: [.93, .91, .90], pave: [.62, .58, .52] };
+const C = { deep: [.03, .12, .24], sand: [.64, .51, .31], grass: [.20, .34, .10], dry: [.42, .42, .17], jungle: [.12, .33, .12], desert: [.62, .42, .21], rock: [.38, .35, .32], lava: [.16, .14, .14], snow: [.90, .94, .98], tundra: [.42, .45, .34], salt: [.93, .91, .90], pave: [.36, .33, .25] };
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 export function biome(d, o) {
   const k = o.is && o.is.kind, al = Math.abs(d[1]);

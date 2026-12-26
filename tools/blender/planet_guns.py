@@ -24,6 +24,10 @@ def cyl(y0, y1, z, r, m, x=0, r2=None, part=None, n=20, bev=.0006):
     bpy.ops.mesh.primitive_cone_add(vertices=n, radius1=r, radius2=r if r2 is None else r2, depth=y1 - y0, location=(x, (y0 + y1) / 2, z), rotation=(-math.pi / 2, 0, 0)); o = bpy.context.object
     for c in o.users_collection: c.objects.unlink(o)
     bpy.ops.object.select_all(action='DESELECT'); COL.objects.link(o); o.select_set(True); bpy.ops.object.shade_smooth_by_angle(angle=.6); o.select_set(False); return add(o, m, part, bev)
+def tube(y0, y1, z, r, r1, m, n=28):                  # an open tube you can look through (r outside, r1 inside)
+    v = [(math.cos(i / n * 6.28319) * a, y, z + math.sin(i / n * 6.28319) * a) for y, a in ((y0, r), (y1, r), (y1, r1), (y0, r1)) for i in range(n)]
+    f = [(k * n + i, k * n + (i + 1) % n, (k + 1) % 4 * n + (i + 1) % n, (k + 1) % 4 * n + i) for k in range(4) for i in range(n)]
+    me = bpy.data.meshes.new('t'); me.from_pydata(v, [], f); me.update(); o = bpy.data.objects.new('t', me); return add(o, m, None, 0)
 def ring(y, z, r, t, m):                              # trigger guard
     bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=t, major_segments=20, minor_segments=6, location=(0, y, z), rotation=(0, math.pi / 2, 0)); add(bpy.context.object, m, None, 0)
 def slots(y0, y1, n, z, w, h, d, m=BLK):
@@ -59,7 +63,7 @@ for a in range(4):
 cyl(.36, .46, .042, .008, BLK); cyl(.455, .505, .042, .0115, BLK, n=12); slots(-.09, .35, 40, .062, .021, .0065, .005); box(-.092, .352, .059, .0635, .016, BLK); cyl(-.17, -.10, .044, .0145, BLK)
 prism([(-.33, .066), (-.15, .066), (-.15, .024), (-.24, .018), (-.31, -.065), (-.33, -.065)], .036, POL, bev=.006); box(-.336, -.329, -.065, .067, .036, POL); grip(-.055, -.005, .1, .03, POL, .4); trigger(.012, -.008)
 prism([(.052, -.01), (.108, -.01), (.118, -.10), (.14, -.18), (.083, -.19), (.058, -.10)], .023, BLK, part='mag', bev=.003); box(-.02, .055, .034, .05, .0385, STL, part='bolt'); box(-.115, -.098, .058, .067, .03, BLK, part='bolt')
-box(-.01, .05, .068, .078, .026, BLK); cyl(-.015, .055, .098, .021, BLK); cyl(-.0165, -.0152, .098, .0175, GLS); cyl(.0552, .0565, .098, .0175, GLS); finish('rifle', (0, .505, .042), (0, -.0165, .098))
+box(-.01, .05, .068, .078, .026, BLK); tube(-.015, .055, .098, .021, .0178, BLK); cyl(.05, .051, .098, .0178, GLS); finish('rifle', (0, .505, .042), (0, -.0165, .098))
 # ---- 7.62 battle rifle, wood, 88 cm
 prism([(-.13, .0), (.13, .0), (.13, .046), (-.11, .05), (-.13, .035)], .036, BLK, bev=.004); prism([(-.12, .046), (.115, .044), (.115, .058), (-.1, .066)], .034, BLK, bev=.006); prism([(.13, .0), (.31, .008), (.31, .036), (.13, .042)], .045, WOOD, bev=.009); prism([(.14, .044), (.29, .044), (.29, .068), (.14, .07)], .034, WOOD, bev=.008)
 cyl(.29, .56, .026, .0085, BLK); cyl(.29, .42, .056, .0095, BLK); prism([(.40, .02), (.425, .02), (.415, .062), (.395, .062)], .02, BLK); cyl(.555, .60, .026, .0125, BLK); prism([(.52, .03), (.54, .03), (.534, .078), (.526, .078)], .008, BLK); prism([(.11, .058), (.16, .066), (.16, .074), (.11, .078)], .02, BLK)

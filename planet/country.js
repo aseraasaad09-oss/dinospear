@@ -8,7 +8,7 @@ import * as G from './gen.js';
 export const C = { list: [], demo: true, signed: false, coins: null, me: () => [30, 31], onChange: () => {}, travel: () => {} };
 const MK = 'ds_planet_mine', J = () => { try { return JSON.parse(localStorage.getItem(MK)); } catch (e) { return null; } }, missing = e => /Could not find|PGRST202|does not exist|offline|Failed to fetch|NetworkError/i.test(String(e && e.message || e));
 const rpc = (f, a) => window.DS_RPC ? window.DS_RPC(f, a) : window.DSRank ? window.DSRank.rpc(f, a) : Promise.reject(new Error('offline'));
-export const PORT = { id: 0, name: T('ميناء الفانوس', 'Lantern Port'), ruler: 'DINOSPEAR', lat: 31.12, lon: 28.4, km: 6, colors: { a: '#7c3aed', b: '#fbbf24', c: '#0f1633', wall: '#f1e4c8', roof: '#a4502f' }, flag: 4, resource: 'salt', rules: { pvp: false, guns: true, visit: true, night: 'auto', weather: 'clear' }, coin: 'فانوس', icon: '🏮', coin_v: 0, world: 'sea', port: 1 };
+export const PORT = { id: 0, name: T('ميناء الفانوس', 'Lantern Port'), ruler: 'DINOSPEAR', lat: 31.12, lon: 28.4, km: 6, colors: { a: '#7c3aed', b: '#fbbf24', c: '#0f1633', wall: '#f1e4c8', roof: '#a4502f' }, flag: 4, resource: 'salt', rules: { pvp: false, guns: true, visit: true, night: 'day', weather: 'clear' }, coin: 'فانوس', icon: '🏮', coin_v: 0, world: 'sea', port: 1 };
 export async function load() {
   C.signed = !!(window.DSRank && window.DSRank.session()); let l = [];
   try { l = await rpc('planet_list') || []; C.demo = false; } catch (e) { C.demo = missing(e) ? true : C.demo; if (!C.demo) l = C.list.filter(c => !c.port && !c.local); }
@@ -36,7 +36,7 @@ let F = null;
 const rank = () => window.DSRank ? window.DSRank.rank : 0, maxKm = () => 20 + 10 * rank(), price = km => 500 + Math.ceil(km) * 10;
 export function openFounder(c) {
   if (!c && mine()) return openFounder(mine()); const e = c && !c.port ? c : null, col = e ? { ...DEF, ...e.colors } : null;
-  F = e ? { edit: e, name: e.name, lat: e.lat, lon: e.lon, km: e.km, world: e.world, colors: col, flag: e.flag | 0, resource: e.resource, rules: { ...e.rules }, coin: e.coin, icon: e.icon, img: null, step: 1 } : { name: '', lat: null, lon: null, km: 15, world: 'sea', colors: { ...DEF }, flag: 0, resource: 'salt', rules: { pvp: false, guns: true, visit: true, night: 'auto', weather: 'clear' }, coin: '', icon: '🏮', img: null, step: 0 };
+  F = e ? { edit: e, name: e.name, lat: e.lat, lon: e.lon, km: e.km, world: e.world, colors: col, flag: e.flag | 0, resource: e.resource, rules: { ...e.rules }, coin: e.coin, icon: e.icon, img: null, step: 1 } : { name: '', lat: null, lon: null, km: 15, world: 'sea', colors: { ...DEF }, flag: 0, resource: 'salt', rules: { pvp: false, guns: true, visit: true, night: 'day', weather: 'clear' }, coin: '', icon: '🏮', img: null, step: 0 };
   if (e && e.coin_v) coinImg(e).then(u => { if (F && F.edit === e && !F.touched) { F.img = u; if ($('coinPv')) preview(); } }); form();
 }
 const STEPS = [['المكان', 'Place'], ['الشكل', 'Look'], ['القوانين', 'Rules'], ['العملة', 'Coin']];
