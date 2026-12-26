@@ -22,6 +22,26 @@
       } catch (e) { got(-sum); if (n >= 2) throw e; await new Promise(function (k) { setTimeout(k, 1500); }); }
     }
   }
+  // Phones: 1 drew one pixel for every 2 or 3 of the screen, which looked blocky. Weak phones start lower.
+  function sharp(dpr) { return Math.min(dpr, (navigator.deviceMemory || 4) <= 3 ? 1.5 : 2); }
+  // Unity reads Module.devicePixelRatio every frame, so lowering it here is enough when the phone can't keep up
+  function keepSmooth(Mod) {
+    var LOW = 24, SPAN = 4000, FLOOR = 1.25, frames = 0, slow = 0, t0 = performance.now() + 10000; // the first 10 seconds are still loading
+    function tick(t) {
+      if (Mod.devicePixelRatio <= FLOOR) return;
+      if (document.hidden) { frames = 0; t0 = t + 1000; }
+      else if (t >= t0) {
+        frames++;
+        if (t - t0 >= SPAN) {
+          slow = frames * 1000 / (t - t0) < LOW ? slow + 1 : 0;
+          if (slow >= 2) { Mod.devicePixelRatio = Math.max(FLOOR, Mod.devicePixelRatio - 0.25); slow = 0; }
+          frames = 0; t0 = t;
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
   async function start() {
     if (started) return; started = true; $('err').textContent = ''; var bad = able(); if (bad) return fail(bad);
     go.hidden = true; $('load').classList.add('on'); say('بنجهّز اللعبة…'); bar(0);
@@ -37,9 +57,9 @@
       await new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'build/loader.js?v=' + M.v; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
       say('بنفتح العالم…'); var cv = $('cv'), dpr = window.devicePixelRatio || 1;
       $('game').classList.add('on'); $('game').style.opacity = 0;
-      unity = await createUnityInstance(cv, { dataUrl: url.data, frameworkUrl: url.framework, codeUrl: url.code, streamingAssetsUrl: 'build/StreamingAssets', companyName: 'ASER', productName: 'Aser World', productVersion: M.v, matchWebGLToCanvasSize: true, devicePixelRatio: phone ? Math.min(dpr, 1) : Math.min(dpr, 1.25), autoSyncPersistentDataPath: true, showBanner: function (m, t) { if (t === 'error') console.error(m); } },
+      unity = await createUnityInstance(cv, { dataUrl: url.data, frameworkUrl: url.framework, codeUrl: url.code, streamingAssetsUrl: 'build/StreamingAssets', companyName: 'ASER', productName: 'Aser World', productVersion: M.v, matchWebGLToCanvasSize: true, devicePixelRatio: phone ? sharp(dpr) : Math.min(dpr, 1.25), autoSyncPersistentDataPath: true, showBanner: function (m, t) { if (t === 'error') console.error(m); } },
         function (p) { bar(0.8 + p * 0.2); });
-      window.aserUnity = unity; Object.keys(url).forEach(function (k) { URL.revokeObjectURL(url[k]); });
+      window.aserUnity = unity; if (phone) keepSmooth(unity.Module); Object.keys(url).forEach(function (k) { URL.revokeObjectURL(url[k]); });
       $('game').style.opacity = 1; $('load').classList.remove('on'); document.body.style.overflow = 'hidden'; cv.focus();
       if (phone) try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (e) { }
     } catch (e) { console.error(e && e.stack || e); fail('اللعبة ما فتحتش. اتأكد من النت وجرّب تاني، ولو فضلت كده قول لنا في الديسكورد.'); }
