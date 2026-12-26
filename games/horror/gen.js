@@ -26,9 +26,9 @@ function cut(M, R, mk, n) {
   if (mk === 'maze') { const g = 4, W = (w - 2) / g | 0, H = (h - 2) / g | 0, V = new Uint8Array(W * H), st = [[0, 0]]; V[0] = 1; carve(M, 1, 1, 2, 2); while (st.length) { const [x, y] = st[st.length - 1], o = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => x + a >= 0 && y + b >= 0 && x + a < W && y + b < H && !V[(y + b) * W + x + a]); if (!o.length) { st.pop(); continue; } const [a, b] = R.pick(o), X = x + a, Y = y + b; V[Y * W + X] = 1; carve(M, 1 + Math.min(x, X) * g, 1 + Math.min(y, Y) * g, a ? g + 2 : 2, b ? g + 2 : 2); st.push([X, Y]); } for (let k = 0; k < W * H * 0.45; k++) { const x = R.i(0, W - 2), y = R.i(0, H - 2); if (R() < 0.5) carve(M, 1 + x * g, 1 + y * g, g + 2, 2); else carve(M, 1 + x * g, 1 + y * g, 2, g + 2); } for (let k = 0; k < 4; k++) carve(M, 1 + R.i(0, W - 3) * g, 1 + R.i(0, H - 3) * g, 6, 6); }
 }
 /* one random Backrooms level: n = how deep you are */
-export function backrooms(seed, n, themeName) {
+export function backrooms(seed, n, themeName, W, H) {
   const R = rng(seed * 131 + n * 7717), th = THEMES[themeName || (n <= 6 ? ORDER[n - 1] : R.pick(ORDER))], size = Math.min(46, 28 + n * 2), S = 1.5; let M, D, st, far, tries = 0;
-  do { M = blank(size, size, S, th.H, th.z); cut(M, R, th.mk, n); st = null; let best = 0; for (let k = 0; k < 14; k++) { const i = R.i(1, size - 2), j = R.i(1, size - 2); if (M.cell[j * size + i]) continue; if (M.pit && M.pit[j * size + i]) continue; const d = dist(M, i, j); let c = 0; for (const v of d) if (v >= 0) c++; if (c > best) { best = c; st = [i, j]; D = d; } } } while ((!st || D.filter((v) => v >= 0).length < size * size * 0.22) && ++tries < 20);
+  do { M = blank(W || size, H || size, S, th.H, th.z); cut(M, R, th.mk, n); st = null; let best = 0; for (let k = 0; k < 14; k++) { const i = R.i(1, M.w - 2), j = R.i(1, M.h - 2); if (M.cell[j * M.w + i]) continue; if (M.pit && M.pit[j * M.w + i]) continue; const d = dist(M, i, j); let c = 0; for (const v of d) if (v >= 0) c++; if (c > best) { best = c; st = [i, j]; D = d; } } } while ((!st || D.filter((v) => v >= 0).length < M.w * M.h * 0.22) && ++tries < 20);
   for (let k = 0; k < D.length; k++) if (D[k] < 0) { M.cell[k] = 1; if (M.pit) M.pit[k] = M.water[k] = 0; }
   dress(M, R, th, D, st, { need: Math.min(6, 2 + Math.ceil(n / 2)), mons: Math.min(4, 1 + (n / 3 | 0)), n }); M.theme = th; M.title = L('الطابق ', 'Level ') + n + ' · ' + L(...th.n); return M;
 }
@@ -65,6 +65,9 @@ export const OBJ = {   // id → [Arabic, English, group, prop picture]
 };
 const PROPK = { bed: 'hbed' };
 /* a saved level: { t: theme, w, h, g: 'rows of # . ~', o: [[id, i, j, turn, text?]], d: darkness 0-2 } */
+/* a world that repeats: every area has a gap in the middle of each side, so any two areas always join */
+export const mids = (n) => (n % 2 ? [(n >> 1) - 1, n >> 1, (n >> 1) + 1] : [(n >> 1) - 1, n >> 1]);
+export const gates = (w, h) => [...mids(w).flatMap((i) => [[i, 0], [i, h - 1]]), ...mids(h).flatMap((j) => [[0, j], [w - 1, j]])];
 export function fromMaker(V, S = 1.5) {
   const th = THEMES[V.t] || THEMES.yellow, M = blank(V.w, V.h, S, th.H, th.z), dark = V.d || 0; for (let k = 0; k < V.w * V.h; k++) { const c = V.g[k]; M.cell[k] = c === '.' || c === '~' ? 0 : 1; if (c === '~') { M.pit = M.pit || new Uint8Array(V.w * V.h); M.water = M.water || new Uint8Array(V.w * V.h); M.pit[k] = M.water[k] = 1; } } look(M, th); M.theme = th; M.amb = M.amb.map((v) => v * [1.2, 0.7, 0.25][dark]); M.need = 0; M.start = { x: S * 1.5, z: S * 1.5, yaw: 0 };
   for (const [id, i, j, r = 0, txt] of V.o) {
@@ -78,13 +81,14 @@ export function fromMaker(V, S = 1.5) {
   M.title = V.n || ''; return M;
 }
 /* can it really be finished? the same rules as the game: doors need a key you can reach first */
-export function check(V) {
-  const o = V.o, one = (k) => o.find((q) => q[0] === k), s = one('start'), e = one('exit'); if (!s) return 'nostart'; if (!e) return 'noexit'; const lock = new Set(o.filter((q) => q[0] === 'lock').map((q) => q[2] * V.w + q[1])), opened = new Set(), openC = (k) => V.g[k] === '.' || V.g[k] === '~'; if (!openC(s[2] * V.w + s[1]) || !openC(e[2] * V.w + e[1])) return 'inwall';
+export function check(V, endless) {
+  const o = V.o, one = (k) => o.find((q) => q[0] === k), s = one('start'), e = one('exit') || (endless ? s : null); if (!s) return 'nostart'; if (!e) return 'noexit'; const lock = new Set(o.filter((q) => q[0] === 'lock').map((q) => q[2] * V.w + q[1])), opened = new Set(), openC = (k) => V.g[k] === '.' || V.g[k] === '~'; if (!openC(s[2] * V.w + s[1]) || !openC(e[2] * V.w + e[1])) return 'inwall';
   const flood = (opn) => { const seen = new Set([s[2] * V.w + s[1]]), q = [...seen], edge = new Set(); while (q.length) { const c = q.pop(), x = c % V.w, y = c / V.w | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = x + a, j = y + b, k = j * V.w + i; if (i < 0 || j < 0 || i >= V.w || j >= V.h || seen.has(k) || !openC(k)) continue; if (lock.has(k) && !opn.has(k)) { edge.add(k); continue; } seen.add(k); q.push(k); } } return { seen, edge }; };
+  if (endless) { const { seen } = flood(opened); if (gates(V.w, V.h).some(([i, j]) => !seen.has(j * V.w + i))) return 'gates'; }
   // safest case: whatever order the player spends keys in, they can never get stuck
   const need = o.filter((q) => q[0] === 'fuse').concat([e]).map((q) => q[2] * V.w + q[1]), keys = o.filter((q) => q[0] === 'key').map((q) => q[2] * V.w + q[1]), memo = new Map(); let bad = null, cnt = 0; (function walk(opn) { if (bad || cnt++ > 3000) return; const id = [...opn].sort().join(); if (memo.has(id)) return; memo.set(id, 1); const { seen, edge } = flood(opn), have = keys.filter((k) => seen.has(k)).length - opn.size, done = need.every((k) => seen.has(k)); if (done) return; if (have <= 0 || !edge.size) { bad = edge.size ? 'fewkeys' : 'blocked'; return; } for (const k of edge) walk(new Set([...opn, k])); })(opened); return bad;
 }
-export const WHY = { nostart: L('حط نقطة البداية', 'Add a start point'), noexit: L('حط باب الخروج', 'Add an exit'), inwall: L('البداية أو الخروج جوه حيطة', 'Start or exit is inside a wall'), blocked: L('فيه فيوز أو باب الخروج مالوش طريق', 'A fuse or the exit cannot be reached'), fewkeys: L('المفاتيح ممكن ما تكفيش: زوّد مفتاح', 'Keys can run out: add one more key') };
+export const WHY = { gates: L('وصّل الفتحات اللي على الأربع جوانب بالبداية من غير أبواب مقفولة', 'Join the gaps on all four sides to the start, with no locked doors in the way'), nostart: L('حط نقطة البداية', 'Add a start point'), noexit: L('حط باب الخروج', 'Add an exit'), inwall: L('البداية أو الخروج جوه حيطة', 'Start or exit is inside a wall'), blocked: L('فيه فيوز أو باب الخروج مالوش طريق', 'A fuse or the exit cannot be reached'), fewkeys: L('المفاتيح ممكن ما تكفيش: زوّد مفتاح', 'Keys can run out: add one more key') };
 /* link ↔ level pack */
 const b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }, ub64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const pipe = async (u, T) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(T)).arrayBuffer());
@@ -93,5 +97,11 @@ export async function unpack(s) { let u = ub64(s.slice(1)); if (s[0] === 'z') u 
 /* never trust a level from a link: sizes, names and objects are all checked */
 export function clean(P) {
   if (!P || !Array.isArray(P.L) || !P.L.length) throw new Error('bad'); const s = (v, n) => String(v ?? '').replace(/[<>]/g, '').slice(0, n), int = (v, a, b) => Math.max(a, Math.min(b, v | 0));
-  return { v: 1, n: s(P.n, 40), by: s(P.by, 24), L: P.L.slice(0, 20).map((V) => { const w = int(V.w, 6, 40), h = int(V.h, 6, 40), g = String(V.g || '').replace(/[^#.~]/g, '#').padEnd(w * h, '#').slice(0, w * h); return { n: s(V.n, 40), t: THEMES[V.t] ? V.t : 'yellow', w, h, g: [...g].map((c, k) => { const x = k % w, y = k / w | 0; return x === 0 || y === 0 || x === w - 1 || y === h - 1 ? '#' : c; }).join(''), d: int(V.d, 0, 2), o: (Array.isArray(V.o) ? V.o : []).slice(0, 400).filter((q) => Array.isArray(q) && OBJ[q[0]]).map((q) => [q[0], int(q[1], 0, w - 1), int(q[2], 0, h - 1), int(q[3], 0, 3), ...(q[0] === 'note' ? [s(q[4], 160)] : [])]) }; }) };
+  const e = int(P.e, 0, 2), one = (V, W, H) => {   // W, H: an area in a repeating world is cut or padded to the size of the first one
+    const big = e ? 60 : 40, w0 = int(V.w, 6, big), h0 = int(V.h, 6, big), w = W || (e ? Math.max(10, w0) : w0), h = H || (e ? Math.max(10, h0) : h0), g0 = String(V.g || '').replace(/[^#.~]/g, '#').padEnd(w0 * h0, '#'), g = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) g.push(x < w0 && y < h0 && (e || x > 0 && y > 0 && x < w - 1 && y < h - 1) ? g0[y * w0 + x] : '#'); if (e) for (const [x, y] of gates(w, h)) if (g[y * w + x] === '#') g[y * w + x] = '.';
+    return { n: s(V.n, 40), t: THEMES[V.t] ? V.t : 'yellow', w, h, g: g.join(''), d: int(V.d, 0, 2), o: (Array.isArray(V.o) ? V.o : []).slice(0, 400).filter((q) => Array.isArray(q) && Object.hasOwn(OBJ, q[0])).map((q) => [q[0], int(q[1], 0, w - 1), int(q[2], 0, h - 1), int(q[3], 0, 3), ...(q[0] === 'note' ? [s(q[4], 160)] : [])]) };
+  };
+  const Q = { v: 1, n: s(P.n, 40), by: s(P.by, 24), L: P.L.slice(0, e ? 1 : 20).map((V) => one(V)) }; if (!e) return Q;
+  const A = Q.L[0]; Q.e = e; if (P.part) Q.part = 1; Q.parts = (Array.isArray(P.parts) ? P.parts : []).slice(0, 48).filter((p) => p && p.V).map((p) => ({ by: s(p.by, 24), V: one(p.V, A.w, A.h), ...(p.me ? { me: 1 } : {}) })); return Q;
 }

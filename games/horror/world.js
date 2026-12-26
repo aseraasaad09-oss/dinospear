@@ -213,15 +213,17 @@ export class World {
     this.root.add(g); return { g, B, mat, mesh: sk };
   }
   dispose() { removeEventListener('resize', this._rs); this.clear(); this.r.dispose(); this.r.domElement.remove(); }
+  free(g) { g.parent.remove(g); g.traverse((o) => { if (o.material) o.material.dispose(); if (o.geometry && o.userData.own) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); if (this.lmTex) this.lmTex.dispose(); }
   clear() { if (!this.root) return; this.scene.remove(this.root); this.root.traverse((o) => { if (o.material && o.material.dispose) o.material.dispose(); if (o.geometry && o.userData.own) o.geometry.dispose(); }); if (this.lmTex) this.lmTex.dispose(); if (this.arr) this.arr.dispose(); this.root = null; }
   // ---------- build a level ----------
-  build(M) {
-    this.clear(); this.M = M; this.root = new THREE.Group(); this.scene.add(this.root); const { w, h, S, H } = M, U = this.U;
+  /* keep = the same game goes on in a moved piece of an endless world: monsters, lamps already worked out and paint stay */
+  build(M, keep) {
+    if (keep) this.free(this.stat); else { this.clear(); this.root = new THREE.Group(); this.scene.add(this.root); } this.M = M; this.root.add(this.stat = new THREE.Group()); const { w, h, S, H } = M, U = this.U;
     U.uWorld.value.set(w * S, h * S); U.uS.value = S; U.uH.value = M.outdoor ? 40 : H; U.uAmb.value.fromArray(M.amb || [0.004, 0.004, 0.006]); U.uFog.value.fromArray(M.fog || [0, 0, 0, 0.03]); this.scene.background = new THREE.Color(...(M.fog || [0, 0, 0]).slice(0, 3)); if (!this.post) this.scene.background.convertLinearToSRGB(); this.bg = this.scene.background; this.bg2 = new THREE.Color(0.006, 0.006, 0.008); if (!this.post) this.bg2.convertLinearToSRGB();
     U.uPL.value.forEach((v) => v.set(0, 0, 0, 0));
     // the paint used in this level, in one texture array
-    const used = [...new Set(M.zones.flatMap((z) => [z.wall, z.floor, z.ceil]).filter(Boolean))], id = Object.fromEntries(used.map((k, i) => [k, i])), data = new Uint8Array(TEX * TEX * 4 * used.length); used.forEach((k, i) => data.set(paintLayer(k), TEX * TEX * 4 * i));
-    const arr = this.arr = new THREE.DataArrayTexture(data, TEX, TEX, used.length); arr.wrapS = arr.wrapT = THREE.RepeatWrapping; arr.magFilter = THREE.LinearFilter; arr.minFilter = THREE.LinearMipmapLinearFilter; arr.generateMipmaps = true; arr.anisotropy = this.q === 0 ? 8 : 2; arr.needsUpdate = true;
+    const used = [...new Set(M.zones.flatMap((z) => [z.wall, z.floor, z.ceil]).filter(Boolean))], id = Object.fromEntries(used.map((k, i) => [k, i]));
+    if (!keep) { const data = new Uint8Array(TEX * TEX * 4 * used.length); used.forEach((k, i) => data.set(paintLayer(k), TEX * TEX * 4 * i)); const arr = this.arr = new THREE.DataArrayTexture(data, TEX, TEX, used.length); arr.wrapS = arr.wrapT = THREE.RepeatWrapping; arr.magFilter = THREE.LinearFilter; arr.minFilter = THREE.LinearMipmapLinearFilter; arr.generateMipmaps = true; arr.anisotropy = this.q === 0 ? 8 : 2; arr.needsUpdate = true; } const arr = this.arr;
     const gl = new Array(16).fill(0); used.forEach((k, i) => { gl[i] = LAYERS[k][0]; });
     const uni = { uTex: { value: arr }, uGl: { value: gl } };
     const mk = () => ({ p: [], n: [], u: [], l: [], i: [] }), wall = mk(), flo = mk(), cei = mk(), cap = mk();
@@ -245,14 +247,14 @@ export class World {
       if (q(0, -1)) quad(flo, [x, -d, z], [X, -d, z], [X, 0, z], [x, 0, z], [0, 0, 1], uv, L); if (q(0, 1)) quad(flo, [X, -d, Z], [x, -d, Z], [x, 0, Z], [X, 0, Z], [0, 0, -1], uv, L); if (q(-1, 0)) quad(flo, [x, -d, Z], [x, -d, z], [x, 0, z], [x, 0, Z], [1, 0, 0], uv, L); if (q(1, 0)) quad(flo, [X, -d, z], [X, -d, Z], [X, 0, Z], [X, 0, z], [-1, 0, 0], uv, L);
     }
     const geo = (G) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(G.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(G.n, 3)); g.setAttribute('aUv', new THREE.Float32BufferAttribute(G.u, 2)); g.setAttribute('aL', new THREE.Float32BufferAttribute(G.l, 1)); g.setIndex(G.i); return g; };
-    const add = (G, def) => { const m = new THREE.Mesh(geo(G), this.mat(def, uni)); m.userData.own = 1; m.frustumCulled = false; this.root.add(m); return m; };
-    this.walls = add(wall, ['TILED', 'CUT']); this.floor = add(flo, ['TILED']); this.ceil = add(cei, ['TILED']); this.caps = add(cap, ['TILED', 'CUT', 'CAP']);
+    const add = (G, def) => { const m = new THREE.Mesh(geo(G), this.mat(def, uni)); m.userData.own = 1; m.frustumCulled = false; this.stat.add(m); return m; };
+    this.waterM = null; this.walls = add(wall, ['TILED', 'CUT']); this.floor = add(flo, ['TILED']); this.ceil = add(cei, ['TILED']); this.caps = add(cap, ['TILED', 'CUT', 'CAP']);
     if (M.water) {
       const G = mk(); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (M.water[j * w + i]) { const x = i * S, z = j * S; quad(G, [x, 0, z + S], [x + S, 0, z + S], [x + S, 0, z], [x, 0, z], [0, 1, 0], [0, 0, 0, 0, 0, 0, 0, 0], 0); }
-      const m = this.waterM = new THREE.Mesh(geo(G), this.mat(['WATER'], {}, { transparent: true, depthWrite: false })); m.position.y = M.waterY ?? 0.18; m.material.uniforms.uTint.value.fromArray(M.waterCol || [0.05, 0.16, 0.16]); m.userData.own = 1; m.renderOrder = 3; this.root.add(m);
+      const m = this.waterM = new THREE.Mesh(geo(G), this.mat(['WATER'], {}, { transparent: true, depthWrite: false })); m.position.y = M.waterY ?? 0.18; m.material.uniforms.uTint.value.fromArray(M.waterCol || [0.05, 0.16, 0.16]); m.userData.own = 1; m.renderOrder = 3; this.stat.add(m);
     }
     if (M.outdoor) this.outdoor(M);
-    this.instProps(M); this.shadows(M); this.lampMeshes(M); this.bake(M); this.view(this.mode);
+    this.instProps(M); this.shadows(M); this.lampMeshes(M); this.bake(M, keep); this.view(this.mode);
   }
   outdoor(M) {
     const { w, h, S } = M, P = []; const near = (i, j) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < w && y < h && M.cell[y * w + x] !== 1) return 1; } return 0; };
@@ -268,23 +270,23 @@ export class World {
   }
   instProps(M) {
     const by = {}, o = new THREE.Object3D(); for (const p of M.props) if (!p.dyn) (by[p.k] = by[p.k] || []).push(p);
-    for (const k in by) { if (!this.props[k]) { console.warn('no prop', k); continue; } const L = by[k], m = new THREE.InstancedMesh(this.props[k], this.mat(['VCOL']), L.length); L.forEach((p, i) => { o.position.set(p.x, p.y || 0, p.z); o.rotation.set(p.rx || 0, p.ry || 0, p.rz || 0); o.scale.setScalar(p.s || 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.computeBoundingSphere(); this.root.add(m); }
-    for (const p of M.props) if (p.dyn) { p.m = this.prop(p.k); p.m.position.set(p.x, p.y || 0, p.z); p.m.rotation.set(p.rx || 0, p.ry || 0, p.rz || 0); p.m.scale.setScalar(p.s || 1); }
+    for (const k in by) { if (!this.props[k]) { console.warn('no prop', k); continue; } const L = by[k], m = new THREE.InstancedMesh(this.props[k], this.mat(['VCOL']), L.length); L.forEach((p, i) => { o.position.set(p.x, p.y || 0, p.z); o.rotation.set(p.rx || 0, p.ry || 0, p.rz || 0); o.scale.setScalar(p.s || 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.computeBoundingSphere(); this.stat.add(m); }
+    for (const p of M.props) if (p.dyn) { p.m = this.prop(p.k); this.stat.add(p.m); p.m.position.set(p.x, p.y || 0, p.z); p.m.rotation.set(p.rx || 0, p.ry || 0, p.rz || 0); p.m.scale.setScalar(p.s || 1); }
   }
   blobTex() { if (this._bt) return this._bt; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 4, 32, 32, 32); q.addColorStop(0, 'rgba(0,0,0,.85)'); q.addColorStop(0.55, 'rgba(0,0,0,.5)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return (this._bt = new THREE.CanvasTexture(c)); }
   blob(r) { const m = new THREE.Mesh(this._bg || (this._bg = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ map: this.blobTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.scale.set(r, 1, r); m.position.y = 0.015; m.renderOrder = 1; this.root.add(m); return m; }
   shadows(M) {   // a soft dark patch under furniture
     const L = M.props.filter((p) => !p.dyn && !p.y && this.props[p.k] && !/glass|file|window|frame|poster/.test(p.k)); if (!L.length) return; const o = new THREE.Object3D(), b = this.blob(1); this.root.remove(b); const m = new THREE.InstancedMesh(b.geometry, b.material, L.length);
-    L.forEach((p, i) => { const q = this.props[p.k].boundingBox, s = p.s || 1; o.position.set(p.x, 0.012, p.z); o.rotation.set(0, p.ry || 0, 0); o.scale.set((q.max.x - q.min.x) * 1.3 * s + 0.12, 1, (q.max.z - q.min.z) * 1.3 * s + 0.12); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.renderOrder = 1; m.frustumCulled = false; this.root.add(m);
+    L.forEach((p, i) => { const q = this.props[p.k].boundingBox, s = p.s || 1; o.position.set(p.x, 0.012, p.z); o.rotation.set(0, p.ry || 0, 0); o.scale.set((q.max.x - q.min.x) * 1.3 * s + 0.12, 1, (q.max.z - q.min.z) * 1.3 * s + 0.12); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.renderOrder = 1; m.frustumCulled = false; this.stat.add(m);
   }
   lampMeshes(M) {
     this.lampI = {}; const o = new THREE.Object3D(); for (const st of ['panel', 'bulb', 'lantern']) {
       const L = M.lamps.filter((l) => (l.st || 'panel') === st); if (!L.length) continue; const g = this.props[st].clone(), e = new THREE.InstancedBufferAttribute(new Float32Array(L.length * 3), 3); g.setAttribute('aE', e); const m = new THREE.InstancedMesh(g, this.mat(['VCOL', 'INST_E']), L.length);
-      L.forEach((l, i) => { l._i = i; o.position.set(l.x, st === 'lantern' ? (l.y || 0) : M.H, l.z); o.rotation.y = l.ry || 0; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.frustumCulled = false; m.userData.own = 1; this.root.add(m); this.lampI[st] = { m, e };
+      L.forEach((l, i) => { l._i = i; o.position.set(l.x, st === 'lantern' ? (l.y || 0) : M.H, l.z); o.rotation.y = l.ry || 0; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.frustumCulled = false; m.userData.own = 1; this.stat.add(m); this.lampI[st] = { m, e };
     }
   }
   // ---------- light map ----------
-  bake(M) {
+  bake(M, keep) {
     const K = M.S > 1 ? 4 : 3, W = M.w * K, H = M.h * K, t = M.S / K, solid = new Uint8Array(W * H), F = new Uint8Array(W * H * 4); this.lk = { K, W, H, t, solid }; this.acc = new Float32Array(W * H * 3); this.px = F;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = M.cell[(y / K | 0) * M.w + (x / K | 0)]; solid[y * W + x] = c === 1 && !M.outdoor ? 1 : 0; }
     // soft "how close is a wall" in the alpha channel: corners get darker
@@ -292,8 +294,8 @@ export class World {
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const X = clamp(x + a, 0, W - 1), Y = clamp(y + b, 0, H - 1), k = a || b ? 1 : 3; s += wa[Y * W + X] * k; n += k; } s2[y * W + x] = s / n; }
     for (let i = 0; i < W * H; i++) F[i * 4 + 3] = s2[i] * 255;
     const tex = this.lmTex = new THREE.DataTexture(F, W, H, THREE.RGBAFormat, THREE.UnsignedByteType); tex.magFilter = tex.minFilter = THREE.LinearFilter; this.U.uLM.value = tex;
-    for (const l of M.lamps) { l.col = l.col || [1, 0.9, 0.7]; l.int = l.int ?? 1; if (l.on === undefined) l.on = true; l.cur = 0; l.patch = null; }
-    this.tickLamps(0, true);
+    for (const l of M.lamps) { l.col = l.col || [1, 0.9, 0.7]; l.int = l.int ?? 1; if (l.on === undefined) l.on = true; const was = l.cur || 0; l.cur = 0; if (!keep) l.patch = null; else if (l.patch && was) this.setLamp(l, was); }
+    if (!keep) this.tickLamps(0, true); else this.dirty = true;
   }
   patch(l) {   // what this lamp reaches
     const { W, H, t, solid } = this.lk, R = l.r || 7.5, x0 = Math.max(0, Math.floor((l.x - R) / t)), y0 = Math.max(0, Math.floor((l.z - R) / t)), x1 = Math.min(W - 1, Math.ceil((l.x + R) / t)), y1 = Math.min(H - 1, Math.ceil((l.z + R) / t)), w = x1 - x0 + 1, h = y1 - y0 + 1, P = new Float32Array(w * h), hh = l.h ?? (this.M.H * 0.75), out = this.M.outdoor, off = out ? [[0, 0]] : [[-0.22, 0], [0.22, 0.1], [0, -0.24], [0.05, 0.24]];
@@ -309,12 +311,12 @@ export class World {
     l.patch = { x0, y0, w, h, P };
   }
   setLamp(l, v) {
-    const d = v - l.cur; if (Math.abs(d) < 0.004) return; if (!l.patch) { if (v <= 0) return; this.patch(l); } l.cur = v; const { W } = this.lk, p = l.patch, a = this.acc, r = l.col[0] * d, g = l.col[1] * d, b = l.col[2] * d;
+    const d = v - l.cur; if (Math.abs(d) < 0.004) return; if (!l.patch) { if (v <= 0 || this.budget-- <= 0) return; this.patch(l); } l.cur = v; const { W } = this.lk, p = l.patch, a = this.acc, r = l.col[0] * d, g = l.col[1] * d, b = l.col[2] * d;
     for (let y = 0; y < p.h; y++) { let o = ((y + p.y0) * W + p.x0) * 3, i = y * p.w; for (let x = 0; x < p.w; x++, i++, o += 3) { const q = p.P[i]; if (q) { a[o] += r * q; a[o + 1] += g * q; a[o + 2] += b * q; } } }
     const I = this.lampI[l.st || 'panel']; if (I) { const k = (l.st === 'bulb' ? 2.4 : l.st === 'lantern' ? 1.3 : 1.5) * v; I.e.setXYZ(l._i, l.col[0] * k, l.col[1] * k, l.col[2] * k); I.e.needsUpdate = true; } this.dirty = true;
   }
   tickLamps(T, all) {
-    const calm = this.calm; for (const l of this.M.lamps) { let v = l.on ? l.int : 0; if (l.on && l.flick && !calm) { const n = Math.sin(T * 11 + l.x * 7) + Math.sin(T * 27.3 + l.z * 5) + Math.sin(T * 3.1 + l.x); v *= n > 1.1 - l.flick ? 0.08 : 0.85 + 0.15 * Math.sin(T * 60 + l.x); } if (all || l.on || l.cur > 0) this.setLamp(l, all ? v : lerp(l.cur, v, l.flick ? 0.8 : 0.45) * (Math.abs(l.cur - v) < 0.01 ? 0 : 1) + (Math.abs(l.cur - v) < 0.01 ? v : 0)); }
+    const calm = this.calm; this.budget = all ? 1e9 : 3; for (const l of this.M.lamps) { let v = l.on ? l.int : 0; if (l.on && l.flick && !calm) { const n = Math.sin(T * 11 + l.x * 7) + Math.sin(T * 27.3 + l.z * 5) + Math.sin(T * 3.1 + l.x); v *= n > 1.1 - l.flick ? 0.08 : 0.85 + 0.15 * Math.sin(T * 60 + l.x); } if (all || l.on || l.cur > 0) this.setLamp(l, all ? v : lerp(l.cur, v, l.flick ? 0.8 : 0.45) * (Math.abs(l.cur - v) < 0.01 ? 0 : 1) + (Math.abs(l.cur - v) < 0.01 ? v : 0)); }
     if (this.dirty) { const a = this.acc, F = this.px; for (let i = 0, j = 0; i < a.length; i += 3, j += 4) { for (let k = 0; k < 3; k++) { const v = a[i + k]; F[j + k] = v <= 0 ? 0 : v >= 4 ? 255 : Math.sqrt(v / 4) * 255; } } this.lmTex.needsUpdate = true; this.dirty = false; }
   }
   lightAt(x, z) { const { W, H, t } = this.lk, i = (clamp(z / t | 0, 0, H - 1) * W + clamp(x / t | 0, 0, W - 1)) * 3; return this.acc[i] * 0.3 + this.acc[i + 1] * 0.55 + this.acc[i + 2] * 0.15; }

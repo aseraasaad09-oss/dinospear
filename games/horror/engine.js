@@ -38,9 +38,9 @@ export class Monster {
   hearNoise(x, z, r) { if (!this.K.hear || this.st === 'chase' && this.K.sight || this.st === 'off') return; if (hyp(x - this.x, z - this.z) < r * this.K.hear) { this.st = this.K.sight ? 'check' : 'rush'; this.tx = x; this.tz = z; this.t = 0; this.path = null; this.G.onHeard && this.G.onHeard(this); } }
   think(dt) {   // the shared brain: wander → hear/see → chase → search
     if (this.G.t0 < 7 && this.dist() > 5) { this.v = 0; return; }   // a few calm seconds at the start
-    const G = this.G, P = G.P, K = this.K; this.t += dt; this.nx -= dt; const s = this.sees(); if (this.nx < 0) { this.nx = 6 + Math.random() * 9; if (K.idle.length) SND.play(K.idle[Math.random() * K.idle.length | 0], this); }
+    const G = this.G, P = G.P, K = this.K; this.t += dt; this.nx -= dt; const s = this.sees(); if (this.nx < 0) { this.nx = 6 + Math.random() * 9; if (this.kind !== 'wax') SND.play('idle', this, 1, this.kind); }
     if (s) { this.seen += dt * (this.dist() < 5 ? 3 : 1.4); this.lost = 0; } else { this.seen = Math.max(0, this.seen - dt * 0.5); this.lost += dt; }
-    if (this.seen > 0.55 && this.st !== 'chase') { this.st = 'chase'; SND.play('shriek', this); SND.play('sting'); G.W.fx.kick = 1; G.chased = (G.chased || 0) + 1; }
+    if (this.seen > 0.55 && this.st !== 'chase') { this.st = 'chase'; SND.play('spot', this, 1, this.kind); SND.play('sting', null, 0.55); G.W.fx.kick = 1; G.chased = (G.chased || 0) + 1; }
     if (this.st === 'chase') { if (this.lost < 1.2) { this.tx = P.x; this.tz = P.z; } const there = this.goTo(this.tx, this.tz, K.run * G.hard, dt); if (this.lost > 3.5 && there || this.lost > 9) { this.st = 'search'; this.t = 0; this.seen = 0; } }
     else if (this.st === 'rush') { if (this.goTo(this.tx, this.tz, K.run * G.hard, dt, 0.5)) { this.st = 'search'; this.t = 0; } }
     else if (this.st === 'check') { if (this.goTo(this.tx, this.tz, lerp(K.walk, K.run, 0.35), dt, 0.6)) { this.st = 'search'; this.t = 0; } }
@@ -71,8 +71,8 @@ export class Game {
     this.hud = hud; this.opt = opt; this.W = new World(host, opt.q); this.W.calm = opt.calm; this.keys = {}; this.mv = { x: 0, y: 0 }; this.lk = { x: 0, y: 0 }; this.on = false; this.T = 0; this.raf = 0; this.slow = 0; this.nf = 0; this.bindKeys();
   }
   async start(def, args) {
-    this.stop(); this.def = def; this.args = args; const M = this.M = def.level(args, this); this.mons = []; this.items = []; this.doors = []; this.uses = []; this.say_ = {}; this.over = false; this.hard = args.hard || 1; this.showAll = false; this.camera = null; this.chased = 0; this.got = {};
-    await this.W.load([...(def.kinds || []), ...(M.kinds || []), 'hand']); this.W.fx.dark = 1; Object.assign(this.W.fx, { fear: 0, red: 0, camera: 0, vhs: M.vhs || 0, grade: M.grade || [1, 1, 1] });
+    this.stop(); this.def = def; this.args = args; let M = this.M = def.level(args, this); this.mons = []; this.items = []; this.doors = []; this.uses = []; this.say_ = {}; this.over = false; this.hard = args.hard || 1; this.showAll = false; this.camera = null; this.chased = 0; this.got = {};
+    await this.W.load([...(def.kinds || []), ...(M.kinds || []), 'hand']); if (M.world) M = this.M = M.world.first(this); this.W.fx.dark = 1; Object.assign(this.W.fx, { fear: 0, red: 0, camera: 0, vhs: M.vhs || 0, grade: M.grade || [1, 1, 1] });
     this.grid(); this.W.build(M); this.hero = this.W.hero(); const s = M.start;
     this.P = { x: s.x, z: s.z, yaw: s.yaw || 0, pitch: 0, y: 1.62, gy: 0, vx: 0, vz: 0, r: Math.min(0.27, M.S * 0.24 + 0.08), st: 1, light: M.torch !== false, torch: M.torch !== false, bat: 1, crouch: false, hid: null, noise: 0, bob: 0, san: 1, roll: 0 };
     this.hands(); for (const p of M.items || []) this.addItem(p); for (const d of M.doors || []) this.addDoor(d); for (const u of M.uses || []) this.uses.push(u); for (const m of M.monsters || []) this.spawn(m.k, m.x, m.z, m.o);
@@ -89,11 +89,11 @@ export class Game {
     // a finer walking map (about half a metre): monsters walk round furniture, and nothing that would close a way stays in the level
     const c = this.nc = S >= 1 ? Math.round(S / 0.5) : 1, W = this.nw = w * c, H = this.nh = h * c, s = this.ns = S / c, nv = this.nv = new Uint8Array(W * H), at = (x, z) => clamp(z / s | 0, 0, H - 1) * W + clamp(x / s | 0, 0, W - 1);
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) nv[j * W + i] = this.blk[(j / c | 0) * w + (i / c | 0)];
-    const NOT = /glass|file|frame|poster|window|fuse$|bottle|key|cat|bowl|pipe|panel|bulb|balloons/, must = [M.start, ...(M.items || []), ...(M.monsters || [])].map((q) => at(q.x, q.z)), KEEP = /exit|post|pedestal|kosha/, hide = (p) => (M.uses || []).some((u) => u.hide && hyp(u.x - p.x, u.z - p.z) < 0.3), seen = new Uint8Array(W * H), q = new Int32Array(W * H);
+    const NOT = /glass|file|frame|poster|window|fuse$|bottle|key|cat|bowl|pipe|panel|bulb|balloons/, must = M.vetted ? [] : [M.start, ...(M.must || []), ...(M.items || []), ...(M.monsters || [])].map((q) => at(q.x, q.z)), KEEP = /exit|post|pedestal|kosha/, hide = (p) => (M.uses || []).some((u) => u.hide && hyp(u.x - p.x, u.z - p.z) < 0.3), seen = new Uint8Array(W * H), q = new Int32Array(W * H);
     const flood = () => { seen.fill(0); let n = 1, k = 0; q[0] = must[0]; seen[must[0]] = 1; while (k < n) { const v = q[k++], x = v % W; for (const o of [v - 1, v + 1, v - W, v + W]) if (o >= 0 && o < W * H && !seen[o] && !nv[o] && Math.abs(o % W - x) < 2) { seen[o] = 1; q[n++] = o; } } return n; };
-    let open = flood(); const drop = new Set(); for (const p of M.props.slice().sort((a, b) => hide(b) - hide(a) || KEEP.test(b.k) - KEEP.test(a.k))) {
+    let open = M.vetted ? 0 : flood(); const drop = new Set(); for (const p of M.props.slice().sort((a, b) => hide(b) - hide(a) || KEEP.test(b.k) - KEEP.test(a.k))) {
       if (p.ghost || (p.y || 0) > 0.8 || NOT.test(p.k)) continue; const b = this.boxOf(p); if (!b) continue; const g = S < 1 ? 0.12 : 0.22, own = []; for (let j = Math.max(0, Math.floor((b[1] - g) / s)); j <= Math.min(H - 1, Math.floor((b[3] + g) / s)); j++) for (let i = Math.max(0, Math.floor((b[0] - g) / s)); i <= Math.min(W - 1, Math.floor((b[2] + g) / s)); i++) { const x = (i + 0.5) * s, z = (j + 0.5) * s, k = j * W + i; if (!nv[k] && x > b[0] - g && x < b[2] + g && z > b[1] - g && z < b[3] + g) { nv[k] = 1; own.push(k); } }
-      const n = flood(); if (!M.fixed && !KEEP.test(p.k) && (open - n > own.length + 5 || must.some((k) => !seen[k]))) { own.forEach((k) => { nv[k] = 0; }); drop.add(p); continue; } open = n; this.solid(p, b);
+      if (M.vetted) { this.solid(p, b); continue; } const n = flood(); if (!M.fixed && !KEEP.test(p.k) && (open - n > own.length + 5 || must.some((k) => !seen[k]))) { own.forEach((k) => { nv[k] = 0; }); drop.add(p); continue; } open = n; this.solid(p, b);
     }
     if (drop.size) { M.props = M.props.filter((p) => !drop.has(p)); M.uses = (M.uses || []).filter((u) => !u.hide || ![...drop].some((p) => hyp(u.x - p.x, u.z - p.z) < 0.3)); }
     this.free = []; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!this.blk[j * w + i]) this.free.push([i, j]);
@@ -113,11 +113,19 @@ export class Game {
   }
   field(x, z) { const M = this.M, { w, h, S } = M, d = new Int32Array(w * h).fill(-1), s = (z / S | 0) * w + (x / S | 0), q = [s]; d[s] = 0; let hd = 0; while (hd < q.length) { const c = q[hd++], ci = c % w, cj = c / w | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = ci + a, j = cj + b, k = j * w + i; if (i < 0 || j < 0 || i >= w || j >= h || d[k] >= 0 || this.blk[k]) continue; d[k] = d[c] + 1; q.push(k); } } return d; }
   randCell(x, z, near) { const S = this.M.S, F = this.field(x, z); for (let t = 0; t < 60; t++) { const c = this.free[Math.random() * this.free.length | 0], X = (c[0] + 0.5) * S, Z = (c[1] + 0.5) * S; if (F[c[1] * this.M.w + c[0]] < 0) continue; if (near) { const d = hyp(X - near[0], Z - near[1]); if (d < near[2] || d > near[3]) continue; } return [X, Z]; } return [x, z]; }
+  // ---------- a world with no end: only the piece around you is built, and it moves with you ----------
+  roam() {
+    const M = this.M, S = M.S, P = this.P, E = M.world, di = Math.floor(P.x / S) - (M.w >> 1), dj = Math.floor(P.z / S) - (M.h >> 1); if (P.hid || Math.max(Math.abs(di), Math.abs(dj)) < 9) return;
+    const N = E.window(this, E.cx + di, E.cy + dj), dx = di * S, dz = dj * S, far = N.w * S; P.x -= dx; P.z -= dz;
+    for (const m of this.mons) { m.x -= dx; m.z -= dz; m.path = m.wt = null; if (m.tx !== undefined) { m.tx -= dx; m.tz -= dz; } if (m.x < S * 2 || m.z < S * 2 || m.x > far - S * 2 || m.z > far - S * 2) m.remove(); else m.place(); } this.mons = this.mons.filter((m) => !m.dead);
+    const off = (o) => { o.parent && o.parent.remove(o); o.material.dispose(); }; for (const it of this.items) { off(it.m); off(it.b); } for (const d of this.doors) { d.g.parent.remove(d.g); d.m.material.dispose(); } this.items = []; this.doors = []; this.uses = N.uses; this.near_ = this.hold_ = null;
+    this.M = N; for (const d of N.doors) this.addDoor(d); this.grid(); this.W.build(N, true); for (const p of N.items) this.addItem(p); E.people(this, 14);
+  }
   // ---------- things ----------
   spawn(k, x, z, o) { const m = new Monster(this, k, x, z, o); this.mons.push(m); return m; }
   addItem(p) { const m = this.W.prop(p.k); m.scale.setScalar(p.s || 1.5); const it = Object.assign({ m, y: p.y ?? 0.75 }, p); m.position.set(p.x, it.y, p.z); it.b = this.W.blob(0.4); it.b.position.set(p.x, 0.02, p.z); this.items.push(it); return it; }
-  addDoor(d) { const M = this.M; M.cell[d.j * M.w + d.i] = 2; d.g = new THREE.Group(); const m = this.W.prop('door'), S = M.S; m.scale.set(S / 0.9, M.H / 2.08, 1); d.g.add(m); m.position.x = -S / 2; d.g.position.set((d.i + 0.5) * S, 0, (d.j + 0.5) * S); d.g.rotation.y = d.v ? Math.PI / 2 : 0; if (d.lock) m.material.uniforms.uTint.value.set(1.6, 0.55, 0.45); this.W.root.add(d.g); d.m = m; d.x = d.g.position.x; d.z = d.g.position.z; this.doors.push(d); }
-  open(d) { d.open = true; this.M.cell[d.j * this.M.w + d.i] = 0; SND.play('door', d); this.noise(d.x, d.z, 6); }
+  addDoor(d) { const M = this.M; M.cell[d.j * M.w + d.i] = 2; d.g = new THREE.Group(); const m = this.W.prop('door'), S = M.S; m.scale.set(S / 0.9, M.H / 2.08, 1); d.g.add(m); m.position.x = -S / 2; d.g.position.set((d.i + 0.5) * S, 0, (d.j + 0.5) * S); d.g.rotation.y = d.v ? Math.PI / 2 : 0; if (d.lock) m.material.uniforms.uTint.value.set(1.6, 0.55, 0.45); this.W.root.add(d.g); d.m = m; d.x = d.g.position.x; d.z = d.g.position.z; if (d.open) { M.cell[d.j * M.w + d.i] = 0; d.a = 1.75; m.rotation.y = d.a; } this.doors.push(d); }
+  open(d) { d.open = true; if (d.key) this.M.world.opened.add(d.key); this.M.cell[d.j * this.M.w + d.i] = 0; SND.play('door', d); this.noise(d.x, d.z, 6); }
   noise(x, z, r) { this.P.noise = Math.max(this.P.noise, Math.min(1, r / 16)); for (const m of this.mons) m.hearNoise(x, z, r); }
   say(k, sec = 3.4) { const t = this.def.txt && this.def.txt[k] || TXT[k] || k; this.hud.say(t, sec); }
   goal(t) { this.hud.goal(t); }
@@ -125,13 +133,14 @@ export class Game {
   clapAnim() { this.clapT = 0.28; SND.play('clap'); }
   // ---------- one frame ----------
   step(dt) {
-    const P = this.P, M = this.M, W = this.W, T = (this.T += dt); this.t0 += dt; if (!this.over) { W.fx.dark = Math.max(0, W.fx.dark - dt * 0.9); this.move(dt); }
+    let M = this.M; const P = this.P, W = this.W, T = (this.T += dt); this.t0 += dt; if (!this.over) { W.fx.dark = Math.max(0, W.fx.dark - dt * 0.9); this.move(dt); if (M.world) { this.roam(); M = this.M; } }
     SND.ear.x = P.x; SND.ear.z = P.z; SND.ear.yaw = P.yaw;
     let near = 99; for (const m of this.mons) { if (m.dead) continue; if (!this.over || m === this.killer) { if (!this.over) m.update(dt, T); } if (m.fade > 0.3 && m.st !== 'off') near = Math.min(near, m.dist()); } this.mons = this.mons.filter((m) => !m.dead); this.near = near;
     for (const it of this.items) { if (it.got) continue; if (!it.still) { it.m.rotation.y = T * 1.4 + it.x; it.m.position.y = it.y + Math.sin(T * 2.2 + it.x) * 0.05; it.m.material.uniforms.uEmis.value = 0.35 + 0.2 * Math.sin(T * 3); } if (!this.over && !it.lock && !P.hid && hyp(it.x - P.x, it.z - P.z) < (it.reach || 0.95) && this.los(P.x, P.z, it.x, it.z)) this.take(it); }
     for (const d of this.doors) if (d.open && (d.a || 0) < 1.75) { d.a = Math.min(1.75, (d.a || 0) + dt * 2.4); d.m.rotation.y = d.a; }
     if (!this.over) { this.def.tick && this.def.tick(this, dt, T); if (this.over) return; this.useCheck(); }
     if (near < 9) { this.hb = (this.hb || 0) - dt; if (this.hb < 0) { this.hb = lerp(0.42, 1.1, clamp((near - 1.5) / 7, 0, 1)); SND.play('beat', null, clamp(1.2 - near / 9, 0.15, 1)); } }
+    if (!this.over && this.def.far !== false) { this.farT = (this.farT ?? 9) - dt; if (this.farT < 0) { this.farT = 11 + Math.random() * 20; const F = M.water && Math.random() < 0.5 ? ['drip'] : this.def.far || ['slam', 'knock', 'metal', 'boom', 'creak', 'creak', 'drip', 'scream'], a = Math.random() * TAU, d = 9 + Math.random() * 9; SND.play('far_' + F[Math.random() * F.length | 0], { x: P.x + Math.sin(a) * d, z: P.z + Math.cos(a) * d }, 0.9); } }   // something, somewhere in the building
     const f = W.fx, chase = this.mons.some((m) => m.st === 'chase' && m.fade > 0.3); f.kick = Math.max(0, (f.kick || 0) - dt * 1.2); f.fear = lerp(f.fear, clamp((1 - near / 7) * 0.6 + (chase ? 0.35 : 0) + (1 - P.san) * 0.55 + f.kick * 0.8, 0, 1.2) * (this.opt.calm ? 0.35 : 1), 0.06); SND.loop('static', clamp((0.42 - P.san) * 0.35, 0, 0.14));
     W.U.uGlow.value = (M.glow ?? 0.035) * (P.hid ? 0.4 : 1) * (W.mode === '3d' ? 1 : 2.4); const tc = P.light && P.torch && !P.hid ? (P.bat < 0.12 && Math.sin(T * 31) > 0.3 ? 0.15 : 1) * (M.torchI || 2.5) : 0; W.U.uFC.value.set(tc, tc * 0.93, tc * 0.78);
     W.tickLamps(T); if (W.waterM) W.waterM.position.y = (M.waterY ?? 0.18) + Math.sin(T * 0.8) * 0.012; W.place(P); this.hero.set(P, T, P.sp > 0.4); this.hero.m.visible = this.hero.m.visible && !P.hid; this.handAnim(dt); this.hud.frame(this);
@@ -170,10 +179,10 @@ export class Game {
   }
   hideIn(u) { const P = this.P; if (this.mons.some((m) => m.st === 'chase' && m.lost < 0.4 && m.dist() < 6)) { this.say('watched'); return; } P.hid = u; P.back = [P.x, P.z]; u.ix = u.x; u.iz = u.z; SND.play('door', null, 0.5); if (this.W.mode === '3d') P.yaw = u.yaw ?? P.yaw; }
   unhide() { const P = this.P; [P.x, P.z] = P.back; P.hid = null; SND.play('door', null, 0.5); }
-  take(it) { it.got = true; it.m.visible = false; it.b.visible = false; this.got[it.k] = (this.got[it.k] || 0) + 1; SND.play('pick'); if (it.k === 'bottle') { this.P.san = Math.min(1, this.P.san + 0.45); this.P.st = 1; this.say('drink'); } this.def.item && this.def.item(this, it); this.hud.count(this); }
+  take(it) { it.got = true; if (it.key) this.M.world.taken.add(it.key); it.m.visible = false; it.b.visible = false; this.got[it.k] = (this.got[it.k] || 0) + 1; SND.play('pick'); if (it.k === 'bottle') { this.P.san = Math.min(1, this.P.san + 0.45); this.P.st = 1; this.say('drink'); } this.def.item && this.def.item(this, it); this.hud.count(this); }
   scareFx() { if (!this.opt.calm) this.W.fx.kick = 1; SND.play('sting'); }
   die(m) {
-    if (this.over || this.god) return; this.over = true; this.killer = m; this.on = true; SND.play('scare'); const W = this.W, P = this.P; if (W.mode !== '3d') { W.view('3d'); this.back = true; } this.hud.prompt(null);
+    if (this.over || this.god) return; this.over = true; this.killer = m; this.on = true; SND.stopLoops(); SND.play('scare', null, this.opt.calm ? 0.3 : 1, m.kind); const W = this.W, P = this.P; if (W.mode !== '3d') { W.view('3d'); this.back = true; } this.hud.prompt(null);
     const t0 = performance.now(), calm = this.opt.calm, yaw = Math.atan2(-(m.x - P.x), -(m.z - P.z)); P.yaw = yaw; P.pitch = 0; const tall = m.kind === 'crawler' ? 0.75 : m.K.h * 0.87; m.fade = 1; m.mat.uniforms.uFade.value = 1; m.mat.transparent = false; m.mat.uniforms.uEmis.value = 0.55; m.st = 'chase'; m.v = 0; m.pose = m.pose === 'clap' ? '' : m.pose; m.g.visible = true;
     const f = () => { if (this.killer !== m) return; const t = (performance.now() - t0) / 1000, k = Math.min(1, t * 6), d = lerp(1.6, m.kind === 'crawler' ? 1.0 : 0.62, k), s = calm ? 0 : 0.035 * (1 - t); m.x = P.x - Math.sin(yaw) * d; m.z = P.z - Math.cos(yaw) * d; m.yaw = yaw; m.y = 1.55 + P.gy - tall; m.frozen = false; m.ar = 1; m.anim(0.016, this.T + t * 7); m.y = 0; m.place(); if (m.B.head) { m.g.updateMatrixWorld(true); const h = m.B.head.b.getWorldPosition(new THREE.Vector3()); m.y = 1.6 + P.gy - 0.09 - h.y; m.x += P.x - Math.sin(yaw) * d - h.x; m.z += P.z - Math.cos(yaw) * d - h.z; } else m.y = 1.55 + P.gy - tall; m.place(); P.y = 1.6 + P.gy + (Math.random() - 0.5) * s; P.roll = (Math.random() - 0.5) * s * 2; W.fx.red = calm ? 0.2 : 0.7; W.fx.fear = calm ? 0.2 : 1; if (t > 0.95) W.fx.dark = Math.min(1, (t - 0.95) * 4); W.U.uFC.value.set(calm ? 1.2 : 2.6, calm ? 1 : 2, calm ? 0.9 : 1.7); W.place(P); if (t < 1.35) requestAnimationFrame(f); else { this.killer = null; this.end(false); } }; f();
   }
