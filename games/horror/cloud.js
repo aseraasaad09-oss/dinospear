@@ -1,4 +1,5 @@
 /* DINOSPEAR HORROR · published levels V01 — kept in the same table as the stories of Story Forge (text_games), marked spec.kind = 'backrooms'. */
+export const on = true;   // false in copies that have no published levels (Sahra)
 const load = (s) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = new URL(s, import.meta.url).href; e.onload = ok; e.onerror = no; document.head.append(e); });
 let sb = null; async function db() { if (sb) return sb; if (!window.ASER_KEY) await load('../../key.js'); if (!window.supabase) await load('../../assets/vendor/supabase-2.45.4.js'); if (!window.ASER_KEY) throw new Error('nokey'); return (sb = window.supabase.createClient('https://djpgranztcqxyfehynux.supabase.co', window.ASER_KEY, { auth: { persistSession: true, autoRefreshToken: true } })); }
 const COLS = 'id,title,author,plays,spec';

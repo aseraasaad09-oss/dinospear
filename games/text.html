@@ -520,7 +520,7 @@ input:focus,textarea:focus{outline:none;border-color:#22c55e}
   }
   function search() {
     var box = $('found'); box.innerHTML = ''; if (!sb) return;
-    var q = $('sQ').value.trim(), req = sb.from('text_games').select('id,title,story,spec,author,version,plays').eq('published', true).eq('hidden', false).order('plays', { ascending: false }).limit(24);
+    var q = $('sQ').value.trim(), req = sb.from('text_games').select('id,title,story,spec,author,version,plays').eq('published', true).eq('hidden', false).or('spec->>kind.is.null,spec->>kind.neq.backrooms').order('plays', { ascending: false }).limit(24);
     if (q) req = req.ilike('title', '%' + q.replace(/[%_]/g, '') + '%');
     req.then(function (r) {
       if (r.error) { var p = document.createElement('p'); p.className = 'lead'; p.textContent = T('Search opens soon.', 'البحث هيتفتح قريب.'); box.appendChild(p); return; }

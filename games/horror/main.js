@@ -2,7 +2,7 @@
 import { Game, L, isEN, SND } from './engine.js';
 import { GAMES, LIST, num } from './games.js';
 import { pack, unpack, clean } from './gen.js';
-import { list, one, played } from './cloud.js';
+import { on as cloudOn, list, one, played } from './cloud.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement;
 root.lang = isEN() ? 'en' : 'ar'; root.dir = isEN() ? 'ltr' : 'rtl';
@@ -12,7 +12,7 @@ const opt = Object.assign({ view: '3d', sens: 1, calm: less, q: null }, get('ds_
 const save = Object.assign({ best: {}, won: {} }, get('ds_horror', {})), saveOpt = () => put('ds_horror_opt', opt);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const IC = { pause: I('<path d="M8 5v14M16 5v14"/>'), torch: I('<path d="M4 9h7l5-4v14l-5-4H4zM20 8v8"/>'), crouch: I('<path d="M12 4v10M7 10l5 5 5-5M5 20h14"/>'), run: I('<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>'), back: I(isEN() ? '<path d="M15 5l-7 7 7 7"/>' : '<path d="M9 5l7 7-7 7"/>') };
+const IC = { pause: I('<path d="M8 5v14M16 5v14"/>'), torch: I('<path d="M8 3h8v4l-2 3v10a1 1 0 01-1 1h-2a1 1 0 01-1-1V10L8 7zM8 7h8M12 13v2"/>'), camera: I('<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.4"/>'), crouch: I('<path d="M12 4v10M7 10l5 5 5-5M5 20h14"/>'), run: I('<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>'), back: I(isEN() ? '<path d="M15 5l-7 7 7 7"/>' : '<path d="M9 5l7 7-7 7"/>') };
 const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }, newSeed = () => 1 + Math.floor(Math.random() * 999999);
 let G = null, cur = null;
 
@@ -23,10 +23,10 @@ function menu() {
   $('menu').innerHTML = `<header class="bar"><a class="k sq" href="../../index.html" aria-label="${L('رجوع للموقع', 'Back to the site')}">${IC.back}</a><h1>${L('منطقة الرعب', 'Horror zone')}</h1></header>
   <section class="top1" style="${cover('rooms')}"><div><h2>${r.n}</h2><p>${r.s}</p><div class="rowb"><button class="k p" data-g="rooms">${L('العب', 'Play')}</button><a class="k" href="make.html">${L('اعمل باك رومز بتاعتك', 'Build your own Backrooms')}</a></div></div></section>
   <div class="gr">${LIST.filter((k) => k !== 'rooms').map((k) => `<button class="gc" data-g="${k}" style="${cover(k)}">${save.best[k] || save.won[k] ? `<em>${save.won[k] ? L('كسبتها', 'Beaten') : L('وصلت ', 'Reached ') + num(save.best[k])}</em>` : ''}<span><b>${GAMES[k].n}</b><small>${GAMES[k].s}</small></span></button>`).join('')}</div>
-  <div class="sec"><h2>${L('مراحل عملوها اللاعيبة', 'Levels built by players')}</h2><a class="k" href="make.html">${L('اعمل مرحلة', 'Build a level')}</a></div><div class="lv" id="pub"><p class="dim">${L('بنجيب المراحل…', 'Loading levels…')}</p></div>
+  <div class="sec"><h2>${L('مراحل عملوها اللاعيبة', 'Levels built by players')}</h2><a class="k" href="make.html">${L('اعمل مرحلة', 'Build a level')}</a></div><div class="lv" id="pub"><p class="dim">${cloudOn ? L('بنجيب المراحل…', 'Loading levels…') : L('اعمل مرحلة وابعت اللينك لصاحبك يلعبها', 'Build a level and send its link to a friend')}</p></div>
   <p class="dim" style="margin-top:26px">${L('الألعاب دي فيها ضلمة وخضّة ونور بيرعش. لو النور بيضايقك شغّل «رعب خفيف» من شاشة اللعبة.', 'These games have darkness, jump scares and flickering light. If that bothers you, turn on “gentle horror” on the game screen.')}</p>`;
   $('menu').querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => before(b.dataset.g); });
-  list().then((R) => { const p = $('pub'); if (!p) return; if (!R.length) { p.innerHTML = `<p class="dim">${L('لسه مفيش مراحل منشورة. كن أول واحد', 'No published levels yet. Be the first')}</p>`; return; } p.innerHTML = R.map((x, i) => `<div><p>${esc(x.title)}<small>${esc(x.author || L('لاعب', 'Player'))} · ${num(x.plays || 0)} ${L('لعبة', 'plays')}</small></p><button class="k" data-i="${i}">${L('العب', 'Play')}</button></div>`).join(''); p.querySelectorAll('button').forEach((b) => { b.onclick = () => openPub(R[+b.dataset.i]); }); }).catch(() => { const p = $('pub'); if (p) p.innerHTML = `<p class="dim">${L('المراحل المنشورة محتاجة نت', 'Published levels need internet')}</p>`; });
+  if (cloudOn) list().then((R) => { const p = $('pub'); if (!p) return; if (!R.length) { p.innerHTML = `<p class="dim">${L('لسه مفيش مراحل منشورة. كن أول واحد', 'No published levels yet. Be the first')}</p>`; return; } p.innerHTML = R.map((x, i) => `<div><p>${esc(x.title)}<small>${esc(x.author || L('لاعب', 'Player'))} · ${num(x.plays || 0)} ${L('لعبة', 'plays')}</small></p><button class="k" data-i="${i}">${L('العب', 'Play')}</button></div>`).join(''); p.querySelectorAll('button').forEach((b) => { b.onclick = () => openPub(R[+b.dataset.i]); }); }).catch(() => { const p = $('pub'); if (p) p.innerHTML = `<p class="dim">${L('المراحل المنشورة محتاجة نت', 'Published levels need internet')}</p>`; });
 }
 function openPub(x) { try { const P = clean(x.spec.pack); P.id = x.id; P.n = P.n || x.title; before('rooms', { pack: P }); } catch (e) { toast(L('المرحلة دي ملفها بايظ', 'This level file is damaged')); } }
 function toast(t) { const d = document.createElement('div'); d.className = 'k'; d.style.cssText = 'position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:40'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); }
@@ -52,7 +52,7 @@ async function run(k, args) {
   if (G && G.W.q !== opt.q) { G.destroy(); G = null; } if (!G) G = window.__horror = new Game($('stage'), hud, opt); G.opt = opt;
   await new Promise((r) => setTimeout(r, 30)); $('got').textContent = ''; $('say').style.opacity = 0; $('cam').style.display = 'none';
   try { await G.start(def, args); } catch (e) { console.error(e); sheet(`<h2>${L('اللعبة ما فتحتش', 'The game did not open')}</h2><p>${L('جرّب تاني، أو اختار جودة خفيفة.', 'Try again, or pick Light quality.')}</p><div class="rowb"><button class="k p" id="a">${L('رجوع', 'Back')}</button></div>`).querySelector('#a').onclick = menu; return; }
-  G.setView(opt.view); hudView(); closeSheet(); const b = $('btns'); b.querySelector('[data-a=main]').style.visibility = def.main ? '' : 'hidden'; b.querySelector('[data-a=main]').textContent = def.mainT || ''; b.querySelector('[data-a=torch]').style.visibility = def.torch || G.P.torch ? '' : 'hidden'; $('bNo').hidden = !def.noisebar; $('bSan').hidden = !/rooms|caller/.test(k);
+  G.setView(opt.view); hudView(); closeSheet(); const b = $('btns'); b.querySelector('[data-a=main]').style.visibility = def.main ? '' : 'hidden'; b.querySelector('[data-a=main]').textContent = def.mainT || ''; b.querySelector('[data-a=torch]').innerHTML = def.torch ? IC.camera : IC.torch; b.querySelector('[data-a=torch]').setAttribute('aria-label', def.torchT || LB.torch); b.querySelector('[data-a=torch]').style.visibility = def.torch || G.P.torch ? '' : 'hidden'; $('bNo').hidden = !def.noisebar; $('bSan').hidden = !/rooms|caller/.test(k);
   if (args.pack && args.n === 1 && args.pack.id) played(args.pack.id); if (G.M.title) hud.say(G.M.title, 3.5); if (!touch && opt.view === '3d') lock();
 }
 function hudView() { document.body.classList.toggle('v2d', opt.view !== '3d'); }

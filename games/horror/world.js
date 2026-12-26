@@ -163,7 +163,7 @@ export class World {
   constructor(host, q = 0) {
     this.q = q; const r = this.r = new THREE.WebGLRenderer({ antialias: q > 1, powerPreference: 'high-performance' });
     r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.autoClear = false; host.appendChild(r.domElement);
-    this.post = q < 2; this.scale = 1;
+    this.post = q < 2; this.scale = 1; host.classList.toggle('lite', !this.post);
     this.scene = new THREE.Scene(); this.fp = new THREE.PerspectiveCamera(72, 1, 0.04, 140); this.fl = new THREE.PerspectiveCamera(42, 1, 0.1, 140); this.td = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 80); this.mode = '3d'; this.cam = this.fp;
     this.scene.add(this.fp);
     const V3 = () => new THREE.Vector3();
@@ -188,8 +188,17 @@ export class World {
   async load(kinds) {
     const L = this.loader || (this.loader = new GLTFLoader()); this.src = this.src || {}; const jobs = [];
     if (!this.props) jobs.push(L.loadAsync(BASE + 'props.glb').then((g) => { this.props = {}; g.scene.children.forEach((o) => { this.props[o.name] = o.geometry; o.geometry.computeBoundingBox(); }); }));
-    for (const k of new Set(kinds)) if (k && !this.src[k]) jobs.push(L.loadAsync(BASE + k + '.glb').then((g) => { this.src[k] = g.scene; }));
+    for (const k of new Set(kinds)) if (k && !this.src[k]) jobs.push(L.loadAsync(BASE + k + '.glb').then((g) => { this.src[k] = g.scene; if (/guest|wax|naddaha|nurse/.test(k)) this.freeCloth(g.scene); }));
     await Promise.all(jobs);
+  }
+  freeCloth(scene) {   // the skirt must not follow the hands: cloth that is far from an arm hangs from the body instead
+    scene.updateMatrixWorld(true); scene.traverse((o) => {
+      if (!o.isSkinnedMesh) return; const N = o.skeleton.bones.map((b) => b.name.replace(/[._]/g, '')), at = o.skeleton.boneInverses.map((m) => new THREE.Vector3().setFromMatrixPosition(m.clone().invert())), id = (n) => N.indexOf(n), hips = id('hips'), chest = id('chest'), seg = {};
+      for (const s of ['L', 'R']) { const a = at[id('upperarm' + s)], b = at[id('forearm' + s)], c = at[id('hand' + s)]; if (!a || !b || !c) return; seg[id('upperarm' + s)] = [a, b]; seg[id('forearm' + s)] = [b, c]; seg[id('hand' + s)] = [c, c.clone().addScaledVector(c.clone().sub(b).normalize(), 0.2)]; }
+      const g = o.geometry, P = g.attributes.position, I = g.attributes.skinIndex, W = g.attributes.skinWeight, p = new THREE.Vector3(), l = new THREE.Line3(), q = new THREE.Vector3(), mid = (at[hips].y + at[chest].y) / 2;
+      for (let i = 0; i < P.count; i++) { p.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); let k = 1, arm = 0; const w = [0, 1, 2, 3].map((c) => W.getComponent(i, c)), x = [0, 1, 2, 3].map((c) => I.getComponent(i, c)); let d = 9; for (const c of x) if (seg[c]) { l.set(...seg[c]); l.closestPointToPoint(p, true, q); d = Math.min(d, q.distanceTo(p)); } if (d > 8 || d < 0.08) continue; k = 1 - clamp((d - 0.08) / 0.08, 0, 1); for (let c = 0; c < 4; c++) if (seg[x[c]]) { arm += w[c] * (1 - k); w[c] *= k; } if (arm < 0.01) continue; const to = p.y < mid ? hips : chest; let s = x.findIndex((v, c) => v === to && w[c] > 0); if (s < 0) s = w.indexOf(Math.min(...w)); if (x[s] !== to) { arm += w[s]; w[s] = 0; x[s] = to; } w[s] += arm; for (let c = 0; c < 4; c++) { W.setComponent(i, c, w[c]); I.setComponent(i, c, x[c]); } }
+      W.needsUpdate = I.needsUpdate = true;
+    });
   }
   mat(def, extra = {}, opt = {}) {
     const u = Object.assign({}, this.U, { uTint: { value: new THREE.Vector3(1, 1, 1) }, uEmis: { value: 0 }, uGloss: { value: 0.15 }, uFade: { value: 1 } }, extra), d = {}; def.forEach((k) => { d[k] = 1; }); if (this.q === 0) d.HQ = 1; if (!this.post) d.DIRECT = 1;
@@ -208,7 +217,7 @@ export class World {
   // ---------- build a level ----------
   build(M) {
     this.clear(); this.M = M; this.root = new THREE.Group(); this.scene.add(this.root); const { w, h, S, H } = M, U = this.U;
-    U.uWorld.value.set(w * S, h * S); U.uS.value = S; U.uH.value = M.outdoor ? 40 : H; U.uAmb.value.fromArray(M.amb || [0.004, 0.004, 0.006]); U.uFog.value.fromArray(M.fog || [0, 0, 0, 0.03]); this.scene.background = new THREE.Color(...(M.fog || [0, 0, 0]).slice(0, 3)); if (!this.post) this.scene.background.convertLinearToSRGB();
+    U.uWorld.value.set(w * S, h * S); U.uS.value = S; U.uH.value = M.outdoor ? 40 : H; U.uAmb.value.fromArray(M.amb || [0.004, 0.004, 0.006]); U.uFog.value.fromArray(M.fog || [0, 0, 0, 0.03]); this.scene.background = new THREE.Color(...(M.fog || [0, 0, 0]).slice(0, 3)); if (!this.post) this.scene.background.convertLinearToSRGB(); this.bg = this.scene.background; this.bg2 = new THREE.Color(0.006, 0.006, 0.008); if (!this.post) this.bg2.convertLinearToSRGB();
     U.uPL.value.forEach((v) => v.set(0, 0, 0, 0));
     // the paint used in this level, in one texture array
     const used = [...new Set(M.zones.flatMap((z) => [z.wall, z.floor, z.ceil]).filter(Boolean))], id = Object.fromEntries(used.map((k, i) => [k, i])), data = new Uint8Array(TEX * TEX * 4 * used.length); used.forEach((k, i) => data.set(paintLayer(k), TEX * TEX * 4 * i));
@@ -310,7 +319,7 @@ export class World {
   }
   lightAt(x, z) { const { W, H, t } = this.lk, i = (clamp(z / t | 0, 0, H - 1) * W + clamp(x / t | 0, 0, W - 1)) * 3; return this.acc[i] * 0.3 + this.acc[i + 1] * 0.55 + this.acc[i + 2] * 0.15; }
   // ---------- three ways to look ----------
-  view(m) { this.mode = m; const flat = m !== '3d'; this.cam = m === '3d' ? this.fp : m === 'flat' ? this.fl : this.td; this.U.uFlat.value = flat ? 1 : 0; if (this.M) this.U.uAmb.value.fromArray(this.M.amb || [0.004, 0.004, 0.006]).multiplyScalar(flat ? 2 : 1); this.U.uCut.value = flat ? (m === 'flat' ? 1.25 : 0.95) : 99; if (this.ceil) { this.ceil.visible = !flat; this.caps.visible = flat; for (const k of ['panel', 'bulb']) if (this.lampI[k]) this.lampI[k].m.visible = !flat; } }
+  view(m) { this.mode = m; const flat = m !== '3d'; this.cam = m === '3d' ? this.fp : m === 'flat' ? this.fl : this.td; this.U.uFlat.value = flat ? 1 : 0; if (this.bg) this.scene.background = flat && !this.M.outdoor ? this.bg2 : this.bg; if (this.M) this.U.uAmb.value.fromArray(this.M.amb || [0.004, 0.004, 0.006]).multiplyScalar(flat ? 3.4 : 1); this.U.uCut.value = flat ? (m === 'flat' ? 1.25 : 0.95) : 99; if (this.ceil) { this.ceil.visible = !flat; this.caps.visible = flat; for (const k of ['panel', 'bulb']) if (this.lampI[k]) this.lampI[k].m.visible = !flat; } }
   place(P) {
     const U = this.U, y = P.y; if (this.mode === '3d') { const c = this.fp; c.position.set(P.x + (P.bx || 0), y, P.z); c.rotation.set(P.pitch, P.yaw, P.roll || 0, 'YXZ'); }
     else if (this.mode === 'flat') { this.fl.position.set(P.x, 7.4, P.z + 6.2); this.fl.lookAt(P.x, 0.6, P.z - 0.4); } else { this.td.position.set(P.x, 17, P.z + 7.4); this.td.lookAt(P.x, 0.4, P.z); }
@@ -320,7 +329,7 @@ export class World {
   }
   render(T) {
     const r = this.r, f = this.fx; this.U.uT.value = T; r.setRenderTarget(this.post ? this.A : null); r.clear(); r.render(this.scene, this.cam);
-    if (!this.post) return; const q = (m, t) => { this.qm.material = m; r.setRenderTarget(t); r.render(this.qs, this.qc); }, b = this.bm.uniforms, w = this.B[0].width, h = this.B[0].height;
+    if (!this.post) { const o = String(1 - Math.min(1, f.dark)); if (o !== this._o) this.r.domElement.style.opacity = this._o = o; return; } const q = (m, t) => { this.qm.material = m; r.setRenderTarget(t); r.render(this.qs, this.qc); }, b = this.bm.uniforms, w = this.B[0].width, h = this.B[0].height;
     b.tA.value = this.A.texture; b.uTh.value = 0.75; b.uD.value.set(1.6 / w, 0); q(this.bm, this.B[0]); b.tA.value = this.B[0].texture; b.uTh.value = 0; b.uD.value.set(0, 1.6 / h); q(this.bm, this.B[1]);
     const p = this.pm.uniforms; p.uT.value = T % 100; p.uFear.value = f.fear; p.uVhs.value = f.vhs; p.uDark.value = f.dark; p.uCamera.value = f.camera; p.uRed.value = f.red; p.uGrade.value.fromArray(f.grade); q(this.pm, null);
   }
