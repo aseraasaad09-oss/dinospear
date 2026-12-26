@@ -234,7 +234,7 @@
 (function () {
   try {
     var P = location.pathname;
-    if (!/\/(games|forgotten|war|town|zone|world|demo|play|portal|aserworld)\//.test(P) && !/\/app\/(city|stick|awham)\.html/.test(P)) return;
+    if (!/\/(games|forgotten|war|town|zone|world|planet|demo|play|portal|aserworld)\//.test(P) && !/\/app\/(city|stick|awham)\.html/.test(P)) return;
     var raw = localStorage.getItem('ds_q'), q = { high: 0, low: 2, '0': 0, '1': 1, '2': 2 }[raw];
     if (q == null) q = window.DS_DEVICE && window.DS_DEVICE.touch ? 1 : 0;
     window.DS_GFX_Q = q;
@@ -271,6 +271,15 @@
   try {
     var me = document.currentScript, src = me && me.src ? me.src.replace(/guard\.js(\?.*)?$/, 'ds_sahra.js?v=V01') : null;
     if (!src || window.top !== window || /[?&]embed/.test(location.search)) return;
+    var s = document.createElement('script'); s.src = src; s.async = true; (document.head || document.documentElement).appendChild(s);
+  } catch (e) {}
+})();
+
+// V07 (26/12): ranks: the time you play in any game lifts your rank (visitor → emperor)
+(function () {
+  try {
+    if (!/\/(games|forgotten|war|town|zone|world|planet|demo|play|portal|aserworld)\/|\/app\/(city|cityhall|stick|awham|ranks)\.html/.test(location.pathname) || window.top !== window) return;
+    var me = document.currentScript, src = me && me.src ? me.src.replace(/guard\.js(\?.*)?$/, 'ds_rank.js?v=V01') : null; if (!src) return;
     var s = document.createElement('script'); s.src = src; s.async = true; (document.head || document.documentElement).appendChild(s);
   } catch (e) {}
 })();

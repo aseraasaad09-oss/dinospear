@@ -1,0 +1,37 @@
+create or replace function t_as(n int) returns void language sql as $$ select set_config('t.uid', '00000000-0000-0000-0000-00000000000' || n, false) $$;
+create or replace function t_ok(what text, c boolean) returns void language plpgsql as $$ begin if c is not true then raise exception 'FAIL: %', what; end if; raise notice 'ok   %', what; end $$;
+create or replace function t_err(what text, q text, e text) returns void language plpgsql as $$ begin begin execute q; exception when others then if sqlerrm like '%' || e || '%' then raise notice 'ok   %', what; return; end if; raise exception 'FAIL: % → %', what, sqlerrm; end; raise exception 'FAIL: % → no error', what; end $$;
+grant execute on function t_as(int), t_ok(text, boolean), t_err(text, text, text) to anon, authenticated;
+create or replace function t_c(nm text, la float8, lo float8, km numeric) returns jsonb language sql as $$ select jsonb_build_object('name', nm, 'lat', la, 'lon', lo, 'km', km, 'world', 'sea', 'colors', '{"a":"#aa0000","b":"#ffffff","c":"#000000","wall":"#eeeeee","roof":"#884422"}'::jsonb, 'flag', 3, 'resource', 'salt', 'rules', '{"pvp":true,"night":"x"}'::jsonb, 'coin', 'فانوس', 'icon', '🧂', 'img', 'data:image/webp;base64,AAAA') $$;
+set client_min_messages = notice;
+set role authenticated;
+select t_as(1);
+select t_ok('the code from before the second run is dead', admin_redeem(:'old') ->> 'why' = 'WRONG');
+select t_ok('the owner code works, typed small and without dashes', (admin_redeem(lower(replace(:'code', '-', ' '))) ->> 'ok')::boolean);
+select t_ok('owner is admin', is_admin());
+select helper_code(array['say','mute','coins']) hc \gset
+select t_err('bad permission', $$select helper_code(array['all'])$$, 'BAD');
+select t_as(2);
+select t_err('nobody reads the codes', 'select * from admin_code', 'denied'); select t_err('nobody makes an owner code', $$select admin_new_code('owner','{}',null,1,1)$$, 'denied');
+select t_err('a player is no admin', $$select helper_do('say','','hi')$$, 'ADMIN_ONLY'); select t_err('a player can not appoint', $$select helper_set('user3', array['say'])$$, 'ADMIN_ONLY');
+select t_ok('helper code works', admin_redeem(:'hc') ->> 'kind' = 'helper'); select t_ok('helper is not a full admin', not is_admin());
+select t_ok('helper says', helper_do('say', '', 'أهلا') = 'OK'); select t_err('helper has no country power', $$select helper_do('coin_clear','x')$$, 'ADMIN_ONLY'); select t_err('helper can not mute the owner', $$select helper_do('mute','user1','5')$$, 'CANT');
+select t_ok('helper mutes', helper_do('mute', 'user5', '9999') = 'OK'); select t_err('helper gives himself nothing', $$select helper_do('coins','user2','5')$$, 'CANT');
+select helper_do('coins','user3','500'), helper_do('coins','user3','500'), helper_do('coins','user3','500'), helper_do('coins','user3','500'); select t_err('2000 a day', $$select helper_do('coins','user3','1')$$, 'LIMIT');
+select t_as(3); select t_ok('a used helper code is dead', admin_redeem(:'hc') ->> 'why' = 'WRONG'); select admin_redeem('a'), admin_redeem('b'), admin_redeem('c'), admin_redeem('d'); select t_ok('5 tries an hour, even with the right code', admin_redeem(:'code') ->> 'why' = 'SLOW');
+select t_as(5); select t_err('a banned player founds nothing', $$select planet_found(t_c('Bad', 10, 10, 5))$$, 'BANNED');
+select t_as(3);
+select t_err('rank limits the area', $$select planet_found(t_c('Saltland', 0.5, -140, 200))$$, 'RANK_AREA'); select t_err('NaN is no place', $$select planet_found(t_c('Saltland', 'NaN', -140, 10))$$, 'BAD_PLACE');
+select t_err('script in a colour', $$select planet_found(jsonb_set(t_c('Saltland', 0.5, -140, 20), '{colors,a}', '"red;x"'))$$, 'BAD_COLOR'); select t_err('svg coin', $$select planet_found(jsonb_set(t_c('Saltland', 0.5, -140, 20), '{img}', '"data:image/svg+xml;base64,AA"'))$$, 'BAD_IMG');
+select planet_found(t_c('Saltland', 0.5, -140, 20)) cid \gset
+select t_ok('listed as mine, salt coin', (planet_list() -> 0 ->> 'mine')::boolean and planet_list() -> 0 ->> 'coin' = 'فانوس' and planet_list() -> 0 -> 'rules' ->> 'night' = 'auto'); select t_ok('coin picture', planet_coin(:cid) like 'data:image/webp%');
+select t_err('one country each', $$select planet_found(t_c('Two', 40, 40, 5))$$, 'HAVE_CITY');
+select t_as(4); select t_err('no overlap', $$select planet_found(t_c('Near', 0.6, -140, 5))$$, 'TAKEN'); select t_err('not yours', format('select planet_edit(%s, t_c(''x'',1,1,1))', :cid), 'NOT_OWNER'); select t_err('name taken', $$select planet_found(t_c('Saltland', 40, 40, 5))$$, 'NAME_TAKEN');
+select planet_found(t_c('Next', 40, 179.95, 5)); select t_as(6); select t_err('overlap over the date line', $$select planet_found(t_c('Line', 40, -179.99, 5))$$, 'TAKEN');
+reset role; select t_ok('the price was taken once', (select coins from town_wallet where user_id::text like '%3') = 5000 + 2000 - 700); select t_ok('a refused country costs nothing', (select coins from town_wallet where user_id::text like '%6') = 5000);
+set role authenticated; select t_as(6); select rank_beat();
+reset role; update play_rank set last_at = now() - interval '60 seconds', secs = 590 where user_id::text like '%6'; set role authenticated;
+select t_ok('a minute counts and lifts the rank', (x ->> 'up')::boolean and (x ->> 'secs')::int between 649 and 651 and (x ->> 'gift')::int = 20) from (select rank_beat() x) q; select t_ok('a second device adds nothing', (rank_beat() ->> 'secs')::int <= 652 and not (rank_beat() ->> 'up')::boolean);
+reset role; update play_rank set last_at = now() - interval '3 hours'; set role authenticated; select t_ok('time away does not count', (rank_beat() ->> 'secs')::int <= 652);
+set role anon; select t_ok('visitors see the countries', jsonb_array_length(planet_list()) = 2); select t_err('visitors can not found', $$select planet_found('{}')$$, 'denied');
+reset role; select t_as(1); set role authenticated; select t_ok('owner takes the helper off', helper_set('user2', '{}') is not null); select t_as(2); select t_err('no more power', $$select helper_do('say','','x')$$, 'ADMIN_ONLY');
