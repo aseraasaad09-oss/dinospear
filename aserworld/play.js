@@ -91,6 +91,22 @@
     document.addEventListener('pointerlockchange', function () { x.classList.toggle('off', !!document.pointerLockElement); });
   }
   exitButton();
+  // الحساب: اللعبة بتسأل الصفحة مين داخل على الموقع، فمفيش كتابة اسم وباسورد تاني. نفس حسابات سهرة. لو مفيش حد داخل بترجع ""
+  var SB = 'https://djpgranztcqxyfehynux.supabase.co', SB_KEY = 'sb_publishable_0m8T8Dj4QLbX9DUMa2qUrg_fGBbaJyl', TOKEN = 'sb-djpgranztcqxyfehynux-auth-token', renewing = null;
+  function session() { try { var s = JSON.parse(localStorage.getItem(TOKEN)); return s && s.access_token && s.user ? s : null; } catch (e) { return null; } }
+  function renew(s) {   // the sign-in lasts an hour; this page has no account library, so it is renewed here
+    if (!renewing && s.refresh_token) renewing = fetch(SB + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.access_token && d.refresh_token) localStorage.setItem(TOKEN, JSON.stringify(Object.assign({}, s, d, { expires_at: d.expires_at || Math.floor(Date.now() / 1000) + (+d.expires_in || 3600) }))); })
+      .catch(function () { }).then(function () { renewing = null; });
+    return renewing;
+  }
+  window.sahraAccount = function () {
+    var s = session(); if (!s) return ''; var left = s.expires_at * 1000 - Date.now();
+    if (left < 120e3) renew(s); if (left < 5e3) return '';
+    return JSON.stringify({ id: s.user.id, name: (s.user.user_metadata && s.user.user_metadata.username) || '', token: s.access_token });
+  };
+  window.sahraSwitch = function () { window.aserLeave = true; location.href = '../app/signup.html'; };
+  { var s0 = session(); if (s0 && s0.expires_at * 1000 < Date.now() + 120e3) renew(s0); }
   go.onclick = start;
   if (/[?&]play=1/.test(location.search)) start();
   // اللعبة واخدة كل الزراير: ما يتقفلش الموقع بالغلط وانت بتلعب
