@@ -64,6 +64,33 @@
       if (phone) try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (e) { }
     } catch (e) { console.error(e && e.stack || e); fail('اللعبة ما فتحتش. اتأكد من النت وجرّب تاني، ولو فضلت كده قول لنا في الديسكورد.'); }
   }
+  // زرار الخروج: فوق اللعبة على طول، بيسأل مرة وبعدين يقفل اللعبة بهدوء ويرجّع للموقع
+  function exitButton() {
+    var g = $('game'), x = document.createElement('button'), d = document.createElement('div'), busy = false;
+    x.id = 'exit'; x.type = 'button'; x.setAttribute('aria-label', 'اخرج من اللعبة'); x.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/></svg><span>خروج</span>';
+    d.id = 'bye'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'byeq');
+    d.innerHTML = '<div><b id="byeq">تخرج من اللعبة؟</b><p>هترجع للموقع.</p><button type="button" id="stay">كمّل لعب</button><button type="button" id="leave">اخرج</button></div>';
+    g.append(x, d);
+    function show(on) { d.classList.toggle('on', on); (on ? $('stay') : $('cv')).focus(); }
+    x.onclick = function () { show(true); }; $('stay').onclick = function () { show(false); };
+    d.onclick = function (e) { if (e.target === d && !busy) show(false); };
+    $('leave').onclick = async function () {
+      if (busy) return; busy = true; window.aserLeave = true; $('leave').textContent = 'بنقفل…'; $('stay').hidden = true;
+      // Quit gives the game its normal closing step, so it can save. Never wait on it for more than 3 seconds
+      try { await Promise.race([Promise.resolve(unity && unity.Quit()), new Promise(function (k) { setTimeout(k, 3000); })]); } catch (e) { }
+      location.href = $('back').href;
+    };
+    // Unity takes every key on the page: while the question is open the keys belong to it
+    ['keydown', 'keyup', 'keypress'].forEach(function (t) { addEventListener(t, function (e) {
+      if (!d.classList.contains('on')) return; e.stopImmediatePropagation();
+      if (t !== 'keydown') return;
+      if (e.key === 'Escape' && !busy) show(false);
+      if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === $('stay') ? $('leave') : $('stay')).focus(); }
+    }, true); });
+    // The mouse is hidden while playing on a computer: Esc brings it back, and the button with it
+    document.addEventListener('pointerlockchange', function () { x.classList.toggle('off', !!document.pointerLockElement); });
+  }
+  exitButton();
   go.onclick = start;
   if (/[?&]play=1/.test(location.search)) start();
   // اللعبة واخدة كل الزراير: ما يتقفلش الموقع بالغلط وانت بتلعب
