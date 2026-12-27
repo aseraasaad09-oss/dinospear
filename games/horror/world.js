@@ -136,6 +136,28 @@ void main(){
   #endif
 }`;
 
+/* skin, wet flesh and teeth under one hard light from below; the jaw drops, and the picture tears when uBad > 0 */
+const EYES = { slk: [0, 0, 0.0014, 0], crawler: [0, 0, 0, 0], guest: [0.0062, 0, 0.0026, 0], wax: [0.0072, 0, 0.0036, 1], nurse: [0, 0, 0, 0], naddaha: [0, 0, 0.0018, 0] };   // iris, -, pupil, only one eye
+const FACE_V = `attribute float aJ; attribute vec4 aC; uniform float uT, uJaw, uBad; varying vec3 vP, vN, vE; varying vec4 vC;
+float h1(float n){ return fract(sin(n) * 43758.5453); }
+void main(){ vec3 p = position * .4; vP = p; vC = aC; p.y -= aJ * uJaw * .03; p.z -= aJ * uJaw * .008; p.x *= 1. - aJ * uJaw * .12; p.y += max(0., p.y) * uJaw * .1;
+  float s = floor((p.y + .3) * 38.), f = floor(uT * 24.); p.x += (h1(s * 7.1 + f) - .5) * .09 * uBad * step(.72, h1(s + f * 3.7)); p += (h1(f + 4.) - .5) * .006 * uBad;
+  vec4 e = modelViewMatrix * vec4(p, 1.); vE = e.xyz; vN = normalMatrix * normal; gl_Position = projectionMatrix * e; }`;
+const FACE_F = `varying vec3 vP, vN, vE; varying vec4 vC; uniform float uT, uLit, uSide, uBad; uniform vec4 uE;
+float h(vec3 p){ p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float ns(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y), mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fb(vec3 p){ return ns(p) * .5 + ns(p * 2.3) * .28 + ns(p * 5.1) * .22; }
+void main(){ vec3 A = pow(vC.rgb, vec3(2.2)); float wet = vC.a, n = fb(vP * 130.), b = fb(vP * 26. + 7.); vec3 N = normalize(vN), dx = dFdx(vE), dy = dFdy(vE), r1 = cross(dy, N), r2 = cross(N, dx); float dt = dot(dx, r1); N = normalize(abs(dt) * N - sign(dt) * (dFdx(n) * r1 + dFdy(n) * r2) * .0022);
+  if (uE.z > 0. && vP.z > .045 && wet > .9) { float q = distance(vP.xy, vec2(sign(vP.x) * .031, .004) + vec2(.0012, -.001)); if (q < .02 && (uE.w < .5 || vP.x > 0.)) { A = mix(A, vec3(.11, .08, .05), smoothstep(uE.x + .0006, uE.x - .0006, q)); A *= 1. - .98 * smoothstep(uE.z + .0004, uE.z - .0004, q); n = .7; b = .7; } }
+  A *= mix(vec3(1.), vec3(.42, .3, .3) + b * vec3(1., .95, .9), 1. - wet * .7) * (.6 + .7 * n);
+  vec3 V = normalize(-vE), L = normalize(vec3(.05 * uSide, -.13, .02) - vE * .35), K = normalize(vec3(.75 * uSide, .25, -.32)); float d = max(dot(N, L), 0.), k = pow(max(dot(N, K), 0.), 2.), s = pow(max(dot(N, normalize(L + V)), 0.), mix(14., 90., wet)) * (.12 + wet * 1.1);
+  float fall = smoothstep(-.25, -.1, vP.y) * smoothstep(-.12, .05, vP.z + .04);
+  vec3 c = A * (pow(d, 1.35) * 2.6 + .06) * vec3(1.05, .97, .84) + s * vec3(.9, .88, .8) * d + (A + .03) * k * vec3(.75, .07, .04) * 1.4; c *= fall; c += A * smoothstep(.93, 1., wet) * .4; c *= uLit;
+  gl_FragColor = vec4(c, 1.);
+  #ifdef DIRECT
+  c *= 1.15; gl_FragColor.rgb = pow(clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14), 0., 1.), vec3(1./2.2));
+  #endif
+}`;
 const POST = /* glsl */`
 precision highp float; varying vec2 vUv; uniform sampler2D tA, tB; uniform float uT, uFear, uVig, uGrain, uVhs, uDark, uCamera, uRed, uAsp; uniform vec3 uGrade;
 vec3 tone(vec3 x){ x *= 1.15; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
@@ -205,6 +227,14 @@ export class World {
     return new THREE.ShaderMaterial(Object.assign({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, defines: d }, opt));
   }
   prop(k) { const m = new THREE.Mesh(this.props[k], this.mat(['VCOL'])); m.userData.k = k; this.root.add(m); return m; }
+  /* the close-up face of a monster (models/face_*.bin, made by tools/horror/make_faces.py): only for the moment it is in yours */
+  async loadFace(k) {
+    const F = this.faces || (this.faces = {}); if (F[k] || !/^(slk|crawler|guest|wax|nurse|naddaha)$/.test(k)) return; const b = await (await fetch(new URL('./models/face_' + k + '.bin', import.meta.url).href)).arrayBuffer(), [n, m] = new Uint32Array(b, 0, 2), g = new THREE.BufferGeometry(), I = new THREE.InterleavedBuffer(new Uint8Array(b, 8 + n * 8, n * 8), 8), J = new THREE.InterleavedBuffer(new Int8Array(b, 8 + n * 8, n * 8), 8);
+    g.setAttribute('position', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Int16Array(b, 8, n * 4), 4), 3, 0, true)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(J, 3, 0, true)); g.setAttribute('aJ', new THREE.InterleavedBufferAttribute(I, 1, 3, true)); g.setAttribute('aC', new THREE.InterleavedBufferAttribute(I, 4, 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, 8 + n * 16, m), 1)); F[k] = g;
+  }
+  mug(k) {   // → a mesh in front of everything, or null when its file never came
+    const g = this.faces && this.faces[k]; if (!g) return null; const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: FACE_V, fragmentShader: FACE_F, defines: this.post ? {} : { DIRECT: 1 }, uniforms: { uT: { value: 0 }, uJaw: { value: 0 }, uBad: { value: 0 }, uLit: { value: 1 }, uSide: { value: 1 }, uE: { value: new THREE.Vector4(...EYES[k]) } } })); m.frustumCulled = false; m.renderOrder = 90; m.onBeforeRender = (r) => r.clearDepth(); this.root.add(m); return m;
+  }
   body(kind) {   // a rigged monster ready for engine.js to move
     const s = this.src[kind]; const map = {}; const clone = s.clone(true); let sk = null; const from = []; s.traverse((o) => from.push(o)); let i = 0; clone.traverse((o) => { map[from[i++].uuid] = o; });
     s.traverse((o) => { if (o.isSkinnedMesh) { const c = map[o.uuid]; const bones = o.skeleton.bones.map((b) => map[b.uuid]); c.bind(new THREE.Skeleton(bones, o.skeleton.boneInverses), o.bindMatrix); sk = c; } });
