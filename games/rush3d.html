@@ -71,7 +71,7 @@ scene.add(new THREE.HemisphereLight(0x8ab4ff,0x1a1020,.9));
 const sun=new THREE.DirectionalLight(0xffe2b0,1.6); sun.position.set(-8,20,10); sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-14,right:14,top:20,bottom:-10,far:60});
 scene.add(sun,sun.target);
-import('./ds_gfx3d.js?v=V05').then(g=>g.install(renderer,scene,sun)).catch(()=>{});
+import('./ds_gfx3d.js?v=V06').then(g=>{let d=0;g.install(renderer,scene,sun,null,{motion:{k:.9,keep:()=>({x:dino.position.x,y:dino.position.y+1,z:0,r:2.2}),shift:()=>{const m=st.dist-d;d=st.dist;return m>0&&m<4?m:0;}}});}).catch(()=>{});
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix();}
 addEventListener('resize',size); size();
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o));

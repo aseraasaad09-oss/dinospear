@@ -8,6 +8,8 @@
 // Follows the lag-fix levels in engine.js (quality.level): 0 everything + MSAA · 1 lighter (no AO, smaller bloom) · 2 sky only · 3 off.
 // Turn off: ?fx=0 (or localStorage ds_fx = "0"). Test: window.DS_GFX — toggles .ao .rays .clouds .haze .adapt .bloom (numbers, 0 = off),
 // test views DS_GFX.dbg = 1 AO · 2 rays · 3 bloom · 4 haze · 5 depth. URL: ?ao=0 ?rays=0 ?haze=0 ?adapt=0 ?env=1
+// V06: camera motion blur for speed games, opt-in: opts.motion = { k: strength, keep: () => ({ x, y, z, r }) stays sharp, shift: () => metres the world itself moved toward +z }.
+//   Full quality only, and off with «less motion» (⚙ or the system setting) or ?mb=0.
 // Same API as V01–V03: install(renderer, scene, sun, quality, opts) — opts.sky / opts.rim (false = keep the game's own) / opts.aoRadius / opts.aoPower.
 import * as THREE from 'three';
 
@@ -175,6 +177,20 @@ void main(){
   c += (h - .5) * (grain * (1. - abs(lp * 2. - 1.)) + 1. / 255.);         // film grain in the mid-tones + dither (no banding)
   gl_FragColor = vec4(c, 1.);
 }`;
+// motion blur: every pixel is smeared along the way it moved since the last picture (from depth + last camera); the player stays sharp
+const MOTION = `uniform sampler2D tSrc; uniform sampler2D tDepth; uniform mat4 invVP; uniform mat4 prevVP; uniform vec3 shift; uniform vec4 keep; uniform float k; varying vec2 vUv;
+vec3 at(vec2 uv){ vec4 q = invVP * vec4(vec3(uv, textureLod(tDepth, uv, 0.).x) * 2. - 1., 1.); return q.xyz / q.w; }
+bool own(vec3 p){ return keep.w > 0. && distance(p, keep.xyz) < keep.w; }
+void main(){
+  vec3 p = at(vUv), c = texture2D(tSrc, vUv).rgb;
+  vec4 o = prevVP * vec4(p - shift, 1.);
+  if (own(p) || o.w <= 0.) { gl_FragColor = vec4(c, 1.); return; }
+  vec2 v = (vUv - (o.xy / o.w * .5 + .5)) * k; float l = length(v); if (l > .05) v *= .05 / l;
+  if (l < .0006) { gl_FragColor = vec4(c, 1.); return; }
+  float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), w = 1.;
+  for (int i = 0; i < 10; i++) { vec2 uv = vUv + v * ((float(i) + j) / 10. - .5); if (!own(at(uv))) { c += textureLod(tSrc, uv, 0.).rgb; w += 1.; } }
+  gl_FragColor = vec4(c / w, 1.);
+}`;
 // FXAA (phones / no MSAA): smooths jagged edges in one cheap pass
 const FXAA = `uniform sampler2D tSrc; uniform vec2 px; varying vec2 vUv;
 void main(){
@@ -280,6 +296,9 @@ export function install(renderer, scene, sun, quality, opts = {}) {
     bloomMix: F(0), bloomGlow: F(0), levels: F(1), ao: F(0), raysCol: F(new THREE.Color(0, 0, 0)),
     haze: F(0), hzDensity: F(0.01), hzTop: F(new THREE.Color()), hzMid: F(new THREE.Color()), invProj: F(new THREE.Matrix4()), camWorld: F(new THREE.Matrix4()),
     sharp: F(0), fringe: F(0), expo: F(1), useExp: F(0), tm: F(4), srgb: F(1), sat: F(1), contrast: F(0), vig: F(0), grain: F(0), warm: F(1) });
+  const mMotion = mk(MOTION, { tSrc: T0(), tDepth: T0(), invVP: F(new THREE.Matrix4()), prevVP: F(new THREE.Matrix4()), shift: F(new THREE.Vector3()), keep: F(new THREE.Vector4()), k: F(1) });
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), VP = new THREE.Matrix4(); let lastCam = null;
+  G.motion = opts.motion && !Q0('mb') ? opts.motion.k || 1 : 0;
   const mFXAA = mk(FXAA, { tSrc: T0(), px: V2() });
   const draw = (m, target) => { quad.material = m; renderer.setRenderTarget(target); inner(quadScene, ortho); };
 
@@ -287,7 +306,7 @@ export function install(renderer, scene, sun, quality, opts = {}) {
   const rt = { mips: [], exp: [] }; let key = '', expI = 0;
   const size = new THREE.Vector2(), vp = new THREE.Vector4(), css = new THREE.Vector2();
   const hdr = (w, h) => new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), { type: THREE.HalfFloatType, depthBuffer: false });
-  const disposeAll = () => { [rt.main, rt.ao, rt.ao2, rt.g, rt.h, rt.ldr].concat(rt.mips, rt.exp).forEach(r => r && r.dispose()); rt.mips = []; rt.exp = []; };
+  const disposeAll = () => { [rt.main, rt.mb, rt.ao, rt.ao2, rt.g, rt.h, rt.ldr].concat(rt.mips, rt.exp).forEach(r => r && r.dispose()); rt.mips = []; rt.exp = []; };
   function ensure(w, h, L) {
     const msaa = PHONE ? (L === 0 ? 2 : 0) : 4;   // V05: no film grain (looked like an old TV), real anti-aliasing on every computer level
     const k = w + 'x' + h + ':' + msaa + ':' + L;
@@ -296,6 +315,7 @@ export function install(renderer, scene, sun, quality, opts = {}) {
     rt.msaa = msaa;
     rt.main = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: msaa, depthBuffer: true });
     rt.main.depthTexture = new THREE.DepthTexture(w, h); rt.main.depthTexture.type = THREE.UnsignedIntType;
+    rt.mb = L === 0 && G.motion > 0 ? hdr(w, h) : null; lastCam = null;
     const nm = L === 0 ? 6 : 5;   // bloom steps: ½ → 1/64 (1/32 on the lighter level)
     for (let i = 1; i <= nm; i++) rt.mips.push(hdr(Math.ceil(w / 2 ** i), Math.ceil(h / 2 ** i)));
     rt.exp = [hdr(1, 1), hdr(1, 1)];
@@ -392,6 +412,21 @@ export function install(renderer, scene, sun, quality, opts = {}) {
       const deep = L === 0, dTex = rt.main.depthTexture, fr = G.frames % 64;
       const persp = !!c.isPerspectiveCamera;
 
+      // motion blur (full quality only)
+      let pic = rt.main.texture;
+      if (rt.mb && persp) {
+        VP.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
+        const m = mMotion.uniforms, moved = opts.motion.shift ? opts.motion.shift() : 0, stop = still.matches || document.documentElement.classList.contains('dsLess');
+        if (lastCam === c && !stop && dt < 0.1) {
+          const kp = opts.motion.keep && opts.motion.keep();
+          m.tSrc.value = pic; m.tDepth.value = dTex; m.invVP.value.copy(VP).invert(); m.shift.value.set(0, 0, moved);
+          if (kp) m.keep.value.set(kp.x, kp.y, kp.z, kp.r); else m.keep.value.w = 0;
+          m.k.value = G.motion * Math.min(1.5, 0.012 / Math.max(dt, 0.004));   // the shutter stays open the same time at any frame rate
+          draw(mMotion, rt.mb); pic = rt.mb.texture;
+        }
+        m.prevVP.value.copy(VP); lastCam = c;
+      }
+
       // ambient occlusion (full quality only)
       const aoOn = deep && G.ao > 0 && !!c.projectionMatrix;
       if (aoOn) {
@@ -406,7 +441,7 @@ export function install(renderer, scene, sun, quality, opts = {}) {
 
       // bloom: down the chain, then back up adding every step
       const M = rt.mips, n = M.length;
-      let src = rt.main.texture, sw = size.x, sh = size.y;
+      let src = pic, sw = size.x, sh = size.y;
       for (let i = 0; i < n; i++) {
         const u = mDown.uniforms; u.tSrc.value = src; u.texel.value.set(1 / sw, 1 / sh); u.first.value = i === 0 ? 1 : 0;
         draw(mDown, M[i]); src = M[i].texture; sw = M[i].width; sh = M[i].height;
@@ -445,10 +480,10 @@ export function install(renderer, scene, sun, quality, opts = {}) {
         }
       }
 
-      G.state = { level: L, msaa: rt.msaa, ao: aoOn, rays: +raysK.toFixed(2), bloomSteps: n, fxaa: !!rt.ldr, haze: G.haze > 0 && withSky && persp };
+      G.state = { level: L, motion: pic !== rt.main.texture, msaa: rt.msaa, ao: aoOn, rays: +raysK.toFixed(2), bloomSteps: n, fxaa: !!rt.ldr, haze: G.haze > 0 && withSky && persp };
       // final
       const u = mFinal.uniforms;
-      u.tMain.value = rt.main.texture; u.tDepth.value = dTex; u.tBloom.value = M[0].texture; u.levels.value = n;
+      u.tMain.value = pic; u.tDepth.value = dTex; u.tBloom.value = M[0].texture; u.levels.value = n;
       u.bloomMix.value = Math.min(0.12, G.bloom * 0.12); u.bloomGlow.value = G.bloom * 1.1;
       u.tAO.value = aoOn ? rt.ao2.texture : white; u.ao.value = aoOn ? G.ao : 0;
       u.tRays.value = raysK > 0.01 ? rt.g.texture : black;
