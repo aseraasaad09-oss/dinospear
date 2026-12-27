@@ -102,7 +102,7 @@ export function followSun(sun, x, y, z) {
 export function makePost(renderer, scene, camera, o = {}) {
   if (QUALITY < 3 && o.bloom !== false) {
     let sun = null; scene.traverse(x => { if (!sun && x.isDirectionalLight && x.castShadow) sun = x; });
-    import('./ds_gfx3d.js?v=V05').then(m => {
+    import('./ds_gfx3d.js?v=V06').then(m => {
       const G = m.install(renderer, scene, sun, { level: QUALITY }, { sky: false, rim: false, aoRadius: o.aoRadius || 1.1 });
       if (G && o.strength) G.bloom = Math.min(0.75, 0.25 + o.strength * 0.4);
     }).catch(e => console.warn('ds_gfx3d', e));

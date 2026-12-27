@@ -84,7 +84,7 @@ export function createWorld(opt = {}) {
   // If it cannot load, fall back to the old bloom.
   let composer = null, bloom = null;
   const oldBloom = () => { if (opt.bloom && Q <= 1) buildBloom(); };
-  if (Q <= 2) import('../games/ds_gfx3d.js?v=V05').then(m => { if (!m.install(renderer, scene, sun, { level: Q })) oldBloom(); }).catch(oldBloom); else oldBloom();
+  if (Q <= 2) import('../games/ds_gfx3d.js?v=V06').then(m => { if (!m.install(renderer, scene, sun, { level: Q })) oldBloom(); }).catch(oldBloom); else oldBloom();
   function buildBloom() {
     Promise.all([
       import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'),

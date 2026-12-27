@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html class="v3" lang="ar" dir="rtl" translate="no">
+<head>
+<meta charset="utf-8"><script src="../../assets/js/guard.js?v=V14"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b1f">
+<title>معمل الجرافيك · DINOSPEAR</title>
+<link rel="icon" href="../../assets/img/favicon-64.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="../../assets/css/ds_v3.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../../games/sombie/lib/three.module.min.js"}}</script>
+</head>
+<body class="v3">
+<canvas id="gl"></canvas>
+<header class="v3-top"><a class="v3-ic" id="back" href="../"></a><h1><span id="h"></span><small id="stat" dir="ltr"></small></h1><button class="v3-ic" id="lang"></button></header>
+<section id="panel" class="v3-card">
+  <div id="row"><div><b id="name"></b><p id="desc"></p></div><button id="sw" role="switch"><i></i><span></span></button></div>
+  <label id="slide" hidden><span></span><input type="range" min="0" max="1" step="0.001"></label>
+  <div id="code" hidden><textarea dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div><button class="v3-btn pri" id="run"></button><small id="err" dir="ltr"></small></div></div>
+  <div class="v3-seg" id="tabs"><button data-t="tech"></button><button data-t="wild"></button></div>
+  <nav id="chips"></nav>
+</section>
+<script type="module" src="lab.js"></script>
+</body>
+</html>
