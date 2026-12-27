@@ -1,0 +1,11 @@
+// PLANET small helpers for the screens
+export const EN = (() => { try { return localStorage.getItem('aser_lang') === 'en'; } catch (e) { return false; } })();
+export const T = (a, e) => EN ? e : a, $ = id => document.getElementById(id), fmt = n => Math.round(+n || 0).toLocaleString('en');
+export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+if (EN) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+let nt = 0; export function note(m, ms = 2800) { const n = $('note'); n.textContent = m; n.classList.add('on'); clearTimeout(nt); nt = setTimeout(() => n.classList.remove('on'), ms); }
+export function sheet(html, cls = '') { const s = $('sheet'); s.className = 'on ' + cls; $('sheetIn').innerHTML = html; $('sheetIn').scrollTop = 0; document.body.classList.add('busy'); if (document.pointerLockElement) document.exitPointerLock(); return $('sheetIn'); }
+export function shut() { $('sheet').className = ''; $('sheetIn').innerHTML = ''; document.body.classList.remove('busy'); }
+export const isOpen = () => document.body.classList.contains('busy');
+const ERR = { LOGIN: ['سجّل دخول الأول', 'Sign in first'], NO_COINS: ['الكوينز مش كفاية', 'Not enough coins'], HAVE_CITY: ['عندك دولة على الكوكب خلاص', 'You already have a country on the planet'], RANK_AREA: ['المساحة أكبر من اللي منصبك يسمح بيه', 'That area is bigger than your rank allows'], NAME_TAKEN: ['الاسم ده متاخد', 'That name is taken'], TAKEN: ['المكان ده متداخل مع دولة تانية', 'That overlaps another country'], BAD_NAME: ['الاسم من 2 لـ 24 حرف', 'The name needs 2 to 24 letters'], BAD_COIN: ['اكتب اسم للعملة (لحد 14 حرف) ورمز', 'Give the coin a name (up to 14 letters) and a symbol'], BAD_IMG: ['صورة العملة مش مقبولة', 'That coin picture can\'t be used'], BANNED: ['حسابك موقوف دلوقتي', 'Your account is paused'], NOT_OWNER: ['دي مش دولتك', 'That is not your country'], BAD_PLACE: ['اختار مكان على الخريطة', 'Pick a place on the map'] };
+export function errText(e) { const m = String(e && e.message || e); for (const k in ERR) if (m.includes(k)) return T(...ERR[k]); return /Could not find|PGRST202|does not exist/i.test(m) ? T('جزء السيرفر لسه ما اتركبش', 'The server part is not installed yet') : T('حصلت مشكلة، جرّب تاني', 'Something went wrong, try again'); }

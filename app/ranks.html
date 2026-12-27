@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>المناصب | DINOSPEAR</title>
+<meta name="theme-color" content="#070b1f">
+<script src="../assets/js/guard.js?v=V15"></script>
+<link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
+<link rel="stylesheet" href="../assets/css/ds_v3.css?v=V01">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100vh}main{max-width:760px;margin:0 auto;padding:10px max(14px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:grid;gap:14px}
+.v3-card{padding:16px}h2{margin:0 0 8px;font-size:18px}p{margin:4px 0;line-height:1.8}.mu{color:var(--v3-mute);font-size:14px}:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+.me{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}.me i{font-style:normal;font-size:58px;grid-row:span 3}.me b{font-size:26px}.v3-bar{height:12px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:7px}li{display:grid;grid-template-columns:34px 38px 1fr auto;gap:8px;align-items:center;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.05)}li i{font-style:normal;font-size:24px}li b{font-size:15px}li small{color:var(--v3-mute)}li.on{background:linear-gradient(135deg,rgba(139,92,246,.55),rgba(34,211,238,.35))}li.far{opacity:.62}li .n{color:var(--v3-mute);font-weight:800;text-align:center}.g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:start}
+</style>
+</head>
+<body class="v3">
+<header class="v3-top"><a class="v3-ic" href="../planet/" aria-label="رجوع" id="bk">→</a><h1 id="h1">المناصب</h1></header>
+<main>
+<section class="v3-card"><div class="me"><i id="ic"></i><b id="nm"></b><div class="v3-bar"><i id="br" style="font-size:0"></i></div><span id="nx" class="mu"></span></div><p class="mu" id="how"></p></section>
+<div class="g"><section class="v3-card"><h2 id="t1"></h2><ol id="ls"></ol></section><section class="v3-card"><h2 id="t2"></h2><ol id="tp"></ol><p class="mu" id="tn"></p></section></div>
+</main>
+<script src="../key.js"></script>
+<script src="../assets/js/ds_rank.js?v=V01"></script>
+<script>
+var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {} var T = function (a, e) { return EN ? e : a; }, $ = function (i) { return document.getElementById(i); };
+if (EN) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; $('bk').textContent = '←'; $('bk').setAttribute('aria-label', 'Back'); }
+function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+document.title = T('المناصب', 'Ranks') + ' | DINOSPEAR'; $('h1').textContent = T('المناصب', 'Ranks'); $('t1').textContent = T('سلّم المناصب', 'The ladder'); $('t2').textContent = T('أعلى اللاعبين', 'Top players');
+$('how').textContent = T('منصبك بيعلى بوقت اللعب في أي لعبة في البرنامج. كل ترقية بتفتح سلاح أقوى على الكوكب، وبتزوّد مساحة دولتك 10 كم.', 'Your rank rises with the time you play in any game here. Every promotion opens stronger weapons on the planet and gives your country 10 km more.');
+function time(s) { var h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? h + T(' ساعة', ' h') + (m ? T(' و', ' ') + m + T(' دقيقة', ' min') : '') : m + T(' دقيقة', ' min'); }
+function row(n, ic, name, sub, end, cls) { var l = el('li', cls); l.append(el('span', 'n', n), el('i', '', ic)); var d = el('div'); d.append(el('b', '', name)); if (sub) { d.append(el('br')); d.append(el('small', '', sub)); } l.append(d, el('small', '', end)); return l; }
+function show() { var D = window.DSRank, r = D.rank, last = r >= 29; $('ic').textContent = D.icon(r); $('nm').textContent = D.name(r); var a = D.need(r), b = last ? a : D.need(r + 1); $('br').style.width = (last ? 100 : Math.max(2, (D.secs - a) / (b - a) * 100)) + '%'; $('nx').textContent = last ? T('أعلى منصب!', 'The highest rank!') : T('فاضل ', '') + time(Math.max(60, b - D.secs)) + T(' لعب وتبقى ', ' of play until ') + D.name(r + 1); $('ls').textContent = ''; for (var i = 0; i < 30; i++) $('ls').append(row(i + 1, D.icon(i), D.name(i), '', time(D.need(i)), i === r ? 'on' : i > r ? 'far' : '')); }
+show(); addEventListener('ds-rank', show);
+window.DSRank.rpc('rank_top').then(function (l) { if (!l || !l.length) throw 0; l.forEach(function (p, i) { $('tp').append(row(i + 1, window.DSRank.icon(p.rank), p.name || T('لاعب', 'Player'), window.DSRank.name(p.rank), time(p.secs), p.me ? 'on' : '')); }); }).catch(function (e) { $('tn').textContent = e ? T('القايمة هتظهر لما السيرفر يتجهّز. منصبك محفوظ على جهازك لحد وقتها.', 'The list appears once the server is ready. Your rank is kept on this device until then.') : T('لسه محدش لعب كفاية. ابدأ إنت!', 'Nobody has played enough yet. Be the first!'); });
+</script>
+</body>
+</html>

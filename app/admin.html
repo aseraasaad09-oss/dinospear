@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة الأدمن | DINOSPEAR</title>
+<meta name="theme-color" content="#070b1f">
+<meta name="robots" content="noindex">
+<script src="../assets/js/guard.js?v=V15"></script>
+<link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
+<link rel="stylesheet" href="../assets/css/ds_v3.css?v=V01">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100vh}main{max-width:820px;margin:0 auto;padding:10px max(14px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:grid;gap:14px}
+.v3-card{padding:16px}h2{margin:0 0 8px;font-size:18px}p{margin:4px 0;line-height:1.8}.mu{color:var(--v3-mute);font-size:14px}:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+.line{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.line .v3-in{flex:1 1 170px}#code{direction:ltr;text-align:center;letter-spacing:2px;text-transform:uppercase;font-size:18px}.pm{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.pm label{display:flex;gap:8px;align-items:center;min-height:44px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.07);font-weight:800;cursor:pointer}.pm input{width:20px;height:20px;accent-color:#22c55e}
+.new{direction:ltr;text-align:center;font:900 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;background:#04121a;border:2px dashed #fbbf24;border-radius:14px;padding:14px;margin-top:10px;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}.it{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--v3-line)}.it:first-child{border:0}.it>span{flex:1 1 200px}#msg{position:sticky;bottom:12px;background:#0f1533;border:1px solid var(--v3-line);border-radius:14px;padding:11px 16px;font-weight:800;text-align:center}#msg.bad{border-color:#f87171}h3{font-size:15px;margin:14px 0 4px}
+</style>
+</head>
+<body class="v3">
+<header class="v3-top"><a class="v3-ic" href="../planet/" aria-label="رجوع" id="bk">→</a><h1 id="h1">لوحة الأدمن</h1></header>
+<main>
+<section class="v3-card" id="cIn"><h2 id="a1"></h2><p class="mu" id="a2"></p><form class="line" id="fc"><input class="v3-in" id="code" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DINO-XXXX-XXXX-XXXX-XXXX-XXXX"><button class="v3-btn gold" id="a3"></button></form><a class="v3-btn pri" id="lg" href="../index.html?home=1" hidden></a></section>
+<section class="v3-card" id="cDo" hidden></section>
+<section class="v3-card" id="cHelp" hidden></section>
+<section class="v3-card" id="cLog" hidden></section>
+<div id="msg" role="status" hidden></div>
+</main>
+<script src="../key.js"></script>
+<script src="../assets/js/ds_rank.js?v=V01"></script>
+<script>
+var EN = false; try { EN = localStorage.getItem('aser_lang') === 'en'; } catch (e) {} var T = function (a, e) { return EN ? e : a; }, $ = function (i) { return document.getElementById(i); };
+if (EN) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; $('bk').textContent = '←'; $('bk').setAttribute('aria-label', 'Back'); }
+function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+var R = function (f, a) { return window.DSRank.rpc(f, a); }, me = null, mt = 0;
+var PERM = { say: ['رسالة لكل الكوكب', 'Message everyone'], mute: ['يوقف حساب مخالف', 'Pause an account'], coins: ['يدّي كوينز', 'Give coins'], country: ['يمسح صورة عملة', 'Remove a coin picture'] };
+var ERR = { LOGIN: ['سجّل دخول الأول', 'Sign in first'], WRONG: ['الكود غلط أو خلص', 'The code is wrong or used up'], SLOW: ['جرّبت كتير. استنى ساعة وجرّب تاني', 'Too many tries. Wait an hour'], BANNED: ['حسابك موقوف', 'Your account is paused'], ALREADY: ['إنت أدمن خلاص، الكود ده للمساعد', 'You are the admin already; this code is for a helper'], NO_USER: ['مفيش لاعب بالاسم ده', 'No player has that name'], NO_CITY: ['مفيش دولة بالاسم ده على الكوكب', 'No country on the planet has that name'], ADMIN_ONLY: ['مش مسموحلك بده', 'You are not allowed to do that'], CANT: ['مينفعش تعمل ده مع اللاعب ده', 'You cannot do that to this player'], LIMIT: ['وصلت لحد النهارده', 'You reached today\'s limit'], MAX: ['فيه 20 كود لسه متستخدموش', '20 codes are still unused'], BAD: ['في حاجة ناقصة أو غلط', 'Something is missing or wrong'] };
+function why(e) { var m = String(e && e.message || e); if (/Could not find|PGRST202|does not exist/i.test(m)) return T('جزء السيرفر لسه ما اتركبش: شغّل ملف sql/planet_v01.sql في Supabase مرة واحدة', 'The server part is not installed: run sql/planet_v01.sql once in Supabase'); for (var k in ERR) if (m.indexOf(k) >= 0) return T(ERR[k][0], ERR[k][1]); return T('حصلت مشكلة، جرّب تاني', 'Something went wrong, try again'); }
+function say(t, bad) { var m = $('msg'); m.textContent = t; m.className = bad ? 'bad' : ''; m.hidden = false; clearTimeout(mt); mt = setTimeout(function () { m.hidden = true; }, 6000); }
+function run(b, f) { b.disabled = true; f().catch(function (e) { say(why(e), true); }).then(function () { b.disabled = false; }); }
+document.title = T('لوحة الأدمن', 'Admin panel') + ' | DINOSPEAR'; $('h1').textContent = T('لوحة الأدمن', 'Admin panel'); $('a1').textContent = T('ادخل الكود', 'Enter the code'); $('a2').textContent = T('كود الأدمن بيخلّي حسابك أدمن. وكود المساعد بيديك الصلاحيات اللي الأدمن اختارها.', 'The admin code makes your account the admin. A helper code gives you what the admin chose.'); $('a3').textContent = T('فعّل', 'Activate'); $('lg').textContent = T('سجّل دخول', 'Sign in'); $('code').setAttribute('aria-label', T('الكود', 'Code'));
+$('fc').onsubmit = function (e) { e.preventDefault(); var c = $('code').value.trim(); if (c.length < 8) return; run($('a3'), function () { return R('admin_redeem', { p_code: c }).then(function (r) { if (!r.ok) throw new Error(r.why); $('code').value = ''; say(r.kind === 'owner' ? T('مبروك، بقيت الأدمن!', 'You are the admin now!') : T('مبروك، بقيت مساعد!', 'You are a helper now!')); return start(); }); }); };
+function perms(on) { var d = el('div', 'pm'); Object.keys(PERM).forEach(function (k) { var l = el('label'), i = el('input'); i.type = 'checkbox'; i.value = k; i.checked = on.indexOf(k) >= 0; l.append(i, document.createTextNode(T(PERM[k][0], PERM[k][1]))); d.append(l); }); d.get = function () { return Array.from(d.querySelectorAll('input:checked')).map(function (i) { return i.value; }); }; return d; }
+function field(ph, type, max) { var i = el('input', 'v3-in'); i.placeholder = ph; i.setAttribute('aria-label', ph); i.type = type || 'text'; if (max) i.maxLength = max; if (type === 'number') { i.min = 1; i.inputMode = 'numeric'; } return i; }
+function job(box, title, fields, label, cls, f, ask) { box.append(el('h3', '', title)); var w = el('form', 'line'), b = el('button', 'v3-btn ' + cls, label), sure = 0; fields.forEach(function (x) { w.append(x); }); w.append(b); w.onsubmit = function (e) { e.preventDefault(); if (fields.some(function (x) { return !x.value.trim(); })) return say(why('BAD'), true); if (ask && !sure) { sure = 1; b.textContent = T('متأكد؟ دوس تاني', 'Sure? Press again'); setTimeout(function () { sure = 0; b.textContent = label; }, 4000); return; } sure = 0; b.textContent = label; run(b, function () { return f(fields.map(function (x) { return x.value.trim(); })).then(function () { say(T('تم', 'Done')); fields.forEach(function (x) { x.value = ''; }); if (me.admin) return lists(); }); }); }; box.append(w); }
+function doBox() {
+  var b = $('cDo'), has = function (k) { return me.perms.indexOf(k) >= 0; }, D = function (c, t, a) { return R('helper_do', { p_cmd: c, p_target: t || '', p_arg: a || '' }); }, who = T('اسم اللاعب', 'Player name'); b.textContent = ''; b.hidden = !me.perms.length; b.append(el('h2', '', me.admin ? T('إنت الأدمن', 'You are the admin') : T('إنت مساعد', 'You are a helper')));
+  if (has('say')) job(b, T('رسالة لكل اللي على الكوكب', 'A message to everyone on the planet'), [field(T('الرسالة', 'Message'), 'text', 200)], T('ابعت', 'Send'), 'pri', function (v) { return D('say', '', v[0]); });
+  if (has('mute')) { job(b, T('وقف حساب مخالف', 'Pause an account'), [field(who), field(me.admin ? T('كام ساعة', 'Hours') : T('كام ساعة (لحد 72)', 'Hours (up to 72)'), 'number')], T('وقفه', 'Pause'), 'bad', function (v) { return D('mute', v[0], v[1]); }, true); job(b, T('رجّع حساب', 'Bring an account back'), [field(who)], T('رجّعه', 'Bring back'), '', function (v) { return D('unmute', v[0]); }); }
+  if (has('coins')) job(b, T('هدية كوينز', 'Give coins'), [field(who), field(me.admin ? T('كام', 'How many') : T('كام (لحد 500)', 'How many (up to 500)'), 'number')], T('ادّيله', 'Give'), 'gold', function (v) { return D('coins', v[0], v[1]); });
+  if (has('country')) { job(b, T('امسح صورة عملة مش مناسبة', 'Remove an unsuitable coin picture'), [field(T('اسم الدولة', 'Country name'))], T('امسح الصورة', 'Remove'), 'bad', function (v) { return D('coin_clear', v[0]); }, true); if (me.admin) job(b, T('شيل دولة من على الكوكب', 'Take a country off the planet'), [field(T('اسم الدولة', 'Country name'))], T('شيلها', 'Remove'), 'bad', function (v) { return D('country_del', v[0]); }, true); }
+}
+function helpBox() {
+  var b = $('cHelp'); b.textContent = ''; b.hidden = !me.admin; $('cLog').hidden = !me.admin; if (!me.admin) return; b.append(el('h2', '', T('المساعدين', 'Helpers')), el('p', 'mu', T('اختار يقدر يعمل إيه، واعمله كود وابعتهوله. الكود لمرة واحدة وبيخلص بعد 7 أيام.', 'Choose what they may do, make a code and send it to them. A code works once and ends after 7 days.')));
+  var p = perms(['say', 'mute']), w = el('div', 'line'), c = el('button', 'v3-btn gold', T('اعمل كود مساعد', 'Make a helper code')), out = el('div', 'new'), n = field(T('أو اكتب اسم اللاعب', 'Or type a player name')), s = el('button', 'v3-btn pri', T('خلّيه مساعد', 'Make helper')), off = el('button', 'v3-btn ghost', T('الغي كل الأكواد اللي متستخدمتش', 'Cancel all unused codes')); out.hidden = true; w.append(c, n, s, off); b.append(p, w, out); var l = el('div'); l.id = 'hl'; b.append(l);
+  c.onclick = function () { run(c, function () { return R('helper_code', { p_perms: p.get() }).then(function (k) { out.textContent = k; out.hidden = false; if (navigator.clipboard) navigator.clipboard.writeText(k).then(function () { say(T('الكود اتنسخ', 'Code copied')); }, function () {}); return lists(); }); }); };
+  s.onclick = function () { if (!n.value.trim() || !p.get().length) return say(why('BAD'), true); run(s, function () { return R('helper_set', { p_user: n.value.trim(), p_perms: p.get() }).then(function () { n.value = ''; say(T('بقى مساعد', 'Is a helper now')); return lists(); }); }); };
+  off.onclick = function () { run(off, function () { return R('helper_codes_off').then(function (k) { out.hidden = true; say(k + T(' كود اتلغى (وكود الأدمن كمان)', ' codes cancelled (the admin code too)')); return lists(); }); }); };
+}
+var WHAT = { code_owner: ['دخل كود الأدمن', 'used the admin code'], code_helper: ['دخل كود مساعد', 'used a helper code'], helper_code: ['عمل كود مساعد', 'made a helper code'], helper_set: ['غيّر صلاحيات', 'changed the permissions of'], say: ['بعت رسالة', 'sent a message'], mute: ['وقف', 'paused'], unmute: ['رجّع', 'brought back'], coins: ['ادّى كوينز لـ', 'gave coins to'], coin_clear: ['مسح صورة عملة', 'removed the coin picture of'], country_del: ['شال دولة', 'took off the planet'] };
+function lists() { return R('helper_list').then(function (r) { var l = $('hl'); l.textContent = ''; l.append(el('h3', '', T('المساعدين دلوقتي: ', 'Helpers now: ') + r.helpers.length + (r.codes ? ' · ' + T('أكواد مستنية: ', 'waiting codes: ') + r.codes : '')));
+  r.helpers.forEach(function (h) { var i = el('div', 'it'), s = el('span'), x = el('button', 'v3-btn bad', T('شيله', 'Remove')); s.append(el('b', '', h.name), el('br'), el('small', 'mu', h.perms.map(function (k) { return PERM[k] ? T(PERM[k][0], PERM[k][1]) : k; }).join(' · '))); x.onclick = function () { run(x, function () { return R('helper_set', { p_user: h.name, p_perms: [] }).then(lists); }); }; i.append(s, x); l.append(i); });
+  var g = $('cLog'); g.textContent = ''; g.append(el('h2', '', T('السجل', 'Log'))); if (!r.log.length) g.append(el('p', 'mu', T('لسه مفيش حاجة', 'Nothing yet'))); r.log.forEach(function (o) { var i = el('div', 'it'), s = el('span'), w = WHAT[o.what] || [o.what, o.what]; s.append(el('b', '', o.who || '—'), document.createTextNode(' ' + T(w[0], w[1]) + ' ' + (o.target || '') + (o.info ? ' (' + o.info + ')' : ''))); i.append(s, el('small', 'mu', new Date(o.at).toLocaleString(EN ? 'en-GB' : 'ar-EG', { dateStyle: 'short', timeStyle: 'short' }))); g.append(i); }); }); }
+function start() { if (!window.DSRank.session() && !window.DS_RPC) { $('fc').hidden = true; $('lg').hidden = false; $('a2').textContent = T('سجّل دخول بحسابك الأول، وبعدها ارجع هنا وادخل الكود.', 'Sign in to your account first, then come back here with the code.'); return Promise.resolve(); } return R('admin_me').then(function (r) { me = r; $('cIn').hidden = !!r.admin; doBox(); helpBox(); if (r.admin) return lists(); }); }
+start().catch(function (e) { say(why(e), true); });
+</script>
+</body>
+</html>

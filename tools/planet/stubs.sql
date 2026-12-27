@@ -1,0 +1,14 @@
+create role anon; create role authenticated; create schema auth; create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('t.uid', true), '')::uuid $$; grant usage on schema auth to anon, authenticated;
+create table profiles (id uuid primary key references auth.users(id), username text not null, is_admin boolean not null default false);
+create table town_wallet (user_id uuid primary key, coins int not null default 50 check (coins >= 0));
+create table city (id serial primary key, name text not null unique, owner uuid, is_main boolean not null default false, terrain text not null default 'land', theme text not null default 'land', founded_by uuid, coin_name text not null default 'دينار' check (char_length(coin_name) between 1 and 14), coin_icon text not null default '🪙' check (char_length(coin_icon) between 1 and 4));
+create table city_member (user_id uuid primary key, city_id int not null references city(id) on delete cascade, joined_at timestamptz not null default now());
+create table city_event (id bigserial primary key, city_id int, kind text not null, info jsonb not null default '{}', at timestamptz default now());
+create table bans (user_id uuid primary key, until timestamptz not null, reason text, by_admin uuid);
+create function is_admin() returns boolean language sql stable security definer set search_path to 'public' as $$ select coalesce((select is_admin from profiles where id = auth.uid()), false) $$;
+create function is_banned(u uuid) returns boolean language sql stable security definer set search_path to 'public' as $$ select exists (select 1 from bans where user_id = u and until > now()) $$;
+create function city_uname(p uuid) returns text language sql stable security definer as $$ select coalesce(raw_user_meta_data ->> 'username', '') from auth.users where id = p $$;
+create function _dev_ok() returns boolean language sql as $$ select true $$;
+insert into auth.users select ('00000000-0000-0000-0000-00000000000' || n)::uuid, jsonb_build_object('username', 'user' || n) from generate_series(1, 6) n;
+insert into profiles select id, raw_user_meta_data ->> 'username' from auth.users; insert into town_wallet select id, 5000 from auth.users;

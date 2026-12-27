@@ -281,7 +281,7 @@ function buyCountry(t) {
   const sz = m.querySelector('#csz'); if (sz) sz.oninput = () => { BUILD.size = Math.min(1, +sz.value / 100); BUILD.scale(); };
   m.querySelector('#ok').onclick = async () => { const n = m.querySelector('#cn').value.trim(); if (n.length < 2) return toast(T('اكتب اسم من حرفين على الأقل', 'At least 2 letters'));
     try { const id = await act('country_buy', { p_name: n, p_terrain: t }, T('مبروك! دي دولتك 🎉', 'Congrats! Your country 🎉')); closeModal();
-      if (BUILD && BUILD.lat != null && id) { SPOTS[id] = { lat: BUILD.lat, lon: BUILD.lon, size: BUILD.size }; try { localStorage.setItem('ds_city_spots', JSON.stringify(SPOTS)); } catch (e) {} BUILD.end(); placePins(); } window.DSFun && DSFun.burst(null, null, 160, '🏳️'); const c = S.list.find(x => x.id === id); if (c) openCountry(c); } catch (e) {} };
+      if (BUILD && BUILD.lat != null && id) { SPOTS[id] = { lat: BUILD.lat, lon: BUILD.lon, size: BUILD.size }; try { localStorage.setItem('ds_city_spots', JSON.stringify(SPOTS)); } catch (e) {} BUILD.end(); placePins(); } window.DSFun && DSFun.burst(null, null, 160, '🏳️'); const c = S.list.find(x => x.id === id); if (c) openCountry(c); } catch (e) { if (/Could not find|PGRST202/i.test(String(e && e.message))) location.href = '../planet/?found=1'; } };
 }
 function askLogin() {
   const m = modal('<h2>👤 ' + T('محتاج حساب', 'You need an account') + '</h2><p class="sub">' + T('عشان تشتري دولة أو تشتغل أو تمضي على انقلاب لازم تسجّل دخول. لو أول مرة، شوف الفيديو بيشرح إزاي.', 'Buying a country, working or signing a coup needs an account. First time? The video shows how.') + '</p>' +

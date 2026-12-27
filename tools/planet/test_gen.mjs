@@ -1,0 +1,13 @@
+// node tools/planet/test_gen.mjs <coast.png as raw 2048x1024 gray bytes>   checks the planet and bakes nothing
+import fs from 'fs'; import * as G from '../../planet/gen.js';
+G.setCoast(fs.readFileSync(process.argv[2])); let bad = 0; const ok = (n, c, x = '') => { console.log((c ? 'ok   ' : 'FAIL ') + n, x); if (!c) bad++; };
+const h = (a, o) => G.height(G.toDir(a, o));
+ok('Cairo is land', h(30.05, 31.25) > 0, h(30.05, 31.25)); ok('Pacific is deep', h(0.03, -150) < -500 || G.islandAt(G.toDir(0.03, -150)), h(0.03, -150)); ok('Mediterranean is sea', h(33.5, 28) < 0); ok('Himalaya is high', Math.max(...Array.from({ length: 60 }, (_, i) => h(29, 80 + i * .2))) > 3000);
+for (const [a, o] of [[30, 31], [-89.99, 20], [89.99, 0], [10, 179.9999]]) { const b = G.toLL(G.toDir(a, o)); ok('lat/lon back ' + a + ',' + o, Math.abs(b[0] - a) < 1e-6 && Math.abs(b[1] - o) < 1e-5); }
+ok('no seam at the date line', Math.abs(h(10, 179.999999) - h(10, -179.999999)) < 5);
+let n = 0, tot = 0, area = 0; for (let f = 0; f < 6; f++) for (let i = 0; i < 800; i += 10) for (let j = 3; j < 800; j += 10) { tot++; const s = G.islandOf(f, i, j); if (s) { n++; area += s.r; } } ok('islands on the planet', n / tot * 6 * 800 * 800 > 1e6, Math.round(n / tot * 6 * 640000));
+// every island really stands above the water, and ends before its cell ends
+let dry = 0, chk = 0, cut = 0; for (let i = 0; i < 800; i += 7) { const s = G.islandOf(1, i, 400); if (!s) continue; chk++; let top = -1e9; for (let k = 0; k < 200; k++) { const a = k * 2.4, q = Math.sqrt(k / 200) * s.r / 6371000; const e = [s.c[1] === 1 ? 1 : -s.c[2], 0, s.c[0]], l = Math.hypot(...e), E = e.map(v => v / l), No = [s.c[1] * E[2] - s.c[2] * E[1], s.c[2] * E[0] - s.c[0] * E[2], s.c[0] * E[1] - s.c[1] * E[0]], p = [0, 1, 2].map(m => s.c[m] + (E[m] * Math.cos(a) + No[m] * Math.sin(a)) * q), L = Math.hypot(...p); top = Math.max(top, G.height(p.map(v => v / L))); const r2 = [0, 1, 2].map(m => s.c[m] + (E[m] * Math.cos(a) + No[m] * Math.sin(a)) * s.r * 1.45 / 6371000), L2 = Math.hypot(...r2); if (G.height(r2.map(v => v / L2)) > 0) cut++; } if (top > 2) dry++; } ok('islands stand above the sea', dry === chk, dry + '/' + chk); ok('islands are not cut', cut === 0, cut);
+const t = performance.now(); let z = 0; for (let i = 0; i < 1e5; i++) z += G.height(G.toDir(30 + i * 1e-6, 31)); ok('speed µs per point', performance.now() - t < 1500, ((performance.now() - t) / 100).toFixed(2));
+const p0 = h(30, 31); G.setPads([{ lat: 0.5, lon: -140, id: 5 }]); ok('a capital in the open sea gets its own ground', h(.5, -140) > 3.19); ok('pads change nothing far away', h(30, 31) === p0);
+process.exit(bad ? 1 : 0);
