@@ -374,7 +374,7 @@
     ['🎮', 'الجرافيك', 'Graphics', 'جرافيك جوده quality graphics 3d 2d'], ['🌐', 'أونلاين', 'Online', 'اونلاين نت online offline'], ['📱', 'نوع جهازك', 'Your device', 'جهاز موبايل ايباد device phone ipad'], ['🧘', 'ركن الراحة', 'Rest corner', 'استراحه راحه break rest']];
   function needHub(cb) {
     if (window.DSHub) return cb();
-    var sc = document.createElement('script'); sc.src = ROOT + 'assets/js/ds_hub.js?v=V14'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = ROOT + 'assets/js/ds_hub.js?v=V15'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc);
   }
   function palette() {
     if (inFrame) return;
