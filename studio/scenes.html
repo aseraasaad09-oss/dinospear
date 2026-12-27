@@ -1,0 +1,86 @@
+<!doctype html>
+<html class="v3" translate="no" lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V14"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b1f">
+<title>صانع المشاهد · DINOSPEAR</title>
+<meta property="og:title" content="صانع المشاهد · DINOSPEAR"><meta property="og:description" content="اكتب حكايتك، وهي تبقى مشاهد 3D وفيلم ولعبة">
+<link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/ds_v3.css?v=V01">
+<style>
+/* SCENE MAKER V01: the stage is the page. On a phone it stays on top and the tools scroll under it. */
+.sm{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;width:min(1360px,100%);margin:0 auto;padding:0 14px calc(92px + env(safe-area-inset-bottom))}
+.stage{position:relative;border-radius:var(--v3-r);overflow:hidden;background:#000;aspect-ratio:16/9;border:1px solid var(--v3-line)}
+#view{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#hint{position:absolute;inset-inline:10px;top:10px;margin:auto;width:fit-content;max-width:calc(100% - 20px);padding:8px 14px;border-radius:12px;background:rgba(7,11,31,.86);font-weight:800;font-size:14px;pointer-events:none}
+#hint:empty{display:none}
+#wait{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,11,31,.55);font-weight:800;font-size:15px;pointer-events:none}
+#wait[hidden]{display:none}
+.time{display:flex;align-items:center;gap:10px;margin:10px 0}
+.time input{flex:1;min-width:0;accent-color:var(--v3-acc2);height:44px}
+.time b{min-width:74px;text-align:center;font-size:13px;color:var(--v3-mute);font-variant-numeric:tabular-nums;direction:ltr}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.sc{flex:none;width:138px;border:2px solid var(--v3-line);border-radius:14px;background:var(--v3-card);padding:0;color:var(--v3-ink);text-align:start;overflow:hidden;position:relative}
+.sc.on{border-color:var(--v3-acc2)}
+.sc .pic{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#1a2147}
+.sc span{display:block;padding:5px 9px 7px;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc.add{display:grid;place-items:center;border-style:dashed;min-height:106px;font-weight:900;font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel{min-width:0}.panel .v3-card{padding:14px;margin-bottom:12px}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:12px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--v3-mute);font-weight:900;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--v3-card2);color:var(--v3-ink)}
+label.f,.f{display:block;font-size:13px;font-weight:800;color:var(--v3-mute);margin:12px 0 6px}.f:first-child{margin-top:0}
+#toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+#dsSahra{display:none!important}
+.v3-in{font-family:var(--v3-f)}textarea.v3-in{resize:vertical;min-height:120px;line-height:1.8;font-size:16px}
+.v3-chips{flex-wrap:wrap}.v3-chips button{min-height:44px;padding:7px 14px}
+.cast{display:flex;flex-direction:column;gap:6px}
+.act{display:flex;align-items:center;gap:10px;min-height:56px;width:100%;border:1px solid var(--v3-line);border-radius:14px;background:transparent;color:inherit;padding:6px 10px;text-align:start;font-weight:800;font-size:15px}
+.act img,.head img{width:44px;height:44px;border-radius:12px;object-fit:cover;background:#dbeafe;flex:none}
+.act small{display:block;color:var(--v3-mute);font-size:12px;font-weight:700}
+.act.on{border-color:var(--v3-acc2)}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:8px}.head b{flex:1;font-size:17px}
+.step{border-inline-start:3px solid var(--v3-acc2);padding:2px 12px 4px 0;padding-inline:12px 0;margin:14px 0}
+.step .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.step select,.step input{min-height:44px;padding:8px 10px;font-size:14px}
+select.v3-in option{background:#0d1330}
+.mini{border:1px solid var(--v3-line);background:transparent;color:var(--v3-ink);border-radius:12px;min-height:44px;padding:6px 12px;font-weight:800;font-size:13px}
+.mini.on{background:var(--v3-acc2);color:#04202a;border-color:transparent}.mini.bad{color:#fca5a5}
+.dots{display:flex;flex-wrap:wrap;gap:2px}.dots button{width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;padding:0}
+.dots i{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:var(--c)}.dots .on i{outline:3px solid var(--v3-acc2);outline-offset:2px}
+.sl{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--v3-mute)}.sl input{width:100%;height:40px;accent-color:var(--v3-acc2)}
+.dock{position:fixed;inset-inline:0;bottom:0;z-index:18;background:rgba(7,11,31,.94);border-top:1px solid var(--v3-line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.dock>div{display:flex;gap:8px;width:min(1360px,100%);margin:0 auto}.dock .v3-btn{flex:1;padding-inline:10px}.dock img{width:26px;height:26px}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(3,5,15,.72);display:grid;place-items:end center}.sheet[hidden]{display:none}
+.sheet>div{width:min(720px,100%);max-height:88vh;max-height:88dvh;overflow:auto;background:var(--v3-bg2);border-radius:24px 24px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));border:1px solid var(--v3-line)}
+@media(min-width:760px){.sheet{place-items:center}.sheet>div{border-radius:24px}}
+.sheet h2{margin:0;flex:1;font-size:20px;font-weight:900}.sheet p{line-height:1.8;color:var(--v3-mute);font-weight:700;margin:8px 0 12px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.grid button{border:1px solid var(--v3-line);background:rgba(255,255,255,.04);border-radius:14px;color:inherit;padding:6px 4px 8px;font-weight:800;font-size:12px}.grid img{display:block;width:72px;height:72px;margin:0 auto 4px;object-fit:contain}
+#film canvas,#film video{display:block;max-width:100%;max-height:46vh;margin:10px auto;border-radius:14px;background:#000}
+@media(max-width:999px){.sm{display:block;padding-inline:12px}.stick{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:10;background:var(--v3-bg);margin:0 -12px;padding:0 12px 1px}.dock .v3-btn{font-size:13px;flex-direction:column;gap:2px;min-height:58px;padding:6px}}
+@media(min-width:1000px) and (max-width:1480px){.sm{padding-left:58px}}
+.pic.who{display:flex;align-items:center;justify-content:center;gap:4px}.pic.who img{width:42px;height:42px;object-fit:contain}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--v3-acc2);outline-offset:2px}
+</style>
+</head>
+<body class="v3">
+<header class="v3-top"><a class="v3-ic" href="index.html" id="back">➜</a><h1 id="ttl"></h1><button class="v3-ic" id="undo">↶</button><button class="v3-ic" id="mine"><img src="../assets/img/ui3d/save.png" width="26" height="26" alt=""></button></header>
+<main class="sm">
+<section><div class="stick"><div class="stage"><canvas id="view"></canvas><div id="hint" role="status"></div><div id="wait"></div></div>
+<div class="time"><button class="v3-ic" id="play">▶</button><input type="range" id="seek" min="0" max="1000" value="0"><b id="clock"></b><button class="mini" id="cam"></button></div></div>
+<div class="strip" id="strip"></div></section>
+<section class="panel"><div class="tabs" role="tablist" id="tabs"></div><div id="panel"></div></section>
+</main>
+<div class="dock"><div><button class="v3-btn" id="playall"></button><button class="v3-btn pri" id="tofilm"></button><button class="v3-btn gold" id="togame"></button></div></div>
+<div class="sheet" id="sheet" hidden><div role="dialog" aria-modal="true"></div></div>
+<div class="sheet" id="film" hidden><div role="dialog" aria-modal="true"></div></div>
+<div class="v3-toast" id="toast" role="status"></div>
+<noscript>صانع المشاهد محتاج جافاسكريبت · JavaScript is needed</noscript>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module" src="scenes_page.js?v=V01"></script>
+</body></html>

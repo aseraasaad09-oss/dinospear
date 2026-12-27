@@ -1,0 +1,36 @@
+<!doctype html>
+<html class="v3" translate="no" lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><script src="../assets/js/guard.js?v=V14"></script><meta name="copyright" content="© Aser Asaad — DINOSPEAR. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#070b1f"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>لعبة من حكاية · DINOSPEAR</title>
+<meta property="og:title" content="لعبة من حكاية · DINOSPEAR"><meta property="og:description" content="حد كتب حكاية وحوّلها للعبة 3D. العبها.">
+<link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/ds_v3.css?v=V01">
+<style>
+html,body.v3{height:100%;overflow:hidden;background:#070b1f}#dsSahra,#dsSahraCard{display:none!important}
+#gl,#ov{position:fixed;inset:0;width:100%;height:100%;display:block}#gl{touch-action:none}#ov{pointer-events:none}
+.hud{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top));inset-inline:12px;display:flex;align-items:flex-start;gap:8px;pointer-events:none}.hud>*{pointer-events:auto}
+.goal{flex:1;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}.goal span{display:flex;align-items:center;gap:6px;min-height:42px;padding:4px 12px;border-radius:14px;background:rgba(7,11,31,.8);font-weight:900;font-size:16px}.goal img{width:24px;height:24px}.goal .ok{color:#86efac}
+#stick{position:fixed;z-index:4;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);left:calc(58px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));touch-action:none}#stick i{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.75)}
+#jump{position:fixed;z-index:4;right:calc(24px + env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--v3-acc1),var(--v3-acc2));color:#fff;font:900 20px var(--v3-f);touch-action:none;user-select:none;-webkit-user-select:none}
+@media(hover:hover) and (pointer:fine){#stick,#jump{display:none}}body:not(.on) :is(#stick,#jump,.hud){display:none}
+#box{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(4,6,18,.62)}#box[hidden]{display:none}
+#box>div{width:min(460px,100%);max-height:92dvh;overflow:auto;padding:22px;background:var(--v3-bg2);border:1px solid var(--v3-line);border-radius:24px;text-align:center}
+#box h1{margin:0 0 6px;font-size:28px;font-weight:900;line-height:1.35;overflow-wrap:anywhere}#box p{margin:8px 0 14px;line-height:1.9;font-weight:700;color:var(--v3-mute);overflow-wrap:anywhere}#box .faces{display:flex;justify-content:center;gap:6px;margin:4px 0 12px}#box .faces img{width:72px;height:72px;object-fit:contain}#box .v3-btn+.v3-btn{margin-top:8px}
+#hurt{position:fixed;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 110px #ef4444;opacity:0;transition:opacity .4s}#hurt.on{opacity:1;transition:none}
+@media(prefers-reduced-motion:reduce){#hurt{box-shadow:inset 0 0 40px #ef4444}}
+</style>
+</head>
+<body class="v3">
+<canvas id="gl"></canvas><canvas id="ov"></canvas><div id="hurt"></div>
+<div class="hud"><a class="v3-ic" id="home" href="scenes.html">✕</a><div class="goal" id="goal" role="status"></div><button class="v3-ic" id="snd"><img src="../assets/img/ui3d/speaker.png" width="24" height="24" alt=""></button></div>
+<div id="stick"><i></i></div><button id="jump"></button>
+<div id="box"><div></div></div>
+<noscript>اللعبة محتاجة جافاسكريبت · JavaScript is needed</noscript>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module" src="play_page.js?v=V01"></script>
+</body></html>

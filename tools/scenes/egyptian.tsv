@@ -1,0 +1,299 @@
+# Egyptian words the meaning model does not know well, each with its English meaning. words.py gives the word the meaning vector of the English side.
+# Verbs are written as the bare stem: بيجري / هتجري / جريت all become جري in scenes_text.js.
+راجل رجاله رجل جدع	man
+شاب شباب	young man
+ست ستات مدام	woman
+عيل عيال طفل اطفال	kid child
+ولد اولاد صبي	boy
+بنت بنات بنوته بنوتات	girl
+بيبي نونو رضيع	baby child
+جدو جد	grandfather
+تيته سته نينه جده	grandmother
+عجوز عواجيز	old man
+عجوزه	old woman
+بابا اب ابو والد	father
+ماما ام والده امه	mother
+اخ اخو اخوات	brother
+اخت	sister
+عم عمو خال	uncle man
+عمه خاله طنط	aunt woman
+صاحب صحاب اصحاب صديق اصدقاء	friend
+جار جيران	neighbor
+ظابط شرطي بوليس شرطه امين عسكري	police officer
+حرامي حراميه لص لصوص نصاب بلطجي	thief robber
+دكتور دكتوره دكاتره طبيب	doctor
+ممرضه	nurse
+مدرس مدرسين ابله ميس	teacher
+تلميذ تلاميذ طالب طلاب طلبه	student boy
+فلاح فلاحين مزارع	farmer
+طباخ شيف خباز	chef cook
+ملك ملوك سلطان	king
+ملكه اميره عروسه	princess
+امير	prince king
+فارس فرسان محارب	knight
+جندي جنود جيش عساكر	soldier army
+مطافي اطفائي	firefighter
+رايد	astronaut
+بحار صياد قرصان قراصنه قبطان	sailor pirate
+بطل ابطال	hero
+سوبرمان سبايدرمان باتمان	superhero
+زومبي زومبيز موميا	zombie
+عفريت عفاريت شبح اشباح	ghost
+جن جني مارد	genie
+شيطان	devil demon
+وحش وحوش غول	monster
+ساحره ساحر مشعوذ	witch
+روبوت انسانالي	robot
+ديناصور ديناصورات	dinosaur
+تنين	dragon
+كلب كلاب جرو كلبه	dog
+قطه قطط قط بسه هره	cat
+حصان حصنه احصنه خيل فرس مهره	horse
+حمار حمير جحش	donkey
+جمل جمال ناقه	camel
+اسد اسود لبوه سبع	lion
+نمر نموره فهد	tiger
+فيل افيال فيله	elephant
+زرافه زرافات	giraffe
+ارنب ارانب	rabbit
+بقره بقر جاموسه جاموس تور عجل	cow
+خروف خرفان غنم غنمه نعجه	sheep
+معزه معيز ماعز جدي	goat
+فرخه فراخ كتكوت كتاكيت ديك دجاجه	chicken
+بطه بط وزه وز	duck
+قرد قرود غوريلا شمبانزي	monkey
+تعلب تعالب	fox
+ديب ديابه	wolf
+عصفوره عصافير عصفور حمامه حمام طير طيور غراب ببغاء	bird
+نسر نسور صقر	eagle
+سمكه سمك قرش حوت دولفين	fish
+تعبان تعابين حيه	snake
+اخطبوط	octopus
+عربيه عربيات سياره اوتومبيل	car
+تاكسي تاكسيات اوبر	taxi
+اتوبيس اتوبيسات ميكروباص ميكروباس	bus
+اسعاف	ambulance
+توكتوك	rickshaw
+قطر قطار مترو	train
+موتوسيكل موتوسيكلات مكنه عجله بسكلته فزبه	motorcycle
+مركب مراكب سفينه لنش يخت فلوكه	boat
+طياره طيارات طايره	airplane
+هليكوبتر مروحيه	helicopter
+صاروخ صواريخ مكوك	rocket
+دبابه دبابات	tank
+بيت بيوت دار فيلا شقه	house
+عماره عمارات برج ابراج ناطحه فندق	building
+قلعه قلاع	castle
+قصر قصور سرايه	palace
+مدرسه مدارس	school
+جامعه كليه	university
+مستشفي مستشفيات عياده	hospital
+قسم سجن حبس زنزانه	police station prison
+استاد ملعب ملاعب	stadium
+جامع مسجد جوامع	mosque
+هرم اهرامات اهرام	pyramid
+محل محلات دكان دكاكين سوبرماركت بقاله	shop
+سوق مول	market shop
+مطعم كافيه قهوه كافتيريا	restaurant
+بنك بنوك	bank
+حظيره زريبه اسطبل	barn stable
+بير	well
+خيمه خيم	tent
+نافوره نوافير	fountain
+شجره شجر اشجار	tree
+نخله نخل نخيل	palm tree
+صنوبر	pine tree
+صبار صباره	cactus
+صخره صخور حجر طوبه زلطه	rock
+جبل جبال	mountain rock
+ورده ورد زهره زهور	flower
+عبادالشمس	sunflower
+مشروم	mushroom
+نار حريقه حريق ولعه	fire
+كوكب كواكب مريخ	planet
+نجمه نجوم	star
+كوره كور كره	ball
+ماتش مباراه	football match stadium
+موبايل موبايلات تليفون هاتف	phone
+كتاب كتب كراسه كشكول روايه	book
+شنطه شنط حقيبه	bag
+فلوس جنيه جنيهات دولار دولارات مصاري	money
+لابتوب كمبيوتر كومبيوتر	laptop computer
+عيش رغيف خبز	bread
+اكل طعام	food
+كرسي كراسي	chair
+ترابيزه ترابيزات طاوله مكتب	table
+سرير سراير	bed
+كنبه كنب انتريه	sofa
+تليفزيون تلفزيون شاشه	television
+تلاجه	fridge
+مكتبه	bookshelf
+دولاب دواليب	wardrobe
+اباجوره لمبه نور	lamp
+كنز كنوز	treasure
+مفتاح مفاتيح	key
+سيف سيوف	sword
+سكينه سكاكين خنجر	knife
+درع	shield
+تاج	crown
+كاس ميداليه جايزه	trophy
+هديه هدايا	gift
+جيتار عود	guitar
+طبله طبل	drum
+بيانو	piano
+مايك ميكروفون	microphone
+تفاحه تفاح برتقاله برتقان موزه موز فاكهه	apple fruit
+برجر ساندوتش ساندويتش همبرجر	burger
+تورته كيكه كيك جاتوه	cake
+بيتزا	pizza
+ايسكريم جيلاتي	ice cream
+بطيخه بطيخ	watermelon
+دهب ذهب	gold
+الماس الماظ جوهره جواهر	diamond
+دوا دواء ازازه جرعه سم	potion medicine
+برميل براميل	barrel
+صندوق صناديق كرتونه علبه	box crate
+دكه	bench
+عمود	street lamp
+سور حيطه بوابه باب	fence wall
+يافطه يفط	sign
+علم اعلام	flag
+كونز	traffic cone
+زباله	garbage trash can
+شارع شوارع طريق سكه كوبري	street road
+مدينه	city
+قريه بلدنا الريف	village
+مزرعه غيط حقل	farm field
+جنينه جناين حديقه	garden park
+غابه غابات ادغال	forest
+صحرا صحراء رمله	desert
+شط شاطي بحر مصيف بلاج جزيره	beach sea
+نيل ترعه نهر بحيره	river
+قاع اعماق غواصه	deep sea underwater
+تلج جليد	snow ice
+فضاء فضا مجره	outer space
+قمر	moon
+اوضه اوض غرفه صاله	room bedroom
+مطبخ	kitchen
+فصل حصه امتحان	classroom
+كهف مغاره نفق	cave
+صبح صباح فجر شروق	morning
+ضهر عصر نهار	noon day
+مغرب غروب مسا	sunset evening
+ليل بليل ليله	night
+مطر مطره تمطر مطرت شتا رعد برق	rain
+شبوره ضباب	fog
+مشي ماشي ماشيه ماشيين اتمشي راح رايح رايحه روح جاي جايه جه وصل دخل خرج خارج رجع راجع	walk go
+جري جريو جرو بيجروا طلعيجري ركض	run
+هرب هربان هربانه هربو فلسع زوغ	escape run away
+طارد لحق اطارد ملاحقه	chase
+سوق سايق سايقه ساق ركب راكب راكبه	drive ride
+طار هبط حلق يطير بيطير تطير	flying
+عوم عام غطس سباحه	swim
+نط نطط قفز اتنطط	jump
+رقص رقصه ارقص	dance
+شاور سلم حيي	wave greet
+كلم اتكلم قال قالت قول حكي حكايه كلمه سال نادي رد نده	talk speak
+غني غنا اغنيه غنوه	sing
+قعد قاعد قاعده قاعدين جلس	sit
+نام نايم نايمه نايمين حلم نعسان	sleep
+صحي صاحي	wake up stand
+اكل ياكل ياكلو كل كلت شرب شربو جعان عطشان فطر اتغدي اتعشي	eat drink
+عيط بكي دموع عياط	cry
+زعلان زعلانه حزين حزينه مكتيب	sad crying
+ضحك ضحكه ابتسم	laugh
+فرحان فرحانه مبسوط مبسوطه سعيد فرح فرحو احتفل حفله احتفال زغرط سقف كسب فاز	celebrate happy
+خايف خايفه خاف خافت مرعوب اترعب خايفين	afraid scared
+متعصب متعصبه غضبان متنرفز اتعصب زعق صرخ صوت	angry shouting
+اتخانق خناقه خانق ضرب حارب حرب معركه هجم هاجم	fight attack
+وقع وقعت اتكعبل اغمي مات ماتت ميت	fall
+اشتغل شغل شغال بني صلح نضف غسل كنس حفر زرع زرعو طبخ	work
+فكر سرحان ذاكر قري كتب	think study
+دور بص اتفرج شاف	look search
+لقي لقت لقا لاقي اكتشف انقذ انقاذ	found rescue
+قابل قابلت اتقابل شرح	meeting talk
+حضن بوس باس حب	hug love
+ادي اده ادا عطي سلف جاب	give
+اخد خد خطف سرق سرقت شال مسك قطف	take steal
+وقف واقف واقفه واقفين استني مستني	stand waiting
+لعب لعبو العب	playing
+ناس بشر	people man
+ارض تراب طين	ground soil
+جو دنيا وقت مره عمر	thing
+طلع طالع طالعه نزل نازل هرول تسلق عدي	climb go up walk
+فتح قفل خبط رن	thing
+مضحك هزار نكته مقلب	funny joke
+مخيف مرعب رعب	horror scary
+هادي هدوء رومانسي	calm
+حماس حماسي اكشن	action
+احمر حمرا حمره	red
+ازرق زرقا كحلي	blue
+اخضر خضرا	green
+اصفر صفرا	yellow
+اسود سودا	black
+ابيض بيضا	white
+بمبي وردي	pink
+بنفسجي موف	purple
+برتقالي	orange color
+بني	brown
+رمادي رصاصي	grey
+# words the model cuts into pieces (so it loses their meaning), Arabic and English
+امبراطور امبراطوره حاكم رييس	king ruler
+مقاتل ساموراي بطله	knight warrior
+قاضي محامي موظف عامل نجار سباك سواق جزار بياع تاجر	man worker
+عروس	princess bride
+شاحنه نقل تريلا لوري	bus truck
+كنيسه معبد	mosque
+حيوان حيوانات	animal
+طعام غدا عشا فطار	food bread
+ثلوج	snow
+نينجا	knight
+مصاص	zombie
+دب	bear
+عقرب عنكبوت حشره نمله نحله	bug insect
+samurai ninja viking gladiator archer	knight warrior
+monarch emperor pharaoh sheikh	king
+queen duchess	princess
+sheriff policewoman cops sergeant	police officer
+pickpocket mugger crook kidnapper	thief
+gentleman bloke dude carpenter plumber driver salesman	man
+lass schoolgirl	girl
+toddler schoolboy lad kiddo	boy
+vampire mummy	zombie
+cyborg droid	robot
+velociraptor triceratops brontosaurus	dinosaur
+feline	cat
+poodle bulldog labrador	dog
+mare stallion	horse
+calf	cow
+piglet hog	pig
+lioness cub	lion
+seagull owl pigeon parrot canary	bird
+crocodile alligator lizard	dinosaur
+turtle	rabbit
+crab lobster jellyfish	octopus
+limousine lorry pickup jeep	car
+canoe rowboat ferry	boat
+biplane airliner	airplane
+cathedral church temple	mosque
+kindergarten	school
+daffodil daisy orchid	flower
+blaze inferno	fire
+textbook dictionary	book
+armchair	chair
+necklace bracelet emerald sapphire	diamond
+cupcake donut cookie chocolate	cake
+trousers shirt dress	clothes
+tumbled stumbled collapsed tripped	fall
+devour devoured gobble chew	eat
+whispered mumbled replied argued	talk
+sobbed wailed	cry
+giggled chuckled	laugh
+strolled wandered marched	walk
+jogging jogged dashed raced galloped	run
+sneaked sneaking crept	walk
+meadow orchard pasture	farm field
+highway boulevard alley	street
+tundra glacier iceberg	snow
+cavern	cave
+قاعه قاعات بلاط ايوان	throne hall

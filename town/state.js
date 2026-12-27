@@ -6,7 +6,8 @@
 //   * splits a daily budget between army / police / health / schools
 //   * gives every citizen money at once (coin rain) or one person a gift
 //   * puts on a show everyone in the city sees: fireworks, coin rain, a parade of Blender creatures, breaking news
-// Server: sql/gov_state_v02.sql (gov_feed / gov_build / gov_law / gov_budget / gov_grant_all / gov_announce).
+// V03 (V2.44): 🗳️ elections and 🌍 relations with other countries (assets/js/ds_nations.js), and the ruler's tax (the city_tax that was there).
+// Server: sql/countries_v01.sql (gov_feed / gov_build / gov_law / gov_budget / gov_grant_all / gov_announce + elections, treaties, currency).
 // Until that SQL is run, the panel works as a local DEMO on this device so it can be tried right away.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -39,20 +40,21 @@ let demo = false, S = null, lastShow = 0;
 const DK = 'ds_gov_demo_' + (CITY || 0);
 function demoState() {
   let d = null; try { d = JSON.parse(localStorage.getItem(DK)); } catch (e) {}
-  return d || { city: CITY, name: CITY ? T('مدينتك', 'Your city') : 'DINOSPEAR CITY', treasury: 50000, ruler: T('إنت (تجربة)', 'You (demo)'), can: true, projects: [], laws: {}, budget: { army: 0, police: 0, health: 0, school: 0 }, members: 1, shows: [], report: { paid_out: 0, projects_cost: 0, budget_spent: 0 }, last_show: 0 };
+  return d || { city: CITY, name: CITY ? T('مدينتك', 'Your city') : 'DINOSPEAR CITY', treasury: 50000, ruler: T('إنت (تجربة)', 'You (demo)'), can: true, projects: [], laws: {}, budget: { army: 0, police: 0, health: 0, school: 0 }, members: 1, shows: [], report: { paid_out: 0, projects_cost: 0, budget_spent: 0 }, last_show: 0, tax: 5, can_tax: true };
 }
 function demoSave() { try { localStorage.setItem(DK, JSON.stringify(S)); } catch (e) {} }
 const missing = e => /Could not find the function|PGRST202|does not exist/i.test((e && (e.message || e.code)) || '');
 async function rpc(fn, args) {
   const r = await sb.rpc(fn, args || {}); if (r.error) throw r.error; return r.data;
 }
+if (sb) window.DS_RPC = rpc;                 // the exchange, elections and relations screens talk through the same connection
 async function feed() {
   if (!demo && sb) {
     try { const d = await rpc('gov_feed', { p_city: CITY, p_since: lastShow }); if (d) { S = d; return; } } catch (e) { if (!missing(e)) return; }
   }
   demo = true; S = demoState();
 }
-const ERR = { NOT_OWNER: ['ده للحاكم أو الأدمن بس', 'Only the ruler or the admin'], NO_COINS: ['الخزينة مفيهاش كفاية', 'The treasury is short'], TAKEN: ['المكان ده فيه مبنى', 'That lot is taken'], SLOW: ['استنى دقيقة', 'Wait a minute'], EMPTY: ['مفيش سكان', 'No citizens'], BAD: ['رقم غلط', 'Bad value'] };
+const ERR = { NOT_OWNER: ['ده للحاكم أو الأدمن بس', 'Only the ruler or the admin'], NO_COINS: ['الخزينة مفيهاش كفاية', 'The treasury is short'], TAX_0_20: ['الضريبة من 0 لـ 20%', 'Tax is 0 to 20%'], TAKEN: ['المكان ده فيه مبنى', 'That lot is taken'], SLOW: ['استنى دقيقة', 'Wait a minute'], EMPTY: ['مفيش سكان', 'No citizens'], BAD: ['رقم غلط', 'Bad value'] };
 function say(t, bad) { try { window.__TA && __TA.toast ? __TA.toast(t) : alert(t); } catch (e) {} if (bad) navigator.vibrate && navigator.vibrate(60); }
 function errText(e) { const k = Object.keys(ERR).find(k => String(e && e.message || e).includes(k)); return k ? T(ERR[k][0], ERR[k][1]) : String(e && e.message || e); }
 // one action: on the server, or applied to the demo the same way the SQL does it
@@ -148,6 +150,7 @@ function showText(s) {
   const m = String(s.msg || '');
   if (m.startsWith('build:')) { const k = KINDS[m.slice(6)]; return k ? T('الدولة بنت: ' + k.ar + ' 🏗️', 'The state built a new ' + k.en + ' 🏗️') : ''; }
   if (m.startsWith('law:')) { const [, k, v] = m.split(':'), L = LAWS[k]; return L ? (L[0] + ' ' + (v === '0' ? T('اتلغى: ', 'Cancelled: ') : T('قانون جديد: ', 'New law: ')) + T(L[1], L[2]) + (k === 'speed' && v !== '0' ? ' ' + v + ' km/h' : '')) : ''; }
+  if (m.startsWith('elected:')) return T('الناس اختارت حاكم جديد: ' + m.slice(8) + ' 🗳️', 'The people elected a new ruler: ' + m.slice(8) + ' 🗳️');
   if (m.startsWith('grant:')) return T('الدولة صرفت ' + m.slice(6) + ' عملة لكل مواطن 🪙', 'The state gave every citizen ' + m.slice(6) + ' coins 🪙');
   return m;
 }
@@ -242,19 +245,23 @@ document.head.appendChild(css);
 const btn = document.createElement('button'); btn.id = 'govBtn'; btn.innerHTML = '🏛️<small>' + T('الدولة', 'State') + '</small>'; btn.title = T('إدارة الدولة', 'Run the state');
 const P = document.createElement('div'); P.id = 'govP';
 document.body.append(btn, P);
-btn.onclick = () => { open = !open; P.classList.toggle('on', open); if (open) { tone(520, .12, 'triangle', .08); panel(); } };
+btn.onclick = () => { open = !open; P.classList.toggle('on', open); if (open) { tone(520, .12, 'triangle', .08); panel(); } else dropLive(); };
 function chips() {
   let c = document.getElementById('govChips'); if (!c) { c = document.createElement('div'); c.id = 'govChips'; document.body.appendChild(c); }
   c.innerHTML = Object.keys(S && S.laws || {}).filter(k => LAWS[k]).map(k => '<span>' + LAWS[k][0] + ' ' + T(LAWS[k][1], LAWS[k][2]) + (k === 'speed' ? ' ' + S.laws[k] : '') + '</span>').join('');
 }
-let selSlot = -1;
-function panel() {
+let selSlot = -1, live = null, liveTab = '';                  // live = the elections / relations screen, which refreshes itself
+function dropLive() { if (live) { live.stop(); live = null; } liveTab = ''; }
+function panel(poll) {
+  if (!open) dropLive();
   if (!open || !S) return;
+  if (poll && liveTab === tab && live) return;
+  dropLive();
   const can = !!S.can, tre = +S.treasury || 0, used = new Map((S.projects || []).map(p => [p.slot, p.kind]));
   if (selSlot < 0 || used.has(selSlot)) selSlot = [...SLOTS.keys()].find(i => !used.has(i)) ?? -1;
-  const tabs = [['build', '🏗️ ' + T('مشاريع', 'Projects')], ['laws', '⚖️ ' + T('قوانين', 'Laws')], ['budget', '📊 ' + T('ميزانية', 'Budget')], ['money', '🪙 ' + T('فلوس للناس', 'Money')], ['show', '🎆 ' + T('حركات', 'Shows')], ['report', '🧾 ' + T('تقرير', 'Report')]];
+  const tabs = [['build', '🏗️ ' + T('مشاريع', 'Projects')], ['laws', '⚖️ ' + T('قوانين', 'Laws')], ['budget', '📊 ' + T('ميزانية', 'Budget')], ['money', '🪙 ' + T('فلوس للناس', 'Money')], ['show', '🎆 ' + T('حركات', 'Shows')], ['vote', '🗳️ ' + T('انتخابات', 'Elections')], ['world', '🌍 ' + T('الدول', 'Countries')], ['report', '🧾 ' + T('تقرير', 'Report')]];
   let h = '<button class="x" id="gx">✕</button><h3>🏛️ ' + esc(S.name || '') + '</h3>' +
-    (demo ? '<div class="demo">🧪 ' + T('تجربة على جهازك: لما تشغّل ملف gov_state_v02.sql في Supabase، الخزينة والمباني والقوانين هتبقى حقيقية والكل هيشوفها.', 'Demo on this device: once gov_state_v02.sql runs in Supabase, the treasury, buildings and laws are real and everyone sees them.') + '</div>' : '') +
+    (demo ? '<div class="demo">🧪 ' + T('تجربة على جهازك: لما تشغّل ملف countries_v01.sql في Supabase، الخزينة والمباني والقوانين هتبقى حقيقية والكل هيشوفها.', 'Demo on this device: once countries_v01.sql runs in Supabase, the treasury, buildings and laws are real and everyone sees them.') + '</div>' : '') +
     '<div class="tr"><div class="kv"><small>' + T('خزينة الدولة', 'State treasury') + '</small><b>🏦 ' + fmt(tre) + '</b></div><div class="kv"><small>' + T('الحاكم', 'Ruler') + '</small><b style="font-size:15px">👑 ' + esc(S.ruler || '—') + '</b></div><div class="kv"><small>' + T('السكان', 'Citizens') + '</small><b>👥 ' + fmt(S.members) + '</b></div></div>' +
     (can ? '' : '<div class="demo" style="background:#1e293b">' + T('إنت شايف الدولة بس. الحاكم أو الأدمن هما اللي بيغيّروا.', 'You can look. Only the ruler or the admin can change things.') + '</div>') +
     '<div class="tabs">' + tabs.map(t => '<button data-t="' + t[0] + '"' + (tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>').join('') + '</div>';
@@ -263,6 +270,7 @@ function panel() {
       '<div class="grid">' + Object.entries(KINDS).map(([k, v]) => '<div class="card"><img src="../assets/models/gov/' + k + '.png" onerror="this.style.display=\'none\'" alt=""><b>' + T(v.ar, v.en) + '</b><small>' + T(v.fx[0], v.fx[1]) + '</small><button class="go" data-b="' + k + '"' + (!can || tre < v.p || selSlot < 0 ? ' disabled' : '') + '>🏦 ' + fmt(v.p) + '</button></div>').join('') + '</div>';
     if (can && used.size) h += '<p><small>' + T('تهدّ مبنى؟ بيرجعلك ربع تمنه.', 'Knock one down? You get a quarter back.') + '</small></p><div class="row">' + [...used].map(([s, k]) => '<button class="go red" data-d="' + s + '">💥 ' + T(KINDS[k].ar, KINDS[k].en) + ' #' + (s + 1) + '</button>').join('') + '</div>';
   } else if (tab === 'laws') {
+    if (S.tax != null) h += '<div class="law"><span class="e">💸</span><div><b>' + T('الضريبة', 'Tax') + ' <span id="txv">' + S.tax + '%</span> ' + T('في الأسبوع', 'a week') + '</b><small>' + T('ضريبة عالية تملا الخزينة، بس الناس بتزعل', 'A high tax fills the treasury, but people get upset') + '</small><input type="range" id="tx" min="0" max="20" value="' + S.tax + '" aria-label="' + T('الضريبة', 'Tax') + '"' + (S.can_tax ? '' : ' disabled') + '></div></div>';
     h += Object.entries(LAWS).map(([k, L]) => { const on = !!(S.laws || {})[k]; return '<div class="law"><span class="e">' + L[0] + '</span><div><b>' + T(L[1], L[2]) + '</b><small>' + T(L[3], L[4]) + '</small>' + (k === 'speed' ? '<input type="range" min="20" max="120" step="10" value="' + ((S.laws || {}).speed || 50) + '" id="spd"' + (can ? '' : ' disabled') + '>' : '') + '</div><button class="sw' + (on ? ' on' : '') + '" data-l="' + k + '"' + (can ? '' : ' disabled') + '></button></div>'; }).join('');
   } else if (tab === 'budget') {
     const b = S.budget || { army: 0, police: 0, health: 0, school: 0 }, tot = b.army + b.police + b.health + b.school;
@@ -275,6 +283,8 @@ function panel() {
   } else if (tab === 'show') {
     h += '<div class="grid">' + [['fireworks', '🎆', 'ألعاب نارية', 'Fireworks'], ['coins', '🪙', 'مطر عملات (شكل بس)', 'Coin rain (just for show)'], ['parade', '🥁', 'استعراض كائنات', 'Creature parade'], ['news', '📰', 'خبر عاجل', 'Breaking news']].map(([k, e, a, en]) => '<div class="card" style="align-items:center;text-align:center"><span style="font-size:38px">' + e + '</span><b>' + T(a, en) + '</b><button class="go blue" data-sh="' + k + '"' + (can ? '' : ' disabled') + '>' + T('شغّل للكل', 'Play for all') + '</button></div>').join('') + '</div>' +
       '<div class="row"><input type="text" id="msg" maxlength="120" placeholder="' + T('اكتب رسالة للشعب (اختياري)', 'A message to the people (optional)') + '"></div>';
+  } else if (tab === 'vote' || tab === 'world') {
+    h += '<div id="live"></div>';
   } else {
     const r = S.report || {};
     h += '<div class="tr"><div class="kv"><small>' + T('اتصرف على الناس (7 أيام)', 'Paid to people (7 days)') + '</small><b>' + fmt(r.paid_out) + '</b></div><div class="kv"><small>' + T('المشاريع', 'Projects') + '</small><b>' + fmt(r.projects_cost) + '</b></div><div class="kv"><small>' + T('الميزانية', 'Budget') + '</small><b>' + fmt(r.budget_spent) + '</b></div></div>' +
@@ -283,7 +293,9 @@ function panel() {
   }
   P.innerHTML = h;
   const $ = id => P.querySelector('#' + id);
-  $('gx').onclick = () => { open = false; P.classList.remove('on'); };
+  if ($('live') && window.DSNations) { liveTab = tab; live = tab === 'vote' ? DSNations.elections($('live'), { city: S.city || CITY }) : DSNations.world($('live'), {}); }
+  $('gx').onclick = () => { open = false; P.classList.remove('on'); dropLive(); };
+  const tx = $('tx'); if (tx) { tx.oninput = () => { $('txv').textContent = tx.value + '%'; }; tx.onchange = () => act('city_tax', { p_tax: +tx.value }, () => { S.tax = +tx.value; }).then(ok => ok && say('💸 ' + T('الضريبة بقت ', 'Tax is now ') + S.tax + '%')); }
   P.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; panel(); });
   P.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const i = +b.dataset.s; if (!used.has(i)) { selSlot = i; panel(); } });
   P.querySelectorAll('[data-b]').forEach(b => b.onclick = async () => {
@@ -310,7 +322,7 @@ async function loop(first) {
   await feed(); sync();
   if (S && !demo) for (const s of S.shows || []) { if (seen.has(s.id)) continue; seen.add(s.id); if (!first) play(s); }
   if (S) lastShow = Math.max(lastShow, +S.last_show || 0);
-  if (open) panel();
+  if (open) panel(true);
 }
 function wait() { if (root()) { loop(true); setInterval(() => { if (!document.hidden) loop(false); }, 9000); } else setTimeout(wait, 700); }
 wait();

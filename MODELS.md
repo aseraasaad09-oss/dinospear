@@ -2,7 +2,7 @@
 
 Made by `node tools/models_catalog.js`. The "Made with" column comes from the header inside each file.
 
-**410 models**, 41.6 MB, 190 with animations. Made with: Blender 410.
+**460 models**, 49.6 MB, 190 with animations. Made with: Blender 460.
 
 ## assets/models (4)
 
@@ -12,6 +12,19 @@ Made by `node tools/models_catalog.js`. The "Made with" column comes from the he
 | car_sedan.glb | Blender | 75 | 5 | 1980 |  |  |
 | car_taxi.glb | Blender | 103 | 5 | 2736 |  |  |
 | town_pin.glb | Blender | 40 | 13 | 778 |  |  |
+
+## assets/models/break (8)
+
+| Model | Made with | KB | Meshes | Triangles | Rig | Animations |
+|---|---|---|---|---|---|---|
+| barrel.glb | Blender | 143 | 11 | 4406 |  |  |
+| cone.glb | Blender | 65 | 7 | 1516 |  |  |
+| fence.glb | Blender | 151 | 15 | 2836 |  |  |
+| fruit.glb | Blender | 377 | 21 | 8900 |  |  |
+| hydrant.glb | Blender | 131 | 10 | 4050 |  |  |
+| kiosk.glb | Blender | 371 | 21 | 6854 |  |  |
+| mailbox.glb | Blender | 136 | 11 | 2462 |  |  |
+| trash.glb | Blender | 249 | 11 | 5597 |  |  |
 
 ## assets/models/chess (1)
 
@@ -55,10 +68,11 @@ Made by `node tools/models_catalog.js`. The "Made with" column comes from the he
 | tree.glb | Blender | 33 | 1 | 1148 |  |  |
 | zombie.glb | Blender | 150 | 1 | 6332 |  |  |
 
-## assets/models/gov (6)
+## assets/models/gov (7)
 
 | Model | Made with | KB | Meshes | Triangles | Rig | Animations |
 |---|---|---|---|---|---|---|
+| exchange.glb | Blender | 237 | 3 | 4322 |  |  |
 | hospital.glb | Blender | 43 | 27 | 676 |  |  |
 | monument.glb | Blender | 47 | 12 | 1082 |  |  |
 | park.glb | Blender | 73 | 25 | 1800 |  |  |
@@ -366,6 +380,52 @@ Made by `node tools/models_catalog.js`. The "Made with" column comes from the he
 | o160.glb | Blender | 9 | 4 | 170 |  |  |
 | o161.glb | Blender | 23 | 6 | 654 |  | StarAction |
 | o162.glb | Blender | 122 | 7 | 4704 |  |  |
+
+## assets/models/scenes (41)
+
+| Model | Made with | KB | Meshes | Triangles | Rig | Animations |
+|---|---|---|---|---|---|---|
+| a_camel.glb | Blender | 134 | 1 | 3896 | yes |  |
+| a_donkey.glb | Blender | 128 | 1 | 3736 | yes |  |
+| a_elephant.glb | Blender | 125 | 1 | 3630 | yes |  |
+| a_giraffe.glb | Blender | 132 | 1 | 3864 | yes |  |
+| a_horse.glb | Blender | 127 | 1 | 3730 | yes |  |
+| a_lion.glb | Blender | 231 | 1 | 6754 | yes |  |
+| a_rabbit.glb | Blender | 124 | 1 | 3586 | yes |  |
+| a_tiger.glb | Blender | 135 | 1 | 3908 | yes |  |
+| b_mosque.glb | Blender | 222 | 1 | 5384 |  |  |
+| b_pyramid.glb | Blender | 158 | 1 | 2820 |  |  |
+| p_astronaut.glb | Blender | 230 | 1 | 6630 | yes |  |
+| p_boy.glb | Blender | 198 | 1 | 5744 | yes |  |
+| p_chef.glb | Blender | 223 | 1 | 6416 | yes |  |
+| p_doctor.glb | Blender | 223 | 1 | 6412 | yes |  |
+| p_farmer.glb | Blender | 243 | 1 | 7100 | yes |  |
+| p_fireman.glb | Blender | 224 | 1 | 6478 | yes |  |
+| p_girl.glb | Blender | 217 | 1 | 6252 | yes |  |
+| p_grandma.glb | Blender | 221 | 1 | 6408 | yes |  |
+| p_grandpa.glb | Blender | 230 | 1 | 6598 | yes |  |
+| p_hero.glb | Blender | 231 | 1 | 6632 | yes |  |
+| p_king.glb | Blender | 250 | 1 | 7116 | yes |  |
+| p_knight.glb | Blender | 232 | 1 | 6666 | yes |  |
+| p_man.glb | Blender | 206 | 1 | 5908 | yes |  |
+| p_police.glb | Blender | 226 | 1 | 6436 | yes |  |
+| p_princess.glb | Blender | 234 | 1 | 6634 | yes |  |
+| p_teacher.glb | Blender | 225 | 1 | 6488 | yes |  |
+| p_thief.glb | Blender | 240 | 1 | 6884 | yes |  |
+| p_woman.glb | Blender | 211 | 1 | 6100 | yes |  |
+| t_bag.glb | Blender | 21 | 1 | 492 |  |  |
+| t_ball.glb | Blender | 38 | 1 | 1904 |  |  |
+| t_book.glb | Blender | 42 | 1 | 688 |  |  |
+| t_bread.glb | Blender | 50 | 1 | 1452 |  |  |
+| t_laptop.glb | Blender | 58 | 1 | 1000 |  |  |
+| t_money.glb | Blender | 44 | 1 | 816 |  |  |
+| t_phone.glb | Blender | 26 | 1 | 436 |  |  |
+| v_ambulance.glb | Blender | 93 | 6 | 2396 |  |  |
+| v_firetruck.glb | Blender | 158 | 8 | 4080 |  |  |
+| v_helicopter.glb | Blender | 37 | 3 | 972 |  |  |
+| v_police.glb | Blender | 90 | 6 | 2492 |  |  |
+| v_train.glb | Blender | 104 | 9 | 3008 |  |  |
+| v_tuktuk.glb | Blender | 55 | 4 | 1484 |  |  |
 
 ## assets/models/war (14)
 

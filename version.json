@@ -1,12 +1,20 @@
 {
- "v": "V136",
- "ver": "V2.43.0",
- "date": "2026-12-23",
+ "v": "V137",
+ "ver": "V2.44.0",
+ "date": "2026-12-26",
  "ar": [
-  "سهرة بقت معاك في كل صفحة: فانوس صغير على جنب الشاشة، وفي الألعاب بيوديك على نفس نوع اللعبة في سهرة وبيختفي لوحده. تقدر تقفله لحد بكرة"
+  "🎬 صانع المشاهد في الاستوديو: اكتب حكايتك بكلامك، والمجسمات تتحط وتتحرك لوحدها. أو حرّكها بإيدك وظبط وضعيتها. 142 مجسم و14 مكان",
+  "🎞️ زرار يجمع المشاهد في فيديو واحد بالصوت، وزرار يحوّل الحكاية للعبة بلينك أي حد يفتحه ويلعب",
+  "💥 حاجات بتتكسر في شوارع المدينة: كونز وبراميل وصناديق وحنفيات بتطلع مية، وعربية تسوقها",
+  "💱 كل دولة ليها عملة وسعر بيتغير، ومكتب صرافة في المدينة",
+  "🗳️ انتخابات تترشح وتصوّت فيها، ومعاهدات وتجارة بين الدول"
  ],
  "en": [
-  "Sahra is now on every page: a small lantern on the side, and inside games it leads to the same kind of game in Sahra, then leaves by itself. You can hide it until tomorrow"
+  "🎬 Scene maker in the Studio: write a story in your own words and the 3D models place themselves and act. Or move and pose them by hand. 142 models, 14 places",
+  "🎞️ One button joins the scenes into a video with sound, another turns the story into a game anyone can play from a link",
+  "💥 Things that break in the town streets: cones, barrels, crates and hydrants that spray water, and a car to drive",
+  "💱 Every country has its own currency with a changing rate, and an exchange office in town",
+  "🗳️ Elections you can run and vote in, plus treaties and trade between countries"
  ],
  "features": 1
 }
