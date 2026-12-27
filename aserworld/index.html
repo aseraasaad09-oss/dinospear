@@ -29,6 +29,9 @@ h2{font:400 27px var(--d);margin:0 0 8px}main ul{margin:0;padding-inline-start:2
 kbd{font:700 14px var(--f);background:#eef1ff;color:#151a33;border-radius:6px;padding:1px 9px;direction:ltr;display:inline-block}
 #game{position:fixed;inset:0;background:#0b0f24;display:none;z-index:10;touch-action:none}#game.on{display:block}#cv{width:100%;height:100%;display:block;outline:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#exit{position:absolute;z-index:2;top:calc(6px + env(safe-area-inset-top));left:61%;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(11,15,36,.62);color:#fff;font:700 15px/1 Tajawal,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#exit:hover{background:rgba(11,15,36,.9)}#exit.off{display:none}
+#bye{position:absolute;inset:0;z-index:3;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,22,.72);touch-action:manipulation}#bye.on{display:flex}#bye>div{width:min(360px,100%);padding:22px;border-radius:16px;background:#151b3a;color:#f1f5ff;text-align:center}#bye b{font-size:23px}#bye p{margin:4px 0 16px;color:#c3ccec}
+#bye button{width:100%;min-height:50px;border:0;border-radius:12px;font:700 18px Tajawal,system-ui,sans-serif;color:#fff;background:#6d4ee0;cursor:pointer}#bye #leave{margin-top:10px;background:#3a4270}
 </style>
 </head>
 <body>
@@ -61,7 +64,7 @@ kbd{font:700 14px var(--f);background:#eef1ff;color:#151a33;border-radius:6px;pa
   <li>عايزها برنامج على جهازك؟ <a href="../play/">نسخة التحميل</a></li></ul></section>
 </main>
 <div id="game"><canvas id="cv" tabindex="0"></canvas></div>
-<script src="play.js?v=V25b"></script>
+<script src="play.js?v=V25c"></script>
 <script src="../assets/js/ds_sahra.js?v=V01" defer></script>
 </body>
 </html>
