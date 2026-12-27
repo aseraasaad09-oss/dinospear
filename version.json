@@ -1,20 +1,18 @@
 {
- "v": "V137",
- "ver": "V2.44.0",
- "date": "2026-12-26",
+ "v": "V138",
+ "ver": "V2.45.0",
+ "date": "2026-12-27",
  "ar": [
-  "🎬 صانع المشاهد في الاستوديو: اكتب حكايتك بكلامك، والمجسمات تتحط وتتحرك لوحدها. أو حرّكها بإيدك وظبط وضعيتها. 142 مجسم و14 مكان",
-  "🎞️ زرار يجمع المشاهد في فيديو واحد بالصوت، وزرار يحوّل الحكاية للعبة بلينك أي حد يفتحه ويلعب",
-  "💥 حاجات بتتكسر في شوارع المدينة: كونز وبراميل وصناديق وحنفيات بتطلع مية، وعربية تسوقها",
-  "💱 كل دولة ليها عملة وسعر بيتغير، ومكتب صرافة في المدينة",
-  "🗳️ انتخابات تترشح وتصوّت فيها، ومعاهدات وتجارة بين الدول"
+  "👻 منطقة الرعب: 7 ألعاب جديدة، منها الباك رومز وتسقيفتين وصوت الترعة، بالـ3D والفلات والـ2D",
+  "♾️ اعمل عالم باك رومز مش بينتهي: ارسم منطقتك وهي تتكرر بستايلك، وكل صاحب ليك يعمل جزئه الخاص جواه",
+  "🔊 أصوات رعب من تسجيلات حقيقية، وكل وحش ليه خضّة مختلفة",
+  "🌍 الكوكب: عالم بحجم الأرض تتمشى فيه"
  ],
  "en": [
-  "🎬 Scene maker in the Studio: write a story in your own words and the 3D models place themselves and act. Or move and pose them by hand. 142 models, 14 places",
-  "🎞️ One button joins the scenes into a video with sound, another turns the story into a game anyone can play from a link",
-  "💥 Things that break in the town streets: cones, barrels, crates and hydrants that spray water, and a car to drive",
-  "💱 Every country has its own currency with a changing rate, and an exchange office in town",
-  "🗳️ Elections you can run and vote in, plus treaties and trade between countries"
+  "👻 Horror zone: 7 new games, with the Backrooms, Two Claps and The Canal Calls, in 3D, flat and 2D",
+  "♾️ Build a Backrooms world with no end: draw your area and it repeats in your style, and each friend can own a part of it",
+  "🔊 Scares made from real recordings, with a different one for every monster",
+  "🌍 The Planet: an Earth-sized world to explore"
  ],
  "features": 1
 }
