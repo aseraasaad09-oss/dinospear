@@ -1,0 +1,514 @@
+[
+ {
+  "id": "horus",
+  "ar": "حورس",
+  "en": "Horus",
+  "style": "hero",
+  "file": "horus.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|longtee,#234a8c,#1f2226|boots,#1f2226|falcon;collar;energy,#ffc14d;gloves,#1f2226|s||||,#4a2c18"
+ },
+ {
+  "id": "anubis",
+  "ar": "أنوبيس",
+  "en": "Anubis",
+  "style": "hero",
+  "file": "anubis.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|longtee,#1f2226,#1f2226|boots,#1f2226|jackal;plates,#2a2633,#f0bd3b;gloves,#1f2226|s||||,#4a2c18"
+ },
+ {
+  "id": "pharaoh",
+  "ar": "الفرعون",
+  "en": "The Pharaoh",
+  "style": "hero",
+  "file": "pharaoh.glb",
+  "look": "m|#c68c62|0|#241712|0|1|1|0|0|robe,#f4f1ea,|shoes,|nemes;collar;cape,#234a8c|s||||,#4a2c18"
+ },
+ {
+  "id": "fanous",
+  "ar": "عم فانوس",
+  "en": "Uncle Lantern",
+  "style": "hero",
+  "file": "fanous.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|robe,#5b4a86,|shoes,|lantern;fanous|s||||,#4a2c18"
+ },
+ {
+  "id": "knight",
+  "ar": "الفارس",
+  "en": "The Knight",
+  "style": "hero",
+  "file": "knight.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|longtee,#6f7f8c,#2b3448|boots,#3a3f4a|knight;plates;shield,#a5432f;gloves,#3a3f4a|s||||,#4a2c18"
+ },
+ {
+  "id": "ninja",
+  "ar": "النينجا",
+  "en": "The Ninja",
+  "style": "hero",
+  "file": "ninja.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|longtee,#1d2030,#1d2030|boots,#1d2030|ninja;sword;gloves,#1d2030|s||||,#4a2c18"
+ },
+ {
+  "id": "bint",
+  "ar": "بنت النيل",
+  "en": "Girl of the Nile",
+  "style": "hero",
+  "file": "bint.glb",
+  "look": "f|#e2b896|9|#1a1210|0|1|0.98|0|0|sweater,#38807c,#1f2226|boots,#1f2226|visor,#1b1f2b,#28d3ff;pads,#38807c,#e8bb4a;jet|s||||,#3f7a4a"
+ },
+ {
+  "id": "neon",
+  "ar": "نيون",
+  "en": "Neon",
+  "style": "hero",
+  "file": "neon.glb",
+  "look": "f|#e2b896|12|#ff5fb0|0|1|0.98|0|0|sweater,#2a1f4a,#1f2226|boots,#ff3d9a|visor;pads,#5b4a86,#ff3d9a;gloves,#1f2226|s||||,#4a2c18"
+ },
+ {
+  "id": "astro",
+  "ar": "رائد الفضا",
+  "en": "Astronaut",
+  "style": "hero",
+  "file": "astro.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|longtee,#f4f1ea,#e9edf2|boots,#e9edf2|astro;space;jet;gloves,#e9edf2|s||||,#3a6ea5"
+ },
+ {
+  "id": "robot",
+  "ar": "الروبوت",
+  "en": "The Robot",
+  "style": "hero",
+  "file": "robot.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|longtee,#dfe5ea,#6f7f8c|boots,#2a2f3a|robot;plates,#dfe5ea,#28d3ff;jet;gloves,#2a2f3a|s||||,#4a2c18"
+ },
+ {
+  "id": "mummy",
+  "ar": "المومياء",
+  "en": "The Mummy",
+  "style": "hero",
+  "file": "mummy.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|longtee,#e4d8b8,#d8cbb0|boots,#d8cbb0|mummy;gloves,#e4d8b8|s||||,#4a2c18"
+ },
+ {
+  "id": "fennec",
+  "ar": "الفنك",
+  "en": "Fennec",
+  "style": "hero",
+  "file": "fennec.glb",
+  "look": "f|#e2b896|7|#241712|0|1|0.98|0|0|sweater,#d9785a,#5a4a38|sneakers,|fennec;backpack,#2f6f8f;gloves,#e7b572|s||||,#4a2c18"
+ },
+ {
+  "id": "croc",
+  "ar": "التمساح",
+  "en": "The Crocodile",
+  "style": "hero",
+  "file": "croc.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|jacket,#4a3424,|boots,#4f8a3c|croc;sword;gloves,#4f8a3c|s||||,#4a2c18"
+ },
+ {
+  "id": "melon",
+  "ar": "البطيخة",
+  "en": "Watermelon",
+  "style": "hero",
+  "file": "melon.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|tee,#e8433f,#3f7a4a|sneakers,|melon;gloves,#3c8a3a|s||||,#4a2c18"
+ },
+ {
+  "id": "afrit",
+  "ar": "العفريت",
+  "en": "The Afrit",
+  "style": "hero",
+  "file": "afrit.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|jacket,#22262e,#1f2226|boots,#1f2226|oni;pads,#1f2226,#c4312f;gloves,#b3262e|s||||,#4a2c18"
+ },
+ {
+  "id": "cat",
+  "ar": "بسبس",
+  "en": "Basbas",
+  "style": "hero",
+  "file": "cat.glb",
+  "look": "f|#e2b896|7|#241712|0|1|0.98|0|0|sweater,#1f2226,#1f2226|boots,#1f2226|cat;pads,#38807c,#e8bb4a;gloves,#26222e|s||||,#4a2c18"
+ },
+ {
+  "id": "pirate",
+  "ar": "القرصان",
+  "en": "The Pirate",
+  "style": "hero",
+  "file": "pirate.glb",
+  "look": "m|#c68c62|-1|#241712|1|1|1|0|0|shirt,#f4f1ea,#3a2414|boots,#3a2414|bandana;sword;glasses|s||||,#4a2c18"
+ },
+ {
+  "id": "malika",
+  "ar": "الملكة",
+  "en": "The Queen",
+  "style": "hero",
+  "file": "malika.glb",
+  "look": "f|#d8a67f|7|#241712|0|1|0.98|0|0|robe,#8d2f4a,|flats,|crown;hijab,#ece3d2;collar|s||||,#4a2c18"
+ },
+ {
+  "id": "omar",
+  "ar": "عمر",
+  "en": "Omar",
+  "style": "human",
+  "file": "omar.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|tee,#2f6f8f,|sneakers,||||||,#4a2c18"
+ },
+ {
+  "id": "nour",
+  "ar": "نور",
+  "en": "Nour",
+  "style": "human",
+  "file": "nour.glb",
+  "look": "f|#e2b896|7|#241712|0|1|0.98|0|0|sweater,#5b4a86,#2b3448|sneakers,|hijab,#ece3d2|||||,#4a2c18"
+ },
+ {
+  "id": "karim",
+  "ar": "كريم",
+  "en": "Karim",
+  "style": "human",
+  "file": "karim.glb",
+  "look": "m|#e2b896|6|#53341d|1|1|1|0|0|jacket,#3a3f2f,|boots,|shades|||||,#5b5a2c"
+ },
+ {
+  "id": "salma",
+  "ar": "سلمى",
+  "en": "Salma",
+  "style": "human",
+  "file": "salma.glb",
+  "look": "f|#e2b896|9|#53341d|1|1|0.98|0|0|jeans,#c79a3a,|sneakers,|backpack,#2f6f8f|||||,#3f7a4a"
+ },
+ {
+  "id": "hassan",
+  "ar": "الحاج حسن",
+  "en": "Hagg Hassan",
+  "style": "human",
+  "file": "hassan.glb",
+  "look": "m|#c68c62|0|#a8a29a|3|1|1|0|0.025|robe,#c9d3da,|shoes,|turban;reading|||||,#4a2c18"
+ },
+ {
+  "id": "umm",
+  "ar": "أم أحمد",
+  "en": "Umm Ahmed",
+  "style": "human",
+  "file": "umm.glb",
+  "look": "f|#d8a67f|7|#241712|3|1|0.98|0|0|sweater,#25232b,#25232b|flats,|hijab,#7a3b52|||||,#4a2c18"
+ },
+ {
+  "id": "youssef",
+  "ar": "يوسف",
+  "en": "Youssef",
+  "style": "human",
+  "file": "youssef.glb",
+  "look": "m|#5f3a22|4|#1a1210|4|1|1|0|0|sweater,#c79a3a,#3a3a40|runners,|phones,#1f2226|||||,#4a2c18"
+ },
+ {
+  "id": "mariam",
+  "ar": "مريم",
+  "en": "Mariam",
+  "style": "human",
+  "file": "mariam.glb",
+  "look": "f|#85532f|4|#1a1210|4|1|0.98|0|0|sweater,#d9785a,#2b3448|boots,|hoops|||||,#4a2c18"
+ },
+ {
+  "id": "doctor",
+  "ar": "الدكتور",
+  "en": "The Doctor",
+  "style": "human",
+  "file": "doctor.glb",
+  "look": "m|#d8a67f|2|#2e1c12|0|1|1|0|0|shirt,#f4f1ea,#2b3448|shoes,|glasses;maskmed|||||,#4a2c18"
+ },
+ {
+  "id": "mudir",
+  "ar": "المدير",
+  "en": "The Manager",
+  "style": "human",
+  "file": "mudir.glb",
+  "look": "m|#d8a67f|6|#241712|1|1|1|0|0|suit,#23262e,#23262e|shoes,|watch|||||,#4a2c18"
+ },
+ {
+  "id": "osta",
+  "ar": "الأسطى",
+  "en": "The Craftsman",
+  "style": "human",
+  "file": "osta.glb",
+  "look": "m|#a86f49|3|#241712|2|1|1|0|0|work,#3a6ea5,#3a6ea5|boots,|cap,#e0a030;gloves,#b9a27c|||||,#4a2c18"
+ },
+ {
+  "id": "laila",
+  "ar": "ليلى",
+  "en": "Laila",
+  "style": "human",
+  "file": "laila.glb",
+  "look": "f|#e2b896|12|#2e1c12|1|1|0.98|0|0|fsuit,#2b3a55,#2b3a55|shoes,|pearls;round|||||,#4a2c18"
+ },
+ {
+  "id": "captain",
+  "ar": "الكابتن",
+  "en": "The Coach",
+  "style": "human",
+  "file": "captain.glb",
+  "look": "m|#c68c62|3|#241712|0|1|1|0|0|polo,#a5432f,#1f2226|runners,|medal;cap,#a5432f|||||,#4a2c18"
+ },
+ {
+  "id": "hagar",
+  "ar": "هاجر",
+  "en": "Hagar",
+  "style": "human",
+  "file": "hagar.glb",
+  "look": "f|#c68c62|7|#241712|2|1|0.98|0|0|robe,#2f4148,|sneakers,|hijab,#8fb3a8;backpack,#a5432f|||||,#4a2c18"
+ },
+ {
+  "id": "b-ali",
+  "ar": "علي",
+  "en": "Ali",
+  "style": "blocks",
+  "file": "b-ali.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|tee,,|sneakers,||b|#d8a67f,#241712,#2f6f8f,#2b3448,#1d1a1a,#4a2c18|tee|1111111111111111100000010000000002c00c20000000000033330000000000"
+ },
+ {
+  "id": "b-mona",
+  "ar": "منى",
+  "en": "Mona",
+  "style": "blocks",
+  "file": "b-mona.glb",
+  "look": "f|#e2b896|7|#2e1c12|0|1|1|0|0|sweater,,|sneakers,||b|#e2b896,#2e1c12,#5b4a86,#2b3448,#1d1a1a,#4a2c18|abaya;hijab#ece3d2|1111111111111111100000010000000002c00c20000000000033330000000000"
+ },
+ {
+  "id": "b-ziko",
+  "ar": "زيكو",
+  "en": "Ziko",
+  "style": "blocks",
+  "file": "b-ziko.glb",
+  "look": "m|#c68c62|5|#1a1210|0|1|1|0|0|tee,,|sneakers,||b|#c68c62,#1a1210,#c4312f,#f4f1ea,#1f2226,#3a2315|jersey|111111111111111110000001000000000cc00cc0000000000033330000322300"
+ },
+ {
+  "id": "b-dj",
+  "ar": "دي جي",
+  "en": "DJ",
+  "style": "blocks",
+  "file": "b-dj.glb",
+  "look": "m|#a86f49|4|#241712|0|1|1|0|0|tee,,|sneakers,||b|#a86f49,#241712,#5b4a86,#1f2226,#f4f1ea,#3a6ea5|hood;phones#ffb52e|111111111111111110000001cccccccc0cc00cc0000000000033330000000000"
+ },
+ {
+  "id": "b-farida",
+  "ar": "فريدة",
+  "en": "Farida",
+  "style": "blocks",
+  "file": "b-farida.glb",
+  "look": "f|#e2b896|10|#8d3a22|0|1|1|0|0|sweater,,|sneakers,||b|#e2b896,#8d3a22,#e8bb4a,#3a6ea5,#c4312f,#3f7a4a|overall|1111111111111111100000010000000002c00cc0000000000033330000000000"
+ },
+ {
+  "id": "b-king",
+  "ar": "الملك",
+  "en": "The King",
+  "style": "blocks",
+  "file": "b-king.glb",
+  "look": "m|#d8a67f|6|#53341d|0|1|1|0|0|tee,,|sneakers,||b|#d8a67f,#53341d,#8d2f4a,#5b2036,#3a2414,#4a2c18|suit;crown;cape#c4312f|1111111111111111100000010000000002c00c20000000000033330000000000"
+ },
+ {
+  "id": "b-knight",
+  "ar": "فارس",
+  "en": "Knight",
+  "style": "blocks",
+  "file": "b-knight.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|tee,,|sneakers,||b|#d8a67f,#241712,#8fa0b2,#3a3f4a,#2a2f3a,#4a2c18|armor;knight;blade#dfe5ea|1111111111111111100000010000000002c00c20000000000033330000000000"
+ },
+ {
+  "id": "b-ninja",
+  "ar": "نينجا",
+  "en": "Ninja",
+  "style": "blocks",
+  "file": "b-ninja.glb",
+  "look": "m|#d8a67f|5|#15131a|0|1|1|0|0|tee,,|sneakers,||b|#d8a67f,#15131a,#1d2030,#c4312f,#15131a,#20130c|ninja;blade#9fe3ff|1111111111111111100000010000000002c00c20000000000033330000000000"
+ },
+ {
+  "id": "b-astro",
+  "ar": "رائد فضا",
+  "en": "Astronaut",
+  "style": "blocks",
+  "file": "b-astro.glb",
+  "look": "f|#e2b896|11|#53341d|0|1|1|0|0|sweater,,|sneakers,||b|#e2b896,#53341d,#f3f5f8,#ff9d3a,#ff9d3a,#3a6ea5|astro;astro;pack#dfe5ea|1111111111111111100000010000000002c00c20000000000033330000000000"
+ },
+ {
+  "id": "b-robot",
+  "ar": "روبوت",
+  "en": "Robot",
+  "style": "blocks",
+  "file": "b-robot.glb",
+  "look": "m|#dfe5ea|0|#6f7f8c|0|1|1|0|0|tee,,|sneakers,||b|#dfe5ea,#6f7f8c,#dfe5ea,#6f7f8c,#2a2f3a,#28d3ff|metal;robot|dddddddddddddddddccccccddc6cc6cddc6cc6cddccccccddc6666cddddddddd"
+ },
+ {
+  "id": "b-panda",
+  "ar": "باندا",
+  "en": "Panda",
+  "style": "blocks",
+  "file": "b-panda.glb",
+  "look": "m|#f4f1ea|0|#23202a|0|1|1|0|0|tee,,|sneakers,||b|#f4f1ea,#23202a,#f4f1ea,#23202a,#23202a,#20130c|tee;bears#23202a|22222222222222222cc22cc2cc2cc2cccc2cc2cc2222d222222cc22222222222"
+ },
+ {
+  "id": "b-zombie",
+  "ar": "زومبي",
+  "en": "Zombie",
+  "style": "blocks",
+  "file": "b-zombie.glb",
+  "look": "m|#8fbf5f|5|#3f5a2a|0|1|1|0|0|tee,,|sneakers,||b|#8fbf5f,#3f5a2a,#4a5a6f,#4a3a2c,#2a2018,#20130c|stripe|0000000007700000000000000000000002c00c200000070000cccc0000c2cc00"
+ },
+ {
+  "id": "b-pharaoh",
+  "ar": "فرعون",
+  "en": "Pharaoh",
+  "style": "blocks",
+  "file": "b-pharaoh.glb",
+  "look": "m|#c68c62|0|#1a1210|0|1|1|0|0|tee,,|sneakers,||b|#c68c62,#1a1210,#f4f1ea,#f0bd3b,#f0bd3b,#4a2c18|galabeya;nemes|1111111111111111100000010000000002c00c20000000000033330000000000"
+ },
+ {
+  "id": "b-lantern",
+  "ar": "فانوس",
+  "en": "Lantern",
+  "style": "blocks",
+  "file": "b-lantern.glb",
+  "look": "m|#d8a67f|0|#241712|0|1|1|0|0|tee,,|sneakers,||b|#d8a67f,#241712,#d9662b,#5b2f1c,#3a2414,#20130c|jacket;lantern|1111111111111111100000010000000002c00c20000000000033330000000000"
+ },
+ {
+  "id": "b-bones",
+  "ar": "عضمة",
+  "en": "Bones",
+  "style": "blocks",
+  "file": "b-bones.glb",
+  "look": "m|#f4f1ea|0|#15131a|0|1|1|0|0|tee,,|sneakers,||b|#f4f1ea,#15131a,#1d1b24,#1d1b24,#1d1b24,#15131a|bones|2222222222222222222222222cc22cc22cc22cc2222cc222222222222c2c2c2c"
+ },
+ {
+  "id": "b-angel",
+  "ar": "ملاك",
+  "en": "Angel",
+  "style": "blocks",
+  "file": "b-angel.glb",
+  "look": "f|#f3d2b0|13|#e8c56a|0|1|1|0|0|sweater,,|sneakers,||b|#f3d2b0,#e8c56a,#f4f1ea,#e6b7a8,#f0bd3b,#3a6ea5|dress;wings#f4f1ea|1111111111111111110000110000000002c00c20044004400003300000000000"
+ },
+ {
+  "id": "v-sayed",
+  "ar": "سيد",
+  "en": "Sayed",
+  "style": "pixel",
+  "file": "v-sayed.glb",
+  "look": "m|#c68c62|4|#1a1210|0|1|1|0|0|tee,,|sneakers,||v|#c68c62,#1a1210,#e0a030,#6b2f3a,#f4f1ea,#20130c|stripe;scarf#8d2f4a|111111111111111110000001000000000cc00cc0000000000033330000322300"
+ },
+ {
+  "id": "v-hana",
+  "ar": "هنا",
+  "en": "Hana",
+  "style": "pixel",
+  "file": "v-hana.glb",
+  "look": "f|#d8a67f|10|#1a1210|0|1|1|0|0|sweater,,|sneakers,||v|#d8a67f,#1a1210,#7a4fb0,#e6b7a8,#f4f1ea,#4a2c18|dress;bears#e6b7a8|1111111111111111100000010000000002c00c20000000000033330000000000"
+ },
+ {
+  "id": "v-amina",
+  "ar": "أمينة",
+  "en": "Amina",
+  "style": "pixel",
+  "file": "v-amina.glb",
+  "look": "f|#d8a67f|7|#2e1c12|0|1|1|0|0|sweater,,|sneakers,||v|#d8a67f,#2e1c12,#2f4148,#2b3448,#1d1a1a,#4a2c18|abaya;khimar#8fb3a8|1111111111111111100000010000000002c00c20000000000033330000000000"
+ },
+ {
+  "id": "v-miner",
+  "ar": "المنجّم",
+  "en": "The Miner",
+  "style": "pixel",
+  "file": "v-miner.glb",
+  "look": "m|#c68c62|0|#241712|0|1|1|0|0|tee,,|sneakers,||v|#c68c62,#241712,#e0a030,#3a5a8a,#5a3a22,#20130c|overall;cap#e8bb4a;pack#6b4a26|1111111111111111100000010000000002c00c2000000000d033330ddddddddd"
+ },
+ {
+  "id": "v-diamond",
+  "ar": "الكريستال",
+  "en": "Crystal",
+  "style": "pixel",
+  "file": "v-diamond.glb",
+  "look": "m|#a86f49|6|#1a1210|0|1|1|0|0|tee,,|sneakers,||v|#a86f49,#1a1210,#9a6bd8,#3a2a66,#f0bd3b,#20130c|armor;blade#ff9de0;wings#c9a8ff|1111111111111111100000010000000002c00c20000000000033330000000000"
+ },
+ {
+  "id": "v-knight",
+  "ar": "حارس الدهب",
+  "en": "Gold Guard",
+  "style": "pixel",
+  "file": "v-knight.glb",
+  "look": "m|#c68c62|3|#1a1210|0|1|1|0|0|tee,,|sneakers,||v|#c68c62,#1a1210,#e0b040,#6a4a2a,#3a2414,#20130c|armor;cape#8d2036;crown|1111111111111111100000010000000002c00c20000000000033330000000000"
+ },
+ {
+  "id": "v-zombie",
+  "ar": "زومبي",
+  "en": "Zombie",
+  "style": "pixel",
+  "file": "v-zombie.glb",
+  "look": "m|#a9c98a|5|#5b3a6b|0|1|1|0|0|tee,,|sneakers,||v|#a9c98a,#5b3a6b,#d9785a,#5a4a38,#2a2018,#15131a|jacket|0000000007700000000000000000000002c00c200000070000cccc0000c2cc00"
+ },
+ {
+  "id": "v-bones",
+  "ar": "هيكل",
+  "en": "Skeleton",
+  "style": "pixel",
+  "file": "v-bones.glb",
+  "look": "m|#e4e2da|0|#15131a|0|1|1|0|0|tee,,|sneakers,||v|#e4e2da,#15131a,#1d1b24,#1d1b24,#1d1b24,#15131a|bones|2222222222222222222222222cc22cc22cc22cc2222cc222222222222c2c2c2c"
+ },
+ {
+  "id": "v-mummy",
+  "ar": "مومياء",
+  "en": "Mummy",
+  "style": "pixel",
+  "file": "v-mummy.glb",
+  "look": "m|#e4d8b8|0|#c9b98c|0|1|1|0|0|tee,,|sneakers,||v|#e4d8b8,#c9b98c,#e4d8b8,#d8cbb0,#c9b98c,#7dff6a|wraps|22222222dddddddd22222222ccccccccc7cccc7c22222222dddddddd22222222"
+ },
+ {
+  "id": "v-robot",
+  "ar": "روبوت",
+  "en": "Robot",
+  "style": "pixel",
+  "file": "v-robot.glb",
+  "look": "m|#b9c2cc|0|#6f7f8c|0|1|1|0|0|tee,,|sneakers,||v|#b9c2cc,#6f7f8c,#b9c2cc,#6f7f8c,#2a2f3a,#28d3ff|metal;horns#ff5a4a|dddddddddddddddddccccccddc6cc6cddc6cc6cddccccccddc6666cddddddddd"
+ },
+ {
+  "id": "v-cat",
+  "ar": "قطة",
+  "en": "Cat",
+  "style": "pixel",
+  "file": "v-cat.glb",
+  "look": "f|#8a8a92|-1|#5a5a64|0|1|1|0|0|sweater,,|sneakers,||v|#8a8a92,#5a5a64,#e6b7a8,#5b4a86,#f4f1ea,#20130c|dress;ears#5a5a64|000000000d0dd0d0000000000000000007c00c7000000000000ee00000cccc00"
+ },
+ {
+  "id": "v-panda",
+  "ar": "باندا",
+  "en": "Panda",
+  "style": "pixel",
+  "file": "v-panda.glb",
+  "look": "m|#f4f1ea|0|#23202a|0|1|1|0|0|tee,,|sneakers,||v|#f4f1ea,#23202a,#3f7a4a,#23202a,#23202a,#20130c|hood;bears#23202a|22222222222222222cc22cc2cc2cc2cccc2cc2cc2222d222222cc22222222222"
+ },
+ {
+  "id": "v-ninja",
+  "ar": "نينجا أحمر",
+  "en": "Red Ninja",
+  "style": "pixel",
+  "file": "v-ninja.glb",
+  "look": "m|#d8a67f|5|#15131a|0|1|1|0|0|tee,,|sneakers,||v|#d8a67f,#15131a,#a5262e,#1d2030,#15131a,#20130c|ninja;blade|1111111111111111100000010000000002c00c20000000000033330000000000"
+ },
+ {
+  "id": "v-steam",
+  "ar": "المخترع",
+  "en": "The Inventor",
+  "style": "pixel",
+  "file": "v-steam.glb",
+  "look": "m|#e2b896|5|#8d3a22|0|1|1|0|0|tee,,|sneakers,||v|#e2b896,#8d3a22,#6b4a26,#3a2414,#2a1a10,#20130c|jacket;pack#8a5a2b|111111111111111110000001ddddddddd66dd66dd6cddc6d0dd00dd000333300"
+ },
+ {
+  "id": "v-fanboy",
+  "ar": "كابتن بكسل",
+  "en": "Captain Pixel",
+  "style": "pixel",
+  "file": "v-fanboy.glb",
+  "look": "m|#a86f49|4|#1a1210|0|1|1|0|0|tee,,|sneakers,||v|#a86f49,#1a1210,#c4312f,#f4f1ea,#f4f1ea,#20130c|jersey;phones|111111111111111110000001000000000cc00cc0000000000033330000322300"
+ },
+ {
+  "id": "v-dragon",
+  "ar": "التنين",
+  "en": "The Dragon",
+  "style": "pixel",
+  "file": "v-dragon.glb",
+  "look": "m|#c4312f|-1|#7a1c1c|0|1|1|0|0|tee,,|sneakers,||v|#c4312f,#7a1c1c,#7a1c1c,#4a1212,#2a0b0e,#ffb52e|armor;horns#f0bd3b;wings#c4312f|1111111111111111100000010000000002c00c20000000000033330000000000"
+ }
+]
