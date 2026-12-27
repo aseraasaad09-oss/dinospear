@@ -2,6 +2,7 @@
    A game (games.js) gives a level (M) and a few functions; this file runs it. */
 import { World, THREE, lerp, clamp } from './world.js';
 import * as SND from './sound.js';
+import { Fear } from './fear.js';
 
 const hyp = Math.hypot, TAU = Math.PI * 2, angd = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 const _q = new THREE.Quaternion(), _e = new THREE.Euler();
@@ -72,12 +73,12 @@ export class Game {
   }
   async start(def, args) {
     this.stop(); this.def = def; this.args = args; let M = this.M = def.level(args, this); this.mons = []; this.items = []; this.doors = []; this.uses = []; this.say_ = {}; this.over = false; this.hard = args.hard || 1; this.showAll = false; this.camera = null; this.chased = 0; this.got = {};
-    await this.W.load([...(def.kinds || []), ...(M.kinds || []), 'hand']); if (M.world) M = this.M = M.world.first(this); this.W.fx.dark = 1; Object.assign(this.W.fx, { fear: 0, red: 0, camera: 0, vhs: M.vhs || 0, grade: M.grade || [1, 1, 1] });
+    await this.W.load([...(def.kinds || []), ...(M.kinds || []), 'hand']); this.mug_ = null; for (const k of def.kinds || []) this.W.loadFace(k).catch(() => {}); if (M.world) M = this.M = M.world.first(this); this.W.fx.dark = 1; Object.assign(this.W.fx, { fear: 0, red: 0, camera: 0, vhs: M.vhs || 0, grade: M.grade || [1, 1, 1] });
     this.grid(); this.W.build(M); this.hero = this.W.hero(); const s = M.start;
     this.P = { x: s.x, z: s.z, yaw: s.yaw || 0, pitch: 0, y: 1.62, gy: 0, vx: 0, vz: 0, r: Math.min(0.27, M.S * 0.24 + 0.08), st: 1, light: M.torch !== false, torch: M.torch !== false, bat: 1, crouch: false, hid: null, noise: 0, bob: 0, san: 1, roll: 0 };
     this.hands(); for (const p of M.items || []) this.addItem(p); for (const d of M.doors || []) this.addDoor(d); for (const u of M.uses || []) this.uses.push(u); for (const m of M.monsters || []) this.spawn(m.k, m.x, m.z, m.o);
     this.t0 = 0; this.on = true; this.paused = false; SND.init(); SND.loop('hum', M.hum ?? 0.12); SND.loop('drone', M.drone ?? 0.3, M.root || 55); if (M.wind) SND.loop('wind', M.wind); if (M.waterSnd) SND.loop('water', M.waterSnd); SND.ear.wall = (x, z) => !this.los(this.P.x, this.P.z, x, z);
-    def.start && def.start(this); this.last = performance.now(); if (!this.raf) this.loop();
+    def.start && def.start(this); this.fear = new Fear(this); this.last = performance.now(); if (!this.raf) this.loop();
   }
   loop() { this.raf = requestAnimationFrame(() => this.loop()); const n = performance.now(); let dt = Math.min(0.05, (n - this.last) / 1000); const real = n - this.last; this.last = n; if (!this.on || this.paused || this.manual) return; this.autoQ(real); this.step(dt); this.W.render(this.T); }
   autoQ(ms) { if (document.hidden || ms > 400) return; this.slow = lerp(this.slow, ms, 0.03); if (++this.nf > 150 && this.slow > 34 && this.W.scale > 0.55) { this.W.scale = Math.max(0.5, this.W.scale - 0.15); this.W.resize(); this.nf = 60; this.slow = 20; } }
@@ -139,10 +140,12 @@ export class Game {
     for (const it of this.items) { if (it.got) continue; if (!it.still) { it.m.rotation.y = T * 1.4 + it.x; it.m.position.y = it.y + Math.sin(T * 2.2 + it.x) * 0.05; it.m.material.uniforms.uEmis.value = 0.35 + 0.2 * Math.sin(T * 3); } if (!this.over && !it.lock && !P.hid && hyp(it.x - P.x, it.z - P.z) < (it.reach || 0.95) && this.los(P.x, P.z, it.x, it.z)) this.take(it); }
     for (const d of this.doors) if (d.open && (d.a || 0) < 1.75) { d.a = Math.min(1.75, (d.a || 0) + dt * 2.4); d.m.rotation.y = d.a; }
     if (!this.over) { this.def.tick && this.def.tick(this, dt, T); if (this.over) return; this.useCheck(); }
-    if (near < 9) { this.hb = (this.hb || 0) - dt; if (this.hb < 0) { this.hb = lerp(0.42, 1.1, clamp((near - 1.5) / 7, 0, 1)); SND.play('beat', null, clamp(1.2 - near / 9, 0.15, 1)); } }
-    if (!this.over && this.def.far !== false) { this.farT = (this.farT ?? 9) - dt; if (this.farT < 0) { this.farT = 11 + Math.random() * 20; const F = M.water && Math.random() < 0.5 ? ['drip'] : this.def.far || ['slam', 'knock', 'metal', 'boom', 'creak', 'creak', 'drip', 'scream'], a = Math.random() * TAU, d = 9 + Math.random() * 9; SND.play('far_' + F[Math.random() * F.length | 0], { x: P.x + Math.sin(a) * d, z: P.z + Math.cos(a) * d }, 0.9); } }   // something, somewhere in the building
+    const real = this.mons.filter((m) => !m.fk && m.fade > 0.3 && m.st !== 'off'), hunt = real.some((m) => m.st === 'chase'), known = hunt || this.def.noisebar || real.some((m) => m.dist() < 9 && this.los(m.x, m.z, P.x, P.z));
+    if (near < 9 && known) { this.hb = (this.hb || 0) - dt; if (this.hb < 0) { this.hb = lerp(0.42, 1.1, clamp((near - 1.5) / 7, 0, 1)); SND.play('beat', null, clamp(1.2 - near / 9, 0.15, 1)); } }   // your heart only knows what you know…
+    const hush = !this.over && near < 6 && !known; if (hush !== !!this.hush && !this.fear.run) { this.hush = hush; SND.duck(hush ? 0.25 : 1, 1.5); }   // …but if the room goes silent, something is close
+    if (!this.over) this.fear.tick(dt);
     const f = W.fx, chase = this.mons.some((m) => m.st === 'chase' && m.fade > 0.3); f.kick = Math.max(0, (f.kick || 0) - dt * 1.2); f.fear = lerp(f.fear, clamp((1 - near / 7) * 0.6 + (chase ? 0.35 : 0) + (1 - P.san) * 0.55 + f.kick * 0.8, 0, 1.2) * (this.opt.calm ? 0.35 : 1), 0.06); SND.loop('static', clamp((0.42 - P.san) * 0.35, 0, 0.14));
-    W.U.uGlow.value = (M.glow ?? 0.035) * (P.hid ? 0.4 : 1) * (W.mode === '3d' ? 1 : 2.4); const tc = P.light && P.torch && !P.hid ? (P.bat < 0.12 && Math.sin(T * 31) > 0.3 ? 0.15 : 1) * (M.torchI || 2.5) : 0; W.U.uFC.value.set(tc, tc * 0.93, tc * 0.78);
+    W.U.uGlow.value = (M.glow ?? 0.035) * this.fear.glow * (P.hid ? 0.4 : 1) * (W.mode === '3d' ? 1 : 2.4); const tc = P.light && P.torch && !P.hid ? (P.bat < 0.12 && Math.sin(T * 31) > 0.3 ? 0.15 : 1) * (M.torchI || 2.5) * this.fear.torch * (this.fear.lv > 0.75 && !this.fear.run && Math.sin(T * 23) + Math.sin(T * 7.7) > 1.75 ? 0.35 : 1) : 0; W.U.uFC.value.set(tc, tc * 0.93, tc * 0.78); if (this.fear.flash) W.U.uFC.value.set(2.6, 2, 1.7);
     W.tickLamps(T); if (W.waterM) W.waterM.position.y = (M.waterY ?? 0.18) + Math.sin(T * 0.8) * 0.012; W.place(P); this.hero.set(P, T, P.sp > 0.4); this.hero.m.visible = this.hero.m.visible && !P.hid; this.handAnim(dt); this.hud.frame(this);
   }
   handAnim(dt) { this.clapT = Math.max(0, this.clapT - dt); const v = this.clapT > 0 && this.W.mode === '3d'; this.hd.visible = v; if (!v) return; const k = this.clapT / 0.28, o = 0.04 + 0.2 * Math.abs(Math.cos((1 - k) * Math.PI * 0.95 + 0.4)); for (const [h, s] of [[this.hR, 1], [this.hL, -1]]) { h.position.set(s * o, -0.21 - k * 0.02, -0.42); h.rotation.set(-0.35, s * -0.5 * 0, s * -(0.1 + o * 1.3)); } }
@@ -179,12 +182,39 @@ export class Game {
   }
   hideIn(u) { const P = this.P; if (this.mons.some((m) => m.st === 'chase' && m.lost < 0.4 && m.dist() < 6)) { this.say('watched'); return; } P.hid = u; P.back = [P.x, P.z]; u.ix = u.x; u.iz = u.z; SND.play('door', null, 0.5); if (this.W.mode === '3d') P.yaw = u.yaw ?? P.yaw; }
   unhide() { const P = this.P; [P.x, P.z] = P.back; P.hid = null; SND.play('door', null, 0.5); }
-  take(it) { it.got = true; if (it.key) this.M.world.taken.add(it.key); it.m.visible = false; it.b.visible = false; this.got[it.k] = (this.got[it.k] || 0) + 1; SND.play('pick'); if (it.k === 'bottle') { this.P.san = Math.min(1, this.P.san + 0.45); this.P.st = 1; this.say('drink'); } this.def.item && this.def.item(this, it); this.hud.count(this); }
+  take(it) { it.got = true; if (it.key) this.M.world.taken.add(it.key); it.m.visible = false; it.b.visible = false; this.got[it.k] = (this.got[it.k] || 0) + 1; SND.play('pick'); if (it.k === 'bottle') { this.P.san = Math.min(1, this.P.san + 0.45); this.P.st = 1; this.say('drink'); } this.def.item && this.def.item(this, it); if (this.t0 > 15 && Math.random() < 0.4) this.fear.soon(1 + Math.random() * 2.5); this.hud.count(this); }
   scareFx() { if (!this.opt.calm) this.W.fx.kick = 1; SND.play('sting'); }
+  /* puts a face in front of your eyes. size < 1 makes it smaller AND nearer: it looks the same but no wall can cover it */
+  loom(m, yaw, d, t, size = 1) {
+    const P = this.P, V = this._v || (this._v = new THREE.Vector3()); m.g.visible = true; m.fade = 1; m.mat.uniforms.uFade.value = 1; m.mat.transparent = false; m.mat.uniforms.uEmis.value = 0.5; m.g.scale.setScalar(size); m.sh.visible = false; const ex = P.x, ey = P.y, ez = P.z, tx = ex - Math.sin(yaw) * d * size, tz = ez - Math.cos(yaw) * d * size;
+    if (d < 1.05) {   // near enough: the real face
+      if (!this.mug_ || this.mug_.k !== m.kind) { this.unmask(); const f = this.W.mug(m.kind); if (f) this.mug_ = { k: m.kind, f, t0: t, tilt: (Math.random() - 0.5) * 0.7, u: f.material.uniforms, bad: 1 }; }
+      if (this.mug_) {
+        const { f, u, tilt } = this.mug_, q = Math.max(0.22, d * 0.43), n = this.mug_.n = (this.mug_.n || 0) + 1, a = Math.min(1, n / 9), j = () => (Math.random() - 0.5) * 0.03; m.g.visible = false; f.visible = true; f.position.set(ex - Math.sin(yaw) * q, ey + 0.012 + P.pitch * q + j() * 0.4, ez - Math.cos(yaw) * q); f.rotation.set(-0.12 + j(), yaw + j() * 2, tilt * a + j() * 1.5, 'YXZ');
+        u.uT.value = t; u.uJaw.value = 0.25 + 0.95 * a + 0.12 * Math.sin(t * 3); u.uBad.value = n % 11 < 3 ? 1 : 0.15; u.uLit.value = n % 13 === 6 ? 0.15 : 1; u.uSide.value = tilt < 0 ? 1 : -1; return;
+      }
+    }
+    m.x = tx; m.z = tz; m.yaw = yaw; m.y = 0; m.frozen = false; m.ar = 1; const st = m.st; m.st = 'chase'; m.v = 0; m.anim(0.016, t); m.st = st; m.y = 0; m.place(); m.g.updateMatrixWorld(true); if (m.B.head) { m.B.head.b.getWorldPosition(V); m.x += tx - V.x; m.z += tz - V.z; m.y = ey - 0.09 * size - V.y; } else m.y = ey - m.K.h * 0.87 * size; m.place(); m.sh.visible = false;
+  }
+  unmask() { if (this.mug_) { const f = this.mug_.f; f.parent && f.parent.remove(f); f.material.dispose(); this.mug_ = null; } }
+  /* caught. Everything stops for a breath, and then each of them has its own way */
   die(m) {
-    if (this.over || this.god) return; this.over = true; this.killer = m; this.on = true; SND.stopLoops(); SND.play('scare', null, this.opt.calm ? 0.3 : 1, m.kind); const W = this.W, P = this.P; if (W.mode !== '3d') { W.view('3d'); this.back = true; } this.hud.prompt(null);
-    const t0 = performance.now(), calm = this.opt.calm, yaw = Math.atan2(-(m.x - P.x), -(m.z - P.z)); P.yaw = yaw; P.pitch = 0; const tall = m.kind === 'crawler' ? 0.75 : m.K.h * 0.87; m.fade = 1; m.mat.uniforms.uFade.value = 1; m.mat.transparent = false; m.mat.uniforms.uEmis.value = 0.55; m.st = 'chase'; m.v = 0; m.pose = m.pose === 'clap' ? '' : m.pose; m.g.visible = true;
-    const f = () => { if (this.killer !== m) return; const t = (performance.now() - t0) / 1000, k = Math.min(1, t * 6), d = lerp(1.6, m.kind === 'crawler' ? 1.0 : 0.62, k), s = calm ? 0 : 0.035 * (1 - t); m.x = P.x - Math.sin(yaw) * d; m.z = P.z - Math.cos(yaw) * d; m.yaw = yaw; m.y = 1.55 + P.gy - tall; m.frozen = false; m.ar = 1; m.anim(0.016, this.T + t * 7); m.y = 0; m.place(); if (m.B.head) { m.g.updateMatrixWorld(true); const h = m.B.head.b.getWorldPosition(new THREE.Vector3()); m.y = 1.6 + P.gy - 0.09 - h.y; m.x += P.x - Math.sin(yaw) * d - h.x; m.z += P.z - Math.cos(yaw) * d - h.z; } else m.y = 1.55 + P.gy - tall; m.place(); P.y = 1.6 + P.gy + (Math.random() - 0.5) * s; P.roll = (Math.random() - 0.5) * s * 2; W.fx.red = calm ? 0.2 : 0.7; W.fx.fear = calm ? 0.2 : 1; if (t > 0.95) W.fx.dark = Math.min(1, (t - 0.95) * 4); W.U.uFC.value.set(calm ? 1.2 : 2.6, calm ? 1 : 2, calm ? 0.9 : 1.7); W.place(P); if (t < 1.35) requestAnimationFrame(f); else { this.killer = null; this.end(false); } }; f();
+    if (this.over || this.god) return; this.fear.end(); this.over = true; this.killer = m; this.on = true; SND.stopLoops(); const W = this.W, P = this.P, calm = this.opt.calm; if (W.mode !== '3d') { W.view('3d'); this.back = true; } this.hud.prompt(null); P.hid = null; m.pose = m.pose === 'clap' ? '' : m.pose; m.st = 'chase'; m.g.visible = false;
+    const t0 = performance.now(), yaw = Math.atan2(-(m.x - P.x), -(m.z - P.z)), y0 = P.yaw, p0 = P.pitch, k = m.kind, Y = 1.6 + P.gy, near = k === 'crawler' ? 0.95 : 0.55, hit = calm ? 0.05 : { slk: 0.42, crawler: 0.5, guest: 1.15, wax: 0.95, nurse: 1.05, naddaha: 1.25 }[k] || 0.4, end = hit + 1.25, ev = [];
+    const at = (t, f) => ev.push([t, f]); at(hit, () => { SND.play('scare', null, calm ? 0.3 : 1, k); if (!calm) { SND.play('jolt', null, 0.7); navigator.vibrate && navigator.vibrate([220, 60, 300]); } });
+    if (!calm) { if (k === 'slk') at(0, () => SND.play('thump', null, 0.7)); if (k === 'crawler') { at(0, () => SND.play('thump')); at(0.12, () => SND.play('skitter', null, 1.4)); } if (k === 'guest') { at(0.25, () => SND.play('clap', null, 1.3)); at(0.6, () => SND.play('clap', null, 1.3)); } if (k === 'wax') for (const t of [0, 0.32, 0.6]) at(t, () => SND.play('stone', null, 1.4)); if (k === 'nurse') { at(0, () => SND.play('ear')); at(0.6, () => SND.play('breath', null, 2)); } if (k === 'naddaha') at(0, () => SND.play('whisper', null, 1.4)); }
+    const f = () => {
+      if (this.killer !== m) return; const t = (performance.now() - t0) / 1000, h = t - hit; while (ev.length) { const i = ev.findIndex((e) => e[0] <= t); if (i < 0) break; ev.splice(i, 1)[0][1](); }
+      let d = 9, dk = 0, li = 1; const q = Math.min(1, t / hit), s = calm ? 0 : h > 0 ? 0.05 * Math.max(0.2, 1 - h) : 0.006;
+      if (calm) { d = lerp(1.8, 1.1, Math.min(1, t * 3)); P.yaw = yaw; P.pitch = 0; }
+      else if (k === 'crawler') { P.y = lerp(Y, 0.42 + P.gy, Math.min(1, t * 5)); P.pitch = lerp(p0, 0.1, q); P.yaw = y0 + angd(y0, yaw) * q; d = h > 0 ? lerp(1.5, near, Math.min(1, h * 9)) : lerp(3.6, 2, q); li = h > 0 ? 1 : 0.35; }   // pulls you down, then climbs onto you
+      else if (k === 'guest' || k === 'nurse') { const e = Math.min(1, t / (hit * 0.85)), v = e * e * (3 - 2 * e); P.yaw = y0 + angd(y0, yaw) * v; P.pitch = p0 * (1 - v); d = h > 0 ? near : 9; li = h > 0 ? 1 : 0.25; if (k === 'guest' && t > 0.6 && h < 0) dk = 1; }   // your own head turns to look
+      else if (k === 'wax') { P.yaw = y0 + angd(y0, yaw) * Math.min(1, t * 7); P.pitch = 0; d = h > 0 ? near : t < 0.32 ? 2.6 : t < 0.6 ? 1.7 : 1.05; if (h < 0 && (t < 0.12 || Math.abs(t - 0.32) < 0.06 || Math.abs(t - 0.6) < 0.06 || t > 0.8)) dk = 1; }   // every blink it is nearer
+      else if (k === 'naddaha') { P.yaw = y0 + angd(y0, yaw) * Math.min(1, t * 3); P.pitch = 0; P.y = lerp(Y, Y - 0.5, q); d = h > 0 ? near : lerp(2.8, 0.95, q * q); li = h > 0 ? 1 : 0.45; }   // she comes slowly, and smiles
+      else { P.yaw = yaw; P.pitch = 0; d = h > 0 ? lerp(1.4, near, Math.min(1, h * 12)) : 9; if (h < 0) dk = 1; if (h > 0.55) d = near - 0.1 * Math.min(1, (h - 0.55) * 8); }   // black. Then all of it at once
+      P.roll = (Math.random() - 0.5) * s * 2; this.loom(m, P.yaw + (k === 'crawler' || h > 0 || calm ? 0 : angd(P.yaw, yaw)), d, this.T + t * (h > 0 ? 8 : 2), 0.34); if (d >= 9) m.g.visible = false; const py = P.y; P.y += (Math.random() - 0.5) * s;
+      W.fx.red = h > 0 ? (calm ? 0.2 : 0.75) : 0; W.fx.fear = h > 0 ? (calm ? 0.2 : 1.1) : 0.5; W.fx.dark = t > end - 0.3 ? Math.min(1, (t - end + 0.3) * 4) : dk; W.U.uFC.value.set(2.6 * li, 2 * li, 1.7 * li); W.place(P); P.y = py; if (t < end) requestAnimationFrame(f); else { this.killer = null; P.roll = 0; this.unmask(); this.end(false); }
+    }; f();
   }
   lose(why) { if (this.over) return; this.over = true; SND.play('bad'); this.why = why; this.fadeEnd(false); }
   win(o = {}) { if (this.over) return; this.over = true; SND.play('good'); this.fadeEnd(true, o); }
