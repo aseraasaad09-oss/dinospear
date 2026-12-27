@@ -71,9 +71,22 @@ R = {
  'splash1': lambda: mix([P(166969, 0, 1, 1, 'hit', 0.6)], 0.6), 'splash2': lambda: mix([P(166970, 0, 1, 1, 'hit', 0.6)], 0.6), 'splash3': lambda: mix([P(166976, 0, 1, 0.9, 'hit', 0.6)], 0.6),
  'far_slam1': lambda: mix([P(406197, 0, 1, 0.9, 'hit')], 2.6, 0.9), 'far_slam2': lambda: mix([P(209480, 0, 1, 0.8, 'hit')], 2.2, 0.9), 'far_knock1': lambda: mix([P(349288, 0, 1, 0.9)], 2.6, 0.7), 'far_knock2': lambda: mix([P(119833, 0, 1, 0.85)], 3, 0.7),
  'far_metal1': lambda: mix([P(164247, 0, 1, 0.7, 'hit')], 2.8, 1), 'far_metal2': lambda: mix([P(386129, 0, 1, 0.5, 'hit')], 3, 1), 'far_boom1': lambda: mix([P(147584, 0, 1, 0.8, 'hit')], 3, 0.5), 'far_creak1': lambda: mix([P(323554, 0, 1, 0.8, 1, 3)], 3.2, 0.7), 'far_creak2': lambda: mix([P(73622, 0, 1, 0.8, dur=2.6)], 3, 0.7), 'far_drip1': lambda: mix([P(166951, 0, 1, 0.8, 'hit', 0.8)], 1.8, 1), 'far_drip2': lambda: mix([P(166950, 0, 1, 0.9, 'hit', 0.8)], 1.8, 1), 'far_scream1': lambda: mix([P(104031, 0, 1, 0.85, 'hit', hi=1600)], 3, 2),
+ # the director (fear.js): sudden faces. Short, dense, never the same body of sound
+ 'jolt1': lambda: mix([P(406088, 0, 1.3, 1.1, 'hit'), P(434424, 0, 1.4, 1, 'hit', hi=700), P(278138, 0, 0.9, 1.3, 'hit')], 1.5, 0.12, 2.6),
+ 'jolt2': lambda: mix([P(222584, 0, 1.4, 0.85, 'hit'), P(315935, 0, 1.3, 0.8, 'hit'), P(255111, 0, 1, 1.2, 'hit')], 1.6, 0.15, 2.6),
+ 'jolt3': lambda: mix([P(233558, 0, 1.3, 0.9, 'hit'), P(321230, 0, 1.2, 0.7, 'hit'), P(434425, 0, 1.4, 1, 'hit', hi=700)], 1.5, 0.12, 2.8),
+ 'jolt4': lambda: mix([P(178313, 0, 1.3, 1.25, 'hit'), P(378568, 0, 1, 0.8, 'hit'), P(149899, 0, 1.3, 0.7, 'hit')], 1.5, 0.12, 2.6),
+ 'jolt5': lambda: mix([P(401713, 0, 1.4, 1.2, 'hit'), P(252244, 0, 1.2, 0.62, 'hit'), P(406197, 0, 1.3, 0.8, 'hit')], 1.6, 0.18, 2.7),
+ 'jolt6': lambda: mix([P(340940, 0, 1.2, 1.25, 'hit'), P(48980, 0, 1.2, 0.7, 'hit'), P(147584, 0, 1.4, 1.1, 'hit')], 1.4, 0.1, 2.8),
+ # the air fills up, then stops dead (they end at full strength on purpose)
+ 'riser1': lambda: mix([P(10343, 0, 1.2, 1, 1.6, 3.4, fin=1, fout=0.02)], 3.4, 0, 1.2, 0.02), 'riser2': lambda: mix([P(10347, 0, 1.2, 0.8, 0.6, 3, fin=1, fout=0.02), P(172407, 0, 0.5, 0.6, dur=3, fin=0.6)], 3, 0, 1.2, 0.02), 'riser3': lambda: mix([P(10339, 0, 1, 0.8, dur=2.8, rev=True, fin=0.8, fout=0.02), P(380444, 0, 0.5, 0.7, dur=2.8, fin=0.8)], 2.8, 0, 1.2, 0.02),
+ # right at your ear, dry
+ 'ear1': lambda: mix([P(120654, 0, 1, 0.82, rev=True, fin=0.05)], 1.5), 'ear2': lambda: mix([P(120674, 0, 1, 0.8, rev=True, fin=0.05)], 2.6), 'ear3': lambda: mix([P(120672, 0, 1, 0.78, rev=True, fin=0.05)], 2), 'ear4': lambda: mix([P(277043, 0, 1, 0.9, dur=2.4)], 2.4), 'ear5': lambda: mix([P(202095, 0, 1, 0.85, 'hit', 2)], 2),
+ 'run1': lambda: mix([P(210866, 0, 1.2, 0.92, dur=2.6), P(210866, 0, 1, 0.6, dur=2.6, hi=260)], 2.6, 0.15, 1.3), 'thump1': lambda: mix([P(340289, 0, 1.2, 0.7, 'hit', hi=2400), P(434424, 0, 1, 1, 'hit', hi=400)], 1.4, 0.2, 1.4), 'thump2': lambda: mix([P(315935, 0, 1.2, 0.75, 'hit', hi=2600)], 1.4, 0.25, 1.4),
+ 'bang1': lambda: mix([P(349290, 0, 1.2, 0.8)], 2, 0.2, 1.8), 'bang2': lambda: mix([P(349292, 0, 1.2, 0.75)], 1.8, 0.2, 1.8), 'pop1': lambda: mix([P(378289, 0, 1.2, 1, 'hit', 0.9)], 1, 0.15), 'pop2': lambda: mix([P(321139, 0, 1.1, 1.4, 'hit', 0.8)], 1, 0.15),
 }
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); names = sys.argv[2:] or list(R)
     for n in names:
-        y = R[n](); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '80k' if n.startswith(('scare', 'spot', 'sting')) else '56k', '-map_metadata', '-1', f'{OUT}/{n}.mp3'], input=y.astype(np.float32).tobytes(), check=True)
+        y = R[n](); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '80k' if n.startswith(('scare', 'spot', 'sting', 'jolt')) else '56k', '-map_metadata', '-1', f'{OUT}/{n}.mp3'], input=y.astype(np.float32).tobytes(), check=True)
     json.dump({'v': 1, 'files': sorted(R)}, open(f'{OUT}/list.json', 'w'))

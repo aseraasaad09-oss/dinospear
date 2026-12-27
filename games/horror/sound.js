@@ -1,7 +1,7 @@
 /* DINOSPEAR HORROR · sound V02 — scares, voices, doors and far-away noises are real recordings (snd/, CC0, made by tools/horror/make_sounds.py);
    steps, lamps and small clicks are made live. If a file has not arrived yet the live version plays, so it also works with no internet.
    Every sound can have a place (x, z): it gets quieter with distance, moves left/right with your head, and is muffled behind walls. */
-let ac = null, out = null, wet = null, noise = null, loops = {}, vol = 0.8;
+let ac = null, amb = null, tap = null, out = null, wet = null, noise = null, loops = {}, vol = 0.8;
 try { const v = parseFloat(localStorage.getItem('ds_horror_vol')); if (!isNaN(v)) vol = v; } catch (e) { /* private mode */ }
 export const ear = { x: 0, z: 0, yaw: 0, wall: null };
 export const getVol = () => vol;
@@ -9,7 +9,9 @@ export function setVol(v) { vol = v; if (out) out.gain.value = v; try { localSto
 export function init() {
   if (ac) { if (ac.state !== 'running') ac.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  ac = new AC(); out = ac.createGain(); out.gain.value = vol; const cp = ac.createDynamicsCompressor(); out.connect(cp); cp.connect(ac.destination);
+  ac = new AC(); out = ac.createGain(); out.gain.value = vol; const push = ac.createGain(), cp = ac.createDynamicsCompressor(); push.gain.value = 1.9; out.connect(push); push.connect(cp);
+  cp.threshold.value = -3; cp.knee.value = 0; cp.ratio.value = 20; cp.attack.value = 0.001; cp.release.value = 0.12; tap = cp; cp.connect(ac.destination);   // only stops clipping: quiet stays quiet, so a scare is really louder than the room
+  amb = ac.createGain(); amb.connect(out);   // the room itself (loops, far noises). fear.js pulls it down before something happens
   noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const L = ac.sampleRate * 2.2, ir = ac.createBuffer(2, L, ac.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < L; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3.2); }
   const cv = ac.createConvolver(); cv.buffer = ir; wet = ac.createGain(); wet.gain.value = 0.5; wet.connect(cv); cv.connect(out); fetchAll();
@@ -18,22 +20,25 @@ export function init() {
 const BUF = {}, LAST = {};   // name → [sounds that can stand for it]
 async function fetchAll() {
   const at = new URL('./snd/', import.meta.url).href; let N; try { N = (await (await fetch(at + 'list.json')).json()).files; } catch (e) { return; }
-  N.sort((a, b) => /^(scare|spot|sting)/.test(b) - /^(scare|spot|sting)/.test(a)); const next = async () => { const n = N.shift(); if (!n) return; try { const b = await (await fetch(at + n + '.mp3')).arrayBuffer(), q = await new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); p && p.catch && p.catch(no); }); const k = n.replace(/\d+$/, ''); (BUF[k] = BUF[k] || []).push(q); } catch (e) { /* the live version plays instead */ } return next(); }; for (let i = 0; i < 4; i++) next();
+  N.sort((a, b) => /^(scare|jolt|riser|spot|sting)/.test(b) - /^(scare|jolt|riser|spot|sting)/.test(a)); const next = async () => { const n = N.shift(); if (!n) return; try { const b = await (await fetch(at + n + '.mp3')).arrayBuffer(), q = await new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); p && p.catch && p.catch(no); }); const k = n.replace(/\d+$/, ''); (BUF[k] = BUF[k] || []).push(q); } catch (e) { /* the live version plays instead */ } return next(); }; for (let i = 0; i < 4; i++) next();
 }
 function take(k) { const L = BUF[k]; if (!L) return null; let i = Math.floor(Math.random() * L.length); if (L.length > 1 && i === LAST[k]) i = (i + 1) % L.length; LAST[k] = i; return L[i]; }   // never the same one twice in a row
-const LOUD = { scare: 1.5, spot: 0.95, sting: 0.6, idle: 0.75, whisper: 0.6, breath: 0.4, door: 0.6, glass: 0.8, splash: 0.35, giggle: 0.6, far: 0.8 }, FIX = { scare: 1, sting: 1 };
+const LOUD = { scare: 1.7, jolt: 1.8, riser: 0.75, ear: 1.1, run: 1, thump: 1, bang: 1.1, pop: 0.8, spot: 0.95, sting: 0.6, idle: 0.75, whisper: 0.6, breath: 0.4, door: 0.6, glass: 0.8, splash: 0.35, giggle: 0.6, far: 0.8 }, FIX = { scare: 1, sting: 1, jolt: 1, riser: 1 };
 function rec(k, D) { const b = take(k); if (!b) return false; const s = ac.createBufferSource(), g = ac.createGain(), f = k.split('_')[0]; s.buffer = b; s.playbackRate.value = FIX[f] ? 0.97 + Math.random() * 0.06 : 0.92 + Math.random() * 0.16; g.gain.value = LOUD[f] || 0.7; s.connect(g); g.connect(D); s.start(); return true; }
+/* how loud the room is, 0..1, over sec seconds */
+export function duck(v, sec = 1) { if (!amb) return; const t = ac.currentTime; amb.gain.cancelScheduledValues(t); amb.gain.setTargetAtTime(v, t, sec / 3); }
+export const meter = () => tap;
 export const has = (k) => !!BUF[k];
 export const ctx = () => ac;
 export function pause(p) { if (ac) p ? ac.suspend() : ac.resume(); }
-function place(at, reverb = 0.25, reach = 14) {   // → node to connect a source to
+function place(at, reverb = 0.25, reach = 14, to = out) {   // → node to connect a source to
   const g = ac.createGain(); let last = g;
   if (at) {
     const dx = at.x - ear.x, dz = at.z - ear.z, d = Math.hypot(dx, dz); g.gain.value = Math.min(1, 1.3 / (1 + (d / reach * 3.4) ** 2));
     const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = ear.wall && ear.wall(at.x, at.z) ? 700 : 9000 - Math.min(6500, d * 300); last.connect(f); last = f;
     if (ac.createStereoPanner && d > 0.3) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-0.9, Math.min(0.9, (dx * Math.cos(ear.yaw) - dz * Math.sin(ear.yaw)) / d)); last.connect(p); last = p; }
   }
-  last.connect(out); if (reverb) { const w = ac.createGain(); w.gain.value = reverb; last.connect(w); w.connect(wet); } return g;
+  last.connect(to); if (reverb) { const w = ac.createGain(); w.gain.value = reverb; last.connect(w); w.connect(wet); } return g;
 }
 function env(g, t, a, v, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
 function tone(D, f, d, type, v, to, dl = 0, a = 0.008, vib = 0) {
@@ -63,17 +68,17 @@ const S = {
   giggle: (D) => { for (let i = 0; i < 6; i++) tone(D, 760 + R() * 240, 0.08, 'triangle', 0.13, 560, i * 0.12, 0.01, 0.04); }, train: (D) => { hiss(D, 3.4, 0.6, 160, 0.8, 0, 'lowpass', 1.6); tone(D, 48, 3.2, 'sawtooth', 0.12, 40, 0, 1.4); }, crowd: (D) => { for (let i = 0; i < 16; i++) for (const q of [0, 0.01]) hiss(D, 0.04, 0.3, 1000 + R() * 600, 1.3, R() * 1.6 + q); },
   sing: (D) => { const n = [294, 311, 370, 392, 370, 311, 294, 277]; let t = 0; for (let i = 0; i < 6; i++) { const f = n[(R() * n.length) | 0], d = 0.7 + R() * 0.8; tone(D, f * 2, d, 'sine', 0.13, f * 2 * (R() < 0.3 ? 1.06 : 1), t, 0.25, 0.012); tone(D, f, d, 'triangle', 0.05, 0, t, 0.25, 0.012); t += d * 0.8; } }
 };
-const REV = { scare: 0.5, sing: 1.3, whisper: 0.7, shriek: 0.8, growl: 0.6, clap: 0.45, giggle: 0.9, sting: 0.7, train: 0.9, thud: 0.4 }, FAR = { sing: 34, shriek: 26, growl: 20, clap: 20, thud: 16, train: 40, crowd: 24, glass: 20, trip: 40, spot: 30, idle: 18, far: 30, whisper: 16, giggle: 20 };
+const REV = { scare: 0.5, sing: 1.3, whisper: 0.7, shriek: 0.8, growl: 0.6, clap: 0.45, giggle: 0.9, sting: 0.7, train: 0.9, thud: 0.4 }, FAR = { sing: 34, shriek: 26, growl: 20, clap: 20, thud: 16, train: 40, crowd: 24, glass: 20, trip: 40, spot: 30, run: 26, bang: 26, thump: 26, idle: 18, far: 30, whisper: 16, giggle: 20 };
 /* who = the kind of monster: each has its own voice for being near, seeing you and catching you */
-const LIVE = { spot: 'shriek', idle: 'growl', far: 'thud' };
+const LIVE = { spot: 'shriek', idle: 'growl', far: 'thud', jolt: 'scare', riser: 'drag', ear: 'whisper', run: 'skitter', thump: 'thud', bang: 'thud', pop: 'glass' };
 export function play(n, at, gain = 1, who = '') {
-  if (!ac || ac.state === 'closed') return; const k = who ? n + '_' + who : n, f = n.split('_')[0]; if (!S[n] && !LIVE[f]) return; const real = !!BUF[k], D = place(at, f === 'far' ? 0.6 : real ? 0.15 : REV[n] ?? 0.2, FAR[f] || FAR[n] || 14); D.gain.value *= gain; if (!real || !rec(k, D)) (S[n] || S[LIVE[f]])(D);
+  if (!ac || ac.state === 'closed') return; const k = who ? n + '_' + who : n, f = n.split('_')[0]; if (!S[n] && !LIVE[f]) return; const real = !!BUF[k], D = place(at, f === 'far' ? 0.6 : real ? 0.15 : REV[n] ?? 0.2, FAR[f] || FAR[n] || 14, f === 'far' ? amb : out); D.gain.value *= gain; if (!real || !rec(k, D)) (S[n] || S[LIVE[f]])(D);
 }
 /* long loops: hum (lamps), drone (fear), static, wind, water */
 export function loop(name, v, f = 100) {
   if (!ac) return; let L = loops[name];
   if (!L) {
-    if (!v) return; const g = ac.createGain(); g.gain.value = 0; g.connect(out); const N = [];
+    if (!v) return; const g = ac.createGain(); g.gain.value = 0; g.connect(amb); const N = [];
     const osc = (fr, ty, a) => { const o = ac.createOscillator(), q = ac.createGain(); o.type = ty; o.frequency.value = fr; q.gain.value = a; o.connect(q); q.connect(g); o.start(); N.push(o); return o; };
     const nz = (fr, q, a, ty = 'bandpass') => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), k = ac.createGain(); s.buffer = noise; s.loop = true; b.type = ty; b.frequency.value = fr; b.Q.value = q; k.gain.value = a; s.connect(b); b.connect(k); k.connect(g); s.start(); N.push(s); return b; };
     if (name === 'hum') { osc(100, 'sawtooth', 0.05); osc(200, 'square', 0.02); osc(301, 'sine', 0.05); nz(4800, 2, 0.02); }
